@@ -1,9 +1,11 @@
 # FlitzRAM
 
 FlitzRAM is a Windows 11 memory-compression research project. It has no
-driver, installer, or system RAM replacement. The first proposed prototype
-would compress and restore buffers owned by its own process using supported
-Windows APIs, without changing Windows memory-management settings.
+driver, installer, or system RAM replacement. The first [owned-buffer
+experiment](research/owned_buffer/README.md) checks exact restoration of
+synthetic data using the public Windows Compression API. XPRESS is a
+developer baseline only, not a deployment choice or a claim about what
+Windows uses internally. The probe does not change memory settings.
 
 ## Baselines
 
