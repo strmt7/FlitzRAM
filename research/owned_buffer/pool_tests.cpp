@@ -6,6 +6,7 @@
 #include <limits>
 #include <new>
 #include <stdexcept>
+#include <type_traits>
 
 namespace {
 using namespace flitzram::research;
@@ -174,6 +175,47 @@ void generations() {
     rejects(PoolFailure::exhausted, [=] { (void)pool_detail::next_generation(max); });
 }
 
+void owned_reads() {
+    Bytes zero(4096);
+    auto ramp = make_input(fixtures[1]);
+    check(ramp.size() == zero.size() && ramp.back() == 255);
+    Bytes decoded, raw;
+    {
+        OwnedPool pool;
+        auto left = zero;
+        auto right = ramp;
+        // Mutate each source immediately, even before the next repack.
+        const auto a = pool.put(0, left);
+        check(left == zero);
+        left[255] = 0x11;
+        const auto b = pool.put(1, right);
+        check(right == ramp);
+        right[255] = 0x22;
+        account(pool, 2, 1, 8226, 4130, 14, 4048);
+
+        static_assert(std::is_same_v<decltype(pool.read(a)), Bytes>);
+        decoded = pool.read(a);
+        raw = pool.read(b);
+        check(decoded == zero && raw == ramp);
+        decoded.front() = 0x33;
+        raw.back() = 0x44;
+        check(left.front() == 0 && left[255] == 0x11);
+        check(right.back() == 255 && right[255] == 0x22);
+        check(pool.read(a) == zero && pool.read(b) == ramp);
+
+        const auto next_a = pool.put(0, ramp);
+        rejects(PoolFailure::ticket, [&] { (void)pool.read(a); });
+        check(pool.read(b) == ramp);
+        const auto next_b = pool.put(1, zero);
+        rejects(PoolFailure::ticket, [&] { (void)pool.read(b); });
+        check(pool.read(next_a) == ramp && pool.read(next_b) == zero);
+    }
+    // The copies, not their tickets, must survive the pool.
+    zero.front() = 0x33;
+    ramp.back() = 0x44;
+    check(decoded == zero && raw == ramp);
+}
+
 void report(const char* name, const OwnedPool& pool) {
     const auto a = pool.ledger();
     check(std::printf("OWNED_POOL_V2 %s live=%zu raw=%zu candidates=%zu payload=%zu "
@@ -311,6 +353,7 @@ int main(int argc, char*[]) {
         admission();
         generations();
         if (!staging()) return 4;
+        owned_reads();
         batches();
         threshold();
         if (std::puts("OWNED_POOL_V2_OK") < 0 || std::fflush(stdout) != 0) return 3;
