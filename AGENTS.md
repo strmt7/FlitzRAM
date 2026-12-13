@@ -1,8 +1,14 @@
 # FlitzRAM project instructions
 
-Read [README.md](README.md) before changing this repository. Work here
-is limited to user-mode research with application-owned buffers. An
-experiment is not approval to ship a codec or integrate with the OS.
+Start with [README.md](README.md). Use one agent unless the maintainer
+explicitly requests more. No optional skill, index or crawler is required.
+
+For code changes, run the affected [owned-buffer controls](research/owned_buffer/README.md)
+in a fresh output directory. Check every consumer of a changed shared
+header. Verify restored bytes, complete output and exit status, not just
+a success marker. For prose alone, check the changed claims and links.
+Report what ran and what remains unverified. Correctness alone establishes
+neither memory savings nor speed and does not authorize release or OS integration.
 
 ## Legal and licensing research
 
@@ -23,9 +29,9 @@ on a consequential unresolved legal question.
 
 ## Research scope
 
-A future experiment must stay in user mode with buffers allocated by the
-experiment itself. Do not patch or hook the kernel, install drivers, replace
-the Windows compressed store, read live memory of other processes, capture
+Keep experiments in user mode and use only buffers they allocate and own.
+Do not patch or hook the kernel, install drivers, replace the Windows
+compressed store, read live memory of other processes, capture
 machine-wide memory dumps, change protection or memory-compression settings,
 or ship an unsupported system integration. Use public APIs, isolated
 fixtures and verifiable, versioned baselines.
@@ -33,7 +39,7 @@ fixtures and verifiable, versioned baselines.
 [FlitzZip](https://github.com/strmt7/FlitzZip) makes and restores archives; it owns the FLZIP
 format and its compatibility tests. [FlitzFS](https://github.com/strmt7/FlitzFS) is a separately
 qualified compressed filesystem that owns its disk format, mount semantics,
-and recovery. [FlitzRAM](https://github.com/strmt7/FlitzRAM) is future research into lossless,
+and recovery. [FlitzRAM](https://github.com/strmt7/FlitzRAM) studies lossless,
 application-owned Windows memory buffers, not a system-memory replacement.
 
 Share research questions, independently reviewed lossless test vectors,
