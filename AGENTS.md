@@ -1,8 +1,8 @@
 # FlitzRAM project instructions
 
-Read [README.md](README.md) before changing this repository. This is research
-only; active development in the current workstream remains in FlitzZip. Do
-not start building FlitzRAM without a separate maintainer request.
+Read [README.md](README.md) before changing this repository. Work here
+is limited to user-mode research with application-owned buffers. An
+experiment is not approval to ship a codec or integrate with the OS.
 
 ## Legal and licensing research
 
