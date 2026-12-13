@@ -36,21 +36,58 @@ void account(const auto& pool, std::size_t live, std::size_t raw,
     check(a.retained() == sizeof(OwnedPool) + a.capacity);
 }
 
-// Count only the two repack stages, not global allocations or allocator frees.
-struct Observed : pool_detail::Staging {
-    static inline unsigned calls{}, fail{};
-    static inline bool spare{};
-
-    static void step(unsigned stage) {
-        check(++calls == stage);
-        if (fail == stage) throw std::bad_alloc{};
-    }
+// Exercise the original trial hook without counting unrelated allocations.
+struct TrialWatch : pool_detail::Staging {
+    static inline unsigned requests{};
     static void reserve(Bytes& trial, std::size_t n) {
-        step(1);
-        Staging::reserve(trial, n);
+        check(trial.capacity() == 0 && n == 8192);
+        ++requests;
+        trial.reserve(n);
+    }
+};
+
+bool no_trial() {
+    pool_detail::OwnedPool<TrialWatch> pool;
+    const auto ramp = make_input(fixtures[1]);
+    const Bytes zero(4096);
+    TrialWatch::requests = 0;
+    const auto a = pool.put(0, ramp);
+    const auto raw = TrialWatch::requests;
+    TrialWatch::requests = 0;
+    const auto b = pool.put(1, zero);
+    const auto packed = TrialWatch::requests;
+
+    Bytes expected(8192);
+    std::ranges::copy(ramp, expected.begin());
+    for (std::size_t i = 0; i < 16; ++i) expected[4096 + 2 * i] = 255;
+    expected[4096 + 32] = 16;
+    check(pool.snapshot() == expected && pool.read(a) == ramp && pool.read(b) == zero);
+    account(pool, 2, 1, 8226, 4130, 14, 4048);
+    if (!raw && !packed) return true;
+    check(std::fprintf(stderr, "POOL_TRIAL raw=%u packed=%u\n", raw, packed) > 0 &&
+          std::fflush(stderr) == 0);
+    return false;
+}
+
+// Count the classification and slab stages, and observe bounded emission.
+struct Observed : pool_detail::Staging {
+    static inline unsigned calls{}, emits{};
+    static inline std::size_t declared{};
+    static inline bool fail{}, spare{};
+
+    static void reset() { calls = emits = 0; }
+    static std::size_t scan(View input, Buffer target) {
+        if (target.empty()) {
+            check(++calls == 1);
+            const auto n = Staging::scan(input, target);
+            return declared ? declared : n;
+        }
+        check(calls == 2 && ++emits == 1);
+        return Staging::scan(input, target);
     }
     static Bytes slabs(std::size_t n) {
-        step(2);
+        check(++calls == 2);
+        if (fail) throw std::bad_alloc{};
         auto bytes = Staging::slabs(n);
         if (spare) bytes.reserve(n + 1);
         return bytes;
@@ -64,9 +101,11 @@ bool staging() {
     const auto ramp = make_input(fixtures[1]);
     Pool pool;
     const auto other = pool.put(1, zero);
+    check(Observed::calls == 2 && Observed::emits == 1);
     const auto lower = pool.ledger().retained();
-    Observed::calls = 0;
+    Observed::reset();
     const auto old = pool.put(0, ramp);
+    check(Observed::calls == 2 && !Observed::emits);
     const auto before = pool.snapshot();
     const auto charge = pool.ledger().retained();
     const auto unchanged = [&] {
@@ -75,7 +114,7 @@ bool staging() {
         account(pool, 2, 1, 8226, 4130, 14, 4048);
     };
 
-    Observed::calls = 0;
+    Observed::reset();
     rejects(PoolFailure::index, [&] { (void)pool.put_below(16, {}, 0); });
     unchanged();
     rejects(PoolFailure::unit, [&] { (void)pool.put_below(0, {}, 0); });
@@ -83,8 +122,9 @@ bool staging() {
     unchanged();
 
     const auto refuse = [&](const Bytes& input, std::size_t limit) {
-        Observed::calls = 0;
+        Observed::reset();
         rejects(PoolFailure::not_smaller, [&] { (void)pool.put_below(0, input, limit); });
+        check(!Observed::emits);
         unchanged();
         return Observed::calls;
     };
@@ -95,20 +135,51 @@ bool staging() {
     const auto extra = refuse(ramp, sizeof(Pool) + 8193);
     Observed::spare = false;
 
-    // A potentially admissible shrink can fail in either stage. Never publish it.
-    for (unsigned stage : {1U, 2U}) {
-        Observed::calls = 0;
-        Observed::fail = stage;
-        bool failed = false;
-        try { (void)pool.put_below(0, zero, lower + 1); }
-        catch (const std::bad_alloc&) { failed = true; }
-        check(failed && Observed::calls == stage);
+    // The only staging allocation now is the full replacement.
+    Observed::reset();
+    Observed::fail = true;
+    bool failed = false;
+    try { (void)pool.put_below(0, zero, lower + 1); }
+    catch (const std::bad_alloc&) { failed = true; }
+    check(failed && Observed::calls == 2 && !Observed::emits);
+    Observed::fail = false;
+    unchanged();
+
+    // 4095 zeros and one 1: sixteen full pairs, (15,0), (1,1).
+    Bytes tail(4096);
+    tail.back() = 1;
+    std::array<unsigned char, 38> guard{};
+    guard.fill(0xcc);
+    rejects(PoolFailure::record, [&] {
+        (void)pool_detail::Staging::scan(tail, Buffer(guard).subspan(1, 34));
+    });
+    check(guard[0] == 0xcc && guard[35] == 0xcc && guard[36] == 0xcc);
+
+    // An impossible count fails before allocation. Valid-looking counts
+    // one pair short or long must fail during emission, before the swap.
+    for (const auto n : {2U, 35U, 8194U, 34U, 38U}) {
+        Observed::reset();
+        Observed::declared = n;
+        rejects(PoolFailure::record, [&] { (void)pool.put(0, tail); });
+        const bool emits = n == 34 || n == 38;
+        check(Observed::calls == (emits ? 2U : 1U) && Observed::emits == (emits ? 1U : 0U));
         unchanged();
     }
-    Observed::fail = Observed::calls = 0;
+    Observed::declared = 0;
+    Observed::reset();
     const auto back = pool.put_below(0, zero, lower + 1);
     check(pool.read(back) == zero && pool.read(other) == zero);
     rejects(PoolFailure::ticket, [&] { (void)pool.read(old); });
+
+    Observed::reset();
+    const auto split = pool.put(0, tail);
+    Bytes layout(4096);
+    for (std::size_t i = 0; i < 16; ++i) layout[2 * i] = layout[48 + 2 * i] = 255;
+    layout[32] = 15;
+    layout[34] = layout[35] = 1;
+    layout[80] = 16;
+    check(pool.snapshot() == layout && pool.read(split) == tail && pool.read(other) == zero);
+    account(pool, 2, 0, 70, 70, 26, 4000);
 
     if (!none && !shrink && same == 1 && extra == 2) return true;
     check(std::fprintf(stderr, "POOL_STAGES zero=%u shrink=%u same=%u spare=%u\n",
@@ -120,17 +191,16 @@ void admission() {
     OwnedPool pool;
     account(pool, 0, 0, 0, 0, 0, 0);
     // Each request is one unit. Every maximal byte run here has length 1..3.
-    // Expansion; tie; two sub-block wins lost to rounding; then the
-    // first strictly smaller rounded record.
-    for (std::size_t runs : {4096U, 2048U, 2047U, 2041U, 2040U}) {
+    // Expansion, tie, gains lost to rounding, then accepted with and without padding.
+    for (std::size_t runs : {4096U, 2049U, 2048U, 2047U, 2041U, 2040U, 2039U}) {
         Bytes input(4096);
         for (std::size_t i = 0; i < input.size(); ++i)
             input[i] = static_cast<unsigned char>((i * runs / 4096) % 2);
         const Bytes before = input;
         const auto key = pool.put(7, input);
         check(before == input && pool.read(key) == before);
-        if (runs == 2040) {
-            account(pool, 1, 0, 4080, 4080, 0, 16);
+        if (runs == 2040 || runs == 2039) {
+            account(pool, 1, 0, 2 * runs, 2 * runs, 4080 - 2 * runs, 16);
             Bytes expected(4096);
             // Independent run boundaries at ceil(k * 4096 / runs).
             for (std::size_t k = 0; k < runs; ++k) {
@@ -352,6 +422,7 @@ int main(int argc, char*[]) {
     try {
         admission();
         generations();
+        if (!no_trial()) return 5;
         if (!staging()) return 4;
         owned_reads();
         batches();

@@ -99,11 +99,12 @@ to the replaced slot, even if its bytes later return. The counter cannot
 wrap. Reads return owned copies, not pointers into a movable allocation.
 This is a single-threaded model, not concurrency or persistence support.
 
-The control forms a complete sequence of two-byte (count, value) pairs,
-splitting identical runs at 255. A record takes that candidate only when
-its size rounded up to 16 bytes is **strictly** below 4096. Otherwise the
-same pool keeps the original bytes. Length 4096 means raw; a shorter
-record contains pairs. Allocation or decoding failure is never a raw win.
+The control counts every two-byte (count, value) pair, splitting identical
+runs at 255. If the count in bytes rounded up to 16 is **strictly** below
+4096, a second scan writes the pairs directly into the replacement record.
+Otherwise it copies the original bytes. Neither path reserves a trial vector.
+Length 4096 means raw; a shorter record contains pairs. A count mismatch
+during emission, allocation failure or decoding error is never a raw win.
 Each write builds a compact replacement in slot order before committing it.
 The last slab is zero-padded to a multiple of 4096. Neither rounding rule
 asserts a particular alignment of the allocation or a Windows page size.
@@ -150,9 +151,11 @@ replacement if its rounded size cannot fit. Neither check can admit a write:
 spare capacity still counts. An exact tie fails with `PoolFailure::not_smaller`.
 The bound does not limit temporary memory. Unconditional `put` remains available.
 
-The control counts visits to both stages, forces spare capacity and simulates
-allocation failure at each stage. It checks that refusals preserve both tickets,
-packed bytes and accounting. These are local tests, not OS pressure trials.
+The control checks the old trial reservation hook, counts scans and slab
+requests, forces spare capacity and simulates a failed slab allocation.
+It also tests output bounds and counts one pair short or long. Refusals must
+preserve both tickets, packed bytes and accounting. These checks do not
+measure allocator behavior, speed or resident memory.
 
 | State | Raw slots | Run candidates (B) | Stored payload (B) | Record padding (B) | Final slab padding (B) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -177,7 +180,7 @@ post-rounding reductions divided by 4096, rounded down. Check actual
 capacity and object costs separately.
 
 A move between fifteen and sixteen slabs needs both vectors at once:
-at least 126976 bytes of slab storage before candidate scratch, the
+at least 126976 bytes of slab storage. That lower bound excludes the
 directory copy and any validation snapshots. Caller tickets are separate
 (16 live tickets cost 16 times the reported ticket size). Neither the
 admission check nor the retained totals include those external costs,
