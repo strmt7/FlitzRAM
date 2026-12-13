@@ -33,8 +33,26 @@ namespace frm {
 inline constexpr std::size_t measured_page = 4096;
 inline constexpr std::size_t largest = source_bytes + directory;
 
+namespace region_detail {
+// Compile-time seam for the tests. No extra state or runtime dispatch in Region.
+struct NativePages {
+    static void* allocate(void* address, std::size_t n, DWORD flags, DWORD protection) noexcept {
+        return ::VirtualAlloc(address, n, flags, protection);
+    }
+
+    static std::size_t query(const void* address, MEMORY_BASIC_INFORMATION* info,
+                             std::size_t n) noexcept {
+        return ::VirtualQuery(address, info, n);
+    }
+
+    static BOOL release(void* address, std::size_t n, DWORD flags) noexcept {
+        return ::VirtualFree(address, n, flags);
+    }
+};
+
 // Only page-exact requests in this study. No native-heap arena, reserve
 // overhang, growing vector, allocator hint or implicit direct slack.
+template<class Pages>
 class Region {
     Octet* data_ = nullptr;
     std::size_t size_ = 0;
@@ -43,7 +61,7 @@ class Region {
         MEMORY_BASIC_INFORMATION info{};
         ensure(data_ != nullptr && size_ > 0 &&
                reinterpret_cast<std::uintptr_t>(data_) % measured_page == 0 &&
-               ::VirtualQuery(data_, &info, sizeof(info)) == sizeof(info) &&
+               Pages::query(data_, &info, sizeof(info)) == sizeof(info) &&
                info.BaseAddress == data_ && info.AllocationBase == data_ &&
                info.RegionSize == size_ && info.State == MEM_COMMIT &&
                info.Type == MEM_PRIVATE && info.Protect == PAGE_READWRITE &&
@@ -57,7 +75,7 @@ public:
     Region& operator=(Region&&) = delete;
     ~Region() {
         // Failure unwinding only. No success can be reported on this path.
-        if (data_) (void)::VirtualFree(data_, 0, MEM_RELEASE);
+        if (data_) (void)Pages::release(data_, 0, MEM_RELEASE);
     }
 
     bool active() const { return data_ != nullptr; }
@@ -66,9 +84,10 @@ public:
     void acquire(std::size_t n) {
         ensure(!active() && size_ == 0 && n && n <= largest && n % measured_page == 0,
                Fault::geometry);
-        data_ = static_cast<Octet*>(::VirtualAlloc(
+        data_ = static_cast<Octet*>(Pages::allocate(
             nullptr, n, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
-        size_ = n;
+        // A refused allocation owns nothing. A failed query still needs cleanup.
+        size_ = data_ != nullptr ? n : 0;
         validate();
     }
 
@@ -91,9 +110,12 @@ public:
         auto* p = data_;
         data_ = nullptr;
         size_ = 0;
-        ensure(::VirtualFree(p, 0, MEM_RELEASE) != 0, Fault::release);
+        ensure(Pages::release(p, 0, MEM_RELEASE) != 0, Fault::release);
     }
 };
+} // namespace region_detail
+
+using Region = region_detail::Region<region_detail::NativePages>;
 
 inline void verify_sha(Bytes bytes, const char* wanted) {
     ensure(!bytes.empty() && bytes.size() <= largest && std::strlen(wanted) == 64,
