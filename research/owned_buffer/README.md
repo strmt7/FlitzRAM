@@ -142,13 +142,17 @@ still needs one slab plus metadata; an all-raw pool costs more than its inputs.
 
 ### Whole-pool admission
 
-`put_below(slot, input, exclusive)` stages the same replacement as `put`,
-then requires the **entire proposed pool** (owner object plus the new
-vector's actual capacity) to cost strictly less than `exclusive` bytes.
-An exact tie fails with `PoolFailure::not_smaller`. Refusal discards the
-replacement before publishing either bytes or generations. This is an
-ordinary policy failure, not an allocation-failure simulation. The bound
-does not limit temporary memory. Unconditional `put` remains available.
+`put_below(slot, input, exclusive)` requires the **entire proposed pool**
+(owner object plus the new vector's actual capacity) to cost strictly less
+than `exclusive` bytes. After validating the request, reject before encoding
+if even one slab cannot fit. After sizing, reject before allocating the
+replacement if its rounded size cannot fit. Neither check can admit a write:
+spare capacity still counts. An exact tie fails with `PoolFailure::not_smaller`.
+The bound does not limit temporary memory. Unconditional `put` remains available.
+
+The control counts visits to both stages, forces spare capacity and simulates
+allocation failure at each stage. It checks that refusals preserve both tickets,
+packed bytes and accounting. These are local tests, not OS pressure trials.
 
 | State | Raw slots | Run candidates (B) | Stored payload (B) | Record padding (B) | Final slab padding (B) |
 | --- | ---: | ---: | ---: | ---: | ---: |

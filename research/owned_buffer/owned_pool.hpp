@@ -17,10 +17,15 @@ inline std::uint64_t next_generation(std::uint64_t value) {
     if (value == (std::numeric_limits<std::uint64_t>::max)()) throw PoolFailure::exhausted;
     return value + 1;
 }
-} // namespace pool_detail
+
+struct Staging {
+    static void reserve(Bytes& trial, std::size_t n) { trial.reserve(n); }
+    static Bytes slabs(std::size_t n) { return Bytes(n); }
+};
 
 // Single-threaded developer model. One directory and one packed byte vector.
 // Repack on every write so there are no holes, aliases or in-place rollback.
+template<class Storage>
 class OwnedPool final {
     static constexpr std::size_t unit = 4096;
     static constexpr std::size_t slots = 16;
@@ -44,7 +49,7 @@ class OwnedPool final {
     // codec. Emit one unsigned count and one value per run, splitting at 255.
     static Bytes runs(View input) {
         Bytes out;
-        out.reserve(2 * unit);
+        Storage::reserve(out, 2 * unit);
         for (std::size_t i = 0; i < unit;) {
             std::size_t count = 1;
             while (count < 255 && i + count < unit && input[i] == input[i + count]) ++count;
@@ -83,7 +88,7 @@ public:
         return repack(index, input, {false, 0});
     }
 
-    // A post-repack admission rule, not a working-memory limit. Compares
+    // A retained-storage rule, not a working-memory limit. Compares
     // the entire proposed pool (object + actual vector capacity).
     [[nodiscard]] Ticket put_below(std::size_t index, View input, std::size_t exclusive) {
         return repack(index, input, {true, exclusive});
@@ -99,6 +104,12 @@ private:
         if (index >= slots) throw PoolFailure::index;
         if (input.size() != unit) throw PoolFailure::unit;
         const auto generation = pool_detail::next_generation(directory_[index].generation);
+        const auto require_room = [&](std::size_t bytes) {
+            if (limit.active && (limit.exclusive <= sizeof(*this) ||
+                bytes >= limit.exclusive - sizeof(*this))) throw PoolFailure::not_smaller;
+        };
+        // Even a shrinking update leaves at least one occupied slab.
+        require_room(unit);
         const Bytes candidate = runs(input);
         const View selected = round_up(candidate.size(), quantum) < unit ? View(candidate) : input;
 
@@ -111,19 +122,17 @@ private:
             record.offset = static_cast<std::uint32_t>(end);
             end += round_up(record.used, quantum);
         }
-        Bytes replacement(round_up(end, unit)); // Padding is initialized to zero.
+        const auto size = round_up(end, unit);
+        require_room(size);
+        Bytes replacement = Storage::slabs(size); // Padding is initialized to zero.
         for (std::size_t i = 0; i < slots; ++i) {
             if (!next[i].generation) continue;
             const View bytes = i == index ? selected : stored(directory_[i]);
             auto target = Buffer(replacement).subspan(next[i].offset, next[i].used);
             std::ranges::copy(bytes, target.begin());
         }
-        // Reject even an exact tie before publishing bytes or generations.
-        // Subtract only after checking that the object alone fits.
-        if (limit.active && (limit.exclusive <= sizeof(*this) ||
-            replacement.capacity() >= limit.exclusive - sizeof(*this))) {
-            throw PoolFailure::not_smaller;
-        }
+        // Logical size can reject, never admit: spare capacity also counts.
+        require_room(replacement.capacity());
         // No mutation until all allocations and copies have succeeded.
         data_.swap(replacement);
         directory_ = next;
@@ -181,4 +190,7 @@ public:
     // Separate owned copy for byte-level layout tests, never a borrowed view.
     [[nodiscard]] Bytes snapshot() const { return data_; }
 };
+} // namespace pool_detail
+
+using OwnedPool = pool_detail::OwnedPool<pool_detail::Staging>;
 } // namespace flitzram::research
