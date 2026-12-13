@@ -19,7 +19,24 @@ inline std::uint64_t next_generation(std::uint64_t value) {
 }
 
 struct Staging {
-    static void reserve(Bytes& trial, std::size_t n) { trial.reserve(n); }
+    // Count every split run, even for a raw fallback. With a nonempty
+    // destination, write the same pairs straight into the private replacement.
+    static std::size_t scan(View input, Buffer target) {
+        std::size_t end = 0;
+        for (std::size_t i = 0; i < input.size();) {
+            std::size_t count = 1;
+            while (count < 255 && i + count < input.size() && input[i] == input[i + count]) ++count;
+            if (!target.empty()) {
+                if (end + 2 > target.size()) throw PoolFailure::record;
+                target[end] = static_cast<unsigned char>(count);
+                target[end + 1] = input[i];
+            }
+            end += 2;
+            i += count;
+        }
+        return end;
+    }
+
     static Bytes slabs(std::size_t n) { return Bytes(n); }
 };
 
@@ -43,21 +60,6 @@ class OwnedPool final {
     // Inputs below are at most 8192 candidate bytes or 16 * 4096 pool bytes.
     static constexpr std::size_t round_up(std::size_t n, std::size_t step) noexcept {
         return (n + step - 1) / step * step;
-    }
-
-    // Deliberately simple control for the placement policy, not a production
-    // codec. Emit one unsigned count and one value per run, splitting at 255.
-    static Bytes runs(View input) {
-        Bytes out;
-        Storage::reserve(out, 2 * unit);
-        for (std::size_t i = 0; i < unit;) {
-            std::size_t count = 1;
-            while (count < 255 && i + count < unit && input[i] == input[i + count]) ++count;
-            out.push_back(static_cast<unsigned char>(count));
-            out.push_back(input[i]);
-            i += count;
-        }
-        return out;
     }
 
     View stored(const Slot& record) const {
@@ -110,12 +112,14 @@ private:
         };
         // Even a shrinking update leaves at least one occupied slab.
         require_room(unit);
-        const Bytes candidate = runs(input);
-        const View selected = round_up(candidate.size(), quantum) < unit ? View(candidate) : input;
+        const auto candidate = Storage::scan(input, {});
+        constexpr auto minimum = 2 * ((unit + 254) / 255);
+        if (candidate < minimum || candidate > 2 * unit || candidate % 2) throw PoolFailure::record;
+        const auto used = round_up(candidate, quantum) < unit ? candidate : unit;
 
         auto next = directory_;
-        next[index] = {generation, 0, static_cast<std::uint16_t>(selected.size()),
-                        static_cast<std::uint16_t>(candidate.size())};
+        next[index] = {generation, 0, static_cast<std::uint16_t>(used),
+                        static_cast<std::uint16_t>(candidate)};
         std::size_t end = 0;
         for (auto& record : next) {
             if (!record.generation) continue;
@@ -127,9 +131,13 @@ private:
         Bytes replacement = Storage::slabs(size); // Padding is initialized to zero.
         for (std::size_t i = 0; i < slots; ++i) {
             if (!next[i].generation) continue;
-            const View bytes = i == index ? selected : stored(directory_[i]);
             auto target = Buffer(replacement).subspan(next[i].offset, next[i].used);
-            std::ranges::copy(bytes, target.begin());
+            if (i == index && used < unit) {
+                if (Storage::scan(input, target) != target.size()) throw PoolFailure::record;
+            } else {
+                const View bytes = i == index ? input : stored(directory_[i]);
+                std::ranges::copy(bytes, target.begin());
+            }
         }
         // Logical size can reject, never admit: spare capacity also counts.
         require_room(replacement.capacity());
