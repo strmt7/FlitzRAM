@@ -1,7 +1,7 @@
 # Check one complete Windows x64 capture. This does not launch or trust an image.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Contract', 'Pool')][string]$Case,
+    [Parameter(Mandatory)][ValidateSet('Contract', 'Pool', 'PoolV2')][string]$Case,
     [Parameter(Mandatory)][AllowEmptyCollection()][byte[]]$Stdout,
     [Parameter(Mandatory)][AllowEmptyCollection()][byte[]]$Stderr,
     [Parameter(Mandatory)][int]$ExitCode
@@ -25,20 +25,28 @@ if ($Case -eq 'Contract') {
 }
 
 $lines = $text.Split([string[]]@($crlf), [StringSplitOptions]::None)
-if ($lines.Count -ne 5 -or $lines[4].Length -or $lines[3] -cne 'OWNED_POOL_OK') {
+# Select once. V2 must not accept an old prefix or fall back on failure.
+$current = $Case -eq 'PoolV2'
+$count = if ($current) { 6 } else { 3 }
+$tag = if ($current) { 'OWNED_POOL_V2' } else { 'OWNED_POOL_V1' }
+$marker = if ($current) { 'OWNED_POOL_V2_OK' } else { 'OWNED_POOL_OK' }
+if ($lines.Count -ne ($count + 2) -or $lines[$count + 1].Length -or $lines[$count] -cne $marker) {
     throw 'Owned result: shape'
 }
 $keys = 'live raw candidates payload record_pad slab_pad spare capacity index descriptors control retained ticket'.Split(' ')
-$states = 'zero','mixed','raw'
+$states = 'zero','mixed','raw','cliff14','cliff15','near'
 $expected = @(
     @(16, 0, 544, 544, 224, 3328),
     @(16, 1, 8702, 4606, 210, 3376),
-    @(16, 16, 131072, 65536, 0, 0)
+    @(16, 16, 131072, 65536, 0, 0),
+    @(16, 14, 114756, 57412, 28, 4000),
+    @(16, 15, 122914, 61474, 14, 4048),
+    @(16, 0, 65280, 65280, 0, 256)
 )
 $layout = $null
-for ($i = 0; $i -lt 3; ++$i) {
+for ($i = 0; $i -lt $count; ++$i) {
     $words = $lines[$i].Split([char]32)
-    if ($words.Count -ne $keys.Count + 2 -or $words[0] -cne 'OWNED_POOL_V1' -or
+    if ($words.Count -ne $keys.Count + 2 -or $words[0] -cne $tag -or
         $words[1] -cne $states[$i]) { throw 'Owned result: state' }
     $row = @{}
     for ($j = 0; $j -lt $keys.Count; ++$j) {
@@ -58,7 +66,12 @@ for ($i = 0; $i -lt 3; ++$i) {
     if ($row.retained -ne ($row.capacity + $row.index + $row.descriptors + $row.control)) {
         throw 'Owned result: retained'
     }
-    # One directory and ticket shape for all three snapshots of the same pool.
+    # This control requires the 15-slab state to beat 16 raw units.
+    # Count actual spare capacity and the complete object, not just stored bytes.
+    if ($current -and $states[$i] -ceq 'cliff14' -and $row.retained -ge 65536) {
+        throw 'Owned result: admission'
+    }
+    # All states use the same directory and ticket shape.
     if ($row.index -ne 64 -or $row.descriptors -lt 192 -or $row.control -le 0 -or $row.ticket -le 0) {
         throw 'Owned result: layout'
     }

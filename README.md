@@ -9,7 +9,10 @@ Windows uses internally. The probe does not change memory settings.
 
 The [pool experiment](research/owned_buffer/README.md#separate-pool-control)
 checks replacement and storage accounting for sixteen application-owned
-buffers. Its retained-byte totals are not measurements of resident memory.
+buffers. A replacement can be rejected before publication if the proposed
+pool would not fit below an explicit byte limit. The control checks old
+tickets and restored bytes after each refusal. Its retained-byte totals
+are not measurements of resident memory.
 
 ## Baselines
 

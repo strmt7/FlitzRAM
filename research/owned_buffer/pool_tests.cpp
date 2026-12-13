@@ -95,7 +95,7 @@ void generations() {
 
 void report(const char* name, const OwnedPool& pool) {
     const auto a = pool.ledger();
-    check(std::printf("OWNED_POOL_V1 %s live=%zu raw=%zu candidates=%zu payload=%zu "
+    check(std::printf("OWNED_POOL_V2 %s live=%zu raw=%zu candidates=%zu payload=%zu "
                       "record_pad=%zu slab_pad=%zu spare=%zu capacity=%zu index=%zu "
                       "descriptors=%zu control=%zu retained=%zu ticket=%zu\n",
                       name, a.live, a.raw, a.candidates, a.payload, a.record_pad, a.slab_pad,
@@ -137,6 +137,91 @@ void batches() {
     check(pool.ledger().retained() > 65536);
     report("raw", pool);
 }
+
+void threshold() {
+    constexpr std::size_t raw_bytes = 16 * 4096;
+    const Bytes zero(4096);
+    const auto ramp = make_input(fixtures[1]);
+    OwnedPool pool;
+    std::array<OwnedPool::Ticket, 16> keys{};
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        keys[i] = pool.put(i, i < 2 ? zero : ramp);
+    }
+
+    // Slot 0 grows and shrinks in front of every other record. Check all
+    // predecessor tickets and reconstruct the full slab, not only the total.
+    const auto verify = [&](std::size_t zeros) {
+        Bytes layout;
+        for (std::size_t i = 0; i < keys.size(); ++i) {
+            const bool zero_here = i == 1 || (i == 0 && zeros == 2);
+            check(pool.read(keys[i]) == (zero_here ? zero : ramp));
+            if (zero_here) {
+                Bytes record(48);
+                for (std::size_t p = 0; p < 16; ++p) record[p * 2] = 255;
+                record[32] = 16;
+                layout.insert(layout.end(), record.begin(), record.end());
+            } else {
+                layout.insert(layout.end(), ramp.begin(), ramp.end());
+            }
+        }
+        if (zeros == 2) {
+            account(pool, 16, 14, 114756, 57412, 28, 4000);
+            layout.resize(15 * 4096);
+        } else {
+            check(zeros == 1);
+            account(pool, 16, 15, 122914, 61474, 14, 4048);
+            layout.resize(raw_bytes);
+        }
+        check(pool.snapshot() == layout);
+    };
+    const auto refuse = [&](const Bytes& replacement, std::size_t bound, std::size_t zeros) {
+        const auto before = pool.snapshot();
+        const auto charge = pool.ledger().retained();
+        rejects(PoolFailure::not_smaller, [&] { (void)pool.put_below(0, replacement, bound); });
+        check(pool.snapshot() == before && pool.ledger().retained() == charge);
+        verify(zeros);
+    };
+
+    verify(2);
+    const auto lower = pool.ledger().retained();
+    check(lower < raw_bytes);
+    report("cliff14", pool);
+    refuse(ramp, raw_bytes, 2);
+    refuse(ramp, 0, 2); // No unsigned subtraction from an insufficient bound.
+    const auto original = keys[0];
+    keys[0] = pool.put(0, ramp); // Unconditional admission for comparison.
+    rejects(PoolFailure::ticket, [&] { (void)pool.read(original); });
+    verify(1);
+    check(pool.ledger().retained() > raw_bytes);
+    report("cliff15", pool);
+
+    refuse(zero, lower, 1); // Even a smaller candidate must beat the bound.
+    const auto larger = keys[0];
+    keys[0] = pool.put_below(0, zero, lower + 1);
+    check(pool.ledger().retained() == lower);
+    verify(2);
+    rejects(PoolFailure::ticket, [&] { (void)pool.read(original); });
+    rejects(PoolFailure::ticket, [&] { (void)pool.read(larger); });
+
+    // Sixteen local gains of 16 bytes cannot remove one whole slab.
+    Bytes narrow, pairs, expected;
+    for (std::size_t k = 0; k < 2040; ++k) {
+        const auto count = static_cast<unsigned char>(k < 16 ? 3 : 2);
+        const auto value = static_cast<unsigned char>(k % 2);
+        narrow.insert(narrow.end(), count, value);
+        pairs.push_back(count);
+        pairs.push_back(value);
+    }
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        keys[i] = pool.put(i, narrow);
+        expected.insert(expected.end(), pairs.begin(), pairs.end());
+    }
+    expected.resize(raw_bytes);
+    for (const auto& key : keys) check(pool.read(key) == narrow);
+    account(pool, 16, 0, 65280, 65280, 0, 256);
+    check(pool.snapshot() == expected && pool.ledger().retained() > raw_bytes);
+    report("near", pool);
+}
 } // namespace
 
 int main(int argc, char*[]) {
@@ -145,7 +230,8 @@ int main(int argc, char*[]) {
         admission();
         generations();
         batches();
-        if (std::puts("OWNED_POOL_OK") < 0 || std::fflush(stdout) != 0) return 3;
+        threshold();
+        if (std::puts("OWNED_POOL_V2_OK") < 0 || std::fflush(stdout) != 0) return 3;
         return 0;
     } catch (...) {
         return 1;

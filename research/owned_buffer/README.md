@@ -116,7 +116,7 @@ as above. The pool control requires only its two local headers.
 if ($LASTEXITCODE -ne 0) { throw 'pool build failed' }
 ```
 
-The three `OWNED_POOL_V1` rows cover these successive states. The first two
+The first three `OWNED_POOL_V2` rows cover these states. The first two
 fixtures above supply the bytes. Mixed means slot 0 is the ramp; slots
 1 through 15 are zero. Raw means every slot is the ramp. Each state must
 restore all sixteen slots and match the complete independently constructed
@@ -128,7 +128,8 @@ packed layout, including padding.
 | mixed | 1 | 8702 | 4606 | 210 | 3376 |
 | raw | 16 | 131072 | 65536 | 0 | 0 |
 
-Require these rows in order, then `OWNED_POOL_OK`, zero exit and no stderr.
+Require these rows, the three boundary rows below, then `OWNED_POOL_V2_OK`,
+zero exit and no stderr.
 `candidates` is an alternative byte count, not another retained copy.
 `capacity` adds actual vector spare bytes to payload and both paddings.
 `retained` adds the full owner object once: offset index, remaining slot
@@ -139,6 +140,45 @@ including simultaneous old and new slabs during replacement. They are not
 peak, commit or net resident memory measurements. A single compressed unit
 still needs one slab plus metadata; an all-raw pool costs more than its inputs.
 
+### Whole-pool admission
+
+`put_below(slot, input, exclusive)` stages the same replacement as `put`,
+then requires the **entire proposed pool** (owner object plus the new
+vector's actual capacity) to cost strictly less than `exclusive` bytes.
+An exact tie fails with `PoolFailure::not_smaller`. Refusal discards the
+replacement before publishing either bytes or generations. This is an
+ordinary policy failure, not an allocation-failure simulation. The bound
+does not limit temporary memory. Unconditional `put` remains available.
+
+| State | Raw slots | Run candidates (B) | Stored payload (B) | Record padding (B) | Final slab padding (B) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| cliff14 | 14 | 114756 | 57412 | 28 | 4000 |
+| cliff15 | 15 | 122914 | 61474 | 14 | 4048 |
+| near | 0 | 65280 | 65280 | 0 | 256 |
+
+Start with two zero slots followed by fourteen ramps. Replacing slot 0
+with a ramp shifts every later record and needs a sixteenth slab. Refuse
+that update at 65536 bytes and again at zero; then allow it via `put`.
+When shrinking back, reject a bound equal to the original measured charge
+and accept one byte more. The test expects equal capacities for equal slab
+sizes and a first charge below 65536. After **each** refusal, verify all
+sixteen predecessor tickets, decoded bytes, packed layout and accounting.
+Only a committed update invalidates the old ticket for that slot.
+
+For `near`, every slot contains 2040 alternating runs starting at zero:
+the first sixteen have length three and the rest length two. Each slot
+saves 16 bytes, but the 256-byte aggregate reduction releases no slab.
+For sixteen full slots the number of slabs removed is the sum of all
+post-rounding reductions divided by 4096, rounded down. Check actual
+capacity and object costs separately.
+
+A move between fifteen and sixteen slabs needs both vectors at once:
+at least 126976 bytes of slab storage before candidate scratch, the
+directory copy and any validation snapshots. Caller tickets are separate
+(16 live tickets cost 16 times the reported ticket size). Neither the
+admission check nor the retained totals include those external costs,
+allocator bookkeeping or peak working memory.
+
 ## Capture validation
 
 [check_owned_result.ps1](check_owned_result.ps1) checks a **completed**
@@ -148,13 +188,20 @@ arrays and the observed exit code as an integer. For example, after a
 bounded capture of `pool_tests.exe` in PowerShell 7:
 
 ```powershell
-& "$src\check_owned_result.ps1" -Case Pool -Stdout $stdoutBytes -Stderr $stderrBytes -ExitCode $code
+& "$src\check_owned_result.ps1" -Case PoolV2 -Stdout $stdoutBytes -Stderr $stderrBytes -ExitCode $code
 ```
 
-Use `-Case Contract` for `contract_tests.exe`. Success returns `$true`; any
-mismatch throws. These two x64 Windows controls use ASCII with CRLF and a
-final line ending, at most 2048 bytes. Pool validation requires every field
-in order and all three states, not the last line alone. It checks the fixed
+Use `-Case Contract` for `contract_tests.exe`. For historical captures only,
+`-Case Pool` requires three `OWNED_POOL_V1` rows and `OWNED_POOL_OK`.
+Choose the profile from the known producer before checking the bytes. Do
+not retry a refusal under another profile. `PoolV2` requires all six rows
+and the new final line. It also requires `cliff14` to cost strictly less
+than 65536 bytes after charging spare capacity and the owner object.
+
+Success returns `$true`; any mismatch throws. These x64 Windows controls
+use ASCII with CRLF and a final line ending, at most 2048 bytes. Pool
+validation requires every field in order and every expected state, not
+the last line alone. It checks the fixed
 fixture columns, both accounting identities and the common layout, allowing
 reported spare capacity. It cannot authenticate the producer, detect an
 incomplete capture that happens to match, or replace native byte checks.
@@ -162,6 +209,7 @@ incomplete capture that happens to match, or replace native byte checks.
 Run the [reader tests](test_owned_result.ps1) with
 `& "$src\test_owned_result.ps1"` in a reviewed Windows x64 PowerShell 7
 session. They use only in-memory examples, including a nonzero exit, extra
-stderr, changed field order, a marker without data, and inconsistent totals.
-A reader change requires these tests; a native change also requires the
+stderr, changed field order, a marker without data, a mixed version,
+inconsistent totals and a tie at the admission boundary. A reader
+change requires these tests; a native change also requires the
 affected native controls and validation of their actual output.
