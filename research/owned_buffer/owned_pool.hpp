@@ -10,7 +10,7 @@
 
 namespace flitzram::research {
 
-enum class PoolFailure { index, unit, ticket, exhausted, record };
+enum class PoolFailure { index, unit, ticket, exhausted, record, not_smaller };
 
 namespace pool_detail {
 inline std::uint64_t next_generation(std::uint64_t value) {
@@ -80,6 +80,22 @@ public:
     };
 
     [[nodiscard]] Ticket put(std::size_t index, View input) {
+        return repack(index, input, {false, 0});
+    }
+
+    // A post-repack admission rule, not a working-memory limit. Compares
+    // the entire proposed pool (object + actual vector capacity).
+    [[nodiscard]] Ticket put_below(std::size_t index, View input, std::size_t exclusive) {
+        return repack(index, input, {true, exclusive});
+    }
+
+private:
+    struct Limit {
+        bool active;
+        std::size_t exclusive;
+    };
+
+    [[nodiscard]] Ticket repack(std::size_t index, View input, Limit limit) {
         if (index >= slots) throw PoolFailure::index;
         if (input.size() != unit) throw PoolFailure::unit;
         const auto generation = pool_detail::next_generation(directory_[index].generation);
@@ -102,12 +118,19 @@ public:
             auto target = Buffer(replacement).subspan(next[i].offset, next[i].used);
             std::ranges::copy(bytes, target.begin());
         }
+        // Reject even an exact tie before publishing bytes or generations.
+        // Subtract only after checking that the object alone fits.
+        if (limit.active && (limit.exclusive <= sizeof(*this) ||
+            replacement.capacity() >= limit.exclusive - sizeof(*this))) {
+            throw PoolFailure::not_smaller;
+        }
         // No mutation until all allocations and copies have succeeded.
         data_.swap(replacement);
         directory_ = next;
         return Ticket(this, index, generation);
     }
 
+public:
     [[nodiscard]] Bytes read(const Ticket& key) const {
         if (key.owner_ != this || key.index_ >= slots || !key.generation_ ||
             directory_[key.index_].generation != key.generation_) throw PoolFailure::ticket;
