@@ -4,6 +4,25 @@ Read [README.md](README.md) before changing this repository. This is research
 only; active development in the current workstream remains in FlitzZip. Do
 not start building FlitzRAM without a separate maintainer request.
 
+## Legal and licensing research
+
+Before making a legal recommendation or changing licensing, notices,
+distribution, or other compliance-sensitive behavior, research the question
+against current primary sources. Read the applicable statutes and regulations,
+court decisions, regulator guidance, exact license text, or platform terms
+as appropriate. Do not rely on remembered rules, summaries, or license
+labels as the authority.
+
+For public software and cross-border decisions, check the relevant European
+and U.S. rules and compare other materially relevant jurisdictions. Scope
+the comparison to where the project, parties, or distribution are affected.
+Record the sources, versions or effective dates, and why they apply.
+Distinguish verified facts from interpretation and identify material gaps.
+Do not declare worldwide compliance. Obtain qualified review before acting
+on a consequential unresolved legal question.
+
+## Research scope
+
 A future experiment must stay in user mode with buffers allocated by the
 experiment itself. Do not patch or hook the kernel, install drivers, replace
 the Windows compressed store, read live memory of other processes, capture
