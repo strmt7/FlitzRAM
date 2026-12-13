@@ -1,0 +1,150 @@
+# Private memory after releasing a copy
+
+Does a smaller representation leave less private memory in the process
+after the unused copy has been freed? This optional Windows x64 experiment
+builds two representations of a 16 MiB input, then keeps **one immutable
+copy** per process. Each fixture has its own input, identical in both
+modes. Measure current private commit and current private working set
+independently. Do not add them.
+
+The [mutable pool](../owned_buffer/README.md#separate-pool-control)
+checks updates, tickets and storage accounting for 16 slots. It does not
+make this measurement. This control uses 4096 slots, a fixed directory
+inside one packed allocation and reads by slot number. It cannot stand in
+for the mutable pool, another application or the Windows memory manager.
+
+## Build once
+
+Use a standard account, a reviewed x64 MSVC toolchain and a current
+Windows SDK. The host must support
+[GetProcessMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo)
+with [PROCESS_MEMORY_COUNTERS_EX2](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex2),
+a 4096-byte page and a high-resolution performance counter. Do not
+substitute an older structure or turn unavailable values into zero.
+
+In a new, otherwise empty build directory outside the checkout, place
+only [arena_controls.cpp](arena_controls.cpp), [arena.hpp](arena.hpp)
+and [probe.hpp](probe.hpp). Use a current PowerShell 7 with the
+reviewed developer environment for the target. Set `$cl` to the verified
+absolute path of the x64 compiler. Verify the linker, headers, libraries,
+search paths and absence of injected build options too.
+
+```powershell
+& $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /showIncludes /Foarena_controls.obj /Fearena_controls.exe arena_controls.cpp /link /INCREMENTAL:NO Bcrypt.lib
+if ($LASTEXITCODE -ne 0) { throw 'arena control build failed' }
+```
+
+Record the versions, include trace and source and output hashes. Confirm
+the x64 console image and ordinary user context before running it. Inspect
+its normal and delayed imports. In this profile expect only named
+Kernel32 imports and `BCryptHash` from Bcrypt, with no delay loads.
+Keep the executable and dependencies unchanged throughout.
+Neither the build nor a successful control qualifies a product.
+
+## Inputs and byte oracle
+
+There is no random seed. Slot `i` and run `k` are zero-based. The value of
+a run is `(i + k * (1 + 2 * floor(i / 256))) mod 256`. Each slot expands
+to 4096 bytes. Use these three fixtures in order:
+
+1. `near`: every slot starts with 16 runs of three bytes, then 2024 runs
+   of two. The index consumes the whole reduction.
+2. `ramp`: every run is one byte. The packed layout keeps raw records
+   and still pays for the index.
+3. `m15`: each slot divisible by 16 uses 16 runs of 255 and one of 16.
+   The other 15 slots in each group use the ramp.
+
+A trial encodes each run as a count and a value. Use that trial only
+when its length rounded up to 16 bytes is strictly below 4096. Otherwise
+store the original slot. The packed allocation starts with a 65,536-byte
+index of offsets, slot numbers, fixed generations and two lengths.
+There is no separate array of caller tickets. The raw allocation uses
+fixed offsets. Both have zero direct spare in these fixtures.
+
+| Fixture | Trial total | Selected bytes | Record pad | Packed with index | Both plus build scratch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| near | 16711680 | 16711680 | 0 | 16777216 | 33566720 |
+| ramp | 33554432 | 16777216 | 0 | 16842752 | 33632256 |
+| m15 | 31465984 | 15737344 | 3584 | 15806464 | 32595968 |
+
+These are **layout expectations**, not measurements. The trial total is
+work across all slots, not a live allocation. The maximum simultaneous
+arena and scratch request is 33,632,256 bytes per subject; process and
+supervisor overhead are additional. The control verifies offsets, padding,
+generation, all restorations, five witness pairs and complete SHA-256
+values against the constants in `arena_controls.cpp`.
+
+## Capture one series
+
+Use the same binary under one uninterrupted supervisor on the same host
+and boot. Arguments are exactly the fixture and the retained mode, for
+example `near raw`. For each fixture above run **raw, packed, packed, raw**
+in four fresh processes. Finish that block before the next fixture.
+This is 12 launches, never concurrent. Other source fixtures (`short`
+and `m14`) are outside this protocol.
+
+- Use a fresh empty working directory, temporary directory and disposable
+  profile per process. Use the absolute image path, closed stdin and
+  separate byte pipes. Preserve normal protections. Check current health
+  and adequate physical and commit headroom before and after each run.
+  Avoid competing work and do not induce system pressure.
+- Bound each process and both stream drains to 30 seconds and 4096 bytes
+  per stream. Require exit zero, both EOFs and empty stderr. Keep process
+  identity, actual arguments, timings, hashes and all bytes. Require a
+  unique PID, directory and launch record for each subject. Ensure clean
+  termination, unchanged inputs, empty scratch and a valid record before
+  starting another. On any failure stop; do not replace a bad sample.
+- Require nine ASCII lines with CRLF, including the final line ending:
+  fixture, mode and both hashes; accounting; page, granularity and clock
+  frequency; five snapshots in the order below; then `FRM1_CONTROL_OK`.
+  Match every field to the source format. Check the hashes and accounting
+  for the requested role, including `held`, `owners=48` and `timeline=424`.
+  A marker alone is not a pass.
+
+| Row | Sampling point |
+| --- | --- |
+| B | Warm-up complete, temporary warm allocation released |
+| X | Raw and packed verified, both and 12288 bytes of scratch touched |
+| S | Other allocation and scratch released, every surviving page retouched |
+| R | All slots read in order `(4051*j + 17) mod 4096`, digest verified, 4096-byte read buffer live |
+| T | Read buffer and survivor released, before printing |
+
+Preserve integer precision. Check clock order within and across processes,
+strictly later starts after prior exits, constant page geometry and
+frequency, nondecreasing CPU times and lifetime peaks, current values
+within those peaks and private working set no larger than total working
+set. Require positive private commit and private working set, commit
+covering the live ranges and no unset EX2 fields. Reject the unsigned
+64-bit maximum for private commit, private working set or shared commit.
+`private_commit` is PrivateUsage; `private_ws` is PrivateWorkingSetSize.
+Both cover the subject process, not just the requested regions. X is a
+snapshot, not a peak. Touching a page cannot guarantee it stays resident.
+Lifetime peaks cannot isolate the highest private resident footprint of
+these ranges.
+
+## Compare without hiding the controls
+
+Keep all absolute values and signed changes X-B, S-B, X-S, R-S and T-B.
+For **each private counter separately**, pair the first packed with
+the first raw run, then the second packed with the last raw run. Let dY
+mean packed minus raw at stage Y in that pair. The main comparison is
+dS-dB. Keep all five contrasts: dS, dS-dB, dS-dX, dS-dT and dR-dB.
+
+Use the largest absolute value among these 48 terms as a sensitivity
+threshold, not a confidence interval. Keep all signed terms, never an
+average of the two orders:
+
+- T-B in every process (12 terms).
+- The change in S-B between repeats of the same mode and fixture (6).
+- dB, dX, dX-dB, dT and dR-dS in every pair (30).
+
+Require X above both S and R, and both above B and T, in every process.
+Every `near` contrast must lie within the threshold. Every `ramp` contrast
+must be strictly above it. Only then classify `m15` as lower or higher
+if every contrast in both orders clears the threshold on that same side.
+Otherwise report inconclusive. Preserve any disagreement between counters;
+only give a joint direction when both agree.
+
+Keep [research records](../../AGENTS.md) private. This experiment does not
+measure mutable updates, sustained pressure, retrieval latency or savings
+across a system. A favorable fixture cannot establish those claims.
