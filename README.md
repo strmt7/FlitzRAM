@@ -7,6 +7,10 @@ synthetic data using the public Windows Compression API. XPRESS is a
 developer baseline only, not a deployment choice or a claim about what
 Windows uses internally. The probe does not change memory settings.
 
+The [pool experiment](research/owned_buffer/README.md#separate-pool-control)
+checks replacement and storage accounting for sixteen application-owned
+buffers. Its retained-byte totals are not measurements of resident memory.
+
 ## Baselines
 
 Microsoft's [Xpress specification](https://learn.microsoft.com/openspecs/windows_protocols/ms-xca)

@@ -4,7 +4,7 @@ Can a decoder recover every input byte from the bytes the encoder actually
 returned? This is a Windows 11, x64, user-mode developer control. It reads
 no user data. It has no system-memory hooks or deployment dependencies.
 
-## Two checks
+## Which control to use
 
 1. `contract_tests.cpp` exercises the codec-independent caller with a copy
    operation and a deliberately expanding representation. It rejects invalid
@@ -18,7 +18,11 @@ no user data. It has no system-memory hooks or deployment dependencies.
    XPRESS is a comparison control only. Neither its format nor performance
    identifies the algorithm used in the Windows compressed-memory store.
 
-Both checks operate on process-owned vectors. The decoder gets only the
+3. [The pool control](#separate-pool-control) tests replacement, ticket
+   invalidation and the accounting for sixteen owned slots. It uses a small
+   run counter, not Windows compression.
+
+The first two checks operate on process-owned vectors. The decoder gets only the
 stored representation and an output span with the expected size. The caller
 initializes each destination byte to the complement of the original, then
 requires the exact length and compares every byte. It also checks that the
@@ -41,22 +45,26 @@ See `fixtures` in `owned_unit.hpp` for the complete SHA-256 values.
 
 ### Build and check
 
-From a fresh empty output directory in a reviewed x64 MSVC environment,
-set the PowerShell variable `$src` to the absolute directory containing
-these sources. Build with a current Windows SDK. Do not run elevated.
+Work as a standard user in a fresh empty directory. In a reviewed x64 MSVC
+environment with a current Windows SDK, set `$src` to the absolute directory
+containing these sources and `$cl` to the verified absolute path of the x64
+`cl.exe`. Check the linker, libraries, includes and build options as well:
+an absolute compiler path alone does not establish the rest of the toolchain.
+Record the exact versions. In PowerShell 7:
 
 ```powershell
-cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\contract_tests.cpp" /Focontract_tests.obj /Fecontract_tests.exe
+& $cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\contract_tests.cpp" /Focontract_tests.obj /Fecontract_tests.exe
 if ($LASTEXITCODE -ne 0) { throw 'contract build failed' }
-.\contract_tests.exe
-if ($LASTEXITCODE -ne 0) { throw 'contract failed' }
-cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\xpress_smoke.cpp" /Foxpress_smoke.obj /Fexpress_smoke.exe /link Cabinet.lib Bcrypt.lib
+& $cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\xpress_smoke.cpp" /Foxpress_smoke.obj /Fexpress_smoke.exe /link Cabinet.lib Bcrypt.lib
 if ($LASTEXITCODE -ne 0) { throw 'XPRESS build failed' }
-.\xpress_smoke.exe
-if ($LASTEXITCODE -ne 0) { throw 'XPRESS check failed' }
 ```
 
-Run each executable without arguments. A passing contract prints
+Check the built images before running them. Run each without arguments in
+its own fresh workspace. Close stdin. Preserve stdout and stderr as separate
+byte streams through EOF, plus the native exit code. Do not merge streams or
+round-trip the text through a console. The XPRESS rows include complete
+hex frames: allow 384 KiB for stdout and reject overflow or truncation.
+For the contract and pool controls, see [Capture validation](#capture-validation). A passing contract prints
 `OWNED_UNIT_CONTRACT_OK`. A passing XPRESS probe prints one
 `XPRESS_BUFFER_V1` row per fixture followed by `XPRESS_BUFFER_OK cases=4`.
 Require exit zero and empty stderr in both cases. Retain the complete rows,
@@ -104,10 +112,8 @@ Build in a fresh directory using the same environment and source variable
 as above. The pool control requires only its two local headers.
 
 ```powershell
-cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\pool_tests.cpp" /Fopool_tests.obj /Fepool_tests.exe
+& $cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\pool_tests.cpp" /Fopool_tests.obj /Fepool_tests.exe
 if ($LASTEXITCODE -ne 0) { throw 'pool build failed' }
-.\pool_tests.exe
-if ($LASTEXITCODE -ne 0) { throw 'pool check failed' }
 ```
 
 The three `OWNED_POOL_V1` rows cover these successive states. The first two
@@ -132,3 +138,30 @@ These counts exclude allocator headers, caller data and transient copies,
 including simultaneous old and new slabs during replacement. They are not
 peak, commit or net resident memory measurements. A single compressed unit
 still needs one slab plus metadata; an all-raw pool costs more than its inputs.
+
+## Capture validation
+
+[check_owned_result.ps1](check_owned_result.ps1) checks a **completed**
+contract or pool capture. It does not build, launch, read files, supervise
+a process or check XPRESS. Pass the original stdout and stderr as byte
+arrays and the observed exit code as an integer. For example, after a
+bounded capture of `pool_tests.exe` in PowerShell 7:
+
+```powershell
+& "$src\check_owned_result.ps1" -Case Pool -Stdout $stdoutBytes -Stderr $stderrBytes -ExitCode $code
+```
+
+Use `-Case Contract` for `contract_tests.exe`. Success returns `$true`; any
+mismatch throws. These two x64 Windows controls use ASCII with CRLF and a
+final line ending, at most 2048 bytes. Pool validation requires every field
+in order and all three states, not the last line alone. It checks the fixed
+fixture columns, both accounting identities and the common layout, allowing
+reported spare capacity. It cannot authenticate the producer, detect an
+incomplete capture that happens to match, or replace native byte checks.
+
+Run the [reader tests](test_owned_result.ps1) with
+`& "$src\test_owned_result.ps1"` in a reviewed Windows x64 PowerShell 7
+session. They use only in-memory examples, including a nonzero exit, extra
+stderr, changed field order, a marker without data, and inconsistent totals.
+A reader change requires these tests; a native change also requires the
+affected native controls and validation of their actual output.
