@@ -3,10 +3,21 @@
 Start with [README.md](README.md). Use one agent unless the maintainer
 explicitly requests more. No optional skill, index or crawler is required.
 
-For code changes, run the affected [owned-buffer controls](research/owned_buffer/README.md)
-in a fresh output directory. Check every consumer of a changed shared
-header. Verify restored bytes, complete output and exit status, not just
-a success marker. For prose alone, check the changed claims and links.
+For prose, check changed claims and links. Check all direct and indirect
+consumers of changed headers.
+
+- Run affected [owned-buffer controls](research/owned_buffer/README.md#which-control-to-use):
+  `owned_unit.hpp` affects contract, XPRESS and pool; `owned_pool.hpp` only pool.
+- [Validate actual captures](research/owned_buffer/README.md#capture-validation)
+  for contract and pool. Reader edits require `test_owned_result.ps1`.
+- [Self-residency](research/self_residency/README.md#build-once): changes to
+  `arena.hpp` or `probe.hpp` require building `arena_controls.cpp` even
+  with mocks. Measurements stay opt-in.
+
+Use fresh output directories. Verify fixture identity, restored bytes, complete
+output and exit status, not just a marker. On pressure refusal, stop and log it.
+Once prior work ends, a new authorized run starts fresh with all checks intact.
+Never replace failed samples or merge partial runs.
 Report what ran and what remains unverified. Correctness alone establishes
 neither memory savings nor speed and does not authorize release or OS integration.
 
