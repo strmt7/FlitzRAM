@@ -1,0 +1,161 @@
+#pragma once
+
+#include "owned_unit.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+
+namespace flitzram::research {
+
+enum class PoolFailure { index, unit, ticket, exhausted, record };
+
+namespace pool_detail {
+inline std::uint64_t next_generation(std::uint64_t value) {
+    if (value == (std::numeric_limits<std::uint64_t>::max)()) throw PoolFailure::exhausted;
+    return value + 1;
+}
+} // namespace pool_detail
+
+// Single-threaded developer model. One directory and one packed byte vector.
+// Repack on every write so there are no holes, aliases or in-place rollback.
+class OwnedPool final {
+    static constexpr std::size_t unit = 4096;
+    static constexpr std::size_t slots = 16;
+    static constexpr std::size_t quantum = 16;
+
+    struct Slot {
+        std::uint64_t generation{}; // Zero reserves an empty slot.
+        std::uint32_t offset{};
+        std::uint16_t used{};       // Exactly unit means raw; smaller means runs.
+        std::uint16_t candidate{};  // Full run bytes, even when rejected.
+    };
+    std::array<Slot, slots> directory_{};
+    Bytes data_;
+
+    // Inputs below are at most 8192 candidate bytes or 16 * 4096 pool bytes.
+    static constexpr std::size_t round_up(std::size_t n, std::size_t step) noexcept {
+        return (n + step - 1) / step * step;
+    }
+
+    // Deliberately simple control for the placement policy, not a production
+    // codec. Emit one unsigned count and one value per run, splitting at 255.
+    static Bytes runs(View input) {
+        Bytes out;
+        out.reserve(2 * unit);
+        for (std::size_t i = 0; i < unit;) {
+            std::size_t count = 1;
+            while (count < 255 && i + count < unit && input[i] == input[i + count]) ++count;
+            out.push_back(static_cast<unsigned char>(count));
+            out.push_back(input[i]);
+            i += count;
+        }
+        return out;
+    }
+
+    View stored(const Slot& record) const {
+        if (!record.used || record.used > unit || record.offset > data_.size() ||
+            record.used > data_.size() - record.offset) throw PoolFailure::record;
+        return View(data_).subspan(record.offset, record.used);
+    }
+
+public:
+    OwnedPool() = default;
+    OwnedPool(const OwnedPool&) = delete;
+    OwnedPool& operator=(const OwnedPool&) = delete;
+
+    // Process-local, valid only during the originating pool's lifetime.
+    // Tickets contain no view into the relocatable data vector.
+    class Ticket {
+        friend class OwnedPool;
+        const OwnedPool* owner_{};
+        std::size_t index_{};
+        std::uint64_t generation_{};
+        Ticket(const OwnedPool* owner, std::size_t index, std::uint64_t generation)
+            : owner_(owner), index_(index), generation_(generation) {}
+    public:
+        Ticket() = default;
+    };
+
+    [[nodiscard]] Ticket put(std::size_t index, View input) {
+        if (index >= slots) throw PoolFailure::index;
+        if (input.size() != unit) throw PoolFailure::unit;
+        const auto generation = pool_detail::next_generation(directory_[index].generation);
+        const Bytes candidate = runs(input);
+        const View selected = round_up(candidate.size(), quantum) < unit ? View(candidate) : input;
+
+        auto next = directory_;
+        next[index] = {generation, 0, static_cast<std::uint16_t>(selected.size()),
+                        static_cast<std::uint16_t>(candidate.size())};
+        std::size_t end = 0;
+        for (auto& record : next) {
+            if (!record.generation) continue;
+            record.offset = static_cast<std::uint32_t>(end);
+            end += round_up(record.used, quantum);
+        }
+        Bytes replacement(round_up(end, unit)); // Padding is initialized to zero.
+        for (std::size_t i = 0; i < slots; ++i) {
+            if (!next[i].generation) continue;
+            const View bytes = i == index ? selected : stored(directory_[i]);
+            auto target = Buffer(replacement).subspan(next[i].offset, next[i].used);
+            std::ranges::copy(bytes, target.begin());
+        }
+        // No mutation until all allocations and copies have succeeded.
+        data_.swap(replacement);
+        directory_ = next;
+        return Ticket(this, index, generation);
+    }
+
+    [[nodiscard]] Bytes read(const Ticket& key) const {
+        if (key.owner_ != this || key.index_ >= slots || !key.generation_ ||
+            directory_[key.index_].generation != key.generation_) throw PoolFailure::ticket;
+        const View bytes = stored(directory_[key.index_]);
+        if (bytes.size() == unit) return Bytes(bytes.begin(), bytes.end());
+        if (bytes.size() % 2) throw PoolFailure::record;
+        Bytes output;
+        output.reserve(unit);
+        for (std::size_t i = 0; i < bytes.size(); i += 2) {
+            const auto count = bytes[i];
+            if (!count || count > unit - output.size()) throw PoolFailure::record;
+            output.insert(output.end(), count, bytes[i + 1]);
+        }
+        if (output.size() != unit) throw PoolFailure::record;
+        return output;
+    }
+
+    // Account the actual byte-vector capacity and the whole object exactly
+    // once. This is not an allocator, physical residency or peak-memory meter.
+    struct Ledger {
+        std::size_t live{}, raw{}, candidates{}, payload{}, record_pad{}, slab_pad{};
+        std::size_t spare{}, capacity{}, index{}, descriptors{}, control{};
+
+        [[nodiscard]] std::size_t retained() const noexcept {
+            return capacity + index + descriptors + control;
+        }
+    };
+
+    [[nodiscard]] Ledger ledger() const noexcept {
+        Ledger a{};
+        for (const auto& record : directory_) {
+            if (!record.generation) continue;
+            ++a.live;
+            if (record.used == unit) ++a.raw;
+            a.candidates += record.candidate;
+            a.payload += record.used;
+            a.record_pad += round_up(record.used, quantum) - record.used;
+        }
+        a.capacity = data_.capacity();
+        a.spare = a.capacity - data_.size();
+        a.slab_pad = data_.size() - a.payload - a.record_pad;
+        a.index = slots * sizeof(Slot::offset);
+        a.descriptors = sizeof(directory_) - a.index;
+        a.control = sizeof(*this) - sizeof(directory_);
+        return a;
+    }
+
+    // Separate owned copy for byte-level layout tests, never a borrowed view.
+    [[nodiscard]] Bytes snapshot() const { return data_; }
+};
+} // namespace flitzram::research

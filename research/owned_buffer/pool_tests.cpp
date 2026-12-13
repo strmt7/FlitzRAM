@@ -1,0 +1,153 @@
+// In-memory developer controls, not a memory or throughput benchmark.
+#include "owned_pool.hpp"
+
+#include <array>
+#include <cstdio>
+#include <limits>
+#include <stdexcept>
+
+namespace {
+using namespace flitzram::research;
+
+void check(bool ok) {
+    if (!ok) throw std::logic_error("owned pool");
+}
+
+template<class Action>
+void rejects(PoolFailure expected, Action action) {
+    try { action(); }
+    catch (PoolFailure actual) { check(actual == expected); return; }
+    throw std::logic_error("expected refusal");
+}
+
+void account(const OwnedPool& pool, std::size_t live, std::size_t raw,
+             std::size_t candidates, std::size_t payload, std::size_t pad,
+             std::size_t slab) {
+    const auto a = pool.ledger();
+    check(a.live == live && a.raw == raw && a.candidates == candidates);
+    check(a.payload == payload && a.record_pad == pad && a.slab_pad == slab);
+    check(a.capacity >= payload + pad + slab);
+    check(a.spare == a.capacity - payload - pad - slab);
+    check(a.index == 16 * sizeof(std::uint32_t));
+    check(a.descriptors >= 16 * (sizeof(std::uint64_t) + 2 * sizeof(std::uint16_t)));
+    check(a.index + a.descriptors + a.control == sizeof(OwnedPool));
+    check(a.retained() == sizeof(OwnedPool) + a.capacity);
+}
+
+void admission() {
+    OwnedPool pool;
+    account(pool, 0, 0, 0, 0, 0, 0);
+    // Each request is one unit. Every maximal byte run here has length 1..3.
+    // Expansion; tie; two sub-block wins lost to rounding; then the
+    // first strictly smaller rounded record.
+    for (std::size_t runs : {4096U, 2048U, 2047U, 2041U, 2040U}) {
+        Bytes input(4096);
+        for (std::size_t i = 0; i < input.size(); ++i)
+            input[i] = static_cast<unsigned char>((i * runs / 4096) % 2);
+        const Bytes before = input;
+        const auto key = pool.put(7, input);
+        check(before == input && pool.read(key) == before);
+        if (runs == 2040) {
+            account(pool, 1, 0, 4080, 4080, 0, 16);
+            Bytes expected(4096);
+            // Independent run boundaries at ceil(k * 4096 / runs).
+            for (std::size_t k = 0; k < runs; ++k) {
+                const auto first = (k * 4096 + runs - 1) / runs;
+                const auto last = ((k + 1) * 4096 + runs - 1) / runs;
+                expected[2 * k] = static_cast<unsigned char>(last - first);
+                expected[2 * k + 1] = static_cast<unsigned char>(k % 2);
+            }
+            check(pool.snapshot() == expected);
+        } else {
+            account(pool, 1, 1, 2 * runs, 4096, 0, 0);
+            check(pool.snapshot() == before);
+        }
+        check(pool.ledger().retained() > 4096); // Single slab plus directory.
+    }
+}
+
+void generations() {
+    OwnedPool a;
+    OwnedPool b;
+    const Bytes zero(4096);
+    const auto ramp = make_input(fixtures[1]);
+    rejects(PoolFailure::ticket, [&] { (void)a.read({}); });
+    const auto live = a.put(15, zero);
+    const auto foreign = b.put(15, zero);
+    rejects(PoolFailure::ticket, [&] { (void)a.read(foreign); });
+    const auto old = a.put(0, zero);
+    const auto expanded = a.put(0, ramp);
+    check(a.read(live) == zero && a.read(expanded) == ramp);
+    rejects(PoolFailure::ticket, [&] { (void)a.read(old); });
+    const auto back = a.put(0, zero);
+    rejects(PoolFailure::ticket, [&] { (void)a.read(old); }); // Same slot and bytes, older generation.
+    rejects(PoolFailure::ticket, [&] { (void)a.read(expanded); });
+    const auto snapshot = a.snapshot();
+    rejects(PoolFailure::index, [&] { (void)a.put(16, zero); });
+    for (const auto n : {0U, 4095U, 4097U, 65536U}) {
+        rejects(PoolFailure::unit, [&] { (void)a.put(0, Bytes(n)); });
+    }
+    check(a.snapshot() == snapshot && a.read(back) == zero && a.read(live) == zero);
+    constexpr auto max = (std::numeric_limits<std::uint64_t>::max)();
+    check(pool_detail::next_generation(max - 1) == max);
+    rejects(PoolFailure::exhausted, [=] { (void)pool_detail::next_generation(max); });
+}
+
+void report(const char* name, const OwnedPool& pool) {
+    const auto a = pool.ledger();
+    check(std::printf("OWNED_POOL_V1 %s live=%zu raw=%zu candidates=%zu payload=%zu "
+                      "record_pad=%zu slab_pad=%zu spare=%zu capacity=%zu index=%zu "
+                      "descriptors=%zu control=%zu retained=%zu ticket=%zu\n",
+                      name, a.live, a.raw, a.candidates, a.payload, a.record_pad, a.slab_pad,
+                      a.spare, a.capacity, a.index, a.descriptors, a.control, a.retained(),
+                      sizeof(OwnedPool::Ticket)) > 0);
+}
+
+void batches() {
+    OwnedPool pool;
+    const Bytes zero(4096);
+    const auto ramp = make_input(fixtures[1]);
+    std::array<OwnedPool::Ticket, 16> keys{};
+    for (std::size_t i = keys.size(); i != 0; --i) keys[i - 1] = pool.put(i - 1, zero);
+    for (const auto& key : keys) check(pool.read(key) == zero);
+    account(pool, 16, 0, 544, 544, 224, 3328);
+    Bytes layout(4096);
+    for (std::size_t i = 0; i < keys.size(); ++i) {
+        // Each zero page: sixteen full 255-byte runs then one run of 16.
+        for (std::size_t p = 0; p < 16; ++p) layout[48 * i + 2 * p] = 255;
+        layout[48 * i + 32] = 16;
+    }
+    check(pool.snapshot() == layout);
+    report("zero", pool);
+
+    keys[0] = pool.put(0, ramp);
+    check(pool.read(keys[0]) == ramp);
+    for (std::size_t i = 1; i < keys.size(); ++i) check(pool.read(keys[i]) == zero);
+    account(pool, 16, 1, 8702, 4606, 210, 3376);
+    layout.erase(layout.begin(), layout.begin() + 48);
+    layout.insert(layout.begin(), ramp.begin(), ramp.end());
+    layout.resize(8192);
+    check(pool.snapshot() == layout);
+    report("mixed", pool);
+
+    for (std::size_t i = 1; i < keys.size(); ++i) keys[i] = pool.put(i, ramp);
+    for (const auto& key : keys) check(pool.read(key) == ramp);
+    account(pool, 16, 16, 131072, 65536, 0, 0);
+    check(pool.snapshot() == make_input(fixtures[3]));
+    check(pool.ledger().retained() > 65536);
+    report("raw", pool);
+}
+} // namespace
+
+int main(int argc, char*[]) {
+    if (argc != 1) return 2;
+    try {
+        admission();
+        generations();
+        batches();
+        if (std::puts("OWNED_POOL_OK") < 0 || std::fflush(stdout) != 0) return 3;
+        return 0;
+    } catch (...) {
+        return 1;
+    }
+}

@@ -78,6 +78,17 @@ void controls() {
             return n;
         });
     });
+    // Only used with round_trip's mutable private vector copies, never a
+    // genuinely const object. Return correct bytes, but dirty the read copy.
+    const auto changes_copy = [](View in, Buffer out) {
+        const auto n = copy_bytes(in, out);
+        auto* owned = const_cast<unsigned char*>(in.data());
+        owned[0] = static_cast<unsigned char>(owned[0] ^ 1U);
+        return n;
+    };
+    rejects(Failure::input_changed, [&] { (void)round_trip(noise, changes_copy, copy_bytes); });
+    rejects(Failure::frame_changed, [&] { (void)round_trip(noise, copy_bytes, changes_copy); });
+    check(noise == make_input(fixtures[2]));
     constexpr auto huge = (std::numeric_limits<std::size_t>::max)();
     static_assert(has_room(4096, 4000, 4064, {8, 16, 7}));
     static_assert(!has_room(4096, 4000, 4064, {8, 16, 8}));
