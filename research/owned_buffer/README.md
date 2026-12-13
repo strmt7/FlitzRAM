@@ -79,3 +79,56 @@ disjoint descriptor, index and allocation overhead. It does not measure any
 of those costs. A memory benefit needs a separate controlled-pressure trial
 with net residency, commit, working set, CPU and retrieval latency including
 the tail. This smoke run cannot establish a speedup or memory savings.
+
+## Separate pool control
+
+`pool_tests.cpp` checks placement, not codec quality. It uses no XPRESS,
+external library or Windows API. One writer owns sixteen logical slots of
+4096 bytes and replaces one whole slot at a time. A ticket identifies the
+originating pool, slot and generation. It must not outlive the pool.
+Repacking keeps tickets to other slots valid but invalidates the old ticket
+to the replaced slot, even if its bytes later return. The counter cannot
+wrap. Reads return owned copies, not pointers into a movable allocation.
+This is a single-threaded model, not concurrency or persistence support.
+
+The control forms a complete sequence of two-byte (count, value) pairs,
+splitting identical runs at 255. A record takes that candidate only when
+its size rounded up to 16 bytes is **strictly** below 4096. Otherwise the
+same pool keeps the original bytes. Length 4096 means raw; a shorter
+record contains pairs. Allocation or decoding failure is never a raw win.
+Each write builds a compact replacement in slot order before committing it.
+The last slab is zero-padded to a multiple of 4096. Neither rounding rule
+asserts a particular alignment of the allocation or a Windows page size.
+
+Build in a fresh directory using the same environment and source variable
+as above. The pool control requires only its two local headers.
+
+```powershell
+cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\pool_tests.cpp" /Fopool_tests.obj /Fepool_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'pool build failed' }
+.\pool_tests.exe
+if ($LASTEXITCODE -ne 0) { throw 'pool check failed' }
+```
+
+The three `OWNED_POOL_V1` rows cover these successive states. The first two
+fixtures above supply the bytes. Mixed means slot 0 is the ramp; slots
+1 through 15 are zero. Raw means every slot is the ramp. Each state must
+restore all sixteen slots and match the complete independently constructed
+packed layout, including padding.
+
+| State | Raw slots | Run candidates (B) | Stored payload (B) | Record padding (B) | Final slab padding (B) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| zero | 0 | 544 | 544 | 224 | 3328 |
+| mixed | 1 | 8702 | 4606 | 210 | 3376 |
+| raw | 16 | 131072 | 65536 | 0 | 0 |
+
+Require these rows in order, then `OWNED_POOL_OK`, zero exit and no stderr.
+`candidates` is an alternative byte count, not another retained copy.
+`capacity` adds actual vector spare bytes to payload and both paddings.
+`retained` adds the full owner object once: offset index, remaining slot
+descriptors (including their padding), and control bytes. This charges the
+whole directory even for one slot. One caller ticket's size is separate.
+These counts exclude allocator headers, caller data and transient copies,
+including simultaneous old and new slabs during replacement. They are not
+peak, commit or net resident memory measurements. A single compressed unit
+still needs one slab plus metadata; an all-raw pool costs more than its inputs.
