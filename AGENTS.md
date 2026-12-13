@@ -10,9 +10,11 @@ consumers of changed headers.
   `owned_unit.hpp` affects contract, XPRESS and pool; `owned_pool.hpp` only pool.
 - [Validate actual captures](research/owned_buffer/README.md#capture-validation)
   for contract and pool. Reader edits require `test_owned_result.ps1`.
-- [Self-residency](research/self_residency/README.md#build-once): changes to
-  `arena.hpp` or `probe.hpp` require building `arena_controls.cpp` even
-  with mocks. Measurements stay opt-in.
+- [Self-residency](research/self_residency/README.md#build-once): after changing
+  `arena.hpp` or `probe.hpp`, build `arena_controls.cpp` and
+  [region_tests.cpp](research/self_residency/region_tests.cpp) separately.
+  Run the region test with no arguments and check all five mock cases.
+  Measurements stay opt-in.
 
 Use fresh output directories. Verify fixture identity, restored bytes, complete
 output and exit status, not just a marker. On pressure refusal, stop and log it.
