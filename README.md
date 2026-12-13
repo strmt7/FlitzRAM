@@ -14,6 +14,11 @@ pool would not fit below an explicit byte limit. The control checks old
 tickets and restored bytes after each refusal. Its retained-byte totals
 are not measurements of resident memory.
 
+The optional [private-memory experiment](research/self_residency/README.md)
+compares two ways to retain the same synthetic input after freeing the
+other copy. It samples the process's own private commit and private working
+set separately. It does not measure the mutable pool or system-wide savings.
+
 ## Baselines
 
 Microsoft's [Xpress specification](https://learn.microsoft.com/openspecs/windows_protocols/ms-xca)

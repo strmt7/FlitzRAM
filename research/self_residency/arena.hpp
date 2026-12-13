@@ -1,0 +1,186 @@
+#pragma once
+
+// FRM1 research layout. Fixed, immutable, process-owned; no persistent file API.
+#include <cstddef>
+#include <cstring>
+#include <span>
+
+namespace frm {
+using Octet = unsigned char;
+using Bytes = std::span<Octet>;
+using View = std::span<const Octet>;
+static_assert(sizeof(std::size_t) == 8);
+
+enum class Fixture { solid, m14, m15, narrow, ramp };
+enum class Fault {
+    geometry = 3, identity, padding, entry, decode, hash,
+    platform, allocation, release, clock, counters, output
+};
+
+inline void ensure(bool ok, Fault reason) {
+    if (!ok) throw reason;
+}
+
+inline constexpr std::size_t unit_bytes = 4096;
+inline constexpr std::size_t slots = 4096;
+inline constexpr std::size_t stride = 16;
+inline constexpr std::size_t directory = slots * stride;
+inline constexpr std::size_t source_bytes = slots * unit_bytes;
+
+struct Price {
+    std::size_t trial, payload, padding, total;
+    bool operator==(const Price&) const = default;
+};
+
+struct Entry {
+    std::size_t offset, used, trial;
+};
+
+inline void generate(Fixture profile, Bytes output) {
+    ensure(output.size() == source_bytes, Fault::geometry);
+    for (std::size_t slot = 0; slot < slots; ++slot) {
+        const auto row = output.subspan(slot * unit_bytes, unit_bytes);
+        auto value = static_cast<Octet>(slot & 255);
+        const auto increment = 1 + 2 * (slot >> 8);
+        const auto low = slot & 15;
+        const bool compact = profile == Fixture::solid ||
+                             (profile == Fixture::m14 && low < 2) ||
+                             (profile == Fixture::m15 && low == 0);
+        std::size_t written = 0;
+        for (std::size_t k = 0; written < row.size(); ++k) {
+            const std::size_t count = compact ? (k < 16 ? 255U : 16U)
+                : profile == Fixture::narrow ? (k < 16 ? 3U : 2U) : 1U;
+            ensure(count <= row.size() - written, Fault::geometry);
+            std::memset(row.data() + written, value, count);
+            written += count;
+            value = static_cast<Octet>(value + increment);
+        }
+    }
+}
+
+inline std::size_t rounded(std::size_t length) {
+    ensure(length > 0 && length <= 2 * unit_bytes, Fault::geometry);
+    return (length + 15) & ~std::size_t{15};
+}
+
+inline std::size_t selected_size(std::size_t trial) {
+    ensure((trial & 1) == 0, Fault::geometry);
+    return rounded(trial) < unit_bytes ? trial : unit_bytes;
+}
+
+// Same pass counts and optionally emits the full trial. Charge the selected
+// representation only after considering its actual 16-byte placement.
+inline std::size_t run_pairs(View input, Bytes scratch = {}) {
+    ensure(input.size() == unit_bytes &&
+           (scratch.empty() || scratch.size() == 2 * unit_bytes), Fault::geometry);
+    std::size_t pos = 0, out = 0;
+    while (pos < input.size()) {
+        const auto value = input[pos];
+        std::size_t n = 1;
+        while (n < 255 && n < input.size() - pos && input[pos + n] == value) ++n;
+        if (!scratch.empty()) {
+            ensure(out + 2 <= scratch.size(), Fault::geometry);
+            scratch[out] = static_cast<Octet>(n);
+            scratch[out + 1] = value;
+        }
+        out += 2;
+        pos += n;
+    }
+    return out;
+}
+
+inline void account(Price& bill, std::size_t trial) {
+    const auto used = selected_size(trial);
+    const auto bytes = rounded(used);
+    // Exactly 4096 records, each at most 8192 trial / 4096 retained.
+    ensure(bill.total <= directory + source_bytes - bytes, Fault::geometry);
+    bill.trial += trial;
+    bill.payload += used;
+    bill.padding += bytes - used;
+    bill.total += bytes;
+}
+
+inline Price price(View raw) {
+    ensure(raw.size() == source_bytes, Fault::geometry);
+    Price bill{0, 0, 0, directory};
+    for (std::size_t i = 0; i < slots; ++i)
+        account(bill, run_pairs(raw.subspan(i * unit_bytes, unit_bytes)));
+    return bill;
+}
+
+inline void store(Bytes dst, std::size_t value) {
+    for (auto& b : dst) {
+        b = static_cast<Octet>(value & 255);
+        value >>= 8;
+    }
+    ensure(value == 0, Fault::entry);
+}
+
+inline std::size_t load(View src) {
+    ensure(src.size() == 2 || src.size() == 4, Fault::entry);
+    std::size_t value = 0;
+    for (auto j = src.size(); j != 0; --j)
+        value = (value << 8) | src[j - 1];
+    return value;
+}
+
+inline Price build(View raw, Bytes arena, Bytes trial_buffer) {
+    ensure(raw.size() == source_bytes && trial_buffer.size() == 2 * unit_bytes &&
+           arena.size() >= directory && arena.size() <= directory + source_bytes,
+           Fault::geometry);
+    Price bill{0, 0, 0, directory};
+    for (std::size_t i = 0; i < slots; ++i) {
+        const auto input = raw.subspan(i * unit_bytes, unit_bytes);
+        const auto trial = run_pairs(input, trial_buffer);
+        const auto used = selected_size(trial);
+        const auto offset = bill.total;
+        account(bill, trial);
+        ensure(bill.total <= arena.size(), Fault::geometry);
+        const auto location = arena.subspan(i * stride, stride);
+        store(location.first(4), offset);
+        store(location.subspan(4, 4), i);
+        store(location.subspan(8, 4), 1);  // immutable generation
+        store(location.subspan(12, 2), used);
+        store(location.last(2), trial);
+        const auto* src = used == unit_bytes ? input.data() : trial_buffer.data();
+        std::memcpy(arena.data() + offset, src, used);
+        if (bill.total > offset + used)
+            std::memset(arena.data() + offset + used, 0, bill.total - offset - used);
+    }
+    ensure(bill.total == arena.size(), Fault::geometry);
+    return bill;
+}
+
+inline Entry entry(View arena, std::size_t i) {
+    ensure(i < slots && arena.size() >= directory &&
+           arena.size() <= directory + source_bytes, Fault::entry);
+    const auto x = arena.subspan(i * stride, stride);
+    const auto offset = load(x.first(4));
+    const auto used = load(x.subspan(12, 2));
+    const auto trial = load(x.last(2));
+    ensure(load(x.subspan(4, 4)) == i && load(x.subspan(8, 4)) == 1 &&
+           offset >= directory && (offset & 15) == 0 && offset <= arena.size() &&
+           used == selected_size(trial) && rounded(used) <= arena.size() - offset,
+           Fault::entry);
+    return {offset, used, trial};
+}
+
+inline void restore(View arena, std::size_t i, Bytes output) {
+    ensure(output.size() == unit_bytes, Fault::geometry);
+    const auto m = entry(arena, i);
+    const auto record = arena.subspan(m.offset, m.used);
+    if (m.used == unit_bytes) {
+        std::memcpy(output.data(), record.data(), unit_bytes);
+    } else {
+        std::size_t n = 0;
+        for (std::size_t at = 0; at < record.size(); at += 2) {
+            const auto count = record[at];
+            ensure(count != 0 && count <= unit_bytes - n, Fault::decode);
+            std::memset(output.data() + n, record[at + 1], count);
+            n += count;
+        }
+        ensure(n == unit_bytes, Fault::decode);
+    }
+    ensure(run_pairs(output) == m.trial, Fault::decode);
+}
+} // namespace frm
