@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdio>
 #include <limits>
+#include <new>
 #include <stdexcept>
 
 namespace {
@@ -20,7 +21,7 @@ void rejects(PoolFailure expected, Action action) {
     throw std::logic_error("expected refusal");
 }
 
-void account(const OwnedPool& pool, std::size_t live, std::size_t raw,
+void account(const auto& pool, std::size_t live, std::size_t raw,
              std::size_t candidates, std::size_t payload, std::size_t pad,
              std::size_t slab) {
     const auto a = pool.ledger();
@@ -32,6 +33,86 @@ void account(const OwnedPool& pool, std::size_t live, std::size_t raw,
     check(a.descriptors >= 16 * (sizeof(std::uint64_t) + 2 * sizeof(std::uint16_t)));
     check(a.index + a.descriptors + a.control == sizeof(OwnedPool));
     check(a.retained() == sizeof(OwnedPool) + a.capacity);
+}
+
+// Count only the two repack stages, not global allocations or allocator frees.
+struct Observed : pool_detail::Staging {
+    static inline unsigned calls{}, fail{};
+    static inline bool spare{};
+
+    static void step(unsigned stage) {
+        check(++calls == stage);
+        if (fail == stage) throw std::bad_alloc{};
+    }
+    static void reserve(Bytes& trial, std::size_t n) {
+        step(1);
+        Staging::reserve(trial, n);
+    }
+    static Bytes slabs(std::size_t n) {
+        step(2);
+        auto bytes = Staging::slabs(n);
+        if (spare) bytes.reserve(n + 1);
+        return bytes;
+    }
+};
+
+bool staging() {
+    using Pool = pool_detail::OwnedPool<Observed>;
+    static_assert(sizeof(Pool) == sizeof(OwnedPool));
+    const Bytes zero(4096);
+    const auto ramp = make_input(fixtures[1]);
+    Pool pool;
+    const auto other = pool.put(1, zero);
+    const auto lower = pool.ledger().retained();
+    Observed::calls = 0;
+    const auto old = pool.put(0, ramp);
+    const auto before = pool.snapshot();
+    const auto charge = pool.ledger().retained();
+    const auto unchanged = [&] {
+        check(pool.snapshot() == before && pool.ledger().retained() == charge);
+        check(pool.read(old) == ramp && pool.read(other) == zero);
+        account(pool, 2, 1, 8226, 4130, 14, 4048);
+    };
+
+    Observed::calls = 0;
+    rejects(PoolFailure::index, [&] { (void)pool.put_below(16, {}, 0); });
+    unchanged();
+    rejects(PoolFailure::unit, [&] { (void)pool.put_below(0, {}, 0); });
+    check(!Observed::calls);
+    unchanged();
+
+    const auto refuse = [&](const Bytes& input, std::size_t limit) {
+        Observed::calls = 0;
+        rejects(PoolFailure::not_smaller, [&] { (void)pool.put_below(0, input, limit); });
+        unchanged();
+        return Observed::calls;
+    };
+    const auto none = refuse(zero, 0);
+    const auto shrink = refuse(zero, sizeof(Pool) + 4096);
+    const auto same = refuse(ramp, sizeof(Pool) + 8192);
+    Observed::spare = true;
+    const auto extra = refuse(ramp, sizeof(Pool) + 8193);
+    Observed::spare = false;
+
+    // A potentially admissible shrink can fail in either stage. Never publish it.
+    for (unsigned stage : {1U, 2U}) {
+        Observed::calls = 0;
+        Observed::fail = stage;
+        bool failed = false;
+        try { (void)pool.put_below(0, zero, lower + 1); }
+        catch (const std::bad_alloc&) { failed = true; }
+        check(failed && Observed::calls == stage);
+        unchanged();
+    }
+    Observed::fail = Observed::calls = 0;
+    const auto back = pool.put_below(0, zero, lower + 1);
+    check(pool.read(back) == zero && pool.read(other) == zero);
+    rejects(PoolFailure::ticket, [&] { (void)pool.read(old); });
+
+    if (!none && !shrink && same == 1 && extra == 2) return true;
+    check(std::fprintf(stderr, "POOL_STAGES zero=%u shrink=%u same=%u spare=%u\n",
+                       none, shrink, same, extra) > 0 && std::fflush(stderr) == 0);
+    return false;
 }
 
 void admission() {
@@ -229,6 +310,7 @@ int main(int argc, char*[]) {
     try {
         admission();
         generations();
+        if (!staging()) return 4;
         batches();
         threshold();
         if (std::puts("OWNED_POOL_V2_OK") < 0 || std::fflush(stdout) != 0) return 3;
