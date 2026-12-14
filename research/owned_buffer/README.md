@@ -22,6 +22,9 @@ no user data. It has no system-memory hooks or deployment dependencies.
    invalidation and the accounting for sixteen owned slots. It uses a small
    run counter, not Windows compression.
 
+4. The [optional sparse-owner control](#optional-sparse-owner-control) checks
+   raw and packed groups across map creation and destruction.
+
 The first two checks operate on process-owned vectors. The decoder gets only the
 stored representation and an output span with the expected size. The caller
 initializes each destination byte to the complement of the original, then
@@ -64,7 +67,7 @@ its own fresh workspace. Close stdin. Preserve stdout and stderr as separate
 byte streams through EOF, plus the native exit code. Do not merge streams or
 round-trip the text through a console. The XPRESS rows include complete
 hex frames: allow 384 KiB for stdout and reject overflow or truncation.
-For all three controls, see [Capture validation](#capture-validation).
+For contract, XPRESS and pool, see [Capture validation](#capture-validation).
 A passing contract prints
 `OWNED_UNIT_CONTRACT_OK`. A passing XPRESS probe prints one
 `XPRESS_BUFFER_V1` row per fixture followed by `XPRESS_BUFFER_OK cases=4`.
@@ -244,3 +247,53 @@ stderr, changed field order, a marker without data, a mixed version,
 inconsistent totals and a tie at the admission boundary. A reader
 change requires these tests; a native change also requires the
 affected native controls and validation of their actual output.
+
+## Optional sparse-owner control
+
+Build [u1_control.cpp](u1_control.cpp) separately to compare raw groups
+(`A`) with the [pool](#separate-pool-control) (`P`). Both restore 547
+synthetic 4096-byte pages and a 3081-byte tail before, during and after
+the lifetime of a sparse map. The test reads all 272 map keys, including
+absent keys that must yield fresh zero pages. It checks ticket lifetimes,
+invalid inputs, detached copies, packed bytes, padding and accounting.
+No external data, Windows codec or memory probe is involved.
+
+Use the [same x64 build checks](#build-and-check) and a fresh directory.
+Only this source, [u1_owners.hpp](u1_owners.hpp), `owned_pool.hpp` and
+`owned_unit.hpp` are needed from the repository. Static assertions reject
+unsupported object layouts before execution.
+
+```powershell
+& $cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\u1_control.cpp" /Fou1_control.obj /Feu1_control.exe
+if ($LASTEXITCODE -ne 0) { throw 'sparse-owner build failed' }
+```
+
+After checking the image, run `u1_control.exe` without arguments, with
+stdin closed. Capture both streams separately through EOF (2048 bytes
+maximum each). Require exit zero, empty stderr and exactly these ASCII
+lines, each ending in CRLF, including the last (359 bytes total). This
+is a separate expectation, not a `PoolV2` or other reader profile.
+
+```text
+A|1|548|1913|271|547|1|2262065|5344|0|0
+P|1|548|1913|271|308|1|1287601|5472|0|0
+A|16|563|1913|256|547|16|2262065|67144|0|0
+P|16|563|1913|256|308|9|1287601|38600|0|0
+A|17|564|1913|255|547|17|2262065|71416|0|0
+P|17|564|1913|255|308|10|1287601|43000|0|0
+A|272|819|1913|0|547|272|2262065|1124296|0|0
+P|272|819|1913|0|308|153|1287601|639048|0|0
+OK FRU1C1
+```
+
+Columns: arm, present map pages, writes, reads, absent reads, text slabs,
+map slabs, nominal text bytes, nominal map bytes, extra text capacity and
+extra map capacity in bytes. Counts exclude separate negative checks and
+snapshots. Each row reads the 547 text pages three times and all map keys
+once. Tail comparisons are separate.
+
+Nominal counts include whole slabs, group objects, tickets, and either the
+tail vector and its payload or the 1072-byte map directory. They exclude
+outer wrappers, allocator overhead and temporary copies. Nonzero spare
+capacity means the output differs from this profile. Preserve it without
+assuming a restore failure. These totals do not measure residency or speed.
