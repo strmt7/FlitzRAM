@@ -7,7 +7,9 @@ For prose, check changed claims and links. Check all direct and indirect
 consumers of changed headers.
 
 - Run affected [owned-buffer controls](research/owned_buffer/README.md#which-control-to-use):
-  `owned_unit.hpp` affects contract, XPRESS and pool; `owned_pool.hpp` only pool.
+  `owned_unit.hpp` affects contract, XPRESS and pool; `owned_pool.hpp` affects pool.
+- Both headers also feed the optional [sparse-owner control](research/owned_buffer/README.md#optional-sparse-owner-control)
+  through `u1_owners.hpp`. Check its own output when building it separately.
 - [Validate actual captures](research/owned_buffer/README.md#capture-validation)
   for contract, XPRESS and pool. Reader edits require `test_owned_result.ps1`.
 - [Self-residency](research/self_residency/README.md#build-once): after changing
