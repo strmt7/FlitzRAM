@@ -64,7 +64,8 @@ its own fresh workspace. Close stdin. Preserve stdout and stderr as separate
 byte streams through EOF, plus the native exit code. Do not merge streams or
 round-trip the text through a console. The XPRESS rows include complete
 hex frames: allow 384 KiB for stdout and reject overflow or truncation.
-For the contract and pool controls, see [Capture validation](#capture-validation). A passing contract prints
+For all three controls, see [Capture validation](#capture-validation).
+A passing contract prints
 `OWNED_UNIT_CONTRACT_OK`. A passing XPRESS probe prints one
 `XPRESS_BUFFER_V1` row per fixture followed by `XPRESS_BUFFER_OK cases=4`.
 Require exit zero and empty stderr in both cases. Retain the complete rows,
@@ -189,8 +190,8 @@ allocator bookkeeping or peak working memory.
 ## Capture validation
 
 [check_owned_result.ps1](check_owned_result.ps1) checks a **completed**
-contract or pool capture. It does not build, launch, read files, supervise
-a process or check XPRESS. Pass the original stdout and stderr as byte
+contract, XPRESS or pool capture. It does not build, launch, read files or
+supervise a process. Pass the original stdout and stderr as byte
 arrays and the observed exit code as an integer. For example, after a
 bounded capture of `pool_tests.exe` in PowerShell 7:
 
@@ -205,13 +206,28 @@ not retry a refusal under another profile. `PoolV2` requires all six rows
 and the new final line. It also requires `cliff14` to cost strictly less
 than 65536 bytes after charging spare capacity and the owner object.
 
-Success returns `$true`; any mismatch throws. These x64 Windows controls
-use ASCII with CRLF and a final line ending, at most 2048 bytes. Pool
-validation requires every field in order and every expected state, not
-the last line alone. It checks the fixed
-fixture columns, both accounting identities and the common layout, allowing
-reported spare capacity. It cannot authenticate the producer, detect an
-incomplete capture that happens to match, or replace native byte checks.
+Success returns `$true`; any mismatch throws. Require ASCII with CRLF and
+a final line ending. Contract and pool output stay limited to 2048 bytes.
+Pool validation checks all states and fields in order, both accounting
+identities and the common layout, allowing reported spare capacity.
+
+For `xpress_smoke.exe`, use its own completed capture:
+
+```powershell
+& "$src\check_owned_result.ps1" -Case XpressBufferV1 -Stdout $stdoutBytes -Stderr $stderrBytes -ExitCode $code
+```
+
+This profile requires four ordered buffer-mode rows and their final line.
+It checks fixture identities, lengths and hashes, requires capacity to cover
+stored bytes and hashes each distinct frame reconstructed from hex. The
+four scratch limits total 172032 bytes. Hex doubles that to 344064 bytes.
+Allowing up to 20 decimal digits for capacity, the other row bytes including
+CRLF cost at most 340, 340, 341 and 344. The 26-byte final line brings the
+reader limit to 345455 bytes, within the 384 KiB capture allowance.
+
+The reader **does not decompress** XPRESS frames. Its synthetic tests use
+arbitrary bytes. No profile authenticates a producer or supplies missing
+EOF evidence. Keep the native byte checks and independent restore separate.
 
 Run the [reader tests](test_owned_result.ps1) with
 `& "$src\test_owned_result.ps1"` in a reviewed Windows x64 PowerShell 7
