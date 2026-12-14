@@ -88,4 +88,62 @@ Check PoolV2 ($current.Replace('retained=61720', 'retained=61721')) 'retained'
 Check PoolV2 ($current.Replace($v2[5], $v2[5].Replace('ticket=24', 'ticket=32'))) 'layout'
 Check PoolV2 $current 'stderr' 0 'diagnostic'
 Check PoolV2 $current 'exit' 1
+
+# Synthetic reader inputs only: 'a' through 'd' are not XPRESS streams.
+function XpressRows([switch]$Full) {
+    $items = @(
+        @('zero4k', 4096, 'ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7'),
+        @('ramp4k', 4096, 'c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193'),
+        @('noise4k', 4096, 'f2bf781e1932af5faf5740e5d320535f15f5f1ac7a06fc0190085e0c7e134469'),
+        @('ramp64k', 65536, '7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2')
+    )
+    for ($i = 0; $i -lt 4; ++$i) {
+        $id, $n, $sha = $items[$i]
+        $used = if ($Full) { 2 * $n + 4096 } else { 1 }
+        $capacity = if ($Full) { $used } else { 7 }
+        $sample = [Text.Encoding]::ASCII.GetBytes(([string][char](97 + $i)) * $used)
+        $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($sample)).ToLowerInvariant()
+        $hex = ('6' + ($i + 1)) * $used
+        "XPRESS_BUFFER_V1 id=$id n=$n input_sha256=$sha stored=$used capacity=$capacity " +
+            "frame_sha256=$digest restored=$n restored_sha256=$sha frame_hex=$hex"
+    }
+}
+
+$x = @(XpressRows)
+$tail = "XPRESS_BUFFER_OK cases=4$line"
+$small = ($x -join $line) + $line + $tail
+$expanded = (@(XpressRows -Full) -join $line) + $line + $tail
+Check XpressBufferV1 $small
+Check XpressBufferV1 $expanded
+Check XpressBufferV1 $small 'exit' 1
+Check XpressBufferV1 $small 'stderr' 0 'diagnostic'
+Check XpressBufferV1 ($small.Replace($x[1] + $line, '')) 'shape'
+Check XpressBufferV1 ($x[1] + $line + $small) 'shape'
+Check XpressBufferV1 ($small.Replace($x[1], $x[0])) 'fixture'
+Check XpressBufferV1 ($small.Replace($tail, '')) 'shape'
+Check XpressBufferV1 ($small.Replace('cases=4', 'cases=3')) 'shape'
+Check XpressBufferV1 ($small.TrimEnd()) 'shape'
+Check XpressBufferV1 ($small + $line) 'shape'
+Check XpressBufferV1 ($small.Replace($line, [string][char]10)) 'shape'
+Check XpressBufferV1 ($small.Replace('V1 id=', 'V1  id=')) 'field'
+Check XpressBufferV1 ($small.Replace('input_sha256=ad', 'input_sha256=bd')) 'fixture'
+Check XpressBufferV1 ($small.Replace(' n=4096', ' n=4097')) 'fixture'
+Check XpressBufferV1 ($small.Replace('restored=4096', 'restored=4095')) 'fixture'
+Check XpressBufferV1 ($small.Replace('restored_sha256=ad', 'restored_sha256=bd')) 'fixture'
+Check XpressBufferV1 ($small.Replace('stored=1 ', 'stored=01 ')) 'field'
+Check XpressBufferV1 ($small.Replace('stored=1 ', 'stored=0 ')) 'field'
+Check XpressBufferV1 ($small.Replace('capacity=7', 'capacity=18446744073709551616')) 'number'
+Check XpressBufferV1 ($small.Replace('stored=1 ', 'stored=2 ').Replace('capacity=7', 'capacity=1')) 'capacity'
+Check XpressBufferV1 ($small.Replace('stored=1 capacity=7', 'stored=12289 capacity=12289')) 'extent'
+Check XpressBufferV1 ($small.Replace('hex=61', 'hex=6')) 'extent'
+Check XpressBufferV1 ($small.Replace('hex=61', 'hex=6F')) 'field'
+Check XpressBufferV1 ($small.Replace('hex=61', 'hex=6g')) 'field'
+Check XpressBufferV1 ($small.Replace('hex=61', 'hex=60')) 'digest'
+$duplicate = $x[1].Replace($x[1].Split([char]32)[6], $x[0].Split([char]32)[6]).Replace('hex=62', 'hex=61')
+Check XpressBufferV1 ($small.Replace($x[1], $duplicate)) 'duplicate'
+Check XpressBufferV1 ($small + [char]0x100) 'encoding'
+Check XpressBufferV1 ('x' * 345456) 'bytes'
+Check PoolV2 $expanded 'bytes'
+Check XpressBufferV1 $current 'shape'
+
 'Owned result controls passed: V1 and V2.'
