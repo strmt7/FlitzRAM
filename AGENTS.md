@@ -17,6 +17,9 @@ consumers of changed headers.
   [region_tests.cpp](research/self_residency/region_tests.cpp) separately.
   Run the region test with no arguments and check all five mock cases.
   Measurements stay opt-in.
+- The [optional owner observation](research/owned_buffer/README.md#optional-owner-observation)
+  uses all five headers above. Check its build and synthetic wire tests
+  separately. A native observation requires separate approval.
 
 Use fresh output directories. Verify fixture identity, restored bytes, complete
 output and exit status, not just a marker. On pressure refusal, stop and log it.
