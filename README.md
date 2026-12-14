@@ -40,3 +40,8 @@ setting; [Get-MMAgent](https://learn.microsoft.com/powershell/module/mmagent/get
 can report configuration, not the store's actual algorithm. A standalone
 codec result is not proof of system-wide savings. The scope and evidence
 rules are in [AGENTS.md](AGENTS.md).
+
+## Licensing
+
+The original material identified in [LICENSING.md](LICENSING.md) is available
+under the [Flitz Noncommercial Source License 1.0](LICENSE).
