@@ -187,15 +187,92 @@ bool staging() {
     return false;
 }
 
+Bytes alternating(std::size_t runs) {
+    Bytes input(4096);
+    for (std::size_t i = 0; i < input.size(); ++i)
+        input[i] = static_cast<unsigned char>((i * runs / 4096) % 2);
+    return input;
+}
+
+bool floor_control() {
+    using Pool = pool_detail::OwnedPool<Observed>;
+    constexpr std::size_t raw = 16 * 4096;
+    constexpr std::size_t tie = sizeof(Pool) + 15 * 4096;
+    const auto ramp = make_input(fixtures[1]);
+    const Bytes zero(4096);
+    Pool pool;
+    std::array<Pool::Ticket, 16> keys{};
+    for (std::size_t i = 0; i < 15; ++i) {
+        Observed::reset();
+        keys[i] = pool.put(i, ramp);
+    }
+    const auto lower = pool.ledger().retained();
+    check(lower < raw);
+
+    // Slot 15 is empty or raw. Slot 14 controls the last few packed bytes.
+    const auto refuse = [&](const Bytes& input, std::size_t bound, const Bytes& neighbor,
+                            unsigned emits = 0) {
+        const auto before = pool.snapshot();
+        const auto a = pool.ledger();
+        Observed::reset();
+        rejects(PoolFailure::not_smaller, [&] { (void)pool.put_below(15, input, bound); });
+        check(Observed::emits == emits && pool.snapshot() == before);
+        check(pool.ledger().retained() == a.retained());
+        account(pool, a.live, a.raw, a.candidates, a.payload, a.record_pad, a.slab_pad);
+        for (std::size_t i = 0; i < a.live; ++i)
+            check(pool.read(keys[i]) == (i == 14 ? neighbor : ramp));
+        return Observed::calls;
+    };
+    const auto insert = refuse(zero, sizeof(Pool) + raw, ramp);
+    Observed::reset();
+    keys[15] = pool.put_below(15, ramp, (std::numeric_limits<std::size_t>::max)());
+    check(Observed::calls == 2 && !Observed::emits);
+    const auto replace = refuse(zero, raw, ramp);
+
+    // 14 raw neighbors + 4064 + 48 spill by 16. With 4048 they fit exactly.
+    const auto wide = alternating(2025);
+    const auto fit = alternating(2024);
+    Observed::reset();
+    keys[14] = pool.put(14, wide);
+    const auto cross = refuse(zero, raw, wide);
+    Observed::reset();
+    keys[14] = pool.put(14, fit);
+    const auto equal = refuse(zero, tie, fit);
+    check(refuse(ramp, raw, fit) == 1); // Actual size veto still needs the count.
+    Observed::spare = true;
+    check(refuse(zero, tie + 1, fit, 1) == 2); // Spare veto follows emission.
+    Observed::spare = false;
+
+    // Reclaim the old raw record, then overwrite a packed one on a full slab.
+    const auto old = keys[15];
+    const auto packed = keys[14];
+    Observed::reset();
+    keys[15] = pool.put_below(15, zero, lower + 1);
+    check(Observed::calls == 2 && Observed::emits == 1 && pool.read(packed) == fit);
+    rejects(PoolFailure::ticket, [&] { (void)pool.read(old); });
+    const auto layout = pool.snapshot();
+    Observed::reset();
+    keys[14] = pool.put_below(14, fit, lower + 1);
+    check(Observed::calls == 2 && Observed::emits == 1 && pool.snapshot() == layout);
+    rejects(PoolFailure::ticket, [&] { (void)pool.read(packed); });
+    for (std::size_t i = 0; i < 14; ++i) check(pool.read(keys[i]) == ramp);
+    check(pool.read(keys[14]) == fit && pool.read(keys[15]) == zero);
+    account(pool, 16, 14, 118770, 61426, 14, 0);
+    check(pool.ledger().retained() == lower);
+
+    if (!insert && !replace && !cross && !equal) return true;
+    check(std::fprintf(stderr, "POOL_FLOOR insert=%u replace=%u cross=%u tie=%u\n",
+                       insert, replace, cross, equal) > 0 && std::fflush(stderr) == 0);
+    return false;
+}
+
 void admission() {
     OwnedPool pool;
     account(pool, 0, 0, 0, 0, 0, 0);
     // Each request is one unit. Every maximal byte run here has length 1..3.
     // Expansion, tie, gains lost to rounding, then accepted with and without padding.
     for (std::size_t runs : {4096U, 2049U, 2048U, 2047U, 2041U, 2040U, 2039U}) {
-        Bytes input(4096);
-        for (std::size_t i = 0; i < input.size(); ++i)
-            input[i] = static_cast<unsigned char>((i * runs / 4096) % 2);
+        Bytes input = alternating(runs);
         const Bytes before = input;
         const auto key = pool.put(7, input);
         check(before == input && pool.read(key) == before);
@@ -424,6 +501,7 @@ int main(int argc, char*[]) {
         generations();
         if (!no_trial()) return 5;
         if (!staging()) return 4;
+        if (!floor_control()) return 6;
         owned_reads();
         batches();
         threshold();

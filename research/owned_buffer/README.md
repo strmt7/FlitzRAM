@@ -146,10 +146,18 @@ still needs one slab plus metadata; an all-raw pool costs more than its inputs.
 
 `put_below(slot, input, exclusive)` requires the **entire proposed pool**
 (owner object plus the new vector's actual capacity) to cost strictly less
-than `exclusive` bytes. After validating the request, reject before encoding
-if even one slab cannot fit. After sizing, reject before allocating the
-replacement if its rounded size cannot fit. Neither check can admit a write:
-spare capacity still counts. An exact tie fails with `PoolFailure::not_smaller`.
+than `exclusive` bytes. An exact tie fails with `PoolFailure::not_smaller`.
+After validating the request, reject it before counting runs if even one
+slab cannot fit. If the limit could rule out a full pool, also check the
+minimum replacement beside the **other** occupied records. A constant
+4096-byte page needs 17 pairs (34 bytes, rounded to 48). Add those 48 bytes
+to the other records' rounded sizes, round the sum to whole slabs and charge
+the owner once. With fourteen raw neighbors, a record rounded to 4064 bytes
+plus 48 spills into slab 16. At 4048 plus 48, slab 15 fills exactly.
+
+This check can reject, never admit. If the bound permits the minimum, count
+the input and check the actual rounded size before allocation. Check the
+new vector's capacity including spare bytes before committing the update.
 The bound does not limit temporary memory. Unconditional `put` remains available.
 
 The control checks the old trial reservation hook, counts scans and slab
