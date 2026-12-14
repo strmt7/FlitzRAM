@@ -9,7 +9,7 @@ consumers of changed headers.
 - Run affected [owned-buffer controls](research/owned_buffer/README.md#which-control-to-use):
   `owned_unit.hpp` affects contract, XPRESS and pool; `owned_pool.hpp` only pool.
 - [Validate actual captures](research/owned_buffer/README.md#capture-validation)
-  for contract and pool. Reader edits require `test_owned_result.ps1`.
+  for contract, XPRESS and pool. Reader edits require `test_owned_result.ps1`.
 - [Self-residency](research/self_residency/README.md#build-once): after changing
   `arena.hpp` or `probe.hpp`, build `arena_controls.cpp` and
   [region_tests.cpp](research/self_residency/region_tests.cpp) separately.

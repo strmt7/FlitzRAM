@@ -112,8 +112,18 @@ private:
         };
         // Even a shrinking update leaves at least one occupied slab.
         require_room(unit);
-        const auto candidate = Storage::scan(input, {});
         constexpr auto minimum = 2 * ((unit + 254) / 255);
+        if (limit.active && limit.exclusive <= sizeof(*this) + slots * unit) {
+            // Even one constant page needs 17 pairs. Reclaim the old record,
+            // but keep every other aligned record before rounding to slabs.
+            auto least = round_up(minimum, quantum);
+            for (std::size_t i = 0; i < slots; ++i) {
+                const auto& record = directory_[i];
+                if (i != index && record.generation) least += round_up(record.used, quantum);
+            }
+            require_room(round_up(least, unit));
+        }
+        const auto candidate = Storage::scan(input, {});
         if (candidate < minimum || candidate > 2 * unit || candidate % 2) throw PoolFailure::record;
         const auto used = round_up(candidate, quantum) < unit ? candidate : unit;
 
