@@ -25,6 +25,9 @@ no user data. It has no system-memory hooks or deployment dependencies.
 4. The [optional sparse-owner control](#optional-sparse-owner-control) checks
    raw and packed groups across map creation and destruction.
 
+5. The [optional owner observation](#optional-owner-observation) samples
+   process-private memory with the same map fully populated.
+
 The first two checks operate on process-owned vectors. The decoder gets only the
 stored representation and an output span with the expected size. The caller
 initializes each destination byte to the complement of the original, then
@@ -297,3 +300,114 @@ tail vector and its payload or the 1072-byte map directory. They exclude
 outer wrappers, allocator overhead and temporary copies. Nonzero spare
 capacity means the output differs from this profile. Preserve it without
 assuming a restore failure. These totals do not measure residency or speed.
+
+## Optional owner observation
+
+Does the difference in owner layout also show up in the process's private
+commit or private working set? [u1_observe.cpp](u1_observe.cpp) uses the
+[sparse-owner fixture](#optional-sparse-owner-control) with all map keys
+present. It observes one implementation per process, not the Windows store.
+
+### Test the comparison
+
+Run the [wire tests](check_u1_observe.py) in this directory with a reviewed
+Python interpreter supporting `zip(strict=True)`. Set `$python` to its
+absolute path in PowerShell.
+
+```powershell
+& $python -I -B -S check_u1_observe.py
+if ($LASTEXITCODE -ne 0) { throw 'wire tests failed' }
+```
+
+Require only `FRUM1 WIRE_MODEL_ONLY invalid=46 panels=8` on stdout and
+empty stderr. These synthetic tests do not start the observer.
+
+### Build separately
+
+Use the [x64 build checks](#build-and-check) and set `$link` to the verified
+absolute linker path. In a fresh empty directory place six unmodified files
+side by side: [u1_observe.cpp](u1_observe.cpp), [u1_owners.hpp](u1_owners.hpp),
+[owned_pool.hpp](owned_pool.hpp), [owned_unit.hpp](owned_unit.hpp),
+[probe.hpp](../self_residency/probe.hpp) and [arena.hpp](../self_residency/arena.hpp).
+
+```powershell
+& $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /utf-8 /showIncludes /c /Fou1_observe.obj u1_observe.cpp
+if ($LASTEXITCODE -ne 0) { throw 'observer compile failed' }
+```
+
+Check the full include trace and object before linking.
+
+```powershell
+& $link /nologo /INCREMENTAL:NO /OUT:u1_observe.exe u1_observe.obj Bcrypt.lib
+if ($LASTEXITCODE -ne 0) { throw 'observer link failed' }
+```
+
+### Collect an opt-in series
+
+Verify the image, imports and dependencies. Use one reviewed supervisor,
+one image and one boot for six fresh processes in sequence. C is a second
+raw control; only the supervisor distinguishes it from A.
+
+| Role | A | P | C | C | P | A |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sole argument | raw | packed | raw | raw | packed | raw |
+
+Apply the [isolation and clock checks](../self_residency/README.md#capture-one-series),
+not that experiment's arguments, order, records or comparison. Keep normal
+protections. Stop on any refusal, Job membership, uncertainty, missing
+evidence or drift. Preserve failed attempts; never replace a sample.
+
+- Avoid competing work and induced pressure. Approve 192 MiB for one
+  active child. It checks cumulative requests (128 MiB), entry private
+  commit (below 48 MiB) and peak growth (requests plus 16 MiB). These
+  limits screen the experiment, not the OS. Review overhead separately.
+- Check health twice before and twice after each child: CPU at most 50%,
+  processor queue at most 8, over 65 GiB free disk. After allowing 3088 MiB
+  for supervision, keep available RAM more than 192 MiB above the larger of
+  16 GiB and one quarter of visible RAM. Keep free commit more than 192 MiB
+  above one quarter of the commit limit after the same allowance.
+- Start each half's three children in its first 60 seconds. Finish each
+  half within 180 seconds, both within 360. Use below-normal priority and
+  closed stdin. Require under 30 seconds per child, separate 4096-byte
+  pipe limits, both EOFs, exit zero and empty stderr.
+- Verify each full capture before advancing: nine ASCII lines ending in
+  CRLF, including the last. Expect entry commit, layout, geometry, five
+  samples and `FRUM1_OK`. Reject stdout longer than 1647 bytes for raw
+  or 1663 for packed. A marker alone is not a pass.
+
+### Read the records
+
+Check every restored byte. Each owner covers 547 text and 272 map pages
+of 4096 bytes, a 3081-byte tail and a 1072-byte directory.
+
+| Sample | State |
+| --- | --- |
+| B | After warm-up, before creating the owners |
+| X | All 819 writes committed |
+| S | Every page restored and verified in ascending order |
+| R | Reverse sweep verified, an extra detached copy of page zero live |
+| T | Owners and returned pages destroyed, before printing |
+
+The layout line lists the mode, groups, raw pages, trial and payload bytes,
+record and slab padding, capacity, group and ticket bytes, directory, tail,
+wrappers, owner total, cumulative backing and cumulative requests. The
+owner total includes capacity and metadata, not allocator overhead or
+transient copies. Cumulative counts include retired storage. Neither is
+process memory usage.
+
+After independent verification, pass the six original stdout streams in
+order as a tuple of `bytes` to `panel()` in [the module](check_u1_observe.py).
+It checks record structure and arithmetic, not provenance or process status.
+Keep private commit and private working set separate. Total working set is
+a wider diagnostic. Lifetime peaks do not give a private resident peak.
+
+For each private field compare S and R both directly and relative to each
+process's own B. Take the largest magnitude among a 4096-byte floor, six
+T minus B differences, two P minus A baseline differences and twelve
+same-role contrasts between halves. Check A minus C at baseline and in
+all four forms in each half. If any magnitude exceeds that threshold,
+report a failed control for that field. Otherwise all eight P minus A
+contrasts must lie strictly beyond it on the same side to give a direction.
+Ties and disagreements are unresolved. Record both outcomes. Keep results
+and host details out of Git. This series cannot establish stable residency,
+system-wide savings, speed or performance under pressure.
