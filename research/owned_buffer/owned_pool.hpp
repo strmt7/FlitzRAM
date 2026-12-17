@@ -139,6 +139,7 @@ private:
         const auto size = round_up(end, unit);
         require_room(size);
         Bytes replacement = Storage::slabs(size); // Padding is initialized to zero.
+        if (replacement.size() != size) throw PoolFailure::record;
         for (std::size_t i = 0; i < slots; ++i) {
             if (!next[i].generation) continue;
             auto target = Buffer(replacement).subspan(next[i].offset, next[i].used);

@@ -73,7 +73,7 @@ bool no_trial() {
 struct Observed : pool_detail::Staging {
     static inline unsigned calls{}, emits{};
     static inline std::size_t declared{};
-    static inline bool fail{}, spare{};
+    static inline bool fail{}, spare{}, wrong_extent{};
 
     static void reset() { calls = emits = 0; }
     static std::size_t scan(View input, Buffer target) {
@@ -88,7 +88,7 @@ struct Observed : pool_detail::Staging {
     static Bytes slabs(std::size_t n) {
         check(++calls == 2);
         if (fail) throw std::bad_alloc{};
-        auto bytes = Staging::slabs(n);
+        auto bytes = Staging::slabs(wrong_extent ? n + 1 : n);
         if (spare) bytes.reserve(n + 1);
         return bytes;
     }
@@ -134,6 +134,14 @@ bool staging() {
     Observed::spare = true;
     const auto extra = refuse(ramp, sizeof(Pool) + 8193);
     Observed::spare = false;
+
+    // A logical extra byte is not spare capacity and invalidates the slab shape.
+    Observed::reset();
+    Observed::wrong_extent = true;
+    rejects(PoolFailure::record, [&] { (void)pool.put(0, zero); });
+    Observed::wrong_extent = false;
+    check(Observed::calls == 2 && !Observed::emits);
+    unchanged();
 
     // The only staging allocation now is the full replacement.
     Observed::reset();
