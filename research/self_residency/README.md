@@ -16,18 +16,49 @@ for the mutable pool, another application or the Windows memory manager.
 ## Build once
 
 Use a standard account, a reviewed x64 MSVC toolchain and a current
-Windows SDK. The host must support
+Windows SDK. Use current PowerShell 7 with the reviewed developer
+environment for the target. Set `$cl` to the verified absolute path
+of the x64 compiler. Verify the linker, headers, libraries, search
+paths and absence of injected build options.
+
+When `arena.hpp` or `probe.hpp` changes, build both targets separately
+as required by the [project instructions](../../AGENTS.md). Run the
+Region correctness check. The live arena measurement is opt-in.
+
+### Region correctness check
+
+Use a new empty build directory outside the checkout with only
+[region_tests.cpp](region_tests.cpp), [probe.hpp](probe.hpp) and
+[arena.hpp](arena.hpp). The shared header still requires the current SDK's
+EX2 declarations and PSAPI v2 at compile time. The no-argument test uses
+a fake page provider, so its run does not require the live EX2 counter,
+host page-size or clock qualifications below.
+
+```powershell
+& $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /showIncludes /Foregion_tests.obj /Feregion_tests.exe region_tests.cpp /link /INCREMENTAL:NO
+if ($LASTEXITCODE -ne 0) { throw 'region control build failed' }
+```
+
+Check the x64 console image before running it. Run `region_tests.exe`
+with no arguments as an ordinary user in a fresh workspace. Close stdin
+and retain separate complete stdout and stderr plus the actual exit code.
+Require exit zero, empty stderr, all five source-defined rows (`null`,
+`query`, `query_cleanup`, `release`, `success`) in order with the exact
+fault, state and call fields, and the final `REGION_CONTROLS_OK` line.
+A marker alone is not a pass. These are mock correctness cases, not a
+memory measurement or a release check.
+
+### Arena build and live measurement
+
+The live arena measurement requires
 [GetProcessMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo)
 with [PROCESS_MEMORY_COUNTERS_EX2](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex2),
 a 4096-byte page and a high-resolution performance counter. Do not
 substitute an older structure or turn unavailable values into zero.
 
-In a new, otherwise empty build directory outside the checkout, place
-only [arena_controls.cpp](arena_controls.cpp), [arena.hpp](arena.hpp)
-and [probe.hpp](probe.hpp). Use a current PowerShell 7 with the
-reviewed developer environment for the target. Set `$cl` to the verified
-absolute path of the x64 compiler. Verify the linker, headers, libraries,
-search paths and absence of injected build options too.
+In a separate new, otherwise empty build directory outside the checkout,
+place only [arena_controls.cpp](arena_controls.cpp), [arena.hpp](arena.hpp)
+and [probe.hpp](probe.hpp).
 
 ```powershell
 & $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /showIncludes /Foarena_controls.obj /Fearena_controls.exe arena_controls.cpp /link /INCREMENTAL:NO Bcrypt.lib
