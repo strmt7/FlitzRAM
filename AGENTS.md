@@ -52,6 +52,25 @@ Distinguish verified facts from interpretation and identify material gaps.
 Do not declare worldwide compliance. Obtain qualified review before acting
 on a consequential unresolved legal question.
 
+## Binary release and Git authority
+
+A compile, test or import list alone does not establish redistribution
+rights. For a release, bind the actual build source, linked objects, imports
+and applicable notices to the exact executable. Distinguish embedded code
+from import records and Windows components that are not being shipped.
+Do not reuse link evidence from a different executable.
+
+Verify a fresh non-debug release image. Stripping an existing executable
+alone does not verify its contents. Keep engineering images, debug files
+and private build records out of public payloads. Before release, verify
+the signing transition and read back the exact signed package files,
+matching notices and any required source companion. Qualify those same files
+on supported Windows with the required Smart App Control checks.
+
+Forward changes do not authorize a history rewrite, ref deletion or
+release publication. Obtain separate explicit maintainer approval for those
+actions; do not assume a ref change alters existing grants.
+
 ## Research scope
 
 Keep experiments in user mode and use only buffers they allocate and own.
