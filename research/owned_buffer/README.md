@@ -56,25 +56,56 @@ environment with a current Windows SDK, set `$src` to the absolute directory
 containing these sources and `$cl` to the verified absolute path of the x64
 `cl.exe`. Check the linker, libraries, includes and build options as well:
 an absolute compiler path alone does not establish the rest of the toolchain.
-Record the exact versions. In PowerShell 7:
+Record the exact versions. These are local development checks. An
+unavailable or unqualified LLVM-MinGW kit does not block the reviewed MSVC
+route. Do not change Windows protections to run a check: if policy blocks
+launch, record the test as blocked, not passed.
+
+Signing, Smart App Control acceptance, and the redistribution rights and
+notices for the actual shipping artifact are separate release checks. Neither
+this build nor the optional LLVM experiment substitutes for them.
+
+#### Contract quick check
+
+Start here for an owned-buffer caller change. This target does not need
+the XPRESS executable, `Cabinet.lib` or `Bcrypt.lib`. In PowerShell 7:
 
 ```powershell
 & $cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\contract_tests.cpp" /Focontract_tests.obj /Fecontract_tests.exe
 if ($LASTEXITCODE -ne 0) { throw 'contract build failed' }
+```
+
+Check the built image before running it. Run `contract_tests.exe` without
+arguments in its own fresh workspace, with stdin closed. Preserve the
+original stdout and stderr separately through EOF and the native exit code.
+Do not merge streams or pass them through a text console. After a completed
+bounded capture, use the existing reader:
+
+```powershell
+& "$src\check_owned_result.ps1" -Case Contract -Stdout $stdoutBytes -Stderr $stderrBytes -ExitCode $code
+```
+
+It requires exit zero, empty stderr and the exact `OWNED_UNIT_CONTRACT_OK`
+line with CRLF. A successful build alone is not a test pass. Still run the
+other controls affected by your change; see [Capture validation](#capture-validation).
+
+#### XPRESS comparison
+
+Select this separate check for changes that affect the XPRESS comparison.
+Use its own fresh build and run workspace and the same reviewed MSVC toolset.
+
+```powershell
 & $cl /nologo /std:c++20 /permissive- /EHsc /W4 /WX /O2 /MT /utf-8 "$src\xpress_smoke.cpp" /Foxpress_smoke.obj /Fexpress_smoke.exe /link Cabinet.lib Bcrypt.lib
 if ($LASTEXITCODE -ne 0) { throw 'XPRESS build failed' }
 ```
 
-Check the built images before running them. Run each without arguments in
-its own fresh workspace. Close stdin. Preserve stdout and stderr as separate
-byte streams through EOF, plus the native exit code. Do not merge streams or
-round-trip the text through a console. The XPRESS rows include complete
-hex frames: allow 384 KiB for stdout and reject overflow or truncation.
-For contract, XPRESS and pool, see [Capture validation](#capture-validation).
-A passing contract prints
-`OWNED_UNIT_CONTRACT_OK`. A passing XPRESS probe prints one
+Check the image before running it without arguments. Keep stdin closed,
+both original output streams separate through EOF and the actual exit
+code. The complete hex frames need up to 384 KiB of stdout; reject
+overflow or truncation. Use `XpressBufferV1` in
+[Capture validation](#capture-validation). A passing probe prints one
 `XPRESS_BUFFER_V1` row per fixture followed by `XPRESS_BUFFER_OK cases=4`.
-Require exit zero and empty stderr in both cases. Retain the complete rows,
+Require exit zero and empty stderr. Retain the complete rows,
 not just the marker. Check IDs and sizes against the table, validate both
 input and restored [SHA-256](https://learn.microsoft.com/en-us/windows/win32/api/bcrypt/nf-bcrypt-bcrypthash)
 values against the fixtures, and independently decode each `frame_hex` into
