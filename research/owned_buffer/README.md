@@ -232,6 +232,74 @@ directory copy and any validation snapshots. Caller tickets are separate
 admission check nor the retained totals include those external costs,
 allocator bookkeeping or peak working memory.
 
+### Optional LLVM-MinGW pool lab
+
+Select this local Windows 11 x64 research check explicitly. It builds the
+same three pool sources, not a new product, and adds no prerequisite to the
+MSVC route. The source has no XPRESS or Win32 calls; the executable still
+uses the selected toolchain runtime and Windows imports.
+
+To reproduce this profile, use an already admitted
+[LLVM-MinGW 20261215 x64 UCRT kit](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215)
+(Clang/LLD 23.1.8) and reviewed PowerShell Core. Verify the three exact
+source files (`pool_tests.cpp`, `owned_pool.hpp` and `owned_unit.hpp`),
+compiler/linker, config, headers and reachable libraries.
+Bind absolute local variables: `$src` for the source directory, `$kitBin` for
+the kit's `bin` directory, `$clang` for its `x86_64-w64-mingw32-clang++.exe`
+and `$lld` for its `ld.lld.exe`. Work in a fresh empty `$buildCwd` with a
+separate fresh `$out`. Use only the reviewed include, config and library
+search scope, without ambient include or library overrides. Do not install
+or alter a tool to make this check pass.
+
+Set the PowerShell filesystem location to verified `$buildCwd` before the
+compile and dry plan. Recheck that same working directory before the
+actual link; the config-directory options do not set it.
+
+```powershell
+$obj = Join-Path $out 'lab.obj'
+$dep = Join-Path $out 'lab.d'
+$exe = Join-Path $out 'flitzram-owned-lab.exe'
+$common = @("--config-user-dir=$buildCwd", "--config-system-dir=$kitBin", '-v', '-fno-lto')
+$compile = $common + @('-std=c++20', '-O2', '-g0', '-DNDEBUG', '-march=x86-64',
+                      '-mguard=cf', '-MD', '-MF', $dep, '-c', "$src\pool_tests.cpp", '-o', $obj)
+& $clang @compile
+if ($LASTEXITCODE -ne 0) { throw 'LLVM PoolV2 compile failed' }
+$link = $common + @('-g0', '-stdlib=libc++', '--rtlib=compiler-rt', '--unwindlib=libunwind',
+    '-fuse-ld=lld', "--ld-path=$lld", '-static', '-mconsole', '-mguard=cf', $obj, '-lucrt',
+    '-Xlinker', '--threads=1', '-Xlinker', '--fatal-warnings', '-Xlinker', '--verbose',
+    '-Xlinker', '--Xlink=-demangle:no', '-Xlinker', '--strip-all',
+    '-Xlinker', "--Xlink=-linkreprofullpathrsp:$out\link.inputs.rsp",
+    '-Xlinker', "-Map=$out\lab.lldmap", '-Xlinker', "--Xlink=-map:$out\lab.map",
+    '-Xlinker', "--reproduce=$out\link.repro.tar", '-o', $exe)
+& $clang @link -Xlinker '-###'
+if ($LASTEXITCODE -ne 0) { throw 'LLVM PoolV2 link plan failed' }
+```
+
+Check the actual dependency file and planned inputs before the link. Use
+unambiguous paths without whitespace for this narrow plan readout; do not
+execute the printed text. The forwarded `-###` prints the link plan only.
+GNU `--strip-all` keeps the default DWARF link mode out even when compilation
+used `-g0`. After the plan is verified, run `& $clang @link` once and
+require exit zero.
+Inspect the actual same-run inputs and the non-debug x64 console image;
+bind its SHA-256 to this run. An earlier image digest is not a build oracle.
+
+In a fresh empty launch directory, use a reviewed ordinary non-elevated
+Windows process runner with the exact image, closed stdin and no app-local
+DLLs and an inbox-only child search path. Bound each retained stream to
+2048 bytes with a timeout; require both EOFs and the natural exit code,
+or stop. With no user arguments, require
+exit zero, empty stderr and [PoolV2 capture acceptance](#capture-validation).
+Only after that passes, run once with the extra argument `unexpected`.
+It must exit 2 with both streams empty. Do not retry a refusal or change
+Windows policy. The stock PowerShell reader verifies completed byte
+captures; it is not a process runner.
+
+Keep the run inputs, raw logs, maps and reproducer archive private. A
+shareable summary can name the source, image digest and gate outcomes
+without machine paths. This user-mode lab is not a release or a Smart
+App Control, memory-savings or speed result.
+
 ## Capture validation
 
 [check_owned_result.ps1](check_owned_result.ps1) checks a **completed**
