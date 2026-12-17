@@ -1,10 +1,15 @@
 # FlitzRAM project instructions
 
-Start with [README.md](README.md). Use one agent unless the maintainer
-explicitly requests more. No optional skill, index or crawler is required.
+Start with [README.md](README.md). Default to one worker. Any explicit
+maintainer exception applies only to its assigned task and worker count. Keep
+work disjoint, with one writer per changed scope and one owner per shared host
+job. No optional skill, index or crawler is required.
 
-For prose, check changed claims and links. Check all direct and indirect
-consumers of changed headers.
+For prose, check changed claims and links. For code, start the smallest
+applicable isolated build and relevant tests as soon as the authorized tools
+and fresh fixtures are ready. Check all direct and indirect consumers of
+changed headers. Keep release-only gates for release work, and do not hold
+independent work when one lane is blocked.
 
 - Run affected [owned-buffer controls](research/owned_buffer/README.md#which-control-to-use):
   `owned_unit.hpp` affects contract, XPRESS and pool; `owned_pool.hpp` affects pool.
@@ -25,8 +30,10 @@ Use fresh output directories. Verify fixture identity, restored bytes, complete
 output and exit status, not just a marker. On pressure refusal, stop and log it.
 Once prior work ends, a new authorized run starts fresh with all checks intact.
 Never replace failed samples or merge partial runs.
-Report what ran and what remains unverified. Correctness alone establishes
-neither memory savings nor speed and does not authorize release or OS integration.
+Record exact source, tool versions, platform and actual results; mark any
+unrun checks and keep private logs out of public Git. A build does not prove
+test execution. Correctness alone establishes neither memory savings nor speed
+and does not authorize release or OS integration.
 
 ## Legal and licensing research
 
