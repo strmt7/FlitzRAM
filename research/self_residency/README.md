@@ -17,9 +17,14 @@ for the mutable pool, another application or the Windows memory manager.
 
 Use a standard account, a reviewed x64 MSVC toolchain and a current
 Windows SDK. Use current PowerShell 7 with the reviewed developer
-environment for the target. Set `$cl` to the verified absolute path
-of the x64 compiler. Verify the linker, headers, libraries, search
-paths and absence of injected build options.
+environment for the target. For `/c`, set `$cl` to the verified absolute
+compiler path. Verify the headers, include paths and absence of injected
+compile options. Record the include trace and the exact object.
+
+Before linking, set `$link` to the verified absolute linker path and verify
+the libraries, search paths and absence of injected link options. Link
+the exact inspected object. If link is blocked, report compile-only
+evidence. Neither step starts the subject.
 
 When `arena.hpp` or `probe.hpp` changes, build both targets separately
 as required by the [project instructions](../../AGENTS.md). Run the
@@ -35,11 +40,19 @@ a fake page provider, so its run does not require the live EX2 counter,
 host page-size or clock qualifications below.
 
 ```powershell
-& $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /showIncludes /Foregion_tests.obj /Feregion_tests.exe region_tests.cpp /link /INCREMENTAL:NO
-if ($LASTEXITCODE -ne 0) { throw 'region control build failed' }
+& $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /showIncludes /c /Foregion_tests.obj region_tests.cpp
+if ($LASTEXITCODE -ne 0) { throw 'region control compile failed' }
 ```
 
-Check the x64 console image before running it. Run `region_tests.exe`
+Check the include trace and object before running the separate link:
+
+```powershell
+& $link /nologo /INCREMENTAL:NO /OUT:region_tests.exe region_tests.obj
+if ($LASTEXITCODE -ne 0) { throw 'region control link failed' }
+```
+
+Check the exact x64 console image before running it. Keep normal
+protections; record a blocked launch as unrun. Run `region_tests.exe`
 with no arguments as an ordinary user in a fresh workspace. Close stdin
 and retain separate complete stdout and stderr plus the actual exit code.
 Require exit zero, empty stderr, all five source-defined rows (`null`,
@@ -50,19 +63,20 @@ memory measurement or a release check.
 
 ### Arena build and live measurement
 
-The live arena measurement requires
-[GetProcessMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo)
-with [PROCESS_MEMORY_COUNTERS_EX2](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex2),
-a 4096-byte page and a high-resolution performance counter. Do not
-substitute an older structure or turn unavailable values into zero.
-
 In a separate new, otherwise empty build directory outside the checkout,
 place only [arena_controls.cpp](arena_controls.cpp), [arena.hpp](arena.hpp)
 and [probe.hpp](probe.hpp).
 
 ```powershell
-& $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /showIncludes /Foarena_controls.obj /Fearena_controls.exe arena_controls.cpp /link /INCREMENTAL:NO Bcrypt.lib
-if ($LASTEXITCODE -ne 0) { throw 'arena control build failed' }
+& $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /showIncludes /c /Foarena_controls.obj arena_controls.cpp
+if ($LASTEXITCODE -ne 0) { throw 'arena control compile failed' }
+```
+
+Check the include trace and object before running the separate link:
+
+```powershell
+& $link /nologo /INCREMENTAL:NO /OUT:arena_controls.exe arena_controls.obj Bcrypt.lib
+if ($LASTEXITCODE -ne 0) { throw 'arena control link failed' }
 ```
 
 Record the versions, include trace and source and output hashes. Confirm
@@ -71,6 +85,15 @@ its normal and delayed imports. In this profile expect only named
 Kernel32 imports and `BCryptHash` from Bcrypt, with no delay loads.
 Keep the executable and dependencies unchanged throughout.
 Neither the build nor a successful control qualifies a product.
+
+The build still needs the SDK declarations. These runtime requirements
+apply only to the separate opt-in launch:
+
+The live arena measurement requires
+[GetProcessMemoryInfo](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo)
+with [PROCESS_MEMORY_COUNTERS_EX2](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex2),
+a 4096-byte page and a high-resolution performance counter. Do not
+substitute an older structure or turn unavailable values into zero.
 
 ## Inputs and byte oracle
 
