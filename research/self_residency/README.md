@@ -57,7 +57,11 @@ with no arguments as an ordinary user in a fresh workspace. Close stdin
 and retain separate complete stdout and stderr plus the actual exit code.
 Require exit zero, empty stderr, all five source-defined rows (`null`,
 `query`, `query_cleanup`, `release`, `success`) in order with the exact
-fault, state and call fields, and the final `REGION_CONTROLS_OK` line.
+fault, state and call fields. Then check the five transition rows in order:
+`acquire_query` (`AqF`), `touch_query` (`AQqF`), `release_query` (`AQqF`),
+`retry_null` (`aAQQF`), and `reuse` (`AQQFAQQF`). Each requires `ok=1`;
+the final line must be `REGION_CONTROLS_OK`. Lowercase `q` in a transition
+must revoke byte access but retain a single cleanup attempt.
 A marker alone is not a pass. These are mock correctness cases, not a
 memory measurement or a release check.
 
