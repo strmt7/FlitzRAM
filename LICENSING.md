@@ -32,6 +32,7 @@ not change independent permissions or third-party terms.
 - `research/self_residency/README.md`
 - `research/self_residency/arena.hpp`
 - `research/self_residency/arena_controls.cpp`
+- `research/self_residency/frm1_wire_contract.cpp`
 - `research/self_residency/probe.hpp`
 - `research/self_residency/region_tests.cpp`
 
