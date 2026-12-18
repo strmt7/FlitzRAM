@@ -9,6 +9,10 @@ comparison tools or other third-party components. Their own terms apply.
 For commercial permission, contact mitridisefstratios@gmail.com. A separate
 signed commercial license and fee are required under section 3 of the license.
 
+Section 3's signed-agreement and fee requirements describe the commercial
+authorization available to recipients from the licensor. This notice does
+not change independent permissions or third-party terms.
+
 ## Covered source and documentation
 
 - `AGENTS.md`
