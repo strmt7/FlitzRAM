@@ -30,6 +30,50 @@ When `arena.hpp` or `probe.hpp` changes, build both targets separately
 as required by the [project instructions](../../AGENTS.md). Run the
 Region correctness check. The live arena measurement is opt-in.
 
+### Row-format correctness check
+
+After changing `arena.hpp`, also run this separate test. A change limited
+to this test does not require the optional live measurement. Use a new
+empty build directory with only [frm1_wire_contract.cpp](frm1_wire_contract.cpp)
+and [arena.hpp](arena.hpp). This exercise uses only deterministic synthetic
+buffers, not the Windows Compression API, any process's memory counters, or
+the Windows memory store. It checks one encoded row at a time, not an
+external archive or the full arena's layout.
+
+Use the reviewed environment above and set `$kernel32Lib` to the verified
+absolute path to `Kernel32.lib` from the current x64 SDK. That archive
+provides imports from the Windows kernel API for the C++ build; it is not a copy of
+`Kernel32.dll`. No Cabinet, Bcrypt, or Psapi link input is needed.
+
+```powershell
+& $cl /nologo /std:c++20 /permissive- /W4 /WX /EHsc /MT /O2 /utf-8 /guard:cf /showIncludes /c /Fofrm1_wire_contract.obj frm1_wire_contract.cpp
+if ($LASTEXITCODE -ne 0) { throw 'FRM1 wire compile failed' }
+```
+
+Inspect the exact includes and AMD64 object. Then link:
+
+```powershell
+& $link /nologo /MACHINE:X64 /SUBSYSTEM:CONSOLE /INCREMENTAL:NO /GUARD:CF /DYNAMICBASE /NXCOMPAT /OUT:frm1_wire_contract.exe frm1_wire_contract.obj $kernel32Lib
+if ($LASTEXITCODE -ne 0) { throw 'FRM1 wire link failed' }
+```
+
+Verify the exact x64 console image, actual mitigation metadata and
+selected runtime before running under normal policy. Run once without
+arguments, close stdin, and capture stdout and stderr separately through
+EOF (each limited to 2,048 bytes and with a timeout). A blocked launch
+is unrun. Require exit 0, empty stderr and this exact line ending in
+CRLF (61 bytes; SHA-256
+`e888969c110610d15e84566607f7def865125df0afed0755047bb42f69fa9c8d`):
+
+```text
+FRM1_WIRE1_OK rows=2 packed=36 boundary=4080/4082 rejects=4
+```
+
+The test checks fixed little-endian rows, a run split at 255, independent
+compact and raw restoration, and the switch from packed to raw when
+16-byte placement ties. It does not measure compression speed or
+process residency.
+
 ### Region correctness check
 
 Use a new empty build directory outside the checkout with only
