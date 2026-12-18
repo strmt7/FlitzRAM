@@ -20,7 +20,7 @@ independent work when one lane is blocked.
 - [Self-residency](research/self_residency/README.md#build-once): after changing
   `arena.hpp` or `probe.hpp`, build `arena_controls.cpp` and
   [region_tests.cpp](research/self_residency/region_tests.cpp) separately.
-  Run the region test with no arguments and check all five mock cases.
+  Run the region test with no arguments and check every mock case and transition.
   Measurements stay opt-in.
 - The [optional owner observation](research/owned_buffer/README.md#optional-owner-observation)
   uses all five headers above. Check its build and synthetic wire tests
