@@ -54,6 +54,10 @@ on a consequential unresolved legal question.
 
 ## Binary release and Git authority
 
+Use the [release dependency manifest](RELEASE-DEPENDENCIES.md) to separate
+builder entitlement, linked runtime rights, inbox imports and package files.
+Document each role before treating a commercial release path as qualified.
+
 A compile, test or import list alone does not establish redistribution
 rights. For a release, bind the actual build source, linked objects, imports
 and applicable notices to the exact executable. Distinguish embedded code
