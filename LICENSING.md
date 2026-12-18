@@ -17,6 +17,7 @@ not change independent permissions or third-party terms.
 
 - `AGENTS.md`
 - `README.md`
+- `RELEASE-DEPENDENCIES.md`
 - `research/owned_buffer/README.md`
 - `research/owned_buffer/check_owned_result.ps1`
 - `research/owned_buffer/check_u1_observe.py`
