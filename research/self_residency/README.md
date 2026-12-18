@@ -60,8 +60,11 @@ Require exit zero, empty stderr, all five source-defined rows (`null`,
 fault, state and call fields. Then check the five transition rows in order:
 `acquire_query` (`AqF`), `touch_query` (`AQqF`), `release_query` (`AQqF`),
 `retry_null` (`aAQQF`), and `reuse` (`AQQFAQQF`). Each requires `ok=1`;
-the final line must be `REGION_CONTROLS_OK`. Lowercase `q` in a transition
-must revoke byte access but retain a single cleanup attempt.
+the final line must be `REGION_CONTROLS_OK`. Lowercase `q` means a query
+failed: byte access must be revoked, and destruction makes one cleanup
+attempt (`F` for success, `f` for failure). The explicit release failure
+row expects `AQQf`, with no second release in the destructor. `active=0`
+and `size=0` do not prove the allocation was freed.
 A marker alone is not a pass. These are mock correctness cases, not a
 memory measurement or a release check.
 
