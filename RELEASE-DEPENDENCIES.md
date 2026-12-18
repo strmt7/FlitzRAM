@@ -1,0 +1,67 @@
+# Release dependency manifest
+
+FlitzRAM currently ships no binary, installer, service, driver or system-memory
+integration. This manifest is the release evidence template, not an SBOM for
+a product or permission to publish. The first candidate below is the
+Windows 11 x64, user-mode FRM1 wire-test exercise, not a production product.
+
+## Source inputs and exclusions
+
+The wire test needs only [frm1_wire_contract.cpp](research/self_residency/frm1_wire_contract.cpp)
+and [arena.hpp](research/self_residency/arena.hpp), with a C++20 compiler and
+its standard-library headers. Neither file directly needs the Windows SDK,
+Cabinet, Bcrypt or Psapi. Build inputs are not a statement about linked code.
+
+Keep these separate from this candidate:
+
+- The Region, arena and optional owner-observation probes in the
+  [research controls](research/self_residency/README.md) use shared Windows
+  allocation or counter declarations. The Region mock does not measure
+  live counters; the arena and owner observations must not substitute older
+  counter structures.
+- The [XPRESS comparison](research/owned_buffer/README.md) uses public
+  Windows Compression and CNG APIs. It is an external research baseline,
+  not FRM1 implementation or a release dependency.
+- PowerShell and Python capture readers are developer tools. Do not ship
+  their runtimes unless a separately reviewed package actually requires them.
+- Do not include a driver, installer, SDK, redistributable installer,
+  benchmark input, object files, debug files, raw linker maps or unrelated
+  research binaries by default.
+
+## Build and binary roles
+
+| Role | Planned boundary | Evidence required |
+| --- | --- | --- |
+| Original source and documentation | Apply [LICENSING.md](LICENSING.md) only to owned material. The public research grant is not the product's recipient terms. | Verify ownership and authorization for the exact product source, and the grant intended for its recipients. Do not infer a third-party grant. |
+| Compiler, linker and headers | A coherent LLVM/Clang/LLD and MinGW-w64 Windows x64 GNU UCRT build is a candidate. Existing MSVC static-CRT research tests are a separate lane. | Record exact tool, header and archive origins and terms. Verify that the builder permits commercial use without a scale cap or mandatory fee. Do not infer builder entitlement from a redistributable grant. |
+| Runtime object code | GNU startup and runtime code may be embedded, including code from startup objects, compiler-rt, C++ ABI and standard library, unwind support, and MinGW-w64 libraries. | From the same link, identify selected files or members and which contents the executable retains. Bind each contribution to exact upstream source and applicable license or exception and record required notices, source or other duties. A package license label is not sufficient. |
+| Windows import records | Public system ABI imports may refer to UCRT or other Windows components provided by the supported OS. The actual GNU link must prove its import set. | Record normal and delay imports from the final PE; verify that the target supports each module and symbol. An import library, a short COFF import record and the target DLL are distinct. Do not bundle inbox DLLs or add a VC runtime dependency without separate review. |
+| Third-party files shipped alongside the app | None are approved by this manifest. | Inventory every actual third-party package file, exact version and digest, role, permissions, notices and source duties. Include files only if both their distribution terms and supported runtime path are verified. |
+| Signing and delivery | Unqualified and separate from source and build permission. | Verify the identity, fees and terms of the chosen delivery route. Test the actual signed payload on supported Windows, including Smart App Control. Store package signing does not sign a standalone EXE, MSI or driver. |
+
+Authorities include the [LLVM license and exceptions](https://llvm.org/LICENSE.txt),
+the [MinGW-w64 runtime notices](https://github.com/mingw-w64/mingw-w64/blob/38da246f8b5ba7bf4a8c7f01fca63febd2de53a1/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt),
+[Microsoft's tool and runtime terms](https://visualstudio.microsoft.com/license-terms/),
+[UCRT deployment guidance](https://learn.microsoft.com/en-us/cpp/windows/universal-crt-deployment),
+and [Smart App Control signing guidance](https://learn.microsoft.com/windows/apps/develop/smart-app-control/code-signing-for-smart-app-control).
+Use the license texts for the exact selected source and tools, not a moving
+landing page or this list as the authority for a specific artifact.
+
+## Required release evidence
+
+- Pin the source tree, compile and link input manifests, exact executables
+  and package bytes. Keep raw receipts private and share only sanitized
+  summaries. Before building, identify candidate support roles and their
+  terms; after building, reconcile what the exact executable retains.
+- Record each linked member's logical provider, source release or revision,
+  archive hash and member digest and offset when applicable, selected
+  symbol, retained section or import identity, and license, notice and
+  source obligations. Record zero-size contributions separately. A search
+  log or an inbox DLL name does not prove what the linker selected.
+- Keep the fresh engineering executable, eventual signed release image and
+  package manifests separate. Bind their transitions by digest and verify
+  the final package, notices and any source companion.
+- Do not describe missing rights or provenance as “not applicable”.
+  A zero-fee builder, commercially usable dependencies and recipient terms,
+  and a trusted delivery route each need independent evidence. Notices are
+  permissible; never omit a required notice to pass this checklist.
