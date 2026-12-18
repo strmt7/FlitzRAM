@@ -57,15 +57,22 @@ class Region {
     Octet* data_ = nullptr;
     std::size_t size_ = 0;
 
-    void validate() const {
+    void validate(std::size_t extent) const {
         MEMORY_BASIC_INFORMATION info{};
-        ensure(data_ != nullptr && size_ > 0 &&
+        ensure(data_ != nullptr && extent > 0 &&
                reinterpret_cast<std::uintptr_t>(data_) % measured_page == 0 &&
                Pages::query(data_, &info, sizeof(info)) == sizeof(info) &&
                info.BaseAddress == data_ && info.AllocationBase == data_ &&
-               info.RegionSize == size_ && info.State == MEM_COMMIT &&
+               info.RegionSize == extent && info.State == MEM_COMMIT &&
                info.Type == MEM_PRIVATE && info.Protect == PAGE_READWRITE &&
                info.AllocationProtect == PAGE_READWRITE, Fault::allocation);
+    }
+
+    void revalidate() {
+        const auto extent = size_;
+        size_ = 0;
+        validate(extent);
+        size_ = extent;
     }
 public:
     Region() = default;
@@ -78,17 +85,18 @@ public:
         if (data_) (void)Pages::release(data_, 0, MEM_RELEASE);
     }
 
-    bool active() const { return data_ != nullptr; }
+    // Nonzero size means usable; data_ alone may be held only for cleanup.
+    bool active() const { return size_ != 0; }
     std::size_t size() const { return size_; }
 
     void acquire(std::size_t n) {
-        ensure(!active() && size_ == 0 && n && n <= largest && n % measured_page == 0,
+        ensure(data_ == nullptr && n && n <= largest && n % measured_page == 0,
                Fault::geometry);
         data_ = static_cast<Octet*>(Pages::allocate(
             nullptr, n, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE));
         // A refused allocation owns nothing. A failed query still needs cleanup.
-        size_ = data_ != nullptr ? n : 0;
-        validate();
+        validate(n);
+        size_ = n;
     }
 
     Bytes bytes() {
@@ -97,7 +105,7 @@ public:
     }
 
     void touch() {
-        validate();
+        revalidate();
         volatile Octet* p = data_;
         for (std::size_t j = 0; j < size_; j += measured_page) {
             const Octet value = p[j];
@@ -106,7 +114,7 @@ public:
     }
 
     void release() {
-        validate();
+        revalidate();
         auto* p = data_;
         data_ = nullptr;
         size_ = 0;
