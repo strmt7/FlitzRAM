@@ -22,6 +22,9 @@ independent work when one lane is blocked.
   [region_tests.cpp](research/self_residency/region_tests.cpp) separately.
   Run the region test with no arguments and check every mock case and transition.
   Measurements stay opt-in.
+- [FRM1 row-format correctness](research/self_residency/README.md#row-format-correctness-check):
+  when `arena.hpp` or `frm1_wire_contract.cpp` changes, build and run this
+  separate synthetic wire test. It does not require the opt-in measurement.
 - The [optional owner observation](research/owned_buffer/README.md#optional-owner-observation)
   uses all five headers above. Check its build and synthetic wire tests
   separately. A native observation requires separate approval.
