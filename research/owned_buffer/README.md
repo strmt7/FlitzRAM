@@ -418,8 +418,11 @@ absolute path in PowerShell.
 if ($LASTEXITCODE -ne 0) { throw 'wire tests failed' }
 ```
 
-Require only `FRUM1 WIRE_MODEL_ONLY invalid=46 panels=8` on stdout and
-empty stderr. These synthetic tests do not start the observer.
+For this Windows check, require exit status 0, zero stderr bytes, and exactly
+43 raw stdout bytes: `FRUM1 WIRE_MODEL_ONLY invalid=46 panels=8` followed by
+CRLF. Capture the bytes before text decoding or newline normalization. Record
+which interpreter was used. This validates the synthetic observation schema;
+it does not start the observer or measure live memory.
 
 ### Build separately
 
