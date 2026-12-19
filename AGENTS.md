@@ -74,6 +74,23 @@ the signing transition and read back the exact signed package files,
 matching notices and any required source companion. Qualify those same files
 on supported Windows with the required Smart App Control checks.
 
+### Security release checks
+
+Before a release, review the complete Dependabot update and vulnerability
+inventories. Record the repository and manifest coverage and reconcile affected
+versions against the candidate's actual dependency graph. Review successful
+Code Scanning and DeepSource runs for the exact candidate commit; record the
+scan scope and all result pages. A missing, incomplete, or stale report is
+not a clean result. Keep routine commit checks targeted and refresh the full
+inventories at useful development checkpoints and before release.
+
+Fix root causes and verify the affected paths. Do not dismiss, suppress,
+disable, or relabel findings to satisfy the gate. If code scanning has a
+genuinely unresolvable finding, keep it open and document its exact scope
+and residual risk for separate maintainer approval before release. If
+DeepSource reports quota exhaustion, record the evidence and any missing
+results. Do not report that DeepSource passed.
+
 Forward changes do not authorize a history rewrite, ref deletion or
 release publication. Obtain separate explicit maintainer approval for those
 actions; do not assume a ref change alters existing grants.
