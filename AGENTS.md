@@ -84,6 +84,17 @@ machine-wide memory dumps, change protection or memory-compression settings,
 or ship an unsupported system integration. Use public APIs, isolated
 fixtures and verifiable, versioned baselines.
 
+Before choosing an architecture, replacement, or other medium or large
+technical change, check current primary documentation and the relevant
+upstream release source. Read the exact license text for any candidate code
+or dependency. Corroborate important claims with maintainer discussions or
+reputable tested reports where available. Record baselines, exact versions,
+Windows and hardware applicability, and unresolved assumptions. Compare the
+shortlist against a representative Windows owned-buffer workload and the
+existing baseline before claiming qualification; mark any unrun checks.
+Routine, low-risk edits keep the existing scoped checks without a fresh
+alternatives review.
+
 [FlitzZip](https://github.com/strmt7/FlitzZip) makes and restores archives; it owns the FLZIP
 format and its compatibility tests. [FlitzFS](https://github.com/strmt7/FlitzFS) is a separately
 qualified compressed filesystem that owns its disk format, mount semantics,
