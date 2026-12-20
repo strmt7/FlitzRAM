@@ -176,6 +176,36 @@ public:
         return output;
     }
 
+    // Copy into the caller's independent, writable page, never a borrowed pool view.
+    // As with read(), keep the originating pool and ticket alive and serialize calls.
+    // A caller contract error or invalid record leaves the entire destination alone.
+    void copy_page_into(const Ticket& key, Buffer output) const {
+        if (key.owner_ != this || key.index_ >= slots || !key.generation_ ||
+            directory_[key.index_].generation != key.generation_) throw PoolFailure::ticket;
+        if (output.size() != unit) throw PoolFailure::unit;
+        const View bytes = stored(directory_[key.index_]);
+        if (bytes.size() == unit) {
+            std::ranges::copy(bytes, output.begin());
+            return;
+        }
+        if (bytes.size() % 2) throw PoolFailure::record;
+        std::size_t written = 0;
+        // Check the whole record before publishing even its first byte.
+        for (std::size_t i = 0; i < bytes.size(); i += 2) {
+            const auto count = bytes[i];
+            if (!count || count > unit - written) throw PoolFailure::record;
+            written += count;
+        }
+        if (written != unit) throw PoolFailure::record;
+
+        written = 0;
+        for (std::size_t i = 0; i < bytes.size(); i += 2) {
+            const auto count = bytes[i];
+            std::ranges::fill(output.subspan(written, count), bytes[i + 1]);
+            written += count;
+        }
+    }
+
     // Account the actual byte-vector capacity and the whole object exactly
     // once. This is not an allocator, physical residency or peak-memory meter.
     struct Ledger {
