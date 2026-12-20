@@ -1,7 +1,9 @@
 // Deterministic caller tests. No platform codec, clock, files or system state.
+#include "owned_pool.hpp"
 #include "owned_unit.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <initializer_list>
 #include <limits>
@@ -97,12 +99,91 @@ void controls() {
     static_assert(!has_room(4096, 0, 0, {}));
     static_assert(!has_room(4096, 1, 1, {1, huge, 1}));
 }
+template<class Action>
+void rejects_pool(PoolFailure expected, Action action) {
+    try { action(); }
+    catch (PoolFailure actual) {
+        check(actual == expected);
+        return;
+    }
+    throw std::logic_error("expected pool refusal");
+}
+
+struct LateCount : pool_detail::Staging {
+    static inline unsigned char last_count{};
+    static std::size_t scan(View input, Buffer target) {
+        const auto n = Staging::scan(input, target);
+        if (!target.empty()) {
+            check(n == 34 && target.size() == n && target[n - 2] == 16);
+            target[n - 2] = last_count;
+        }
+        return n;
+    }
+};
+
+void pool_caller_copy() {
+    constexpr std::size_t unit = 4096;
+    constexpr unsigned char sentinel = 0xd5;
+    std::array<unsigned char, unit + 2> guarded{};
+    guarded.fill(sentinel);
+    const auto page = Buffer(guarded).subspan(1, unit);
+    const auto edges = [&] { check(guarded.front() == sentinel && guarded.back() == sentinel); };
+
+    auto ramp = make_input(fixtures[1]);
+    Bytes mixed(unit, 0x37);
+    mixed.back() = 0xa1;
+    OwnedPool pool;
+    const auto raw = pool.put(0, ramp);
+    const auto packed = pool.put(1, mixed);
+    check(pool.ledger().live == 2 && pool.ledger().raw == 1);
+
+    pool.copy_page_into(raw, page);
+    for (std::size_t i = 0; i < page.size(); ++i)
+        check(page[i] == static_cast<unsigned char>(i & 255U));
+    edges();
+
+    pool.copy_page_into(packed, page);
+    const auto original_copy = guarded;
+    for (std::size_t i = 0; i < page.size(); ++i)
+        check(page[i] == (i + 1 == unit ? 0xa1 : 0x37));
+    edges();
+    mixed.back() = 0x72;
+    const auto fresh = pool.put(1, mixed);
+    check(guarded == original_copy);  // Repacking cannot affect the detached copy.
+
+    OwnedPool other;
+    const auto foreign = other.put(0, ramp);
+    const auto preserve = [&](PoolFailure why, auto action) {
+        rejects_pool(why, action);
+        check(guarded == original_copy);
+    };
+    preserve(PoolFailure::ticket, [&] { pool.copy_page_into(packed, page); });
+    preserve(PoolFailure::ticket, [&] { pool.copy_page_into(foreign, page); });
+    preserve(PoolFailure::unit, [&] { pool.copy_page_into(fresh, page.first(unit - 1)); });
+    preserve(PoolFailure::unit, [&] { pool.copy_page_into(fresh, Buffer(guarded).first(unit + 1)); });
+
+    // Alter only the last count of a bounded synthetic constant-page record:
+    // zero count, total one short, or total one long. The valid early runs
+    // must not change even the first byte of the caller's destination.
+    for (const auto last : {0U, 15U, 17U}) {
+        pool_detail::OwnedPool<LateCount> fixture_pool;
+        LateCount::last_count = static_cast<unsigned char>(last);
+        const auto malformed = fixture_pool.put(0, Bytes(unit, 0x44));
+        preserve(PoolFailure::record, [&] { fixture_pool.copy_page_into(malformed, page); });
+    }
+
+    pool.copy_page_into(fresh, page);
+    check(page.back() == 0x72);
+    edges();
+}
+
 } // namespace
 
 int main(int argc, char*[]) {
     if (argc != 1) return 2;
     try {
         controls();
+        pool_caller_copy();
         if (std::puts("OWNED_UNIT_CONTRACT_OK") < 0 || std::fflush(stdout) != 0) return 3;
         return 0;
     } catch (...) {
