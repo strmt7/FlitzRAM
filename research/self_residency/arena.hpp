@@ -171,16 +171,25 @@ inline void restore(View arena, std::size_t i, Bytes output) {
     const auto record = arena.subspan(m.offset, m.used);
     if (m.used == unit_bytes) {
         std::memcpy(output.data(), record.data(), unit_bytes);
-    } else {
-        std::size_t n = 0;
-        for (std::size_t at = 0; at < record.size(); at += 2) {
-            const auto count = record[at];
-            ensure(count != 0 && count <= unit_bytes - n, Fault::decode);
-            std::memset(output.data() + n, record[at + 1], count);
-            n += count;
-        }
-        ensure(n == unit_bytes, Fault::decode);
+        ensure(run_pairs(output) == m.trial, Fault::decode);
+        return;
     }
-    ensure(run_pairs(output) == m.trial, Fault::decode);
+    std::size_t written = 0, trial_bytes = 0;
+    unsigned tail = 0;
+    Octet preceding = 0;
+    for (std::size_t at = 0; at < record.size(); at += 2) {
+        const unsigned count = record[at];
+        const Octet value = record[at + 1];
+        ensure(count != 0 && count <= unit_bytes - written, Fault::decode);
+        if (at == 0 || value != preceding) tail = 0;
+        // A canonical pair represents at most 255 adjacent equal bytes.
+        const auto together = tail + count;
+        if (tail == 0 || together > 255) trial_bytes += 2;
+        tail = together >= 255 ? together - 255 : together;
+        preceding = value;
+        std::memset(output.data() + written, value, count);
+        written += count;
+    }
+    ensure(written == unit_bytes && trial_bytes == m.trial, Fault::decode);
 }
 } // namespace frm
