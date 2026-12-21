@@ -1,0 +1,42 @@
+name: FlitzRAM Windows owned-buffer controls
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flitzram-owned-controls-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Require this repository's main branch
+        run: |
+          if ($env:GITHUB_EVENT_NAME -cne 'workflow_dispatch' -or
+              $env:GITHUB_REPOSITORY -cne 'strmt7/FlitzRAM' -or
+              $env:GITHUB_REF -cne 'refs/heads/main') { throw 'Dispatch from FlitzRAM main.' }
+
+      - name: Check out the exact requested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: false
+          lfs: false
+
+      - name: Verify checkout and run native controls
+        run: |
+          $head = git rev-parse --verify HEAD
+          if ($LASTEXITCODE -ne 0 -or $head -cne $env:GITHUB_SHA) { throw 'Checkout mismatch.' }
+          $objectFormat = git rev-parse --show-object-format
+          if ($LASTEXITCODE -ne 0 -or $objectFormat -cne 'sha256') { throw 'Unexpected object format.' }
+          Write-Host "source=$head image=$env:ImageOS build=$env:ImageVersion"
+          ./tools/Test-OwnedBufferControls.ps1 -ScratchRoot $env:RUNNER_TEMP
