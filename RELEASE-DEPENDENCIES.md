@@ -28,6 +28,19 @@ Keep these separate from this candidate:
   benchmark input, object files, debug files, raw linker maps or unrelated
   research binaries by default.
 
+## Owned-buffer CI files
+
+| Tracked file | Development use |
+| --- | --- |
+| [Manual Windows workflow](.github/workflows/flitz-owned-buffer-controls.yml) | Checks out the requested main-branch commit and starts the owned-buffer controls. |
+| [PowerShell test runner](tools/Test-OwnedBufferControls.ps1) | Builds and runs the Contract and PoolV2 checks in temporary storage and validates their output. |
+
+Neither file is an input to the FRM1 wire-test executable described above.
+For a source archive, inventory these files if present. For a binary or
+installer, inspect the files actually delivered instead of copying the
+checkout inventory. This table does not add files to the express grant in
+[LICENSING.md](LICENSING.md) or assign terms to third-party tools.
+
 ## Build and binary roles
 
 | Role | Planned boundary | Evidence required |
