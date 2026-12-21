@@ -1,3 +1,23 @@
+<p align="left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/flitzram-cover-dark.svg">
+    <img src="docs/brand/flitzram-cover-light.svg" alt="FlitzRAM logo" width="760">
+  </picture>
+</p>
+
+<!-- BEGIN FLITZ BADGES -->
+[![License: Flitz Noncommercial Source License 1.0; see licensing scope](https://img.shields.io/static/v1?label=License&message=Flitz%20Noncommercial%201.0&color=orange&style=flat)](LICENSING.md)
+[![Windows checks](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-owned-buffer-controls.yml?branch=main&event=workflow_dispatch&label=Windows%20checks&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-owned-buffer-controls.yml)
+[![Code scanning](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-codeql-source.yml?branch=main&event=workflow_dispatch&label=Code%20scanning&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-codeql-source.yml)
+[![Lint](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-workflow-lint.yml?branch=main&event=workflow_dispatch&label=Lint&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-workflow-lint.yml)
+[![Dependencies: Dependabot](https://img.shields.io/static/v1?label=Dependencies&message=Dependabot&color=555&style=flat)](https://github.com/strmt7/FlitzRAM/security/dependabot)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/strmt7/FlitzRAM?label=Commit%20activity&style=flat)](https://github.com/strmt7/FlitzRAM/commits/main)
+<!-- END FLITZ BADGES -->
+
+[Documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Licensing](LICENSING.md)
+
+Workflow badges show the latest matching run on `main`, not coverage of every commit. Windows checks, code scanning and workflow lint run on demand.
+
 # FlitzRAM
 
 FlitzRAM is a Windows 11 memory-compression research project. It has no
