@@ -371,6 +371,62 @@ void owned_reads() {
     check(decoded == zero && raw == ramp);
 }
 
+// Revisit the original bytes after raw and packed replacements. A refused write
+// preserves every live ticket; a committed write never revives older tickets.
+void copy_page_epochs() {
+    constexpr std::array<std::size_t, 4> order{3, 0, 2, 1};
+    using Tickets = std::array<OwnedPool::Ticket, order.size()>;
+    std::array<Bytes, order.size()> expected{};
+    std::array<Tickets, 3> saved{};
+    Tickets live{};
+    OwnedPool pool;
+    const auto make_page = [](std::size_t slot, std::size_t kind) {
+        Bytes bytes(4096);
+        for (std::size_t i = 0; i < bytes.size(); ++i) {
+            const auto pattern = kind == 0 ? 0U : kind == 1 ? i : i / 31;
+            bytes[i] = static_cast<unsigned char>((pattern + 17 * slot + 91 * kind) % 256);
+        }
+        return bytes;
+    };
+    const auto check_live = [&] {
+        for (auto slot : order) {
+            const auto& wanted = expected[slot];
+            Bytes guarded(wanted.size() + 2, 0x7d);
+            auto out = Buffer(guarded).subspan(1, wanted.size());
+            for (std::size_t i = 0; i < out.size(); ++i)
+                out[i] = static_cast<unsigned char>(~wanted[i]);
+            pool.copy_page_into(live[slot], out);
+            check(guarded.front() == 0x7d && guarded.back() == 0x7d);
+            check(std::ranges::equal(out, wanted) && pool.read(live[slot]) == wanted);
+        }
+    };
+    for (auto slot : order) {
+        expected[slot] = make_page(slot, 0);
+        live[slot] = pool.put(slot, expected[slot]);
+    }
+    check_live();
+    for (std::size_t epoch = 0; epoch < saved.size(); ++epoch) {
+        for (auto slot : order) {
+            const auto before = pool.snapshot();
+            const auto charge = pool.ledger().retained();
+            const auto next = make_page(slot, (epoch + 1) % 3);
+            rejects(PoolFailure::not_smaller, [&] { (void)pool.put_below(slot, next, 0); });
+            check(pool.snapshot() == before && pool.ledger().retained() == charge);
+            check_live();
+            saved[epoch][slot] = live[slot];
+            live[slot] = pool.put(slot, next);
+            expected[slot] = next;
+            check_live();
+        }
+    }
+    for (auto slot : order) check(expected[slot] == make_page(slot, 0));
+    for (const auto& epoch : saved) for (const auto& stale : epoch) {
+        Bytes untouched(4096, 0xa5);
+        rejects(PoolFailure::ticket, [&] { pool.copy_page_into(stale, untouched); });
+        check(std::ranges::all_of(untouched, [](unsigned char ch) { return ch == 0xa5; }));
+    }
+}
+
 void report(const char* name, const OwnedPool& pool) {
     const auto a = pool.ledger();
     check(std::printf("OWNED_POOL_V2 %s live=%zu raw=%zu candidates=%zu payload=%zu "
@@ -511,6 +567,7 @@ int main(int argc, char*[]) {
         if (!staging()) return 4;
         if (!floor_control()) return 6;
         owned_reads();
+        copy_page_epochs();
         batches();
         threshold();
         if (std::puts("OWNED_POOL_V2_OK") < 0 || std::fflush(stdout) != 0) return 3;
