@@ -175,12 +175,39 @@ void contract() {
     check(std::ranges::all_of(output, [](Octet x) { return x == output_canary; }),
           "reject-first-run-unchanged");
 }
+
+void split_contract() {
+    Wire wire{};
+    const auto storage = frm::Bytes(wire);
+    std::ranges::copy(compact_header, row(storage).begin());
+    std::ranges::copy(compact_record, storage.subspan(payload, 36).begin());
+    const auto input = frm::View(wire).first(payload + 48);
+    Page output{};
+
+    // 128 + 128 decodes to the same 256 bytes as the writer's 255 + 1.
+    storage[payload] = 128;
+    storage[payload + 2] = 128;
+    frm::restore(input, row_index, frm::Bytes(output));
+    check(output == compact_fixture(), "alternate-split-decode");
+
+    // Eighteen pairs fill this single-value page, but its canonical cost is 17.
+    // Report the trial fault only after the accepted counts filled the destination.
+    for (std::size_t at = 1; at < compact_record.size(); at += 2)
+        storage[payload + at] = 0x11;
+    output.fill(output_canary);
+    refuses(frm::Fault::decode,
+            [&] { frm::restore(input, row_index, frm::Bytes(output)); },
+            "reject-redundant-split");
+    check(std::ranges::all_of(output, [](Octet x) { return x == 0x11; }),
+          "reject-redundant-split-full-output");
+}
 } // namespace
 
 int main(int argc, char**) {
     if (argc != 1) return 2;
     try {
         contract();
+        split_contract(); // Additional invariant; the frozen stdout describes the original wire vectors.
     } catch (const Failed& f) {
         std::fprintf(stderr, "FRM1 wire contract failed: %s\n", f.name);
         return 3;
