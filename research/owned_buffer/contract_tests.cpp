@@ -177,6 +177,65 @@ void pool_caller_copy() {
     edges();
 }
 
+// Exercise the policy boundary as an app-owned caller: a refusal returns
+// no ticket, so keep an independent raw page and leave existing content live.
+void pool_admission_handoff() {
+    constexpr std::size_t unit = 4096;
+    constexpr std::size_t edited = 7, neighbor = 15;
+    constexpr auto bound = sizeof(OwnedPool) + 2 * unit;
+    const auto raw_byte = [](std::size_t i) {
+        return static_cast<unsigned char>((29 * i + 17) & 255U);
+    };
+    const Bytes initial(unit, 0x37), unchanged(unit, 0x14), next(unit, 0xe1);
+    Bytes fallback;
+    {
+        OwnedPool pool;
+        const auto other = pool.put(neighbor, unchanged);
+        const auto old = pool.put(edited, initial);
+        const auto before = pool.snapshot();
+        const auto retained = pool.ledger().retained();
+        check(retained < bound);
+        {
+            Bytes request(unit);
+            for (std::size_t i = 0; i < unit; ++i) request[i] = raw_byte(i);
+            rejects_pool(PoolFailure::not_smaller, [&] {
+                // A raw page and the packed neighbor span two slabs, which
+                // cannot beat this exclusive quota even before spare capacity.
+                (void)pool.put_below(edited, request, bound);
+            });
+            for (std::size_t i = 0; i < unit; ++i) check(request[i] == raw_byte(i));
+            fallback = request;
+            std::ranges::fill(request, static_cast<unsigned char>(0));
+        }
+
+        std::array<unsigned char, unit + 2> guarded{};
+        guarded.fill(0xd5);
+        const auto output = Buffer(guarded).subspan(1, unit);
+        const auto copy_equals = [&](const auto& ticket, const Bytes& wanted) {
+            for (std::size_t i = 0; i < unit; ++i)
+                output[i] = static_cast<unsigned char>(wanted[i] ^ 255U);
+            pool.copy_page_into(ticket, output);
+            check(std::ranges::equal(output, wanted));
+            check(guarded.front() == 0xd5 && guarded.back() == 0xd5);
+        };
+        check(pool.snapshot() == before && pool.ledger().retained() == retained);
+        copy_equals(old, initial);
+        copy_equals(other, unchanged);
+
+        const auto current = pool.put_below(edited, next, bound);
+        const auto after = pool.ledger();
+        check(after.retained() < bound && after.live == 2 && after.raw == 0);
+        const auto intact = guarded;
+        rejects_pool(PoolFailure::ticket, [&] { pool.copy_page_into(old, output); });
+        check(guarded == intact);
+        copy_equals(current, next);
+        copy_equals(other, unchanged);
+    }
+    // Neither the transient input nor the pool or its tickets are alive here.
+    check(fallback.size() == unit);
+    for (std::size_t i = 0; i < unit; ++i) check(fallback[i] == raw_byte(i));
+}
+
 } // namespace
 
 int main(int argc, char*[]) {
@@ -184,6 +243,7 @@ int main(int argc, char*[]) {
     try {
         controls();
         pool_caller_copy();
+        pool_admission_handoff();
         if (std::puts("OWNED_UNIT_CONTRACT_OK") < 0 || std::fflush(stdout) != 0) return 3;
         return 0;
     } catch (...) {
