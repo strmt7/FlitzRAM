@@ -95,6 +95,40 @@ Forward changes do not authorize a history rewrite, ref deletion or
 release publication. Obtain separate explicit maintainer approval for those
 actions; do not assume a ref change alters existing grants.
 
+### GitHub access, attribution, and publication
+
+- Use the authenticated official GitHub connector for ordinary published
+  development commits and other remote writes, including branch updates. Verify
+  the official current head, intended paths, and applicable checks first. Let
+  the connector set author and committer. Verify both on the actual commit against the
+  maintainer's approved GitHub identity, as well as the exact parent and tree,
+  before advancing the ref. Use an expected-head update with force disabled
+  and read the resulting ref back. Do not substitute an AI or automation identity
+  for the maintainer, fabricate attribution, or reassign a genuine contributor,
+  coauthor, provider-owned bot, or signature. Stop on an unexpected identity.
+- Prefer the connector for GitHub reads. Use an official, current, qualified
+  authenticated GitHub CLI read only when the connector cannot provide the
+  specific necessary evidence and the read is authorized. Do not use another
+  route to bypass an access denial, missing authorization, or hosted gate.
+  Report the specific missing capability. Keep credentials, private paths,
+  and account data out of repository files, Git configuration, and logs.
+- Local Git inspection, offline source and graph verification, builds, tests,
+  and required scanners remain part of the ordinary workflow. Verify-only
+  synthetic Git graphs and fixture commits stay local and do not move a public
+  ref. Connector publication does not replace local verification. If a
+  necessary operation is blocked, stop that operation while independent
+  authorized work continues.
+- History rewrites, ref deletions, tag or release changes, and exceptional
+  publication paths require separate explicit maintainer approval. Explain
+  why the ordinary connector path cannot perform the exact operation without
+  loss. Before any authorized rewrite, retain a verified recovery copy and
+  commit map; check every intended tree, parent order, message, timestamp,
+  and attribution; use an expected-head lease. Keep historical test evidence
+  bound to its original commits. A ref or identity change does not change
+  prior license grants.
+
+Ordinary RAM research and exact owned-buffer verification remain separate from any release. This rule does not authorize OS integration or human-visible ref publication while the maintainer's review is on hold.
+
 ## Research scope
 
 Keep experiments in user mode and use only buffers they allocate and own.

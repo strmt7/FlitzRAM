@@ -10,12 +10,10 @@
 [![Windows checks](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-owned-buffer-controls.yml?branch=main&event=workflow_dispatch&label=Windows%20checks&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-owned-buffer-controls.yml)
 [![Code scanning](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-codeql-source.yml?branch=main&event=workflow_dispatch&label=Code%20scanning&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-codeql-source.yml)
 [![Lint](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-workflow-lint.yml?branch=main&event=workflow_dispatch&label=Lint&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-workflow-lint.yml)
-[![Commit activity](https://img.shields.io/github/commit-activity/m/strmt7/FlitzRAM?label=Commit%20activity&style=flat)](https://github.com/strmt7/FlitzRAM/commits/main)
+[![Commits (30d)](https://img.shields.io/github/commit-activity/m/strmt7/FlitzRAM?label=Commits%20%2830d%29&style=flat)](https://github.com/strmt7/FlitzRAM/commits/main)
 <!-- END FLITZ BADGES -->
 
-[README](README.md) · [License](LICENSING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
-
-[Documentation](docs/README.md)
+[README](README.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSING.md) · [Security](SECURITY.md) · [Documentation](docs/README.md)
 
 Workflow badges show the latest matching run on `main`, not coverage of every commit. Windows checks, code scanning and workflow lint run on demand.
 
