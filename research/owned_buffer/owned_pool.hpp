@@ -43,7 +43,7 @@ struct Staging {
 };
 
 // Single-threaded developer model. One directory and one packed byte vector.
-// Writes normally repack. A prevalidated default RAW overwrite can retain the
+// Writes normally repack. A prevalidated default overwrite can retain the
 // exact same geometry without allocating or moving any neighboring record.
 template<class Storage>
 class OwnedPool final {
@@ -69,6 +69,16 @@ class OwnedPool final {
         if (!record.used || record.used > unit || record.offset > data_.size() ||
             record.used > data_.size() - record.offset) throw PoolFailure::record;
         return View(data_).subspan(record.offset, record.used);
+    }
+
+    // Consume every input byte before the first backing write. Only the
+    // complete encoded record and its zero padding are copied from scratch.
+    static void replace_packed(View input, std::size_t used, Buffer stripe) {
+        std::array<unsigned char, unit - quantum> staged;
+        auto encoded = Buffer(staged).first(stripe.size());
+        if (Staging::scan(input, encoded.first(used)) != used) throw PoolFailure::record;
+        std::ranges::fill(encoded.subspan(used), static_cast<unsigned char>(0));
+        std::memcpy(stripe.data(), encoded.data(), encoded.size());
     }
 
 public:
@@ -132,15 +142,27 @@ private:
 
         if constexpr (std::is_same_v<Storage, Staging>) {
             auto& current = directory_[index];
-            if (!limit.active && current.generation && current.used == unit && used == unit &&
-                data_.capacity() == data_.size()) {
-                // Classify and validate the full record before any visible write.
-                // The caller's stable source is consumed with overlap-safe semantics.
-                const auto old = stored(current);
-                std::memmove(data_.data() + current.offset, input.data(), old.size());
-                current.candidate = static_cast<std::uint16_t>(candidate);
-                current.generation = generation;
-                return Ticket(this, index, generation);
+            if (!limit.active && current.generation && data_.capacity() == data_.size()) {
+                if (current.used == unit && used == unit) {
+                    // The caller's stable source is consumed with overlap-safe semantics.
+                    const auto old = stored(current);
+                    std::memmove(data_.data() + current.offset, input.data(), old.size());
+                    current.candidate = static_cast<std::uint16_t>(candidate);
+                    current.generation = generation;
+                    return Ticket(this, index, generation);
+                }
+                if (current.used < unit && used < unit) {
+                    const auto stride = round_up(used, quantum);
+                    if (stride == round_up(current.used, quantum)) {
+                        (void)stored(current);
+                        if (stride > data_.size() - current.offset) throw PoolFailure::record;
+                        replace_packed(input, used, Buffer(data_).subspan(current.offset, stride));
+                        current.used = static_cast<std::uint16_t>(used);
+                        current.candidate = static_cast<std::uint16_t>(candidate);
+                        current.generation = generation;
+                        return Ticket(this, index, generation);
+                    }
+                }
             }
         }
 
