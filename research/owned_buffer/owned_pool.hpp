@@ -142,8 +142,11 @@ private:
 
         if constexpr (std::is_same_v<Storage, Staging>) {
             auto& current = directory_[index];
-            if (!limit.active && current.generation && data_.capacity() == data_.size()) {
+            const auto actual = data_.capacity();
+            if (current.generation && actual == data_.size()) {
                 if (current.used == unit && used == unit) {
+                    // The retained allocation is the proposed allocation on this path.
+                    require_room(actual);
                     // The caller's stable source is consumed with overlap-safe semantics.
                     const auto old = stored(current);
                     std::memmove(data_.data() + current.offset, input.data(), old.size());
@@ -154,6 +157,7 @@ private:
                 if (current.used < unit && used < unit) {
                     const auto stride = round_up(used, quantum);
                     if (stride == round_up(current.used, quantum)) {
+                        require_room(actual);
                         (void)stored(current);
                         if (stride > data_.size() - current.offset) throw PoolFailure::record;
                         replace_packed(input, used, Buffer(data_).subspan(current.offset, stride));
