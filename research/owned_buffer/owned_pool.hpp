@@ -6,7 +6,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <limits>
+#include <type_traits>
 
 namespace flitzram::research {
 
@@ -41,7 +43,8 @@ struct Staging {
 };
 
 // Single-threaded developer model. One directory and one packed byte vector.
-// Repack on every write so there are no holes, aliases or in-place rollback.
+// Writes normally repack. A prevalidated default RAW overwrite can retain the
+// exact same geometry without allocating or moving any neighboring record.
 template<class Storage>
 class OwnedPool final {
     static constexpr std::size_t unit = 4096;
@@ -126,6 +129,20 @@ private:
         const auto candidate = Storage::scan(input, {});
         if (candidate < minimum || candidate > 2 * unit || candidate % 2) throw PoolFailure::record;
         const auto used = round_up(candidate, quantum) < unit ? candidate : unit;
+
+        if constexpr (std::is_same_v<Storage, Staging>) {
+            auto& current = directory_[index];
+            if (!limit.active && current.generation && current.used == unit && used == unit &&
+                data_.capacity() == data_.size()) {
+                // Classify and validate the full record before any visible write.
+                // The caller's stable source is consumed with overlap-safe semantics.
+                const auto old = stored(current);
+                std::memmove(data_.data() + current.offset, input.data(), old.size());
+                current.candidate = static_cast<std::uint16_t>(candidate);
+                current.generation = generation;
+                return Ticket(this, index, generation);
+            }
+        }
 
         auto next = directory_;
         next[index] = {generation, 0, static_cast<std::uint16_t>(used),

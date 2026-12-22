@@ -143,7 +143,10 @@ runs at 255. If the count in bytes rounded up to 16 is **strictly** below
 Otherwise it copies the original bytes. Neither path reserves a trial vector.
 Length 4096 means raw; a shorter record contains pairs. A count mismatch
 during emission, allocation failure or decoding error is never a raw win.
-Each write builds a compact replacement in slot order before committing it.
+Writes normally build a compact replacement in slot order before committing.
+An unconditional default write may reuse an existing raw record if the new
+page also selects raw and the current backing has no spare capacity. Other
+records stay at the same offsets; only the replaced slot gets a new ticket.
 The last slab is zero-padded to a multiple of 4096. Neither rounding rule
 asserts a particular alignment of the allocation or a Windows page size.
 
