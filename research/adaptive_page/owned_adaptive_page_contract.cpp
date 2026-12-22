@@ -1,0 +1,151 @@
+// Optional owning encoder witness. This file is separate from the restore-only
+// Windows qualification and requires an independently approved compiler/run scope.
+#include "owned_adaptive_page.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <cstdio>
+#include <limits>
+#include <utility>
+
+namespace {
+namespace ap = flitzram::experimental::adaptive_page;
+using ap::Octet;
+using Page = std::array<Octet, ap::page_bytes>;
+using Limits = std::numeric_limits<std::size_t>;
+
+constexpr std::array<Octet, 268> golden_identity_pooled{142, 6, 169, 1, 87, 53, 128, 5, 252, 0, 47, 224, 135, 107, 11, 91, 88, 114, 90, 196, 78, 214, 40, 86, 177, 113, 181, 141, 5, 172, 115, 237, 99, 253, 107, 34, 219, 89, 46, 90, 202, 46, 214, 87, 86, 178, 233, 181, 152, 197, 172, 209, 237, 102, 237, 107, 58, 91, 89, 234, 90, 208, 14, 214, 134, 86, 180, 97, 181, 164, 133, 173, 47, 237, 105, 221, 107, 81, 219, 90, 166, 90, 213, 238, 214, 181, 86, 181, 217, 181, 176, 69, 173, 141, 237, 108, 205, 107, 105, 91, 91, 98, 90, 219, 206, 214, 228, 86, 183, 81, 181, 188, 5, 173, 235, 237, 111, 189, 107, 128, 219, 92, 30, 90, 225, 174, 215, 19, 86, 184, 201, 181, 199, 197, 174, 73, 237, 114, 173, 107, 152, 91, 92, 218, 90, 231, 142, 215, 66, 86, 186, 65, 181, 211, 133, 174, 167, 237, 117, 157, 107, 175, 219, 93, 150, 90, 237, 110, 215, 113, 86, 187, 185, 181, 223, 69, 175, 5, 237, 120, 141, 107, 199, 91, 94, 82, 90, 243, 78, 215, 160, 86, 189, 49, 181, 235, 5, 175, 99, 235, 251, 125, 191, 173, 239, 235, 123, 242, 223, 255, 255, 255, 255, 96, 144, 178, 57, 13, 6, 80, 63, 241, 95, 79, 10, 230, 213, 197, 16, 41, 183, 105, 59, 11, 252, 132, 82, 160, 97, 104, 102, 174, 82, 189, 145, 129, 164, 62, 31, 152, 237, 37, 113, 195, 121, 203, 234, 61, 91, 200, 97, 219, 206, 153, 0, 0, 0, 0};
+constexpr std::array<Octet, 589> golden_second_delta_causal{64, 17, 6, 1, 58, 0, 12, 40, 128, 9, 16, 10, 152, 8, 141, 16, 7, 36, 1, 113, 2, 169, 129, 108, 64, 218, 32, 115, 48, 64, 181, 129, 21, 252, 8, 162, 21, 17, 11, 200, 134, 28, 67, 26, 97, 155, 127, 8, 8, 136, 52, 68, 106, 34, 67, 17, 36, 152, 149, 223, 195, 122, 34, 201, 17, 120, 136, 191, 196, 96, 166, 49, 55, 241, 60, 136, 225, 68, 117, 162, 59, 177, 30, 9, 143, 61, 252, 102, 162, 68, 17, 35, 72, 145, 220, 72, 250, 100, 139, 127, 31, 136, 147, 244, 74, 74, 37, 51, 18, 156, 153, 81, 223, 201, 90, 37, 185, 18, 240, 137, 123, 196, 190, 166, 96, 55, 242, 180, 137, 157, 68, 211, 162, 106, 177, 53, 137, 154, 253, 64, 208, 67, 236, 7, 255, 130, 0, 0, 12, 205, 166, 180, 108, 209, 64, 248, 161, 28, 80, 170, 40, 91, 52, 52, 181, 160, 181, 253, 5, 162, 147, 145, 75, 8, 165, 188, 82, 234, 105, 131, 127, 71, 72, 167, 212, 84, 58, 42, 43, 21, 24, 154, 143, 223, 211, 74, 42, 177, 21, 108, 138, 185, 197, 93, 166, 175, 183, 245, 48, 138, 219, 69, 114, 162, 186, 49, 93, 73, 174, 221, 253, 99, 162, 194, 145, 98, 136, 177, 124, 88, 202, 108, 115, 127, 94, 200, 179, 148, 90, 26, 45, 27, 22, 144, 155, 75, 223, 217, 42, 45, 161, 22, 228, 139, 117, 197, 187, 166, 222, 183, 246, 168, 139, 151, 69, 208, 162, 233, 49, 116, 201, 186, 157, 113, 205, 67, 236, 127, 157, 182, 24, 36, 238, 240, 120, 11, 251, 155, 128, 225, 18, 48, 155, 24, 80, 156, 43, 223, 224, 42, 49, 33, 24, 164, 140, 85, 198, 43, 167, 22, 183, 248, 104, 140, 119, 70, 64, 163, 33, 49, 144, 201, 200, 157, 254, 49, 163, 41, 145, 150, 8, 203, 60, 101, 170, 114, 227, 127, 146, 72, 205, 84, 102, 250, 51, 139, 25, 200, 156, 231, 223, 230, 10, 52, 17, 26, 28, 141, 17, 198, 137, 167, 69, 183, 249, 224, 141, 51, 70, 158, 163, 80, 49, 168, 73, 212, 93, 254, 143, 163, 88, 145, 173, 136, 214, 252, 107, 138, 117, 211, 127, 169, 200, 217, 20, 108, 218, 54, 123, 27, 64, 157, 163, 218, 44, 164, 62, 199, 251, 219, 97, 130, 22, 243, 27, 116, 141, 184, 206, 221, 35, 129, 113, 193, 40, 224, 172, 240, 114, 255, 101, 49, 197, 88, 227, 76, 113, 194, 56, 231, 60, 122, 191, 225, 108, 114, 206, 57, 143, 28, 206, 142, 104, 207, 54, 47, 249, 23, 29, 17, 142, 146, 199, 75, 35, 165, 243, 211, 107, 254, 116, 199, 91, 227, 176, 113, 216, 168, 236, 108, 246, 82, 255, 168, 241, 220, 216, 239, 12, 119, 162, 59, 215, 61, 242, 191, 237, 44, 120, 174, 60, 127, 30, 70, 143, 36, 207, 148, 47, 252, 7, 30, 137, 143, 78, 199, 169, 35, 212, 243, 234, 235, 255, 48, 199, 185, 227, 223, 113, 240, 40, 248, 44, 252, 50, 255, 215, 241, 244, 88, 250, 204, 125, 130, 62, 199, 63, 106, 162, 250, 96, 125, 143, 251, 182, 195, 144, 88, 206, 253, 18, 253, 110, 183, 152, 17, 119, 205, 95, 114, 29, 227, 13, 88, 198, 1, 212, 167, 65, 29, 224, 84, 60, 164, 8, 197, 0, 0, 0};
+constexpr std::size_t unlimited = (Limits::max)();
+constexpr std::array<ap::Transform, 5> transforms{ap::Transform::identity, ap::Transform::lanes4,
+    ap::Transform::delta4, ap::Transform::delta4_lanes, ap::Transform::delta2_4_lanes};
+constexpr std::array<std::array<std::size_t, 2>, 5> used{{
+    {268, 267}, {249, 249}, {248, 248}, {639, 639}, {589, 589}
+}};
+constexpr std::array<ap::Mode, 2> modes{ap::Mode::pooled, ap::Mode::causal};
+
+Page pattern() noexcept {
+    Page out{};
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        const auto j = i % 47;
+        out[i] = static_cast<Octet>(i < 3600 ? (j * 61 + 17 + (j / 7) * 11) & 255U :
+                                                                   i < 3800 ? 91U : 0U);
+    }
+    return out;
+}
+Page noise() noexcept {
+    Page out{};
+    std::uint32_t x = 0x65a90c19U;
+    for (auto& v : out) {
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        v = static_cast<Octet>(x >> 24);
+    }
+    return out;
+}
+bool intact(const ap::OwnedAdaptivePage& record, const Page& expected) noexcept {
+    Page work{};
+    std::array<Octet, ap::page_bytes + 2> protected_out{};
+    protected_out.front() = 0x91; protected_out.back() = 0x37;
+    const auto out = ap::Output{protected_out}.subspan(1, ap::page_bytes);
+    for (std::size_t i = 0; i < out.size(); ++i) out[i] = static_cast<Octet>(expected[i] ^ 255U);
+    return record.copy_page_into(work, out) == ap::Result::restored && protected_out.front() == 0x91 &&
+        protected_out.back() == 0x37 && std::equal(out.begin(),out.end(),expected.begin(),expected.end());
+}
+
+bool exact_body(const Page& input, ap::EncodeScratch& workspace, ap::Mode mode,
+                 ap::Transform transform, ap::View expected) noexcept {
+    namespace wr = ap::writer_detail;
+    const auto trial = wr::trial(input, mode, ap::detail::shape(transform), ap::page_bytes, workspace);
+    if (trial.used != expected.size() || trial.used == 0) return false;
+    const auto front = ap::detail::ceil_octets(trial.front_bits), side = ap::detail::ceil_octets(trial.side_bits);
+    if (4 + front + side != expected.size() || wr::get16(expected, 0) != trial.front_bits ||
+        wr::get16(expected, 2) != trial.side_bits) return false;
+    return std::equal(workspace.front.begin(), workspace.front.begin() + static_cast<std::ptrdiff_t>(front),
+        expected.begin() + 4, expected.begin() + static_cast<std::ptrdiff_t>(4 + front)) &&
+        std::equal(workspace.side.begin(), workspace.side.begin() + static_cast<std::ptrdiff_t>(side),
+        expected.begin() + static_cast<std::ptrdiff_t>(4 + front), expected.end());
+}
+
+bool charge(const ap::OwnedAdaptivePage& record, std::size_t payload) noexcept {
+    const auto k = record.charge();
+    return k.payload_bytes == payload && k.object_bytes == sizeof(record) && k.envelope_bytes == 16 &&
+        k.stripe_pad == ap::writer_detail::round16(payload) - payload &&
+        k.actual_capacity == k.payload_bytes + k.envelope_bytes + k.stripe_pad + k.spare &&
+        k.retained() == k.object_bytes + k.actual_capacity;
+}
+
+bool positives(ap::EncodeScratch& workspace) noexcept {
+    const auto p = pattern();
+    if (!exact_body(p, workspace, ap::Mode::pooled, ap::Transform::identity, golden_identity_pooled) ||
+        !exact_body(p, workspace, ap::Mode::causal, ap::Transform::delta2_4_lanes,
+                    golden_second_delta_causal)) return false;
+    ap::OwnedAdaptivePage owner;
+    for (std::size_t t = 0; t < transforms.size(); ++t) for (std::size_t m = 0; m < modes.size(); ++m) {
+        if (owner.put_below(p, modes[m], transforms[t], workspace, unlimited) != ap::Retain::stored ||
+            owner.kind() != (m == 0 ? ap::RecordKind::adaptive_pooled : ap::RecordKind::adaptive_causal) ||
+            !charge(owner, used[t][m]) || !intact(owner, p)) return false;
+    }
+    const auto n = noise();
+    if (owner.put_below(n, ap::Mode::pooled, ap::Transform::identity, workspace, unlimited) != ap::Retain::stored ||
+        owner.kind() != ap::RecordKind::raw || !charge(owner, 4096) || !intact(owner, n)) return false;
+    Page solid{}; solid.fill(182);
+    if (owner.put_below(solid, ap::Mode::pooled, ap::Transform::identity, workspace, unlimited) != ap::Retain::stored ||
+        owner.kind() != ap::RecordKind::runs || !charge(owner, 34) || !intact(owner, solid)) return false;
+    return true;
+}
+
+bool owner_holds(ap::EncodeScratch& workspace) noexcept {
+    using M = ap::Mode;
+    using T = ap::Transform;
+    const auto p = pattern(), n = noise();
+    ap::OwnedAdaptivePage o;
+    if (o.put_below(p, M::pooled, T::identity, workspace, unlimited) != ap::Retain::stored) return false;
+    // A dense RAW block would use exactly 16 + 4096 logical bytes. Equality
+    // refuses even before actual spare capacity could add more to the charge.
+    if (o.put_below(n, M::pooled, T::identity, workspace, sizeof(o) + 16 + 4096) != ap::Retain::quota ||
+        o.put_below(n, M::pooled, T::identity, workspace, sizeof(o) + 16) != ap::Retain::quota ||
+        o.put_below(ap::View{p}.first(4095), M::pooled, T::identity, workspace, unlimited) != ap::Retain::extent ||
+        o.put_below(workspace.transformed, M::pooled, T::identity, workspace, unlimited) != ap::Retain::overlap ||
+        o.put_below(n, static_cast<M>(17), T::identity, workspace, unlimited) != ap::Retain::profile ||
+        o.put_below(n, M::pooled, static_cast<T>(1), workspace, unlimited) != ap::Retain::profile ||
+        !charge(o, 268) || !intact(o, p)) return false;
+    ap::OwnedAdaptivePage a{std::move(o)}, b;
+    if (o.kind() != ap::RecordKind::empty || !intact(a, p)) return false;
+    if (b.put_below(n, M::pooled, T::identity, workspace, unlimited) != ap::Retain::stored) return false;
+    b = std::move(a);
+    return a.kind() == ap::RecordKind::empty && b.kind() == ap::RecordKind::adaptive_pooled &&
+        charge(b, 268) && intact(b, p);
+}
+
+bool restore_holds(ap::EncodeScratch& workspace) noexcept {
+    const auto p = pattern();
+    ap::OwnedAdaptivePage owner;
+    if (owner.put_below(p, ap::Mode::pooled, ap::Transform::identity, workspace, unlimited) !=
+        ap::Retain::stored || owner.kind() != ap::RecordKind::adaptive_pooled) return false;
+
+    Page decoder_scratch{};
+    std::array<Octet, ap::page_bytes + 2> guarded{};
+    guarded.front() = 0x8b;
+    guarded.back() = 0x72;
+    const auto output = ap::Output{guarded}.subspan(1, ap::page_bytes);
+    for (std::size_t i = 0; i < p.size(); ++i) output[i] = static_cast<Octet>(p[i] ^ 255U);
+    const auto before = guarded;
+    if (owner.copy_page_into(decoder_scratch, output.first(ap::page_bytes - 1)) != ap::Result::extent ||
+        guarded != before) return false;
+    if (owner.copy_page_into(output, output) != ap::Result::overlap || guarded != before) return false;
+    return charge(owner, 268) && intact(owner, p);
+}
+} // namespace
+
+int main() {
+    ap::EncodeScratch workspace;
+    if (!positives(workspace)) return 1;
+    if (!owner_holds(workspace)) return 2;
+    if (!restore_holds(workspace)) return 3;
+    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2");
+    return 0;
+}
