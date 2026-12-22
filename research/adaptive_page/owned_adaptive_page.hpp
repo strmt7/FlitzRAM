@@ -416,6 +416,10 @@ private:
         const auto room = exclusive - sizeof(*this);
         if (header + 16 >= room) return Retain::quota;
 
+        // Trials cannot publish a stripe at or above the exclusive payload room.
+        // Clamp before rounding; keep the incumbent separately for wire ties.
+        const auto quota_upper = round16((std::min)(page_bytes, room - header));
+
         const auto old_pairs = pairs(source);
         std::size_t used = page_bytes;
         Octet kind = raw_kind;
@@ -429,7 +433,7 @@ private:
         Transform t = Transform::identity;
         Body adaptive{};
         for (std::size_t i = 0; i < request.size(); ++i) {
-            const auto upper = round16(used);
+            const auto upper = (std::min)(round16(used), quota_upper);
             const auto spec = request[i];
             const auto attempt = trial(source, spec.mode, detail::shape(spec.transform), upper, work);
             if (attempt.used != 0 && round16(attempt.used) < upper) {
