@@ -7,6 +7,7 @@
 #include <new>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 namespace {
 using namespace flitzram::research;
@@ -413,6 +414,61 @@ void changed_raw_overwrite() {
     check(guarded.front() == 0x23 && guarded.back() == 0xd4 && detached == ramp);
 }
 
+void packed_replacement_stripes() {
+    constexpr std::size_t unit = 4096, alignment = 16, lower_stride = 48;
+    const Bytes lower(unit, 0x37);
+    const auto upper = make_input(fixtures[1]);
+    // The independently constructed oracle partitions all 4096 bytes into
+    // exactly the requested number of nonmerging runs with lengths <= 255.
+    const auto runs = [](std::size_t pairs, unsigned char seed) {
+        Bytes source(unit), encoded;
+        std::size_t offset = 0;
+        for (std::size_t i = 0; i < pairs; ++i) {
+            const auto count = unit / pairs + static_cast<std::size_t>(i < unit % pairs);
+            const auto value = static_cast<unsigned char>(seed + (i % 2));
+            std::ranges::fill(Buffer(source).subspan(offset, count), value);
+            encoded.push_back(static_cast<unsigned char>(count));
+            encoded.push_back(value);
+            offset += count;
+        }
+        check(offset == unit);
+        return std::pair{std::move(source), std::move(encoded)};
+    };
+
+    OwnedPool pool;
+    const auto low = pool.put(0, lower);
+    const auto high = pool.put(15, upper);
+    OwnedPool::Ticket current;
+    // 34 -> 46 -> 34 changes bytes and used length within stride 48;
+    // 34 -> 50 crosses the stripe boundary and must use ordinary repack.
+    for (const auto pairs : {17U, 23U, 17U, 25U}) {
+        const auto [source, encoded] = runs(pairs, static_cast<unsigned char>(pairs * 3U));
+        const auto stride = (encoded.size() + alignment - 1) / alignment * alignment;
+        Bytes expected(2 * unit);
+        for (std::size_t i = 0; i < 17; ++i) {
+            expected[2 * i] = static_cast<unsigned char>(i == 16 ? 16U : 255U);
+            expected[2 * i + 1] = 0x37;
+        }
+        std::ranges::copy(encoded, expected.begin() + lower_stride);
+        std::ranges::copy(upper, expected.begin() + lower_stride + stride);
+
+        const auto previous = current;
+        current = pool.put(7, source);
+        rejects(PoolFailure::ticket, [&] { (void)pool.read(previous); });
+        account(pool, 3, 1, 2 * unit + 34 + encoded.size(), unit + 34 + encoded.size(),
+                14 + stride - encoded.size(), unit - lower_stride - stride);
+        check(pool.snapshot() == expected && pool.read(low) == lower && pool.read(high) == upper);
+
+        std::array<unsigned char, unit + 2> guarded{};
+        guarded.front() = 0x23;
+        guarded.back() = 0xd4;
+        const auto out = Buffer(guarded).subspan(1, unit);
+        for (std::size_t i = 0; i < unit; ++i) out[i] = static_cast<unsigned char>(source[i] ^ 255U);
+        pool.copy_page_into(current, out);
+        check(std::ranges::equal(out, source) && guarded.front() == 0x23 && guarded.back() == 0xd4);
+    }
+}
+
 // Revisit the original bytes after raw and packed replacements. A refused write
 // preserves every live ticket; a committed write never revives older tickets.
 void copy_page_epochs() {
@@ -610,6 +666,7 @@ int main(int argc, char*[]) {
         if (!floor_control()) return 6;
         owned_reads();
         changed_raw_overwrite();
+        packed_replacement_stripes();
         copy_page_epochs();
         batches();
         threshold();
