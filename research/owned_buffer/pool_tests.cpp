@@ -371,6 +371,48 @@ void owned_reads() {
     check(decoded == zero && raw == ramp);
 }
 
+void changed_raw_overwrite() {
+    constexpr std::size_t unit = 4096, offset = 48;
+    const auto ramp = make_input(fixtures[1]);
+    const Bytes lower(unit, 0x37);
+    Bytes changed(unit), upper(unit), frame(3 * unit);
+    for (std::size_t i = 0; i < unit; ++i) {
+        changed[i] = static_cast<unsigned char>((2 * (i / 2) + 2) & 255U);
+        upper[i] = static_cast<unsigned char>((i + 7) & 255U);
+        check(changed[i] != ramp[i]);
+    }
+    for (std::size_t i = 0; i < 17; ++i) {
+        frame[2 * i] = i == 16 ? 16 : 255;
+        frame[2 * i + 1] = 0x37;
+    }
+    std::ranges::copy(ramp, frame.begin() + offset);
+    std::ranges::copy(upper, frame.begin() + offset + unit);
+
+    OwnedPool pool;
+    const auto low = pool.put(0, lower);
+    const auto old = pool.put(7, ramp);
+    const auto high = pool.put(15, upper);
+    const auto detached = pool.read(old);
+    account(pool, 3, 2, 16418, 8226, 14, 4048);
+    check(pool.snapshot() == frame);
+
+    std::ranges::copy(changed, frame.begin() + offset);
+    const auto current = pool.put(7, changed);
+    account(pool, 3, 2, 12322, 8226, 14, 4048);
+    check(pool.snapshot() == frame && pool.read(low) == lower && pool.read(high) == upper);
+    rejects(PoolFailure::ticket, [&] { (void)pool.read(old); });
+
+    const auto expected = View(frame).subspan(offset, unit);
+    std::array<unsigned char, unit + 2> guarded{};
+    guarded.front() = 0x23;
+    guarded.back() = 0xd4;
+    const auto out = Buffer(guarded).subspan(1, unit);
+    for (std::size_t i = 0; i < unit; ++i) out[i] = static_cast<unsigned char>(expected[i] ^ 255U);
+    pool.copy_page_into(current, out);
+    check(std::ranges::equal(out, expected) && std::ranges::equal(changed, expected));
+    check(guarded.front() == 0x23 && guarded.back() == 0xd4 && detached == ramp);
+}
+
 // Revisit the original bytes after raw and packed replacements. A refused write
 // preserves every live ticket; a committed write never revives older tickets.
 void copy_page_epochs() {
@@ -567,6 +609,7 @@ int main(int argc, char*[]) {
         if (!staging()) return 4;
         if (!floor_control()) return 6;
         owned_reads();
+        changed_raw_overwrite();
         copy_page_epochs();
         batches();
         threshold();
