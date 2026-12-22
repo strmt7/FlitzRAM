@@ -211,6 +211,21 @@ bool one(const Page& page, Counts& counts) {
             owner.put_tier_below(page,static_cast<ap::Quality>(91),work,unlimited)!=ap::Retain::profile ||
             owner.kind()!=kind || owner.charge().retained()!=unchanged || !same_record(owner,wire) ||
             owner.copy_page_into(scratch,span)!=ap::Result::restored || out!=pre) return false;
+        // Exercise the real exclusive retained boundary against a different
+        // live record. The equal-budget refusal must leave that record intact.
+        Page prior_page{};
+        prior_page.fill(static_cast<ap::Octet>(page.front() ^ 0xffU));
+        ap::OwnedAdaptivePage boundary;
+        if (boundary.put_tier_below(prior_page,ap::Quality::base,work,unlimited)!=ap::Retain::stored) return false;
+        const auto old=ap::PrivateTierFixtureAccess::current(boundary);
+        const std::vector<ap::Octet> saved(old.begin(),old.end());
+        const auto saved_charge=boundary.charge().retained();
+        if (boundary.put_tier_below(page,tiers[t],work,unchanged)!=ap::Retain::quota ||
+            boundary.charge().retained()!=saved_charge || !same_record(boundary,saved) ||
+            boundary.copy_page_into(scratch,span)!=ap::Result::restored || !restored(out,prior_page)) return false;
+        if (boundary.put_tier_below(page,tiers[t],work,unchanged+1U)!=ap::Retain::stored ||
+            boundary.charge().retained()!=unchanged || !same_record(boundary,wire) ||
+            boundary.copy_page_into(scratch,span)!=ap::Result::restored || !restored(out,page)) return false;
         previous_charge=aligned(n);
         previous_winner=winner;
         previous_wire=wire;
