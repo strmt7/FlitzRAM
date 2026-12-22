@@ -469,6 +469,97 @@ void packed_replacement_stripes() {
     }
 }
 
+// The minimum can fit in 15 slabs but either same-shape target needs 16.
+// Thus an exact-capacity tie reaches the real capacity check, not just the floor.
+void conditional_same_geometry_pressure() {
+    constexpr std::size_t unit = 4096, small_stride = 48;
+    const auto packed_bytes = [](std::size_t runs, unsigned char seed) {
+        Bytes wire;
+        for (std::size_t k = 0; k < runs; ++k) {
+            const auto first = (k * unit + runs - 1) / runs;
+            const auto last = ((k + 1) * unit + runs - 1) / runs;
+            wire.push_back(static_cast<unsigned char>(last - first));
+            wire.push_back(static_cast<unsigned char>((k & 1U) ^ seed));
+        }
+        return wire;
+    };
+    for (const bool raw : {true, false}) {
+        OwnedPool pool;
+        std::array<OwnedPool::Ticket, 16> key{};
+        std::array<Bytes, 16> input{};
+        input[0] = alternating(raw ? 4096U : 2025U);
+        for (std::size_t slot = 1; slot < 15; ++slot) {
+            input[slot].resize(unit);
+            for (std::size_t i = 0; i < unit; ++i)
+                input[slot][i] = static_cast<unsigned char>((i + slot) & 255U);
+        }
+        input[15] = Bytes(unit, 0x71);
+        for (std::size_t i = 0; i < key.size(); ++i) key[i] = pool.put(i, input[i]);
+
+        const auto form = [&](View first, std::size_t stride, std::size_t bytes) {
+            Bytes expected(bytes);
+            std::ranges::copy(first, expected.begin());
+            auto offset = stride;
+            for (std::size_t i = 1; i < 15; ++i) {
+                std::ranges::copy(input[i], Buffer(expected).subspan(offset, unit).begin());
+                offset += unit;
+            }
+            const auto last = Buffer(expected).subspan(offset, small_stride);
+            for (std::size_t i = 0; i < 17; ++i) {
+                last[2 * i] = static_cast<unsigned char>(i < 16 ? 255U : 16U);
+                last[2 * i + 1] = 0x71;
+            }
+            return expected;
+        };
+        const auto original_stride = raw ? unit : std::size_t{4064};
+        const auto initial_wire = raw ? input[0] : packed_bytes(2025, 0);
+        const auto initial = form(initial_wire, original_stride, 16 * unit);
+        const auto before = pool.ledger();
+        const auto old = key[0];
+        check(before.live == 16 && before.capacity - before.spare == 16 * unit &&
+              pool.snapshot() == initial);
+        auto replacement = alternating(raw ? 4096U : 2031U);
+        for (auto& b : replacement) b = static_cast<unsigned char>(b ^ 0x74U);
+        const auto slot_bytes = raw ? replacement : packed_bytes(2031, 0x74);
+        const auto strict_tie = sizeof(OwnedPool) + 16 * unit;
+        rejects(PoolFailure::not_smaller, [&] {
+            (void)pool.put_below(0, replacement, sizeof(OwnedPool) + 15 * unit);
+        });
+        rejects(PoolFailure::not_smaller, [&] { (void)pool.put_below(0, replacement, strict_tie); });
+        check(pool.snapshot() == initial && pool.ledger().retained() == before.retained());
+        for (std::size_t i = 0; i < key.size(); ++i) check(pool.read(key[i]) == input[i]);
+
+        // A spare-bearing implementation still runs the normal staged path.
+        // On no-spare storage, the current exact vector fits by one byte.
+        const auto budget = before.spare == 0 ? strict_tie + 1U :
+            (std::numeric_limits<std::size_t>::max)();
+        key[0] = pool.put_below(0, replacement, budget);
+        check(pool.snapshot() == form(slot_bytes, original_stride, 16 * unit));
+        if (before.spare == 0) check(pool.ledger().retained() == strict_tie);
+        check(pool.read(key[0]) == replacement);
+        rejects(PoolFailure::ticket, [&] { (void)pool.read(old); });
+        for (std::size_t i = 1; i < key.size(); ++i) check(pool.read(key[i]) == input[i]);
+
+        // A changed stripe must repack; the old-size RAW arm can also shrink
+        // below its old capacity. Use a generous fallback budget here so this
+        // case does not assume a particular replacement allocator capacity.
+        const auto changed = raw ? Bytes(unit, 0) : alternating(2034);
+        const auto changed_wire = raw ? [&] {
+            Bytes w(34);
+            for (std::size_t i = 0; i < 17; ++i) w[2 * i] = static_cast<unsigned char>(i < 16 ? 255U : 16U);
+            return w;
+        }() : packed_bytes(2034, 0);
+        const auto changed_stride = raw ? small_stride : std::size_t{4080};
+        const auto changed_size = raw ? 15 * unit : 16 * unit;
+        const auto before_change = key[0];
+        key[0] = pool.put_below(0, changed, (std::numeric_limits<std::size_t>::max)());
+        check(pool.snapshot() == form(changed_wire, changed_stride, changed_size) &&
+              pool.read(key[0]) == changed);
+        rejects(PoolFailure::ticket, [&] { (void)pool.read(before_change); });
+        for (std::size_t i = 1; i < key.size(); ++i) check(pool.read(key[i]) == input[i]);
+    }
+}
+
 // Revisit the original bytes after raw and packed replacements. A refused write
 // preserves every live ticket; a committed write never revives older tickets.
 void copy_page_epochs() {
@@ -667,6 +758,7 @@ int main(int argc, char*[]) {
         owned_reads();
         changed_raw_overwrite();
         packed_replacement_stripes();
+        conditional_same_geometry_pressure();
         copy_page_epochs();
         batches();
         threshold();

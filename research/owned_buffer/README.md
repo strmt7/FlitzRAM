@@ -144,10 +144,10 @@ Otherwise it copies the original bytes. Neither path reserves a trial vector.
 Length 4096 means raw; a shorter record contains pairs. A count mismatch
 during emission, allocation failure or decoding error is never a raw win.
 Writes normally build a compact replacement in slot order before committing.
-With no spare capacity, an unconditional default write may reuse an existing
-record when both pages are raw, or when both are packed and their aligned
-lengths match. Other records stay at the same offsets; only the replaced slot
-gets a new ticket.
+With no spare capacity, a default write may reuse an existing record when
+both pages are raw, or when both are packed and their aligned lengths match.
+A conditional reuse checks the unchanged actual capacity before writing. Other
+records stay at the same offsets; only the replaced slot gets a new ticket.
 The last slab is zero-padded to a multiple of 4096. Neither rounding rule
 asserts a particular alignment of the allocation or a Windows page size.
 
@@ -186,8 +186,9 @@ still needs one slab plus metadata; an all-raw pool costs more than its inputs.
 ### Whole-pool admission
 
 `put_below(slot, input, exclusive)` requires the **entire proposed pool**
-(owner object plus the new vector's actual capacity) to cost strictly less
-than `exclusive` bytes. An exact tie fails with `PoolFailure::not_smaller`.
+(owner object plus the resulting vector's actual capacity) to cost strictly
+less than `exclusive` bytes. An exact tie fails with
+`PoolFailure::not_smaller`.
 After validating the request, reject it before counting runs if even one
 slab cannot fit. If the limit could rule out a full pool, also check the
 minimum replacement beside the **other** occupied records. A constant
@@ -197,8 +198,9 @@ the owner once. With fourteen raw neighbors, a record rounded to 4064 bytes
 plus 48 spills into slab 16. At 4048 plus 48, slab 15 fills exactly.
 
 This check can reject, never admit. If the bound permits the minimum, count
-the input and check the actual rounded size before allocation. Check the
-new vector's capacity including spare bytes before committing the update.
+the input and check the actual rounded size before allocation. Before committing,
+check the actual capacity, including spare bytes if a replacement was allocated.
+A no-spare reuse checks the existing capacity and does not request a replacement.
 The bound does not limit temporary memory. Unconditional `put` remains available.
 
 The control checks the old trial reservation hook, counts scans and slab
@@ -471,7 +473,8 @@ evidence or drift. Preserve failed attempts; never replace a sample.
   processor queue at most 8, over 65 GiB free disk. After allowing 3088 MiB
   for supervision, keep available RAM more than 192 MiB above the larger of
   16 GiB and one quarter of visible RAM. Keep free commit more than 192 MiB
-  above one quarter of the commit limit after the same allowance.
+  above one quarter of the commit limit after the same allowance. These
+  roomy-host guards do not qualify low-memory PCs or behavior under pressure.
 - Start each half's three children in its first 60 seconds. Finish each
   half within 180 seconds, both within 360. Use below-normal priority and
   closed stdin. Require under 30 seconds per child, separate 4096-byte
