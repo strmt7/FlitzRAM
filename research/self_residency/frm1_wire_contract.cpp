@@ -61,7 +61,7 @@ Page compact_fixture() {
 }
 
 Page boundary_fixture(std::size_t runs) {
-    check(runs == 2040 || runs == 2041, "test-bounds");
+    check(runs >= 2039 && runs <= 2041, "test-bounds");
     Page out{};
     const auto first = out.size() - 2 * (runs - 1);
     for (std::size_t i = first; i < out.size(); ++i) {
@@ -83,6 +83,16 @@ void verify_encoded(const Page& page, const frm::View expected, Trial& scratch) 
     check(std::ranges::all_of(view.subspan(used), [](Octet x) { return x == trial_canary; }),
           "trial-canary");
     check(frm::run_pairs(frm::View(page)) == used, "count-only-equivalence");
+
+    scratch.fill(trial_canary);
+    constexpr std::size_t prefix_limit = 4080;
+    const auto target = frm::Bytes(scratch).first(prefix_limit);
+    const auto written = used < prefix_limit ? used : prefix_limit;
+    check(frm::detail::scan_pairs(frm::View(page), target) == used, "build-trial-count");
+    check(std::ranges::equal(frm::View(scratch).first(written), expected.first(written)),
+          "build-prefix-golden");
+    check(std::ranges::all_of(frm::View(scratch).subspan(written),
+          [](Octet x) { return x == trial_canary; }), "build-prefix-canary");
 }
 
 void check_header_encoder() {
@@ -109,9 +119,21 @@ void check_boundary(std::size_t runs, Trial& actual, Trial& expected) {
     }
     const auto n = 2 * runs;
     verify_encoded(page, frm::View(expected).first(n), actual);
-    const auto packed = runs == 2040;
+    const auto packed = runs <= 2040;
     check(frm::rounded(n) == (packed ? 4080u : 4096u), "boundary-placement");
-    check(frm::selected_size(n) == (packed ? 4080u : 4096u), "boundary-kind");
+    check(frm::selected_size(n) == (packed ? n : 4096u), "boundary-kind");
+}
+
+void check_dense_trial(Trial& actual, Trial& expected) {
+    Page page{};
+    for (std::size_t i = 0; i < page.size(); ++i) {
+        const auto value = static_cast<Octet>(i & 255U);
+        page[i] = value;
+        expected[2 * i] = 1;
+        expected[2 * i + 1] = value;
+    }
+    verify_encoded(page, frm::View(expected), actual);
+    check(frm::selected_size(expected.size()) == page.size(), "dense-raw-kind");
 }
 
 void contract() {
@@ -126,8 +148,10 @@ void contract() {
     verify_encoded(compact, frm::View(compact_record), scratch);
     check(frm::selected_size(compact_record.size()) == 36 &&
           frm::rounded(compact_record.size()) == 48, "compact-placement");
+    check_boundary(2039, scratch, expected);
     check_boundary(2040, scratch, expected);
     check_boundary(2041, scratch, expected);
+    check_dense_trial(scratch, expected);
 
     // The decode inputs are fixed golden bytes, not this invocation's encoder output.
     std::ranges::copy(compact_header, row(storage).begin());

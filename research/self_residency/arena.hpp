@@ -102,26 +102,35 @@ inline std::size_t repeated_prefix(View suffix) {
     while (n < limit && suffix[n] == value) ++n;
     return n;
 }
-} // namespace detail
 
-// Same pass counts and optionally emits the full trial. Charge the selected
-// representation only after considering its actual 16-byte placement.
-inline std::size_t run_pairs(View input, Bytes scratch = {}) {
-    ensure(input.size() == unit_bytes &&
-           (scratch.empty() || scratch.size() == 2 * unit_bytes), Fault::geometry);
+// With rounded()'s 16-byte stripes, only trials at most this size may
+// be selected instead of the raw page. The build still records every pair.
+inline constexpr std::size_t max_selected_trial = unit_bytes - 16;
+static_assert(max_selected_trial % 2 == 0);
+
+inline std::size_t scan_pairs(View input, Bytes prefix) {
+    ensure(input.size() == unit_bytes && prefix.size() <= 2 * unit_bytes &&
+           (prefix.size() & 1) == 0, Fault::geometry);
     std::size_t pos = 0, out = 0;
     while (pos < input.size()) {
         const auto value = input[pos];
-        const auto n = detail::repeated_prefix(input.subspan(pos));
-        if (!scratch.empty()) {
-            ensure(out + 2 <= scratch.size(), Fault::geometry);
-            scratch[out] = static_cast<Octet>(n);
-            scratch[out + 1] = value;
+        const auto n = repeated_prefix(input.subspan(pos));
+        // Both the offset and extent are even, so a fitting start fits a pair.
+        if (out < prefix.size()) {
+            prefix[out] = static_cast<Octet>(n);
+            prefix[out + 1] = value;
         }
         out += 2;
         pos += n;
     }
     return out;
+}
+} // namespace detail
+
+// The public trial helper still emits all pairs when given a full scratch.
+inline std::size_t run_pairs(View input, Bytes scratch = {}) {
+    ensure(scratch.empty() || scratch.size() == 2 * unit_bytes, Fault::geometry);
+    return detail::scan_pairs(input, scratch);
 }
 
 inline void account(Price& bill, std::size_t trial) {
@@ -164,9 +173,11 @@ inline Price build(View raw, Bytes arena, Bytes trial_buffer) {
            arena.size() >= directory && arena.size() <= directory + source_bytes,
            Fault::geometry);
     Price bill{0, 0, 0, directory};
+    // Keep the admitted scratch extent, but write only a selectable prefix.
+    const auto trial_prefix = trial_buffer.first(detail::max_selected_trial);
     for (std::size_t i = 0; i < slots; ++i) {
         const auto input = raw.subspan(i * unit_bytes, unit_bytes);
-        const auto trial = run_pairs(input, trial_buffer);
+        const auto trial = detail::scan_pairs(input, trial_prefix);
         const auto used = selected_size(trial);
         const auto offset = bill.total;
         account(bill, trial);

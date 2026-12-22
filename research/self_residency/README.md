@@ -37,8 +37,9 @@ to this test does not require the optional live measurement. Use a new
 empty build directory with only [frm1_wire_contract.cpp](frm1_wire_contract.cpp)
 and [arena.hpp](arena.hpp). This exercise uses only deterministic synthetic
 buffers, not the Windows Compression API, any process's memory counters, or
-the Windows memory store. It checks one encoded row at a time, not an
-external archive or the full arena's layout.
+the Windows memory store. It checks one encoded row at a time, including the
+build trial's selectable scratch prefix, not an external archive or the full
+arena's layout.
 
 Use the reviewed environment above and set `$kernel32Lib` to the verified
 absolute path to `Kernel32.lib` from the current x64 SDK. That archive
@@ -159,9 +160,11 @@ to 4096 bytes. Use these three fixtures in order:
 3. `m15`: each slot divisible by 16 uses 16 runs of 255 and one of 16.
    The other 15 slots in each group use the ramp.
 
-A trial encodes each run as a count and a value. Use that trial only
-when its length rounded up to 16 bytes is strictly below 4096. Otherwise
-store the original slot. The packed allocation starts with a 65,536-byte
+A trial counts each run as a count and a value. Use its encoded bytes only
+when the length rounded up to 16 bytes is strictly below 4096. Otherwise
+store the original slot. The build counts the full trial but stages at most
+4,080 pair bytes in scratch. The index's full trial count and the selected
+record bytes, alignment and layout are unchanged. The packed allocation starts with a 65,536-byte
 index of offsets, slot numbers, fixed generations and two lengths.
 There is no separate array of caller tickets. The raw allocation uses
 fixed offsets. Both have zero direct spare in these fixtures.
