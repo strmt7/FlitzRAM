@@ -1,7 +1,10 @@
 #pragma once
 
 // FRM1 research layout. Fixed, immutable, process-owned; no persistent file API.
+#include <bit>
+#include <climits>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <span>
 
@@ -9,7 +12,7 @@ namespace frm {
 using Octet = unsigned char;
 using Bytes = std::span<Octet>;
 using View = std::span<const Octet>;
-static_assert(sizeof(std::size_t) == 8);
+static_assert(sizeof(std::size_t) == 8 && CHAR_BIT == 8);
 
 enum class Fixture { solid, m14, m15, narrow, ramp };
 enum class Fault {
@@ -68,6 +71,39 @@ inline std::size_t selected_size(std::size_t trial) {
     return rounded(trial) < unit_bytes ? trial : unit_bytes;
 }
 
+namespace detail {
+// The caller supplies the nonempty suffix of an admitted owned 4096-byte page.
+// Take an eight-byte step only after a short constant prefix. memcpy permits
+// unaligned input; never load outside this suffix or the canonical 255 limit.
+inline std::size_t repeated_prefix(View suffix) {
+    constexpr auto width = sizeof(std::uint64_t);
+    const auto limit = suffix.size() < 255 ? suffix.size() : std::size_t{255};
+    const auto probe = limit < width ? limit : width;
+    const auto value = suffix.front();
+    std::size_t n = 1;
+    while (n < probe) {
+        if (suffix[n] != value) return n;
+        ++n;
+    }
+    const auto repeated = std::uint64_t{0x0101010101010101} * value;
+    while (limit - n >= width) {
+        std::uint64_t word;
+        std::memcpy(&word, suffix.data() + n, width);
+        const auto different = word ^ repeated;
+        if (different != 0) {
+            if constexpr (std::endian::native == std::endian::little)
+                return n + static_cast<std::size_t>(std::countr_zero(different)) / CHAR_BIT;
+            if constexpr (std::endian::native == std::endian::big)
+                return n + static_cast<std::size_t>(std::countl_zero(different)) / CHAR_BIT;
+            break;  // A mixed order uses the original scalar comparison for the tail.
+        }
+        n += width;
+    }
+    while (n < limit && suffix[n] == value) ++n;
+    return n;
+}
+} // namespace detail
+
 // Same pass counts and optionally emits the full trial. Charge the selected
 // representation only after considering its actual 16-byte placement.
 inline std::size_t run_pairs(View input, Bytes scratch = {}) {
@@ -76,8 +112,7 @@ inline std::size_t run_pairs(View input, Bytes scratch = {}) {
     std::size_t pos = 0, out = 0;
     while (pos < input.size()) {
         const auto value = input[pos];
-        std::size_t n = 1;
-        while (n < 255 && n < input.size() - pos && input[pos + n] == value) ++n;
+        const auto n = detail::repeated_prefix(input.subspan(pos));
         if (!scratch.empty()) {
             ensure(out + 2 <= scratch.size(), Fault::geometry);
             scratch[out] = static_cast<Octet>(n);
