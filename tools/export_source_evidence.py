@@ -17,6 +17,7 @@ MAX_ENTRIES = 512
 MAX_BLOB = 1_048_576
 MAX_SOURCE = 4_194_304
 MAX_LISTING = 131_072
+FILE_ZIP_MODES = {"100644": 0o100644 << 16, "100755": 0o100755 << 16}
 COMPONENT = re.compile(r"[A-Za-z0-9_.-]{1,100}\Z")
 DEVICE = re.compile(r"(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])\Z", re.I)
 
@@ -101,18 +102,38 @@ def plain_blob(row):
     return blob
 
 
+def verify_archive(stream, rows):
+    stream.seek(0)
+    with zipfile.ZipFile(stream, "r") as archive:
+        entries = archive.infolist()
+        require(len(entries) == len(rows))
+        for entry, row in zip(entries, rows, strict=True):
+            size = row["bytes"]
+            require(entry.filename == row["path"] and not entry.is_dir()
+                    and entry.create_system == 3
+                    and entry.external_attr == FILE_ZIP_MODES.get(row["mode"])
+                    and entry.compress_type == zipfile.ZIP_STORED and entry.flag_bits == 0
+                    and entry.file_size == entry.compress_size == size)
+            with archive.open(entry) as member:
+                data = member.read(size + 1)
+            require(len(data) == size and hashlib.sha256(data).hexdigest() == row["rawSha256"])
+
+
 def write_archive(stage, rows):
-    with zipfile.ZipFile(stage / ARCHIVE, "x", allowZip64=False) as archive:
-        for row in rows:
-            body = plain_blob(row)
-            info = zipfile.ZipInfo(row["path"], date_time=(1980, 1, 1, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = int(row["mode"], 8) << 16
-            archive.writestr(info, body, compress_type=zipfile.ZIP_STORED)
-            row["rawSha256"] = hashlib.sha256(body).hexdigest()
-    inner = stage / ARCHIVE
-    with inner.open("rb") as stream:
-        return inner.stat().st_size, hashlib.file_digest(stream, "sha256").hexdigest()
+    # Use one exclusively created file for ZIP generation, readback and hashing.
+    with (stage / ARCHIVE).open("x+b") as stream:
+        with zipfile.ZipFile(stream, "w", allowZip64=False) as archive:
+            for row in rows:
+                body = plain_blob(row)
+                info = zipfile.ZipInfo(row["path"], date_time=(1980, 1, 1, 0, 0, 0))
+                info.create_system = 3
+                info.external_attr = FILE_ZIP_MODES[row["mode"]]
+                archive.writestr(info, body, compress_type=zipfile.ZIP_STORED)
+                row["rawSha256"] = hashlib.sha256(body).hexdigest()
+        archive_bytes = stream.seek(0, os.SEEK_END)
+        verify_archive(stream, rows)
+        stream.seek(0)
+        return archive_bytes, hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def write_new(stage, name, data):
@@ -171,5 +192,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError, zipfile.LargeZipFile):
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError,
+            zipfile.BadZipFile, zipfile.LargeZipFile):
         raise SystemExit("Refusing source evidence: checkout or tracked object did not qualify.")
