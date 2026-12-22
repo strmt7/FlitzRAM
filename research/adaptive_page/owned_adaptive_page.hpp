@@ -1,0 +1,534 @@
+#pragma once
+
+// Private opt-in one-page owning U16.1 writer. Uses the independent page-restore
+// leaf and never changes stock FRM1, OwnedPool, or their intrinsic RAW/RLE tags.
+#include "adaptive_page.hpp"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <new>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+namespace flitzram::experimental::adaptive_page {
+enum class Retain { stored, extent, overlap, profile, quota, allocation, record };
+enum class RecordKind { empty, raw, runs, adaptive_pooled, adaptive_causal };
+// Explicit experimental encoder effort. No level is serialized.
+enum class Quality { base, quick, balanced, deep };
+
+// Owner supplies one exclusive scratch object per active writer. Its contents
+// may change on refusal. Neither source nor committed record may overlap it.
+struct EncodeScratch {
+    std::array<Octet, page_bytes> transformed{};
+    std::array<Octet, body_max_bytes> front{}, side{};
+    std::array<std::int16_t, 1024> recent{};
+};
+
+namespace writer_detail {
+inline constexpr std::size_t header = 16;
+inline constexpr std::uint8_t raw_kind = 0, pairs_kind = 1;
+inline constexpr std::array<Octet, 4> magic{0x4c, 0x31, 0x36, 0x50}; // private L16P
+[[nodiscard]] constexpr std::size_t round16(std::size_t n) noexcept { return (n + 15U) & ~std::size_t{15}; }
+[[nodiscard]] constexpr bool is_mode(unsigned m) noexcept {
+    return m == static_cast<unsigned>(Mode::pooled) || m == static_cast<unsigned>(Mode::causal);
+}
+struct Sink {
+    Output out;
+    std::size_t bits{};
+    bool good{true};
+    void put(unsigned value, unsigned width) noexcept {
+        if (!good || width > 16 || value >= (1U << width) ||
+            bits > out.size() * 8 || width > out.size() * 8 - bits) {
+            good = false;
+            return;
+        }
+        for (auto k = width; k > 0; --k, ++bits) {
+            if ((value >> (k - 1)) & 1U)
+                out[bits / 8] |= static_cast<Octet>(1U << (7 - bits % 8));
+        }
+    }
+
+    // Equivalent to count one-bit calls until the first refusal. The return
+    // includes that failed call, which the side writer has already retired.
+    [[nodiscard]] std::size_t put_repeated(unsigned bit, std::size_t count) noexcept {
+        if (!good || count == 0) return 0;
+        if (bit > 1 || out.size() > (std::numeric_limits<std::size_t>::max)() / 8) {
+            good = false;
+            return 1;
+        }
+        const auto capacity = out.size() * 8;
+        if (bits > capacity) {
+            good = false;
+            return 1;
+        }
+        const auto wrote = (std::min)(count, capacity - bits);
+        if (bit != 0 && wrote != 0) {
+            auto at = bits, remain = wrote;
+            const auto used = static_cast<unsigned>(at % 8);
+            if (used != 0) {
+                const auto take = static_cast<unsigned>((std::min)(remain, std::size_t{8U - used}));
+                const auto mask = ((1U << take) - 1U) << (8U - used - take);
+                out[at / 8] |= static_cast<Octet>(mask);
+                at += take;
+                remain -= take;
+            }
+            const auto bytes = remain / 8;
+            std::ranges::fill(out.subspan(at / 8, bytes), static_cast<Octet>(0xff));
+            at += bytes * 8;
+            remain -= bytes * 8;
+            if (remain != 0) {
+                out[at / 8] |= static_cast<Octet>(0xffU << (8U - static_cast<unsigned>(remain)));
+            }
+        }
+        bits += wrote;
+        if (wrote != count) {
+            good = false;
+            return wrote + 1;
+        }
+        return wrote;
+    }
+};
+
+class SideWriter {
+    using U32 = detail::U32;
+    Sink& dst_;
+    U32 lo_{}, hi_{detail::top - 1U};
+    std::size_t owed_{}, shifts_{};
+    bool good_{true};
+
+    void emit(unsigned bit) noexcept {
+        dst_.put(bit, 1);
+        if (owed_ != 0 && dst_.good)
+            owed_ -= dst_.put_repeated(1U - bit, owed_);
+    }
+public:
+    explicit SideWriter(Sink& dst) noexcept : dst_(dst) {}
+    [[nodiscard]] bool good() const noexcept { return good_ && dst_.good; }
+    [[nodiscard]] std::size_t minimum_bits() const noexcept { return shifts_ + 24; }
+
+    void push(unsigned v, unsigned p0) noexcept {
+        if (!good() || v > 1 || p0 < 16 || p0 > 240) { good_ = false; return; }
+        const U32 width = hi_ - lo_ + 1U;
+        if (width < detail::quarter || width > detail::top) { good_ = false; return; }
+        // Exactly the reciprocal bounds/probabilities of the already separate decoder.
+        const U32 cut = lo_ + (width * static_cast<U32>(p0)) / 256U;
+        if (v == 0) hi_ = cut - 1U;
+        else lo_ = cut;
+        unsigned n = 0;
+        while (good()) {
+            if (hi_ < detail::half) emit(0);
+            else if (lo_ >= detail::half) {
+                emit(1); lo_ -= detail::half; hi_ -= detail::half;
+            } else if (lo_ >= detail::quarter && hi_ < 3U * detail::quarter) {
+                ++owed_; lo_ -= detail::quarter; hi_ -= detail::quarter;
+            } else break;
+            if (++n > 6) { good_ = false; return; }
+            lo_ *= 2; hi_ = 2U * hi_ + 1U; ++shifts_;
+        }
+    }
+    [[nodiscard]] bool finish() noexcept {
+        if (!good()) return false;
+        ++owed_;
+        emit(lo_ < detail::quarter ? 0U : 1U);
+        dst_.put(0, 16);
+        dst_.put(0, 6);
+        return good() && dst_.bits == minimum_bits();
+    }
+};
+
+inline void literal(SideWriter& side, detail::Prob& model, Octet now, Octet prev,
+                    bool diff, bool causal) noexcept {
+    const auto c = detail::group(prev);
+    const auto mag = static_cast<unsigned>(std::bit_width(static_cast<unsigned>(now)));
+    const std::size_t off = 8U * (c + (diff ? 4U : 0U));
+    unsigned node = 0;
+    while (node < detail::tree.size() && side.good()) {
+        const auto key = off + node;
+        const auto p = model.magnitude[key];
+        const auto b = static_cast<unsigned>(mag >= detail::tree[node][0]);
+        side.push(b, p);
+        model.magnitude[key] = static_cast<std::uint16_t>(detail::update(p, b));
+        node = detail::tree[node][1U + b];
+    }
+    if (!side.good() || mag <= 1) return;
+    const auto w = mag - 1U;
+    auto at = static_cast<std::size_t>((causal ? 28U * c : 0U) + w * (w - 1U) / 2U);
+    for (auto j = w; j > 0 && side.good(); --j, ++at) {
+        const auto p = model.suffix[at];
+        const auto b = (static_cast<unsigned>(now) >> (j - 1U)) & 1U;
+        side.push(b, p);
+        model.suffix[at] = static_cast<std::uint16_t>(detail::update(p, b));
+    }
+}
+
+inline void forward(View raw, detail::Shape cfg, Output out) noexcept {
+    if (!cfg.lanes && cfg.order == 0) {
+        std::memcpy(out.data(), raw.data(), page_bytes);
+        return;
+    }
+    std::size_t written = 0;
+    const auto emit = [&](std::size_t i) noexcept {
+        if (cfg.order == 0 || i < cfg.stride) out[written++] = raw[i];
+        else {
+            const int last = raw[i - cfg.stride];
+            const int pred = cfg.order == 2 && i >= 2U * cfg.stride
+                ? 2 * last - raw[i - 2U * cfg.stride] : last;
+            const auto v = static_cast<unsigned>(static_cast<Octet>(static_cast<int>(raw[i]) - pred));
+            out[written++] = static_cast<Octet>(v < 128 ? 2U * v : 511U - 2U * v);
+        }
+    };
+    if (cfg.lanes) {
+        for (std::size_t lane = 0; lane < cfg.stride; ++lane)
+            for (auto i = lane; i < page_bytes; i += cfg.stride) emit(i);
+    } else {
+        for (std::size_t i = 0; i < page_bytes; ++i) emit(i);
+    }
+}
+
+struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
+[[nodiscard]] inline Body trial(View raw, Mode mode, detail::Shape cfg,
+                               std::size_t prior_aligned, EncodeScratch& work) noexcept {
+    if (raw.size() != page_bytes || !is_mode(static_cast<unsigned>(mode)) ||
+        (cfg.stride != 1 && cfg.stride != 4) || cfg.order > 2 || prior_aligned < 16 ||
+        prior_aligned > page_bytes || prior_aligned % 16 != 0) return {};
+    forward(raw, cfg, work.transformed);
+    work.front.fill(0);
+    work.side.fill(0);
+    work.recent.fill(-1);
+    const View q{work.transformed};
+    Sink front{work.front}, back{work.side};
+    SideWriter side{back};
+    detail::Prob codes;
+    std::size_t at = 0, lit_start = 0, pending = 0;
+    unsigned prior = 4;
+    const auto room = [&]() noexcept {
+        return front.good && side.good() &&
+            round16(4 + detail::ceil_octets(front.bits) + detail::ceil_octets(side.minimum_bits())) <
+                prior_aligned;
+    };
+    const auto token = [&](unsigned act, std::size_t offset, std::size_t len,
+                           std::size_t source) noexcept {
+        const auto preceding = offset == 0 ? Octet{0} : q[offset - 1];
+        const auto tag = detail::model[prior * 4U + detail::classify(preceding)];
+        if (tag == 24) front.put(act, 2);
+        else {
+            constexpr std::array<unsigned, 4> widths{1, 2, 3, 3}, ranks{0, 2, 6, 7};
+            const auto& permutation = detail::permutations[tag];
+            const auto i = static_cast<std::size_t>(std::find(permutation.begin(), permutation.end(), act) -
+                permutation.begin());
+            if (i >= ranks.size()) return false;
+            front.put(ranks[i], widths[i]);
+        }
+        const auto value = static_cast<unsigned>(len - (act == 0 ? 1U : 4U));
+        const auto small = detail::len_short[detail::model[20 + act]], width = detail::len_width[act];
+        if (small == 0) front.put(value, width);
+        else if (value < (1U << small)) { front.put(0, 1); front.put(value, small); }
+        else { front.put(1, 1); front.put(value, width); }
+        if (act == 0) {
+            for (auto j = offset; j < offset + len; ++j) {
+                if (!room()) return false;
+                literal(side, codes, q[j], j == 0 ? Octet{0} : q[j - 1],
+                    cfg.order != 0, mode == Mode::causal);
+            }
+        } else if (act == 1) front.put(static_cast<unsigned>(source), 12);
+        else if (act == 2) front.put(q[offset], 8);
+        prior = act;
+        return room();
+    };
+    const auto flush = [&]() noexcept {
+        if (!pending) return true;
+        const bool ok = token(0, lit_start, pending, 0);
+        pending = 0;
+        return ok;
+    };
+    const auto bucket = [&](std::size_t i) noexcept {
+        return 2U * ((251U * q[i] ^ 31U * q[i + 1] ^ q[i + 2]) & 511U);
+    };
+    const auto consume = [&](std::size_t n) noexcept {
+        for (auto i = at; i < at + n && i + 2 < page_bytes; ++i) {
+            const auto k = bucket(i);
+            work.recent[k + 1] = work.recent[k];
+            work.recent[k] = static_cast<std::int16_t>(i);
+        }
+        at += n;
+    };
+    while (at < page_bytes) {
+        const auto limit = (std::min)(std::size_t{67}, page_bytes - at);
+        const auto v = q[at];
+        std::size_t repetition = 1, from = 0;
+        while (repetition < limit && q[at + repetition] == v) ++repetition;
+        std::size_t best = repetition >= 4 ? repetition : 0;
+        unsigned cost = best ? 2U : 0U;
+        bool copy = false;
+        if (limit >= 4) {
+            const auto k = bucket(at);
+            for (unsigned j = 0; j < 2; ++j) {
+                const auto old = work.recent[k + j];
+                if (old < 0) continue;
+                const auto prev = static_cast<std::size_t>(old);
+                if (prev >= at) return {};
+                const auto max = (std::min)(limit, at - prev);
+                if (max < 4) continue;
+                std::size_t n = 0;
+                while (n < max && q[at + n] == q[prev + n]) ++n;
+                if (n >= 4 && n - 3 > (best ? best - cost : 0)) {
+                    best = n; cost = 3; from = prev; copy = true;
+                }
+            }
+        }
+        if (!best) {
+            if (!pending) lit_start = at;
+            ++pending;
+            consume(1);
+            if (pending == 128 && !flush()) return {};
+        } else {
+            if (!flush() || !token(copy ? 1U : v == 0 ? 3U : 2U, at, best, from)) return {};
+            consume(best);
+        }
+    }
+    if (!flush() || !side.finish()) return {};
+    const auto bytes = 4 + detail::ceil_octets(front.bits) + detail::ceil_octets(back.bits);
+    if (!front.bits || bytes > body_max_bytes || round16(bytes) >= prior_aligned) return {};
+    return {bytes, front.bits, back.bits};
+}
+
+inline std::size_t pairs(View input, Output output = {}) noexcept {
+    std::size_t at = 0, n = 0;
+    while (at < input.size()) {
+        std::size_t run = 1;
+        while (run < 255 && run < input.size() - at && input[at + run] == input[at]) ++run;
+        if (!output.empty()) {
+            if (n > output.size() || 2 > output.size() - n) return 0;
+            output[n] = static_cast<Octet>(run);
+            output[n + 1] = input[at];
+        }
+        n += 2;
+        at += run;
+    }
+    return n;
+}
+inline void put16(Output out, std::size_t at, std::size_t n) noexcept {
+    out[at] = static_cast<Octet>(n & 255U);
+    out[at + 1] = static_cast<Octet>((n >> 8) & 255U);
+}
+[[nodiscard]] inline std::size_t get16(View in, std::size_t at) noexcept {
+    return static_cast<std::size_t>(in[at]) + 256U * static_cast<std::size_t>(in[at + 1]);
+}
+} // namespace writer_detail
+
+// Move-only app-owned value. No borrowed view, raw record importer, implicit
+// decoder escape, driver, access to another process, or OS paging integration.
+class OwnedAdaptivePage final {
+    std::vector<Octet> record_;
+public:
+    OwnedAdaptivePage() = default;
+    OwnedAdaptivePage(const OwnedAdaptivePage&) = delete;
+    OwnedAdaptivePage& operator=(const OwnedAdaptivePage&) = delete;
+    OwnedAdaptivePage(OwnedAdaptivePage&& other) noexcept { record_.swap(other.record_); }
+    OwnedAdaptivePage& operator=(OwnedAdaptivePage&& other) noexcept {
+        if (this != &other) {
+            std::vector<Octet> former;
+            former.swap(record_);
+            record_.swap(other.record_);
+        }
+        return *this;
+    }
+
+    [[nodiscard]] RecordKind kind() const noexcept {
+        if (record_.empty()) return RecordKind::empty;
+        if (record_[5] == writer_detail::raw_kind) return RecordKind::raw;
+        if (record_[5] == writer_detail::pairs_kind) return RecordKind::runs;
+        return record_[5] == static_cast<Octet>(Mode::pooled) ?
+            RecordKind::adaptive_pooled : RecordKind::adaptive_causal;
+    }
+
+    struct Charge {
+        std::size_t object_bytes, payload_bytes, envelope_bytes, stripe_pad, spare, actual_capacity;
+        [[nodiscard]] std::size_t retained() const noexcept { return object_bytes + actual_capacity; }
+    };
+    [[nodiscard]] Charge charge() const noexcept {
+        using namespace writer_detail;
+        if (record_.empty()) return {sizeof(*this), 0, 0, 0, record_.capacity(), record_.capacity()};
+        const auto n = get16(View{record_}, 8);
+        return {sizeof(*this), n, header, record_.size() - header - n,
+                record_.capacity() - record_.size(), record_.capacity()};
+    }
+
+    // Strong guarantee for the old owner. Scratch is disposable and must be
+    // disjoint; its content may change on refusal, and input stays immutable.
+    // Charge is retained object plus actual vector capacity, not peak memory.
+    [[nodiscard]] Retain put_below(View source, Mode m, Transform t,
+                                   EncodeScratch& work, std::size_t exclusive) noexcept {
+        if (source.size() != page_bytes) return Retain::extent;
+        if (!detail::shape(t).stride || !writer_detail::is_mode(static_cast<unsigned>(m))) return Retain::profile;
+        const Offer offer{m, t};
+        return put_offers(source, std::span<const Offer, 1>{&offer, 1}, work, exclusive);
+    }
+
+    // The basic RAW/RLE alternatives are always available. Tiers extend one
+    // ordered list; on an aligned tie the earlier price and body are retained.
+    [[nodiscard]] Retain put_tier_below(View source, Quality quality, EncodeScratch& work,
+                                        std::size_t exclusive) noexcept {
+        if (source.size() != page_bytes) return Retain::extent;
+        std::size_t limit{};
+        switch (quality) {
+        case Quality::base: break;
+        case Quality::quick: limit = 1; break;
+        case Quality::balanced: limit = 3; break;
+        case Quality::deep: limit = offers.size(); break;
+        default: return Retain::profile;
+        }
+        return put_offers(source, std::span<const Offer>{offers}.first(limit), work, exclusive);
+    }
+
+private:
+    struct Offer { Mode mode; Transform transform; };
+    static constexpr std::array<Offer, 10> offers{{
+        {Mode::pooled, Transform::identity},
+        {Mode::causal, Transform::identity},
+        {Mode::pooled, Transform::delta4},
+        {Mode::causal, Transform::delta4},
+        {Mode::pooled, Transform::lanes4},
+        {Mode::causal, Transform::lanes4},
+        {Mode::pooled, Transform::delta4_lanes},
+        {Mode::causal, Transform::delta4_lanes},
+        {Mode::pooled, Transform::delta2_4_lanes},
+        {Mode::causal, Transform::delta2_4_lanes}
+    }};
+
+    // Inputs and offers are validated by the public entry points. No extra
+    // payload is allocated; the retained winner plan contains scalar fields.
+    [[nodiscard]] Retain put_offers(View source, std::span<const Offer> request,
+                                    EncodeScratch& work, std::size_t exclusive) noexcept {
+        using namespace writer_detail;
+        static_assert(static_cast<std::size_t>((std::numeric_limits<std::int16_t>::max)()) >= page_bytes - 1);
+        const auto work_bytes = std::as_writable_bytes(std::span<EncodeScratch, 1>{&work, 1});
+        const View scratch_repr{reinterpret_cast<const Octet*>(work_bytes.data()), work_bytes.size()};
+        if (detail::overlaps(source, scratch_repr) || detail::overlaps(View{record_}, scratch_repr) ||
+            detail::overlaps(View{record_}, source))
+            return Retain::overlap;
+        if (exclusive <= sizeof(*this)) return Retain::quota;
+        const auto room = exclusive - sizeof(*this);
+        if (header + 16 >= room) return Retain::quota;
+
+        const auto old_pairs = pairs(source);
+        std::size_t used = page_bytes;
+        Octet kind = raw_kind;
+        if (round16(old_pairs) < page_bytes) {
+            used = old_pairs;
+            kind = pairs_kind;
+        }
+        using Limit = std::numeric_limits<std::size_t>;
+        constexpr auto no_winner = (Limit::max)();
+        std::size_t winner = no_winner, incoming = 0;
+        Transform t = Transform::identity;
+        Body adaptive{};
+        for (std::size_t i = 0; i < request.size(); ++i) {
+            const auto upper = round16(used);
+            const auto spec = request[i];
+            const auto attempt = trial(source, spec.mode, detail::shape(spec.transform), upper, work);
+            if (attempt.used != 0 && round16(attempt.used) < upper) {
+                winner = i;
+                incoming = upper;
+                adaptive = attempt;
+                used = attempt.used;
+                kind = static_cast<Octet>(spec.mode);
+                t = spec.transform;
+            }
+        }
+        const auto stripe = round16(used);
+        const auto total = header + stripe;
+        if (total >= room) return Retain::quota;
+        if (winner != no_winner && winner != request.size() - 1U) {
+            // Later trials overwrote the only workspace. Replaying under the
+            // winning price itself would reject the exact winner as a tie.
+            const auto spec = request[winner];
+            const auto again = trial(source, spec.mode, detail::shape(spec.transform), incoming, work);
+            if (again.used != adaptive.used || again.front_bits != adaptive.front_bits ||
+                again.side_bits != adaptive.side_bits || round16(again.used) != stripe)
+                return Retain::record;
+        }
+        try {
+            std::vector<Octet> next(total, 0);
+            if (next.capacity() >= room) return Retain::quota;
+            const auto view = Output{next};
+            std::copy(magic.begin(), magic.end(), view.begin());
+            view[4] = 1; // private envelope revision, not the older U16 research frame revision
+            view[5] = kind;
+            view[6] = is_mode(kind) ? static_cast<Octet>(t) : Octet{0};
+            view[7] = is_mode(kind) ? Octet{1} : Octet{0}; // exact compiled A24 profile only
+            put16(view, 8, used);
+            put16(view, 10, page_bytes);
+            put16(view, 12, stripe);
+            const auto target = view.subspan(header, used);
+            if (kind == raw_kind) std::memcpy(target.data(), source.data(), used);
+            else if (kind == pairs_kind) {
+                if (pairs(source, target) != used) return Retain::record;
+            } else {
+                const auto a = detail::ceil_octets(adaptive.front_bits),
+                           b = detail::ceil_octets(adaptive.side_bits);
+                if (4 + a + b != used || a > work.front.size() || b > work.side.size())
+                    return Retain::record;
+                put16(target, 0, adaptive.front_bits);
+                put16(target, 2, adaptive.side_bits);
+                std::memcpy(target.data() + 4, work.front.data(), a);
+                std::memcpy(target.data() + 4 + a, work.side.data(), b);
+            }
+            record_.swap(next);
+        } catch (const std::bad_alloc&) {
+            return Retain::allocation;
+        } catch (const std::length_error&) {
+            return Retain::allocation;
+        }
+        return Retain::stored;
+    }
+
+public:
+    // No outward writes on owner, extent, overlap or codec errors.
+    [[nodiscard]] Result copy_page_into(Output scratch, Output out) const noexcept {
+        using namespace writer_detail;
+        if (out.size() != page_bytes || scratch.size() != scratch_bytes) return Result::extent;
+        const View all{record_};
+        if (detail::overlaps(scratch, out) || detail::overlaps(all, out) || detail::overlaps(all, scratch))
+            return Result::overlap;
+        if (all.size() < header || !std::equal(magic.begin(), magic.end(), all.begin()) ||
+            all[4] != 1 || get16(all, 10) != page_bytes || get16(all, 14) != 0) return Result::record;
+        const auto used = get16(all, 8), stripe = get16(all, 12);
+        if (used == 0 || used > page_bytes || stripe != round16(used) ||
+            stripe != all.size() - header) return Result::record;
+        const auto body = all.subspan(header, used);
+        const auto pad = all.subspan(header + used);
+        if (!std::all_of(pad.begin(), pad.end(), [](auto b) { return b == 0; })) return Result::record;
+        const auto kind = all[5];
+        if (is_mode(kind)) {
+            if (all[7] != 1 || stripe >= page_bytes) return Result::record;
+            return restore(body, static_cast<Mode>(kind), static_cast<Transform>(all[6]), scratch, out);
+        }
+        if (all[6] != 0 || all[7] != 0) return Result::record;
+        if (kind == raw_kind && used == page_bytes) {
+            std::memcpy(out.data(), body.data(), page_bytes);
+            return Result::restored;
+        }
+        if (kind != pairs_kind || stripe >= page_bytes || used % 2 != 0) return Result::record;
+        std::size_t n = 0;
+        for (std::size_t i = 0; i < used; i += 2) {
+            const auto count = body[i];
+            if (!count || count > page_bytes - n ||
+                (i != 0 && body[i - 1] == body[i + 1] && body[i - 2] != 255)) return Result::record;
+            n += count;
+        }
+        if (n != page_bytes) return Result::record;
+        n = 0;
+        for (std::size_t i = 0; i < used; i += 2) {
+            std::memset(out.data() + n, body[i + 1], body[i]);
+            n += body[i];
+        }
+        return Result::restored;
+    }
+};
+} // namespace flitzram::experimental::adaptive_page
