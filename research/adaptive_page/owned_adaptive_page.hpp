@@ -394,13 +394,18 @@ public:
     const auto bucket = [&](std::size_t i) noexcept {
         return 2U * ((251U * q[i] ^ 31U * q[i + 1] ^ q[i + 2]) & 511U);
     };
-    const auto consume = [&](std::size_t n) noexcept {
-        for (auto i = at; i < at + n && i + 2 < page_bytes; ++i) {
+    const auto consume = [&](std::size_t n, bool flat) noexcept {
+        const auto end = at + n;
+        // For a verified selected repeat, all internal triples hash alike.
+        // The last two internal positions overwrite both history slots;
+        // still visit every valid boundary triple in the original order.
+        const auto first = flat && n >= 4U ? end - 4U : at;
+        for (auto i = first; i < end && i + 2 < page_bytes; ++i) {
             const auto k = bucket(i);
             work.recent[k + 1] = work.recent[k];
             work.recent[k] = static_cast<std::int16_t>(i);
         }
-        at += n;
+        at = end;
     };
     while (at < page_bytes) {
         const auto limit = (std::min)(match_limit, page_bytes - at);
@@ -430,11 +435,11 @@ public:
         if (!best) {
             if (!pending) lit_start = at;
             ++pending;
-            consume(1);
+            consume(1, false);
             if (pending == literal_limit && !flush()) return {};
         } else {
             if (!flush() || !token(copy ? 1U : v == 0 ? 3U : 2U, at, best, from)) return {};
-            consume(best);
+            consume(best, !copy); // Only a selected noncopy repeat is flat.
         }
     }
     if (!flush() || !side.finish()) return {};
