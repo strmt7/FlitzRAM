@@ -7,12 +7,13 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <limits>
 #include <type_traits>
 
 namespace flitzram::research {
 
-enum class PoolFailure { index, unit, ticket, exhausted, record, not_smaller };
+enum class PoolFailure { index, unit, ticket, exhausted, record, not_smaller, overlap };
 
 namespace pool_detail {
 inline std::uint64_t next_generation(std::uint64_t value) {
@@ -63,6 +64,27 @@ class OwnedPool final {
     // Inputs below are at most 8192 candidate bytes or 16 * 4096 pool bytes.
     static constexpr std::size_t round_up(std::size_t n, std::size_t step) noexcept {
         return (n + step - 1) / step * step;
+    }
+
+    // Only address comparisons for valid caller spans and live objects.
+    // The typed one-past owner pointer does not inspect its representation.
+    // No spare vector capacity, invalid pointer or object lifetime is made
+    // accessible by checking overlap.
+    [[nodiscard]] static bool intersects(View span, const void* first,
+                                         const void* last) noexcept {
+        if (span.empty()) return false;
+        const std::less<const void*> less{};
+        return less(static_cast<const void*>(span.data()), last) &&
+               less(first, static_cast<const void*>(span.data() + span.size()));
+    }
+    [[nodiscard]] bool overlaps_self(View span) const noexcept {
+        return intersects(span, static_cast<const void*>(this),
+                          static_cast<const void*>(this + 1));
+    }
+    [[nodiscard]] bool overlaps_data(View span) const noexcept {
+        if (data_.empty()) return false;
+        return intersects(span, static_cast<const void*>(data_.data()),
+                          static_cast<const void*>(data_.data() + data_.size()));
     }
 
     View stored(const Slot& record) const {
@@ -118,6 +140,11 @@ private:
     [[nodiscard]] Ticket repack(std::size_t index, View input, Limit limit) {
         if (index >= slots) throw PoolFailure::index;
         if (input.size() != unit) throw PoolFailure::unit;
+        // Correctly sized source may not name the live owner's object.
+        // A stable source in the separate live data allocation remains
+        // admitted: the existing overlap-safe/repack paths consume it
+        // before any action that invalidates that source.
+        if (overlaps_self(input)) throw PoolFailure::overlap;
         const auto generation = pool_detail::next_generation(directory_[index].generation);
         const auto require_room = [&](std::size_t bytes) {
             if (limit.active && (limit.exclusive <= sizeof(*this) ||
@@ -222,10 +249,13 @@ public:
     // Copy into the caller's independent, writable page, never a borrowed pool view.
     // As with read(), keep the originating pool and ticket alive and serialize calls.
     // A caller contract error or invalid record leaves the entire destination alone.
+    // Destination must not intersect this live object or its live packed
+    // allocation. This is checked before reading the selected record.
     void copy_page_into(const Ticket& key, Buffer output) const {
         if (key.owner_ != this || key.index_ >= slots || !key.generation_ ||
             directory_[key.index_].generation != key.generation_) throw PoolFailure::ticket;
         if (output.size() != unit) throw PoolFailure::unit;
+        if (overlaps_self(output) || overlaps_data(output)) throw PoolFailure::overlap;
         const View bytes = stored(directory_[key.index_]);
         if (bytes.size() == unit) {
             std::ranges::copy(bytes, output.begin());
