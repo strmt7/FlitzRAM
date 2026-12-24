@@ -29,6 +29,19 @@ The source and scratch/output spans follow the documented ownership and
 aliasing rules. A failed operation does not publish a new record. Decoder
 scratch may change on a refused restore, but the caller output does not.
 
+For applications that deliberately choose only the ordinary RAW/RLE
+alternatives, `put_base_below(page, exclusive)` makes the same base choice
+without an `EncodeScratch` argument. `copy_base_page_into(out)` restores a
+RAW or RLE record into a full 4,096-byte output without decoder scratch.
+A recognized adaptive mode is outside this base-only restore route and
+returns `Result::profile` after the common envelope checks; use
+`copy_page_into` with its disjoint decoder scratch for the full decoder.
+The base-only refusal is not a statement that the adaptive body is valid.
+The same strict retained-charge bound, source/owner disjointness and
+unchanged old record or output on refusal apply. These calls remove the
+requirement for those caller scratch objects on this explicit path, not
+an allocator peak, working-set or operating-system memory guarantee.
+
 ## Choose a Windows developer session
 
 Use Windows 11 x64, current PowerShell 7 with its standard fresh-temp-directory
@@ -58,8 +71,10 @@ the canonical LF bytes. The real owning header never gains test access.
   with CRLF (53 bytes) and empty stderr.
 - Owning encoder contract: one translation unit, one link, and one no-argument
   run. Expected stdout is
-  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2`
-  with CRLF (70 bytes) and empty stderr.
+  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1`
+  with CRLF (115 bytes) and empty stderr. The added base-only controls use
+  the explicit no-scratch API, check strict logical equality refusal and
+  reject an adaptive record through that base-only restore route.
 
 - Tier contract: one translation unit with the temporary test header, one link,
   and one no-argument run. The owned fixture compares 32 whole records and
@@ -128,7 +143,7 @@ from tempfile import mkdtemp
 src = Path("research/adaptive_page")
 pins = {
     "adaptive_page.hpp": (12476, "8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218"),
-    "owned_adaptive_page.hpp": (30697, "08725286ed5bef7e47d799a935b6d000989190e3c6c7cb483dec8b52e475e583"),
+    "owned_adaptive_page.hpp": (32179, "e84121992f8f273feb83c6c05e71b0aa4bac0ec2be9da5a29bca94bba1f1621c"),
     "word_page.hpp": (14438, "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c"),
     "word_fixture.cpp": (12164, "607957883d96e77ff485c7a8d2df76bbe4a7719eb967708a6af2153bf4a200e0"),
 }
@@ -159,8 +174,8 @@ if owner.count(anchor) != 1 or friend in owner:
     raise ValueError("fixture derivation")
 at = owner.index(anchor) + len(b"class OwnedAdaptivePage final {\n")
 derived = owner[:at] + friend + owner[at:]
-if (len(derived) != 30800
-        or sha256(derived).hexdigest() != "21a9129a5d6e9553f0040b4862f25ef1af75e57b4c5c45dcaaff0c3ba34e6935"
+if (len(derived) != 32282
+        or sha256(derived).hexdigest() != "486b192bfc95898cc28eb2ee13f1ac08f70c944650c61c29f6e1c5e96c87cd75"
         or derived.replace(friend, b"", 1) != owner):
     raise ValueError("fixture identity")
 roles["tier_fixture_owner.hpp"] = derived

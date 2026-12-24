@@ -137,7 +137,33 @@ bool restore_holds(ap::EncodeScratch& workspace) noexcept {
     if (owner.copy_page_into(decoder_scratch, output.first(ap::page_bytes - 1)) != ap::Result::extent ||
         guarded != before) return false;
     if (owner.copy_page_into(output, output) != ap::Result::overlap || guarded != before) return false;
+    if (owner.copy_base_page_into(output) != ap::Result::profile || guarded != before) return false;
     return charge(owner, 268) && intact(owner, p);
+}
+
+// Maintained public RAW/RLE-only endpoint, without a scratch argument.
+// This helper shares the existing owner and logical equality controls; no
+// private friend, new format, or allocator-capacity/general memory claim.
+bool base_only() noexcept {
+    ap::OwnedAdaptivePage owner;
+    const auto one = [&](const Page& page, ap::RecordKind kind, std::size_t payload) noexcept {
+        if (owner.put_base_below(page, unlimited) != ap::Retain::stored ||
+            owner.kind() != kind || !charge(owner, payload)) return false;
+        const auto before = owner.charge();
+        const auto equality = before.object_bytes + before.envelope_bytes +
+            before.payload_bytes + before.stripe_pad;
+        if (owner.put_base_below(page, equality) != ap::Retain::quota ||
+            owner.kind() != kind || !charge(owner, payload) ||
+            owner.charge().actual_capacity != before.actual_capacity) return false;
+        std::array<Octet, ap::page_bytes + 2> guarded{};
+        guarded.front() = 0x91; guarded.back() = 0x37;
+        const auto out = ap::Output{guarded}.subspan(1, ap::page_bytes);
+        for (std::size_t i = 0; i < out.size(); ++i) out[i] = static_cast<Octet>(page[i] ^ 255U);
+        return owner.copy_base_page_into(out) == ap::Result::restored && guarded.front() == 0x91 &&
+            guarded.back() == 0x37 && std::equal(out.begin(),out.end(),page.begin(),page.end());
+    };
+    Page solid{}; solid.fill(182);
+    return one(solid, ap::RecordKind::runs, 34) && one(noise(), ap::RecordKind::raw, 4096);
 }
 } // namespace
 
@@ -146,6 +172,7 @@ int main() {
     if (!positives(workspace)) return 1;
     if (!owner_holds(workspace)) return 2;
     if (!restore_holds(workspace)) return 3;
-    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2");
+    if (!base_only()) return 4;
+    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1");
     return 0;
 }

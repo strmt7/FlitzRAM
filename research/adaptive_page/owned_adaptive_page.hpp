@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <limits>
 #include <new>
+#include <optional>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -514,7 +515,7 @@ public:
         if (source.size() != page_bytes) return Retain::extent;
         if (!detail::shape(t).stride || !writer_detail::is_mode(static_cast<unsigned>(m))) return Retain::profile;
         const Offer offer{m, t};
-        return put_offers(source, std::span<const Offer, 1>{&offer, 1}, work, exclusive);
+        return put_offers(source, std::span<const Offer, 1>{&offer, 1}, &work, exclusive);
     }
 
     // The basic RAW/RLE alternatives are always available. Tiers extend one
@@ -530,7 +531,14 @@ public:
         case Quality::deep: limit = offers.size(); break;
         default: return Retain::profile;
         }
-        return put_offers(source, std::span<const Offer>{offers}.first(limit), work, exclusive);
+        return put_offers(source, std::span<const Offer>{offers}.first(limit), &work, exclusive);
+    }
+
+    // Explicit RAW/RLE-only admission; no encoder scratch is required.
+    // The same strict retained quota and old-owner guarantee apply.
+    [[nodiscard]] Retain put_base_below(View source, std::size_t exclusive) noexcept {
+        if (source.size() != page_bytes) return Retain::extent;
+        return put_offers(source, std::span<const Offer>{}, nullptr, exclusive);
     }
 
 private:
@@ -551,14 +559,19 @@ private:
     // Inputs and offers are validated by the public entry points. No extra
     // payload is allocated; the retained winner plan contains scalar fields.
     [[nodiscard]] Retain put_offers(View source, std::span<const Offer> request,
-                                    EncodeScratch& work, std::size_t exclusive) noexcept {
+                                    EncodeScratch* work, std::size_t exclusive) noexcept {
         using namespace writer_detail;
         static_assert(static_cast<std::size_t>((std::numeric_limits<std::int16_t>::max)()) >= page_bytes - 1);
-        const auto work_bytes = std::as_writable_bytes(std::span<EncodeScratch, 1>{&work, 1});
-        const View scratch_repr{reinterpret_cast<const Octet*>(work_bytes.data()), work_bytes.size()};
-        if (detail::overlaps(source, scratch_repr) || detail::overlaps(View{record_}, scratch_repr) ||
-            detail::overlaps(View{record_}, source))
-            return Retain::overlap;
+        // Only the explicit empty-offer route may omit scratch. Legacy
+        // callers still supply and validate the same disjoint work object.
+        if (!work && !request.empty()) return Retain::profile;
+        if (work) {
+            const auto work_bytes = std::as_writable_bytes(std::span<EncodeScratch, 1>{work, 1});
+            const View scratch_repr{reinterpret_cast<const Octet*>(work_bytes.data()), work_bytes.size()};
+            if (detail::overlaps(source, scratch_repr) || detail::overlaps(View{record_}, scratch_repr))
+                return Retain::overlap;
+        }
+        if (detail::overlaps(View{record_}, source)) return Retain::overlap;
         if (exclusive <= sizeof(*this)) return Retain::quota;
         const auto room = exclusive - sizeof(*this);
         if (header + 16 >= room) return Retain::quota;
@@ -579,12 +592,14 @@ private:
         std::size_t winner = no_winner, incoming = 0;
         Transform t = Transform::identity;
         Body adaptive{};
-        TrialPass pass{source, work};
+        std::optional<TrialPass> pass;
+        if (!request.empty()) pass.emplace(source, *work);
         for (std::size_t i = 0; i < request.size(); ++i) {
             const auto upper = (std::min)(round16(used), quota_upper);
             if (upper <= minimum_trial_stripe) break;
             const auto spec = request[i];
-            const auto attempt = pass.price(spec.mode, detail::shape(spec.transform), upper);
+            if (!pass) return Retain::record;
+            const auto attempt = pass->price(spec.mode, detail::shape(spec.transform), upper);
             if (attempt.used != 0 && round16(attempt.used) < upper) {
                 winner = i;
                 incoming = upper;
@@ -601,7 +616,8 @@ private:
             // Later trials overwrote the only workspace. Replaying under the
             // winning price itself would reject the exact winner as a tie.
             const auto spec = request[winner];
-            const auto again = pass.price(spec.mode, detail::shape(spec.transform), incoming);
+            if (!pass) return Retain::record;
+            const auto again = pass->price(spec.mode, detail::shape(spec.transform), incoming);
             if (again.used != adaptive.used || again.front_bits != adaptive.front_bits ||
                 again.side_bits != adaptive.side_bits || round16(again.used) != stripe)
                 return Retain::record;
@@ -623,14 +639,15 @@ private:
             else if (kind == pairs_kind) {
                 if (pairs(source, target) != used) return Retain::record;
             } else {
+                if (!work) return Retain::record;
                 const auto a = detail::ceil_octets(adaptive.front_bits),
                            b = detail::ceil_octets(adaptive.side_bits);
-                if (4 + a + b != used || a > work.front.size() || b > work.side.size())
+                if (4 + a + b != used || a > work->front.size() || b > work->side.size())
                     return Retain::record;
                 put16(target, 0, adaptive.front_bits);
                 put16(target, 2, adaptive.side_bits);
-                std::memcpy(target.data() + 4, work.front.data(), a);
-                std::memcpy(target.data() + 4 + a, work.side.data(), b);
+                std::memcpy(target.data() + 4, work->front.data(), a);
+                std::memcpy(target.data() + 4 + a, work->side.data(), b);
             }
             record_.swap(next);
         } catch (const std::bad_alloc&) {
@@ -644,11 +661,22 @@ private:
 public:
     // No outward writes on owner, extent, overlap or codec errors.
     [[nodiscard]] Result copy_page_into(Output scratch, Output out) const noexcept {
+        return copy_owned(out, &scratch);
+    }
+
+    // Restore only RAW/RLE without decoder scratch. A recognized adaptive
+    // mode is outside this route; use copy_page_into for that full decoder.
+    [[nodiscard]] Result copy_base_page_into(Output out) const noexcept {
+        return copy_owned(out, nullptr);
+    }
+
+private:
+    [[nodiscard]] Result copy_owned(Output out, const Output* scratch) const noexcept {
         using namespace writer_detail;
-        if (out.size() != page_bytes || scratch.size() != scratch_bytes) return Result::extent;
+        if (out.size() != page_bytes || (scratch && scratch->size() != scratch_bytes)) return Result::extent;
         const View all{record_};
-        if (detail::overlaps(scratch, out) || detail::overlaps(all, out) || detail::overlaps(all, scratch))
-            return Result::overlap;
+        if ((scratch && detail::overlaps(*scratch, out)) || detail::overlaps(all, out) ||
+            (scratch && detail::overlaps(all, *scratch))) return Result::overlap;
         if (all.size() < header || !std::equal(magic.begin(), magic.end(), all.begin()) ||
             all[4] != 1 || get16(all, 10) != page_bytes || get16(all, 14) != 0) return Result::record;
         const auto used = get16(all, 8), stripe = get16(all, 12);
@@ -660,7 +688,9 @@ public:
         const auto kind = all[5];
         if (is_mode(kind)) {
             if (all[7] != 1 || stripe >= page_bytes) return Result::record;
-            return restore(body, static_cast<Mode>(kind), static_cast<Transform>(all[6]), scratch, out);
+            // No adaptive-body validation is implied by this base-only refusal.
+            if (!scratch) return Result::profile;
+            return restore(body, static_cast<Mode>(kind), static_cast<Transform>(all[6]), *scratch, out);
         }
         if (all[6] != 0 || all[7] != 0) return Result::record;
         if (kind == raw_kind && used == page_bytes) {
