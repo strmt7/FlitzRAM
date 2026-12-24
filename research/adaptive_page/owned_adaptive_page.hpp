@@ -348,7 +348,9 @@ public:
                 const auto prev = static_cast<std::size_t>(old);
                 if (prev >= at) return {};
                 const auto max = (std::min)(limit, at - prev);
-                if (max < 4) continue;
+                // A copy earns at most max-3; strict ties retain the current action.
+                // Do not inspect payload bytes when even a full match cannot win.
+                if (max < 4 || max - 3 <= (best ? best - cost : 0)) continue;
                 std::size_t n = 0;
                 while (n < max && q[at + n] == q[prev + n]) ++n;
                 if (n >= 4 && n - 3 > (best ? best - cost : 0)) {

@@ -311,7 +311,7 @@ $sources=[ordered]@{
   'adaptive_page.hpp'=@(12476,'8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218')
   'adaptive_page_contract.cpp'=@(6146,'c12b30347086667cb6dd4eebdeffba3ebae98a5684bf3c4eb58397ac5831400d')
   'link_peer.cpp'=@(354,'95ca9ee5c83db232ed96448e5bdc13bffd55463e0880a2caa8a2b43e760181c8')
-  'owned_adaptive_page.hpp'=@(28548,'fd364bd1100a5ed0b4a42ed16e6c7189894e500149f4dd0770f916188e45c155')
+  'owned_adaptive_page.hpp'=@(28756,'0247f90c29d76667f5864aa82e7f59569d4ffcd48a44b32baf671f05409f80eb')
   'owned_adaptive_page_contract.cpp'=@(11707,'387962be8eea2430dcb37ce1741351ceeab423768add3ddad1832c4148dc6695')
   'tier_fixture.cpp'=@(11531,'e4d192986f9073313f96d9e5294a8eb0aca62c0734b7cabf89ef63a5e1a686d0')
 }
@@ -436,8 +436,8 @@ try {
     if ($at -lt 0 -or $canonical.LastIndexOf($needle,[StringComparison]::Ordinal) -ne $at) { Hold 'FIXTURE_OWNER_SOURCE' }
     $addAt=$at+"class OwnedAdaptivePage final {".Length+1
     $fixtureBytes=[Text.UTF8Encoding]::new($false,$true).GetBytes($canonical.Insert($addAt,$onlyFriend))
-    $fixtureExtent=28651
-    $fixturePin='93cf6afb0da76e236572ba30df112db301e091f72c6369228828fd4c21be5111'
+    $fixtureExtent=28859
+    $fixturePin='753463aea5790bb8d8322b011e3db6965b0a027465ecef292f087621cd96ec52'
     if ($fixtureBytes.Length -ne $fixtureExtent -or (Sha $fixtureBytes) -cne $fixturePin) { Hold 'FIXTURE_OWNER_SOURCE' }
     $fixtureHeader='tier_fixture_owner.hpp'
     CreateExact (Join-Path $root $fixtureHeader) $fixtureBytes
