@@ -10,7 +10,7 @@
 [![Windows checks](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-owned-buffer-controls.yml?branch=main&event=workflow_dispatch&label=Windows%20checks&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-owned-buffer-controls.yml)
 [![Code scanning](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-codeql-source.yml?branch=main&event=workflow_dispatch&label=Code%20scanning&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-codeql-source.yml)
 [![Lint](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-workflow-lint.yml?branch=main&event=workflow_dispatch&label=Lint&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-workflow-lint.yml)
-[![Commits (30d)](https://img.shields.io/github/commit-activity/m/strmt7/FlitzRAM?label=Commits%20%2830d%29&style=flat)](https://github.com/strmt7/FlitzRAM/commits/main)
+[![Commits](https://img.shields.io/github/commit-activity/m/strmt7/FlitzRAM?label=Commits&style=flat)](https://github.com/strmt7/FlitzRAM/commits/main)
 <!-- END FLITZ BADGES -->
 
 [README](README.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSING.md) · [Security](SECURITY.md) · [Documentation](docs/README.md)
