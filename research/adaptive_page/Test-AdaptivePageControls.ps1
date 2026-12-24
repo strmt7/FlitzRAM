@@ -311,16 +311,16 @@ $sources=[ordered]@{
   'adaptive_page.hpp'=@(12476,'8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218')
   'adaptive_page_contract.cpp'=@(6146,'c12b30347086667cb6dd4eebdeffba3ebae98a5684bf3c4eb58397ac5831400d')
   'link_peer.cpp'=@(354,'95ca9ee5c83db232ed96448e5bdc13bffd55463e0880a2caa8a2b43e760181c8')
-  'owned_adaptive_page.hpp'=@(30697,'08725286ed5bef7e47d799a935b6d000989190e3c6c7cb483dec8b52e475e583')
-  'owned_adaptive_page_contract.cpp'=@(11707,'387962be8eea2430dcb37ce1741351ceeab423768add3ddad1832c4148dc6695')
+  'owned_adaptive_page.hpp'=@(32179,'e84121992f8f273feb83c6c05e71b0aa4bac0ec2be9da5a29bca94bba1f1621c')
+  'owned_adaptive_page_contract.cpp'=@(13425,'55a9784403dabd3ad63d04f31976654c83b649e3286244640fd67d50edff2902')
   'tier_fixture.cpp'=@(11531,'e4d192986f9073313f96d9e5294a8eb0aca62c0734b7cabf89ef63a5e1a686d0')
 }
 $cases=@(
     @{name='adaptive_page_contract';input=@('adaptive_page_contract','link_peer');
       ownHeaders=@('adaptive_page.hpp');outLength=53;outSha='c124fbe10e26908e36c74bb43de0f3fe014c1fa46e6b5264ed2c7c947c0bb775'},
     @{name='owned_adaptive_page_contract';input=@('owned_adaptive_page_contract');
-      ownHeaders=@('adaptive_page.hpp','owned_adaptive_page.hpp');outLength=70;
-      outSha='4fff9f93f243d89853cbf0c52e90ad45126977bc20178f842ccb10f6e15dbc3d'},
+      ownHeaders=@('adaptive_page.hpp','owned_adaptive_page.hpp');outLength=115;
+      outSha='750b76ef0402e7bcbe24142b087ad4dbaa4c1a7a0d3201042fa3faa5e085a907'},
     @{name='tier_fixture';input=@('tier_fixture');ownHeaders=@('adaptive_page.hpp','tier_fixture_owner.hpp');outLength=93;
       outSha='41561c140b6d33ec5e98400ef2ad79cf2992462265e570d30175722abc04c9a4'}
 )
@@ -436,8 +436,8 @@ try {
     if ($at -lt 0 -or $canonical.LastIndexOf($needle,[StringComparison]::Ordinal) -ne $at) { Hold 'FIXTURE_OWNER_SOURCE' }
     $addAt=$at+"class OwnedAdaptivePage final {".Length+1
     $fixtureBytes=[Text.UTF8Encoding]::new($false,$true).GetBytes($canonical.Insert($addAt,$onlyFriend))
-    $fixtureExtent=30800
-    $fixturePin='21a9129a5d6e9553f0040b4862f25ef1af75e57b4c5c45dcaaff0c3ba34e6935'
+    $fixtureExtent=32282
+    $fixturePin='486b192bfc95898cc28eb2ee13f1ac08f70c944650c61c29f6e1c5e96c87cd75'
     if ($fixtureBytes.Length -ne $fixtureExtent -or (Sha $fixtureBytes) -cne $fixturePin) { Hold 'FIXTURE_OWNER_SOURCE' }
     $fixtureHeader='tier_fixture_owner.hpp'
     CreateExact (Join-Path $root $fixtureHeader) $fixtureBytes
