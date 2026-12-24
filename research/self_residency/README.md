@@ -37,9 +37,9 @@ to this test does not require the optional live measurement. Use a new
 empty build directory with only [frm1_wire_contract.cpp](frm1_wire_contract.cpp)
 and [arena.hpp](arena.hpp). This exercise uses only deterministic synthetic
 buffers, not the Windows Compression API, any process's memory counters, or
-the Windows memory store. It checks one encoded row at a time, including the
-build trial's selectable scratch prefix, not an external archive or the full
-arena's layout.
+the Windows memory store. It retains the original encoded-row vectors and adds
+a bounded full-arena active-span alias control; neither is an external archive
+or a live allocation/residency measurement.
 
 Use the reviewed environment above and set `$kernel32Lib` to the verified
 absolute path to `Kernel32.lib` from the current x64 SDK. That archive
@@ -70,10 +70,26 @@ CRLF (61 bytes; SHA-256
 FRM1_WIRE1_OK rows=2 packed=36 boundary=4080/4082 rejects=4
 ```
 
-The test checks fixed little-endian rows, a run split at 255, independent
-compact and raw restoration, and the switch from packed to raw when
-16-byte placement ties. It does not measure compression speed or
-process residency.
+The frozen marker describes the original fixed little-endian rows, a run split
+at 255, independent compact and raw restoration, and the switch from packed to
+raw when 16-byte placement ties. The original disjoint decoder contract also
+still admits the equivalent 128+128 split and preserves its pre-existing late
+redundant-split refusal after the complete destination was populated. No new
+strong-output guarantee is asserted for those disjoint malformed records.
+
+Before emitting the same marker, the active-span test additionally requires
+all six scan alias refusals, six build alias refusals, nine restore alias
+refusals and the existing geometry/entry/output priority checks. It verifies
+adjacent positive scan/restore cases, immutable full input and arena guards,
+and two complete independent 16 MiB solid-input / 262,144-byte arena builds
+where only the **unused** tail of the scratch allocation intersects another
+legitimate role. Only the active 4,080-byte build scratch prefix is used as
+scratch. All active input/output/scratch intersections are refused before
+encoding or destination writes; valid live caller byte spans are required.
+No claim is made for invalid pointers, stale lifetimes, or secure erasure.
+This adds bounded temporary synthetic buffers to this row-contract test, not
+retained RAM, a measurement of compression speed, or process residency.
+The Region and optional live-arena native qualification below remain separate.
 
 ### Region correctness check
 

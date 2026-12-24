@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <span>
 
 namespace frm {
@@ -17,7 +18,7 @@ static_assert(sizeof(std::size_t) == 8 && CHAR_BIT == 8);
 enum class Fixture { solid, m14, m15, narrow, ramp };
 enum class Fault {
     geometry = 3, identity, padding, entry, decode, hash,
-    platform, allocation, release, clock, counters, output
+    platform, allocation, release, clock, counters, output, overlap
 };
 
 inline void ensure(bool ok, Fault reason) {
@@ -72,6 +73,15 @@ inline std::size_t selected_size(std::size_t trial) {
 }
 
 namespace detail {
+// Address-only half-open test for valid, live caller byte spans on the
+// supported ordinary actor. Empty regions do not intersect. This neither
+// reads a representation nor makes an invalid caller pointer accessible.
+inline bool overlaps(View a, View b) noexcept {
+    if (a.empty() || b.empty()) return false;
+    const std::less<const void*> before{};
+    return before(static_cast<const void*>(a.data()), static_cast<const void*>(b.data() + b.size())) &&
+           before(static_cast<const void*>(b.data()), static_cast<const void*>(a.data() + a.size()));
+}
 // The caller supplies the nonempty suffix of an admitted owned 4096-byte page.
 // Take an eight-byte step only after a short constant prefix. memcpy permits
 // unaligned input; never load outside this suffix or the canonical 255 limit.
@@ -111,6 +121,7 @@ static_assert(max_selected_trial % 2 == 0);
 inline std::size_t scan_pairs(View input, Bytes prefix) {
     ensure(input.size() == unit_bytes && prefix.size() <= 2 * unit_bytes &&
            (prefix.size() & 1) == 0, Fault::geometry);
+    ensure(!overlaps(input, prefix), Fault::overlap);
     std::size_t pos = 0, out = 0;
     while (pos < input.size()) {
         const auto value = input[pos];
@@ -175,6 +186,12 @@ inline Price build(View raw, Bytes arena, Bytes trial_buffer) {
     Price bill{0, 0, 0, directory};
     // Keep the admitted scratch extent, but write only a selectable prefix.
     const auto trial_prefix = trial_buffer.first(detail::max_selected_trial);
+    // Guard the complete input, output arena, and actually used scratch
+    // span before any scan, directory or payload write. The unused scratch
+    // tail is not accessed as scratch; an alias of that tail to another
+    // legitimate role does not create an additional active span.
+    ensure(!detail::overlaps(raw, arena) && !detail::overlaps(raw, trial_prefix) &&
+           !detail::overlaps(arena, trial_prefix), Fault::overlap);
     for (std::size_t i = 0; i < slots; ++i) {
         const auto input = raw.subspan(i * unit_bytes, unit_bytes);
         const auto trial = detail::scan_pairs(input, trial_prefix);
@@ -214,6 +231,10 @@ inline Entry entry(View arena, std::size_t i) {
 inline void restore(View arena, std::size_t i, Bytes output) {
     ensure(output.size() == unit_bytes, Fault::geometry);
     const auto m = entry(arena, i);
+    // Preserve the actual old extent and entry checks first. A destination
+    // must not change any part of the immutable arena, even a neighbor.
+    // The historical disjoint decoder/fault behavior below is unchanged.
+    ensure(!detail::overlaps(arena, output), Fault::overlap);
     const auto record = arena.subspan(m.offset, m.used);
     if (m.used == unit_bytes) {
         std::memcpy(output.data(), record.data(), unit_bytes);
