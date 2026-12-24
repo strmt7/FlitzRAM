@@ -303,13 +303,28 @@ static_assert(sizeof(std::uint64_t) == 8 && std::numeric_limits<Octet>::digits =
 }
 
 struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
+
+// A successful body obeys 4 + F + S <= prior_aligned - 16, where
+// F >= 1 and S >= 3 are its final front and side octet counts.
+struct TrialSinkLimits { std::size_t front, side; };
+[[nodiscard]] constexpr TrialSinkLimits bounded_trial_sinks(std::size_t prior_aligned) noexcept {
+    const auto body = prior_aligned >= 16U ? prior_aligned - 16U : std::size_t{0};
+    return {(std::min)(body_max_bytes, body >= 7U ? body - 7U : std::size_t{0}),
+            (std::min)(body_max_bytes, body >= 5U ? body - 5U : std::size_t{0})};
+}
+enum class TrialScratchUse { full_each, same_source_pass };
+
 // One immutable source and exclusive workspace for one synchronous offer sequence.
 class TrialPass final {
     View raw;
     EncodeScratch& work;
     detail::Shape prepared{}; // stride zero cannot be an admitted transform.
+    TrialScratchUse scratch_use;
+    bool initial_full_clear{};
 public:
-    TrialPass(View source, EncodeScratch& scratch) noexcept : raw(source), work(scratch) {}
+    TrialPass(View source, EncodeScratch& scratch,
+              TrialScratchUse policy = TrialScratchUse::full_each) noexcept
+        : raw(source), work(scratch), scratch_use(policy) {}
     TrialPass(const TrialPass&) = delete;
     TrialPass& operator=(const TrialPass&) = delete;
     [[nodiscard]] Body price(Mode mode, detail::Shape cfg, std::size_t prior_aligned) noexcept;
@@ -324,11 +339,26 @@ public:
         forward(raw, cfg, work.transformed);
         prepared = cfg;
     }
-    work.front.fill(0);
-    work.side.fill(0);
+    Output front_store{work.front}, side_store{work.side};
+    if (scratch_use == TrialScratchUse::same_source_pass && initial_full_clear) {
+        // Only a later offer on this same immutable source can narrow its
+        // disposable sinks. Any successful old stream fits these prefixes.
+        // Bytes outside the spans cannot be touched or published by the sinks.
+        const auto cap = bounded_trial_sinks(prior_aligned);
+        front_store = front_store.first(cap.front);
+        side_store = side_store.first(cap.side);
+        std::ranges::fill(front_store, Octet{0});
+        std::ranges::fill(side_store, Octet{0});
+    } else {
+        // First valid offer of every new pass, and all standalone default
+        // calls, retain the original full initialization; not secure erasure.
+        work.front.fill(0);
+        work.side.fill(0);
+        initial_full_clear = true;
+    }
     work.recent.fill(-1);
     const View q{work.transformed};
-    Sink front{work.front}, back{work.side};
+    Sink front{front_store}, back{side_store};
     SideWriter side{back};
     detail::Prob codes;
     std::size_t at = 0, lit_start = 0, pending = 0;
@@ -593,7 +623,11 @@ private:
         Transform t = Transform::identity;
         Body adaptive{};
         std::optional<TrialPass> pass;
-        if (!request.empty()) pass.emplace(source, *work);
+        if (!request.empty()) {
+            // The local pass cannot outlive this admitted immutable source
+            // and exclusive scratch. Public scratch objects gain no fields.
+            pass.emplace(source, *work, TrialScratchUse::same_source_pass);
+        }
         for (std::size_t i = 0; i < request.size(); ++i) {
             const auto upper = (std::min)(round16(used), quota_upper);
             if (upper <= minimum_trial_stripe) break;

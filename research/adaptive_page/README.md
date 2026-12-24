@@ -29,6 +29,14 @@ The source and scratch/output spans follow the documented ownership and
 aliasing rules. A failed operation does not publish a new record. Decoder
 scratch may change on a refused restore, but the caller output does not.
 
+Within one synchronous adaptive offer pass on the same immutable page, the
+first valid offer initializes both full entropy sink arrays. Later offers
+may initialize only strictly bounded sink prefixes, preserving the same
+winner and record bytes. The disposable tails may retain earlier contents;
+this is not secure erasure or permission to expose them across ownership
+boundaries. The caller still supplies the same scratch type and extent for
+the adaptive path.
+
 For applications that deliberately choose only the ordinary RAW/RLE
 alternatives, `put_base_below(page, exclusive)` makes the same base choice
 without an `EncodeScratch` argument. `copy_base_page_into(out)` restores a
@@ -143,7 +151,7 @@ from tempfile import mkdtemp
 src = Path("research/adaptive_page")
 pins = {
     "adaptive_page.hpp": (12476, "8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218"),
-    "owned_adaptive_page.hpp": (32179, "e84121992f8f273feb83c6c05e71b0aa4bac0ec2be9da5a29bca94bba1f1621c"),
+    "owned_adaptive_page.hpp": (33993, "ddaead03f0b3191ddc1f66bbb7f6e38bd1613b3441884ee027b4dec2cf9239a9"),
     "word_page.hpp": (14438, "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c"),
     "word_fixture.cpp": (12164, "607957883d96e77ff485c7a8d2df76bbe4a7719eb967708a6af2153bf4a200e0"),
 }
@@ -174,8 +182,8 @@ if owner.count(anchor) != 1 or friend in owner:
     raise ValueError("fixture derivation")
 at = owner.index(anchor) + len(b"class OwnedAdaptivePage final {\n")
 derived = owner[:at] + friend + owner[at:]
-if (len(derived) != 32282
-        or sha256(derived).hexdigest() != "486b192bfc95898cc28eb2ee13f1ac08f70c944650c61c29f6e1c5e96c87cd75"
+if (len(derived) != 34096
+        or sha256(derived).hexdigest() != "1ba24a3773c60d08667e72f599854f7fa9c7f28b966bf0567d7bc703dd92ee0f"
         or derived.replace(friend, b"", 1) != owner):
     raise ValueError("fixture identity")
 roles["tier_fixture_owner.hpp"] = derived
