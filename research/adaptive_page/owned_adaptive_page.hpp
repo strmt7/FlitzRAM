@@ -262,6 +262,44 @@ inline void forward(View raw, detail::Shape cfg, Output out) noexcept {
     }
 }
 
+// Narrow private helpers: caller has checked complete immutable q, and
+// every subsequent load is wholly within the admitted prefix geometry.
+// Eight-octet equality is endian-independent; no unaligned typed access.
+static_assert(sizeof(std::uint64_t) == 8 && std::numeric_limits<Octet>::digits == 8);
+[[nodiscard]] inline std::uint64_t prefix_word(View q, std::size_t at) noexcept {
+    std::uint64_t word{};
+    std::memcpy(&word, q.data() + at, sizeof(word));
+    return word;
+}
+[[nodiscard]] inline std::size_t equal_prefix(View q, std::size_t a, std::size_t b,
+                                               std::size_t limit) noexcept {
+    std::size_t n = 0;
+    const auto first = (std::min)(limit, std::size_t{4});
+    while (n < first && q[a+n] == q[b+n]) ++n;
+    if (n != first) return n;
+    while (limit - n >= 8) {
+        if (prefix_word(q, a+n) != prefix_word(q, b+n)) break;
+        n += 8;
+    }
+    while (n < limit && q[a+n] == q[b+n]) ++n;
+    return n;
+}
+// At least the first octet is already known equal to value, and limit>=1.
+[[nodiscard]] inline std::size_t repeat_prefix(View q, std::size_t at, std::size_t limit,
+                                                Octet value) noexcept {
+    std::size_t n = 1;
+    const auto first = (std::min)(limit, std::size_t{4});
+    while (n < first && q[at+n] == value) ++n;
+    if (n != first) return n;
+    const auto repeat = static_cast<std::uint64_t>(value) * 0x0101010101010101ULL;
+    while (limit - n >= 8) {
+        if (prefix_word(q, at+n) != repeat) break;
+        n += 8;
+    }
+    while (n < limit && q[at+n] == value) ++n;
+    return n;
+}
+
 struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
 // One immutable source and exclusive workspace for one synchronous offer sequence.
 class TrialPass final {
@@ -335,8 +373,8 @@ public:
     while (at < page_bytes) {
         const auto limit = (std::min)(match_limit, page_bytes - at);
         const auto v = q[at];
-        std::size_t repetition = 1, from = 0;
-        while (repetition < limit && q[at + repetition] == v) ++repetition;
+        const auto repetition = repeat_prefix(q, at, limit, v);
+        std::size_t from = 0;
         std::size_t best = repetition >= 4 ? repetition : 0;
         unsigned cost = best ? 2U : 0U;
         bool copy = false;
@@ -351,8 +389,7 @@ public:
                 // A copy earns at most max-3; strict ties retain the current action.
                 // Do not inspect payload bytes when even a full match cannot win.
                 if (max < 4 || max - 3 <= (best ? best - cost : 0)) continue;
-                std::size_t n = 0;
-                while (n < max && q[at + n] == q[prev + n]) ++n;
+                const auto n = equal_prefix(q, at, prev, max);
                 if (n >= 4 && n - 3 > (best ? best - cost : 0)) {
                     best = n; cost = 3; from = prev; copy = true;
                 }
