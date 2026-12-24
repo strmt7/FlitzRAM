@@ -34,6 +34,63 @@ inline constexpr std::size_t header = 16;
 inline constexpr std::uint8_t raw_kind = 0, pairs_kind = 1;
 inline constexpr std::array<Octet, 4> magic{0x4c, 0x31, 0x36, 0x50}; // private L16P
 [[nodiscard]] constexpr std::size_t round16(std::size_t n) noexcept { return (n + 15U) & ~std::size_t{15}; }
+// Keep the cost proof on the same emitters that write the real front stream.
+inline constexpr std::size_t literal_limit = 128, match_limit = 67;
+
+template<class Front>
+[[nodiscard]] constexpr bool emit_action(Front& front, unsigned tag, unsigned act) noexcept {
+    if (tag == 24) front.put(act, 2);
+    else {
+        constexpr std::array<unsigned, 4> widths{1, 2, 3, 3}, ranks{0, 2, 6, 7};
+        const auto& permutation = detail::permutations[tag];
+        const auto i = static_cast<std::size_t>(std::find(permutation.begin(), permutation.end(), act) -
+            permutation.begin());
+        if (i >= ranks.size()) return false;
+        front.put(ranks[i], widths[i]);
+    }
+    return true;
+}
+template<class Front>
+constexpr void emit_length(Front& front, unsigned act, std::size_t len) noexcept {
+    const auto value = static_cast<unsigned>(len - (act == 0 ? 1U : 4U));
+    const auto small = detail::len_short[detail::model[20 + act]], width = detail::len_width[act];
+    if (small == 0) front.put(value, width);
+    else if (value < (1U << small)) { front.put(0, 1); front.put(value, small); }
+    else { front.put(1, 1); front.put(value, width); }
+}
+
+[[nodiscard]] consteval bool covers_front_floor() noexcept {
+    struct Count {
+        std::size_t bits{};
+        bool valid{true};
+        constexpr void put(unsigned v, unsigned w) noexcept {
+            if (w>16 || v>=(1U<<w)) valid=false;
+            bits+=w;
+        }
+    };
+    for (unsigned act=0;act<4;++act) {
+        // Check every legal action tag, not only the current profile's subset.
+        std::size_t least=(std::numeric_limits<std::size_t>::max)();
+        for (unsigned tag=0;tag<=24;++tag) {
+            Count write{};
+            if (!emit_action(write,tag,act) || !write.valid) return false;
+            least=(std::min)(least,write.bits);
+        }
+        const auto first=act==0 ? 1U : 4U;
+        const auto last=act==0 ? literal_limit : match_limit;
+        for (auto len=std::size_t{first};len<=last;++len) {
+            Count write{};
+            emit_length(write,act,len);
+            if (!write.valid || len>16U*(least+write.bits)) return false;
+        }
+    }
+    return true;
+}
+static_assert(covers_front_floor());
+// Even ignoring the side stream, each complete body has the front octets
+// and their four-byte count header. Only a strictly smaller stripe can win.
+inline constexpr auto minimum_trial_stripe =
+    round16(4U + detail::ceil_octets((page_bytes+15U)/16U));
 [[nodiscard]] constexpr bool is_mode(unsigned m) noexcept {
     return m == static_cast<unsigned>(Mode::pooled) || m == static_cast<unsigned>(Mode::causal);
 }
@@ -47,10 +104,25 @@ struct Sink {
             good = false;
             return;
         }
-        for (auto k = width; k > 0; --k, ++bits) {
-            if ((value >> (k - 1)) & 1U)
-                out[bits / 8] |= static_cast<Octet>(1U << (7 - bits % 8));
+        if (value == 0) { bits += width; return; }
+        if (width == 1) {
+            out[bits / 8] |= static_cast<Octet>(1U << (7 - bits % 8));
+            ++bits;
+            return;
         }
+        // The accepted 2..16 bits span at most three octets. Align them
+        // in a 24-bit MSB-first window, preserving all prior set bits.
+        const auto at = bits / 8;
+        const auto used = static_cast<unsigned>(bits % 8);
+        const auto n = (used + width + 7U) / 8U;
+        const auto window = static_cast<std::uint32_t>(value) << (24U - used - width);
+        const auto first = static_cast<Octet>(window >> 16);
+        const auto second = static_cast<Octet>(window >> 8);
+        const auto third = static_cast<Octet>(window);
+        if (first != 0) out[at] |= first;
+        if (n > 1 && second != 0) out[at + 1U] |= second;
+        if (n > 2 && third != 0) out[at + 2U] |= third;
+        bits += width;
     }
 
     // Equivalent to count one-bit calls until the first refusal. The return
@@ -191,12 +263,27 @@ inline void forward(View raw, detail::Shape cfg, Output out) noexcept {
 }
 
 struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
-[[nodiscard]] inline Body trial(View raw, Mode mode, detail::Shape cfg,
-                               std::size_t prior_aligned, EncodeScratch& work) noexcept {
+// One immutable source and exclusive workspace for one synchronous offer sequence.
+class TrialPass final {
+    View raw;
+    EncodeScratch& work;
+    detail::Shape prepared{}; // stride zero cannot be an admitted transform.
+public:
+    TrialPass(View source, EncodeScratch& scratch) noexcept : raw(source), work(scratch) {}
+    TrialPass(const TrialPass&) = delete;
+    TrialPass& operator=(const TrialPass&) = delete;
+    [[nodiscard]] Body price(Mode mode, detail::Shape cfg, std::size_t prior_aligned) noexcept;
+};
+
+[[nodiscard]] inline Body TrialPass::price(Mode mode, detail::Shape cfg,
+                                           std::size_t prior_aligned) noexcept {
     if (raw.size() != page_bytes || !is_mode(static_cast<unsigned>(mode)) ||
         (cfg.stride != 1 && cfg.stride != 4) || cfg.order > 2 || prior_aligned < 16 ||
         prior_aligned > page_bytes || prior_aligned % 16 != 0) return {};
-    forward(raw, cfg, work.transformed);
+    if (prepared.stride != cfg.stride || prepared.order != cfg.order || prepared.lanes != cfg.lanes) {
+        forward(raw, cfg, work.transformed);
+        prepared = cfg;
+    }
     work.front.fill(0);
     work.side.fill(0);
     work.recent.fill(-1);
@@ -215,20 +302,8 @@ struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
                            std::size_t source) noexcept {
         const auto preceding = offset == 0 ? Octet{0} : q[offset - 1];
         const auto tag = detail::model[prior * 4U + detail::classify(preceding)];
-        if (tag == 24) front.put(act, 2);
-        else {
-            constexpr std::array<unsigned, 4> widths{1, 2, 3, 3}, ranks{0, 2, 6, 7};
-            const auto& permutation = detail::permutations[tag];
-            const auto i = static_cast<std::size_t>(std::find(permutation.begin(), permutation.end(), act) -
-                permutation.begin());
-            if (i >= ranks.size()) return false;
-            front.put(ranks[i], widths[i]);
-        }
-        const auto value = static_cast<unsigned>(len - (act == 0 ? 1U : 4U));
-        const auto small = detail::len_short[detail::model[20 + act]], width = detail::len_width[act];
-        if (small == 0) front.put(value, width);
-        else if (value < (1U << small)) { front.put(0, 1); front.put(value, small); }
-        else { front.put(1, 1); front.put(value, width); }
+        if (!emit_action(front, tag, act)) return false;
+        emit_length(front, act, len);
         if (act == 0) {
             for (auto j = offset; j < offset + len; ++j) {
                 if (!room()) return false;
@@ -258,7 +333,7 @@ struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
         at += n;
     };
     while (at < page_bytes) {
-        const auto limit = (std::min)(std::size_t{67}, page_bytes - at);
+        const auto limit = (std::min)(match_limit, page_bytes - at);
         const auto v = q[at];
         std::size_t repetition = 1, from = 0;
         while (repetition < limit && q[at + repetition] == v) ++repetition;
@@ -285,7 +360,7 @@ struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
             if (!pending) lit_start = at;
             ++pending;
             consume(1);
-            if (pending == 128 && !flush()) return {};
+            if (pending == literal_limit && !flush()) return {};
         } else {
             if (!flush() || !token(copy ? 1U : v == 0 ? 3U : 2U, at, best, from)) return {};
             consume(best);
@@ -297,11 +372,37 @@ struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
     return {bytes, front.bits, back.bits};
 }
 
+// Stand-alone single-offer pricing always prepares its own source.
+[[nodiscard]] inline Body trial(View raw, Mode mode, detail::Shape cfg,
+                               std::size_t prior_aligned, EncodeScratch& work) noexcept {
+    return TrialPass{raw, work}.price(mode, cfg, prior_aligned);
+}
+
+[[nodiscard]] constexpr std::size_t pair_run(View input, std::size_t at) noexcept {
+    std::size_t run = 1;
+    while (run < 255 && run < input.size() - at && input[at + run] == input[at]) ++run;
+    return run;
+}
+
+// Caller has validated one complete page. The baseline uses the exact pair
+// price only if the aligned body can strictly beat RAW; ties retain RAW.
+// Never use this sentinel-valued function to size an output allocation.
+[[nodiscard]] constexpr std::size_t raw_pair_price(View input) noexcept {
+    static_assert(page_bytes >= 16U && page_bytes % 16U == 0U);
+    std::size_t at = 0, n = 0;
+    while (at < input.size()) {
+        // There is at least one outstanding run. Two more encoded bytes
+        // take this nonempty tail into the RAW stripe or beyond.
+        if (n >= page_bytes - 16U) return page_bytes;
+        at += pair_run(input, at);
+        n += 2;
+    }
+    return n;
+}
 inline std::size_t pairs(View input, Output output = {}) noexcept {
     std::size_t at = 0, n = 0;
     while (at < input.size()) {
-        std::size_t run = 1;
-        while (run < 255 && run < input.size() - at && input[at + run] == input[at]) ++run;
+        const auto run = pair_run(input, at);
         if (!output.empty()) {
             if (n > output.size() || 2 > output.size() - n) return 0;
             output[n] = static_cast<Octet>(run);
@@ -420,7 +521,7 @@ private:
         // Clamp before rounding; keep the incumbent separately for wire ties.
         const auto quota_upper = round16((std::min)(page_bytes, room - header));
 
-        const auto old_pairs = pairs(source);
+        const auto old_pairs = raw_pair_price(source);
         std::size_t used = page_bytes;
         Octet kind = raw_kind;
         if (round16(old_pairs) < page_bytes) {
@@ -432,10 +533,12 @@ private:
         std::size_t winner = no_winner, incoming = 0;
         Transform t = Transform::identity;
         Body adaptive{};
+        TrialPass pass{source, work};
         for (std::size_t i = 0; i < request.size(); ++i) {
             const auto upper = (std::min)(round16(used), quota_upper);
+            if (upper <= minimum_trial_stripe) break;
             const auto spec = request[i];
-            const auto attempt = trial(source, spec.mode, detail::shape(spec.transform), upper, work);
+            const auto attempt = pass.price(spec.mode, detail::shape(spec.transform), upper);
             if (attempt.used != 0 && round16(attempt.used) < upper) {
                 winner = i;
                 incoming = upper;
@@ -452,7 +555,7 @@ private:
             // Later trials overwrote the only workspace. Replaying under the
             // winning price itself would reject the exact winner as a tie.
             const auto spec = request[winner];
-            const auto again = trial(source, spec.mode, detail::shape(spec.transform), incoming, work);
+            const auto again = pass.price(spec.mode, detail::shape(spec.transform), incoming);
             if (again.used != adaptive.used || again.front_bits != adaptive.front_bits ||
                 again.side_bits != adaptive.side_bits || round16(again.used) != stripe)
                 return Retain::record;
