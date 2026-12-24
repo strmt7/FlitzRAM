@@ -128,7 +128,7 @@ from tempfile import mkdtemp
 src = Path("research/adaptive_page")
 pins = {
     "adaptive_page.hpp": (12476, "8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218"),
-    "owned_adaptive_page.hpp": (30315, "549b173e4fe5fd3b20f80358e93e77acd802df94f9d25f4e3a9c02dca1333f98"),
+    "owned_adaptive_page.hpp": (30697, "08725286ed5bef7e47d799a935b6d000989190e3c6c7cb483dec8b52e475e583"),
     "word_page.hpp": (14438, "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c"),
     "word_fixture.cpp": (12164, "607957883d96e77ff485c7a8d2df76bbe4a7719eb967708a6af2153bf4a200e0"),
 }
@@ -159,8 +159,8 @@ if owner.count(anchor) != 1 or friend in owner:
     raise ValueError("fixture derivation")
 at = owner.index(anchor) + len(b"class OwnedAdaptivePage final {\n")
 derived = owner[:at] + friend + owner[at:]
-if (len(derived) != 30418
-        or sha256(derived).hexdigest() != "7c7389a59952fc6b1b61a3bc6b6e21a2e968a3d559d120ec3cabd9dea07bdc46"
+if (len(derived) != 30800
+        or sha256(derived).hexdigest() != "21a9129a5d6e9553f0040b4862f25ef1af75e57b4c5c45dcaaff0c3ba34e6935"
         or derived.replace(friend, b"", 1) != owner):
     raise ValueError("fixture identity")
 roles["tier_fixture_owner.hpp"] = derived
