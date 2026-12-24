@@ -38,6 +38,14 @@ struct HistoryExtra {
     std::array<std::int16_t, 1024> older{};
 };
 
+// Explicit additional caller-owned disposable work for the fixed-weight
+// surrogate parse. These arrays are never retained by an owning page.
+struct ParseScratch {
+    std::array<std::uint32_t, page_bytes> matches{};
+    std::array<Octet, page_bytes * 4U> decisions{};
+    std::array<std::array<std::uint32_t, 256>, 4> trees{};
+};
+
 namespace writer_detail {
 inline constexpr std::size_t header = 16;
 inline constexpr std::uint8_t raw_kind = 0, pairs_kind = 1;
@@ -329,6 +337,257 @@ static_assert(sizeof(std::uint64_t) == 8 && std::numeric_limits<Octet>::digits =
     return n;
 }
 
+// Path-invariant full four-slot history and bounded shortest path for one
+// declared integer surrogate, NOT the adaptive arithmetic stream's true
+// cost. Weight two on both actual front bits and literal push count; only
+// the common real encoder and strict complete aligned charge can win.
+static_assert(page_bytes == 4096U && literal_limit == 128U && match_limit == 67U);
+inline constexpr std::size_t surrogate_ring = 128U;
+inline constexpr std::uint32_t surrogate_scale = 8192U, surrogate_index = 4096U;
+inline constexpr std::uint32_t surrogate_cost_bound = 147456U;
+inline constexpr std::uint32_t surrogate_pack_bound = 237568U;
+inline constexpr auto surrogate_inf = (std::numeric_limits<std::uint32_t>::max)();
+static_assert(surrogate_pack_bound * surrogate_scale + surrogate_index < (std::uint32_t{1} << 31));
+
+struct SurrogateCount {
+    std::uint32_t bits{};
+    constexpr void put(unsigned, unsigned width) noexcept { bits += width; }
+};
+
+[[nodiscard]] constexpr std::uint32_t literal_proxy(Octet v) noexcept {
+    const auto mag = static_cast<unsigned>(std::bit_width(static_cast<unsigned>(v)));
+    unsigned node = 0;
+    std::uint32_t n = 0;
+    while (node < detail::tree.size()) {
+        node = detail::tree[node][1U + static_cast<unsigned>(mag >= detail::tree[node][0])];
+        ++n;
+    }
+    return n + (mag > 1U ? mag - 1U : 0U);
+}
+
+[[nodiscard]] constexpr std::uint32_t surrogate_front(unsigned tag, unsigned act,
+                                                       std::size_t len) noexcept {
+    SurrogateCount count{};
+    if (!emit_action(count, tag, act)) return surrogate_inf;
+    emit_length(count, act, len);
+    return count.bits + (act == 1U ? 12U : act == 2U ? 8U : 0U);
+}
+
+[[nodiscard]] consteval bool surrogate_bounds() noexcept {
+    // All singleton literal routes cost at most 2*(7+11) per byte;
+    // a separate absolute weighted literal prefix adds at most 2*11.
+    for (unsigned v = 0; v < 256U; ++v)
+        if (literal_proxy(static_cast<Octet>(v)) > 11U) return false;
+    for (unsigned tag = 0; tag <= 24U; ++tag)
+        if (surrogate_front(tag, 0, 1) > 7U) return false;
+    return surrogate_cost_bound == page_bytes * 36U &&
+           surrogate_pack_bound == surrogate_cost_bound + page_bytes * 22U;
+}
+static_assert(surrogate_bounds());
+
+struct SurrogateMatch { std::size_t source, copy, repeat; };
+[[nodiscard]] constexpr SurrogateMatch surrogate_match(std::uint32_t packed) noexcept {
+    return {packed & 4095U, (packed >> 12U) & 127U, (packed >> 19U) & 127U};
+}
+
+// Same complete chronological valid triples as a scalar consume, independent
+// of the chosen parse; the nearest source wins equal maximum copy length.
+// All lengths down to four are legal non-overlapping prefixes of that source.
+[[nodiscard]] inline bool surrogate_matches(View q, EncodeScratch& work, HistoryExtra& history,
+                                             ParseScratch& parse) noexcept {
+    if (q.size() != page_bytes) return false;
+    work.recent.fill(-1);
+    history.older.fill(-1);
+    const auto bucket = [&](std::size_t i) noexcept {
+        return 2U * ((251U * q[i] ^ 31U * q[i + 1U] ^ q[i + 2U]) & 511U);
+    };
+    for (std::size_t at = 0; at < page_bytes; ++at) {
+        const auto limit = (std::min)(match_limit, page_bytes - at);
+        const auto run = repeat_prefix(q, at, limit, q[at]);
+        std::size_t best = 0, from = 0;
+        if (limit >= 4U) {
+            const auto k = bucket(at);
+            for (std::size_t j = 0; j < 4U; ++j) {
+                const auto old = j < 2U ? work.recent[k + j] : history.older[k + j - 2U];
+                if (old < 0) continue;
+                const auto prev = static_cast<std::size_t>(old);
+                if (prev >= at) return false;
+                const auto upper = (std::min)(limit, at - prev);
+                if (upper < 4U) continue;
+                const auto n = equal_prefix(q, at, prev, upper);
+                if (n >= 4U && n > best) { best = n; from = prev; }
+            }
+        }
+        parse.matches[at] = static_cast<std::uint32_t>(from) |
+            (static_cast<std::uint32_t>(best) << 12U) |
+            (static_cast<std::uint32_t>(run >= 4U ? run : 0U) << 19U);
+        if (at + 2U < page_bytes) {
+            const auto k = bucket(at);
+            history.older[k + 1U] = history.older[k];
+            history.older[k] = work.recent[k + 1U];
+            work.recent[k + 1U] = work.recent[k];
+            work.recent[k] = static_cast<std::int16_t>(at);
+        }
+    }
+    return true;
+}
+
+[[nodiscard]] constexpr Octet encode_surrogate_decision(unsigned act, std::size_t len) noexcept {
+    return static_cast<Octet>(act == 0U ? len - 1U : act == 1U ? 192U + len - 4U : 128U + len - 4U);
+}
+struct SurrogateStep { unsigned act; std::size_t len, source; };
+struct SurrogatePlan { bool good{}; Octet root{}; std::uint32_t cost{}; };
+
+[[nodiscard]] inline SurrogateStep surrogate_step(View q, const ParseScratch& parse,
+                                                  std::size_t at, unsigned prior, Octet root) noexcept {
+    const auto code = static_cast<unsigned>(prior == 4U ? root : parse.decisions[at * 4U + prior]);
+    if (code < 128U) return {0U, code + 1U, 0U};
+    if (code < 192U) return {q[at] == 0U ? 3U : 2U, code - 128U + 4U, 0U};
+    return {1U, code - 192U + 4U, surrogate_match(parse.matches[at]).source};
+}
+
+// Exact interval minima in four 128-position rolling trees. A low packed
+// value prefers low cost, then the rightmost absolute target (longest tie).
+// Only after ALL queries and prior states at a position are done may the
+// live at+128 residue be overwritten. No arithmetic stream cost is inferred.
+[[nodiscard]] inline SurrogatePlan plan_surrogate(View q, ParseScratch& parse) noexcept {
+    if (q.size() != page_bytes) return {};
+    for (auto& tree : parse.trees) tree.fill(surrogate_inf);
+    std::uint32_t prefix = 0;
+    for (const auto v : q) prefix += literal_proxy(v);
+    const auto update = [&](unsigned act, std::size_t at, std::uint32_t cost) noexcept {
+        if (cost > surrogate_pack_bound || at > page_bytes) return false;
+        auto& tree = parse.trees[act];
+        auto i = surrogate_ring + at % surrogate_ring;
+        tree[i] = cost * surrogate_scale + surrogate_index - static_cast<std::uint32_t>(at);
+        for (i /= 2U; i != 0; i /= 2U) tree[i] = (std::min)(tree[2U*i], tree[2U*i+1U]);
+        return true;
+    };
+    const auto part = [&](unsigned act, std::size_t lo, std::size_t hi) noexcept {
+        const auto& tree = parse.trees[act];
+        auto a = lo + surrogate_ring, b = hi + surrogate_ring;
+        std::uint32_t value = surrogate_inf;
+        while (a <= b) {
+            if (a % 2U != 0) value = (std::min)(value, tree[a++]);
+            if (b % 2U == 0) value = (std::min)(value, tree[b--]);
+            a /= 2U; b /= 2U;
+        }
+        return value;
+    };
+    const auto query = [&](unsigned act, std::size_t lo, std::size_t hi) noexcept {
+        if (lo > hi || hi > page_bytes || hi - lo >= surrogate_ring) return surrogate_inf;
+        const auto a = lo % surrogate_ring, b = hi % surrogate_ring;
+        if (lo / surrogate_ring == hi / surrogate_ring) return part(act, a, b);
+        return (std::min)(part(act, a, surrogate_ring - 1U), part(act, 0, b));
+    };
+    for (unsigned a = 0; a < 4U; ++a)
+        if (!update(a, page_bytes, a == 0U ? 2U * prefix : 0U)) return {};
+    SurrogatePlan result{};
+    for (auto at = page_bytes; at != 0;) {
+        --at;
+        const auto one = literal_proxy(q[at]);
+        if (prefix < one) return {};
+        prefix -= one;
+        const auto m = surrogate_match(parse.matches[at]);
+        const auto remaining = page_bytes - at;
+        const auto match_max = (std::min)(match_limit, remaining);
+        if ((m.copy != 0 && (m.copy < 4U || m.copy > match_max || m.source >= at ||
+                              m.copy > at - m.source)) ||
+            (m.repeat != 0 && (m.repeat < 4U || m.repeat > match_max))) return {};
+        struct Choice { unsigned act; std::size_t len; std::uint32_t adjusted; };
+        std::array<Choice, 6> choices{};
+        std::size_t nchoices = 0;
+        const auto append = [&](unsigned act, std::size_t lo, std::size_t hi) noexcept {
+            if (lo > hi) return true;
+            if (nchoices >= choices.size() || lo == 0 || hi > remaining) return false;
+            const auto packed = query(act, at + lo, at + hi);
+            if (packed == surrogate_inf || packed % surrogate_scale > surrogate_index) return false;
+            const auto j = surrogate_index - packed % surrogate_scale;
+            const auto absolute = packed / surrogate_scale;
+            const auto offset = act == 0U ? 2U * prefix : 0U;
+            if (j < at + lo || j > at + hi || absolute < offset) return false;
+            choices[nchoices++] = {act, j - at, absolute - offset};
+            return true;
+        };
+        // Same emitter's length-width classes, descending lengths; then
+        // literal, repeat, copy in that exact strict-earlier tie order.
+        const auto add = [&](unsigned act, std::size_t cap) noexcept {
+            const std::size_t first = act == 0U ? 1U : 4U;
+            if (cap < first) return true;
+            const auto small = detail::len_short[detail::model[20U + act]];
+            if (small == 0U) return append(act, first, cap);
+            const auto short_last = first + (std::size_t{1} << small) - 1U;
+            return append(act, short_last + 1U, cap) &&
+                   append(act, first, (std::min)(short_last, cap));
+        };
+        if (!add(0U, (std::min)(literal_limit, remaining)) ||
+            !add(q[at] == 0U ? 3U : 2U, m.repeat) || !add(1U, m.copy) || nchoices == 0) return {};
+        std::array<std::uint32_t, 4> pending{};
+        const auto preceding = at == 0 ? Octet{0} : q[at - 1U];
+        for (unsigned prior = 0; prior < (at == 0 ? 5U : 4U); ++prior) {
+            const auto tag = detail::model[4U * prior + detail::classify(preceding)];
+            std::uint32_t best = surrogate_inf;
+            Octet decision{};
+            for (std::size_t i = 0; i < nchoices; ++i) {
+                const auto c = choices[i];
+                const auto front_bits = surrogate_front(tag, c.act, c.len);
+                if (front_bits == surrogate_inf || front_bits > 32U) return {};
+                const auto cost = c.adjusted + 2U * front_bits;
+                if (cost < best) {
+                    best = cost; decision = encode_surrogate_decision(c.act, c.len);
+                }
+            }
+            if (best > surrogate_cost_bound || best > 36U * remaining) return {};
+            if (prior == 4U) result = {true, decision, best};
+            else {
+                parse.decisions[at * 4U + prior] = decision;
+                pending[prior] = best;
+            }
+        }
+        // Invariant: at+128 was possibly queried above. Next at-1 has
+        // max target at+127. Only these now-complete values replace it.
+        for (unsigned act = 0; act < 4U; ++act)
+            if (!update(act, at, pending[act] + (act == 0U ? 2U * prefix : 0U))) return {};
+    }
+    return prefix == 0 ? result : SurrogatePlan{};
+}
+
+// Check the whole selected route before any real token emission, including
+// full matching source geometry and exact declared cost, not a side bound.
+[[nodiscard]] inline bool check_surrogate(View q, const ParseScratch& parse,
+                                          SurrogatePlan plan) noexcept {
+    if (!plan.good || q.size() != page_bytes) return false;
+    unsigned prior = 4;
+    std::uint32_t cost = 0;
+    for (std::size_t at = 0; at < page_bytes;) {
+        const auto step = surrogate_step(q, parse, at, prior, plan.root);
+        const auto m = surrogate_match(parse.matches[at]);
+        if (step.len == 0 || step.len > page_bytes - at) return false;
+        std::uint32_t proxy = 0;
+        if (step.act == 0U) {
+            if (step.len > literal_limit) return false;
+            for (auto j = at; j < at + step.len; ++j) proxy += literal_proxy(q[j]);
+        } else if (step.act == 1U) {
+            if (step.len < 4U || step.len > m.copy || step.source >= at ||
+                step.len > at - step.source ||
+                equal_prefix(q, at, step.source, step.len) != step.len) return false;
+        } else {
+            if (step.len < 4U || step.len > m.repeat ||
+                step.act != (q[at] == 0U ? 3U : 2U) ||
+                repeat_prefix(q, at, step.len, q[at]) != step.len) return false;
+        }
+        const auto preceding = at == 0 ? Octet{0} : q[at - 1U];
+        const auto tag = detail::model[4U * prior + detail::classify(preceding)];
+        const auto bits = surrogate_front(tag, step.act, step.len);
+        if (bits == surrogate_inf || bits > 32U) return false;
+        cost += 2U * bits + 2U * proxy;
+        if (cost > plan.cost) return false;
+        at += step.len;
+        prior = step.act;
+    }
+    return cost == plan.cost;
+}
+
 struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
 
 // A successful body obeys 4 + F + S <= prior_aligned - 16, where
@@ -348,9 +607,10 @@ class TrialPass final {
     detail::Shape prepared{}; // stride zero cannot be an admitted transform.
     TrialScratchUse scratch_use;
     bool initial_full_clear{};
-    template<bool Expanded>
+    template<bool Expanded, bool Surrogate = false>
     [[nodiscard]] Body price_impl(Mode mode, detail::Shape cfg, std::size_t prior_aligned,
-                                  HistoryExtra* history) noexcept;
+                                  HistoryExtra* history, ParseScratch* parse = nullptr,
+                                  bool* plan_ok = nullptr) noexcept;
 public:
     TrialPass(View source, EncodeScratch& scratch,
               TrialScratchUse policy = TrialScratchUse::full_each) noexcept
@@ -364,12 +624,24 @@ public:
                                       HistoryExtra& history) noexcept {
         return price_impl<true>(mode, cfg, prior_aligned, &history);
     }
+    [[nodiscard]] Body price_surrogate(Mode mode, detail::Shape cfg, std::size_t prior_aligned,
+                                       HistoryExtra& history, ParseScratch& parse,
+                                       bool& plan_ok) noexcept {
+        return price_impl<true, true>(mode, cfg, prior_aligned, &history, &parse, &plan_ok);
+    }
 };
 
-template<bool Expanded>
+template<bool Expanded, bool Surrogate>
 [[nodiscard]] inline Body TrialPass::price_impl(Mode mode, detail::Shape cfg,
                                                 std::size_t prior_aligned,
-                                                HistoryExtra* history) noexcept {
+                                                HistoryExtra* history, ParseScratch* parse,
+                                                bool* plan_ok) noexcept {
+    static_assert(!Surrogate || Expanded);
+    if constexpr (Surrogate) {
+        if (!plan_ok) return {};
+        *plan_ok = false;
+        if (!parse || !history) return {};
+    }
     if (raw.size() != page_bytes || !is_mode(static_cast<unsigned>(mode)) ||
         (cfg.stride != 1 && cfg.stride != 4) || cfg.order > 2 || prior_aligned < 16 ||
         prior_aligned > page_bytes || prior_aligned % 16 != 0) return {};
@@ -394,9 +666,10 @@ template<bool Expanded>
         work.side.fill(0);
         initial_full_clear = true;
     }
-    work.recent.fill(-1);
-    if constexpr (Expanded) history->older.fill(-1);
-    constexpr unsigned slots = Expanded ? 4U : 2U;
+    if constexpr (!Surrogate) {
+        work.recent.fill(-1);
+        if constexpr (Expanded) history->older.fill(-1);
+    }
     const View q{work.transformed};
     Sink front{front_store}, back{side_store};
     SideWriter side{back};
@@ -431,6 +704,20 @@ template<bool Expanded>
         pending = 0;
         return ok;
     };
+    if constexpr (Surrogate) {
+        if (!surrogate_matches(q, work, *history, *parse)) return {};
+        const auto plan = plan_surrogate(q, *parse);
+        if (!check_surrogate(q, *parse, plan)) return {};
+        // This receipt distinguishes internal route refusal from the real
+        // common sink's expected strict-price refusal.
+        *plan_ok = true;
+        while (at < page_bytes) {
+            const auto step = surrogate_step(q, *parse, at, prior, plan.root);
+            if (!token(step.act, at, step.len, step.source)) return {};
+            at += step.len;
+        }
+    } else {
+    constexpr unsigned slots = Expanded ? 4U : 2U;
     const auto bucket = [&](std::size_t i) noexcept {
         return 2U * ((251U * q[i] ^ 31U * q[i + 1] ^ q[i + 2]) & 511U);
     };
@@ -490,6 +777,7 @@ template<bool Expanded>
             if (!flush() || !token(copy ? 1U : v == 0 ? 3U : 2U, at, best, from)) return {};
             consume(best, !copy); // Only a selected noncopy repeat is flat.
         }
+    }
     }
     if (!flush() || !side.finish()) return {};
     const auto bytes = 4 + detail::ceil_octets(front.bits) + detail::ceil_octets(back.bits);
@@ -659,6 +947,55 @@ public:
         return Retain::stored;
     }
 
+    // Fixed surrogate trial on just the genuine H4 incumbent adaptive shape.
+    // No original quota rescue, shared grammar and strict complete aligned
+    // wire AND actual retained capacity. Both workspaces and temporary owners
+    // are transient caller-budgeted; no secure erasure or OS memory claim.
+    [[nodiscard]] Retain put_surrogate_deep_below(View source, EncodeScratch& work,
+                                                 HistoryExtra& history, ParseScratch& parse,
+                                                 std::size_t exclusive) noexcept {
+        using namespace writer_detail;
+        if (source.size() != page_bytes) return Retain::extent;
+        const auto disjoint = check_storage<true>(source, &work, &history);
+        if (disjoint != Retain::stored) return disjoint;
+        if (!check_parse_storage(source, work, history, parse)) return Retain::overlap;
+        OwnedAdaptivePage baseline;
+        const auto original = baseline.put_expanded_deep_below(source, work, history, exclusive);
+        if (original != Retain::stored) return original;
+        const auto baseline_wire = baseline.record_.size();
+        if (baseline_wire < header + 16U || baseline_wire > header + page_bytes ||
+            (baseline_wire - header) % 16U != 0) return Retain::record;
+        const auto kind = baseline.kind();
+        if (kind == RecordKind::raw || kind == RecordKind::runs) {
+            record_.swap(baseline.record_);
+            return Retain::stored;
+        }
+        // This is an internally admitted owning record, not a byte importer.
+        // Price exactly the existing winning adaptive mode/transform.
+        const View all{baseline.record_};
+        if (!is_mode(all[5]) || all[7] != 1U || all[4] != 1U ||
+            get16(all, 12) != baseline_wire - header) return Retain::record;
+        const auto mode = static_cast<Mode>(all[5]);
+        const auto transform = static_cast<Transform>(all[6]);
+        if (!detail::shape(transform).stride) return Retain::record;
+        const Offer offer{mode, transform};
+        OwnedAdaptivePage candidate;
+        const auto admitted = candidate.put_offers_impl<true, true>(
+            source, std::span<const Offer, 1>{&offer, 1}, &work,
+            (std::min)(exclusive, baseline.charge().retained()), &history,
+            baseline_wire - header, &parse);
+        if (admitted == Retain::stored) {
+            if (candidate.record_.size() >= baseline_wire ||
+                candidate.record_.capacity() >= baseline.record_.capacity() ||
+                candidate.record_[5] != all[5] || candidate.record_[6] != all[6]) return Retain::record;
+            record_.swap(candidate.record_);
+            return Retain::stored;
+        }
+        if (admitted != Retain::quota && admitted != Retain::allocation) return admitted;
+        record_.swap(baseline.record_);
+        return Retain::stored;
+    }
+
 private:
     struct Offer { Mode mode; Transform transform; };
     static constexpr std::array<Offer, 10> offers{{
@@ -714,6 +1051,23 @@ private:
         return Retain::stored;
     }
 
+    // Same valid typed caller-storage address-only convention as the
+    // old work/history check. Never read an owner's object representation.
+    [[nodiscard]] bool check_parse_storage(View source, EncodeScratch& work,
+                                           HistoryExtra& history, ParseScratch& parse) const noexcept {
+        const auto region = std::span<ParseScratch, 1>{&parse, 1};
+        if (overlaps_self(region)) return false;
+        const auto bytes = std::as_writable_bytes(region);
+        const View representation{reinterpret_cast<const Octet*>(bytes.data()), bytes.size()};
+        const auto work_bytes = std::as_writable_bytes(std::span<EncodeScratch, 1>{&work, 1});
+        const auto history_bytes = std::as_writable_bytes(std::span<HistoryExtra, 1>{&history, 1});
+        return !detail::overlaps(source, representation) && !detail::overlaps(View{record_}, representation) &&
+            !detail::overlaps(View{reinterpret_cast<const Octet*>(work_bytes.data()), work_bytes.size()},
+                              representation) &&
+            !detail::overlaps(View{reinterpret_cast<const Octet*>(history_bytes.data()), history_bytes.size()},
+                              representation);
+    }
+
     // Inputs and offers are validated by the public entry points. No extra
     // payload is allocated; the retained winner plan contains scalar fields.
     [[nodiscard]] Retain put_offers(View source, std::span<const Offer> request,
@@ -721,11 +1075,13 @@ private:
         return put_offers_impl<false>(source, request, work, exclusive, nullptr, page_bytes);
     }
 
-    template<bool Expanded>
+    template<bool Expanded, bool Surrogate = false>
     [[nodiscard]] Retain put_offers_impl(View source, std::span<const Offer> request,
                                          EncodeScratch* work, std::size_t exclusive,
-                                         HistoryExtra* history, std::size_t wire_upper) noexcept {
+                                         HistoryExtra* history, std::size_t wire_upper,
+                                         ParseScratch* parse = nullptr) noexcept {
         using namespace writer_detail;
+        static_assert(!Surrogate || Expanded);
         static_assert(static_cast<std::size_t>((std::numeric_limits<std::int16_t>::max)()) >= page_bytes - 1);
         // Only the explicit empty-offer route may omit scratch. Legacy
         // callers still supply and validate the same disjoint work object.
@@ -736,6 +1092,10 @@ private:
         }
         const auto disjoint = check_storage<Expanded>(source, work, history);
         if (disjoint != Retain::stored) return disjoint;
+        if constexpr (Surrogate) {
+            if (!parse || !work || !history || request.size() != 1U) return Retain::profile;
+            if (!check_parse_storage(source, *work, *history, *parse)) return Retain::overlap;
+        }
         if (exclusive <= sizeof(*this)) return Retain::quota;
         const auto room = exclusive - sizeof(*this);
         if (header + 16 >= room) return Retain::quota;
@@ -762,8 +1122,12 @@ private:
             // and exclusive scratch. Public scratch objects gain no fields.
             pass.emplace(source, *work, TrialScratchUse::same_source_pass);
         }
+        [[maybe_unused]] bool plan_ok = false;
         const auto price = [&](const Offer& spec, std::size_t upper) noexcept {
-            if constexpr (Expanded)
+            if constexpr (Surrogate)
+                return pass->price_surrogate(spec.mode, detail::shape(spec.transform), upper, *history,
+                                             *parse, plan_ok);
+            else if constexpr (Expanded)
                 return pass->price_expanded(spec.mode, detail::shape(spec.transform), upper, *history);
             else
                 return pass->price(spec.mode, detail::shape(spec.transform), upper);
@@ -775,6 +1139,9 @@ private:
             const auto spec = request[i];
             if (!pass) return Retain::record;
             const auto attempt = price(spec, upper);
+            if constexpr (Surrogate) {
+                if (!plan_ok) return Retain::record;
+            }
             if (attempt.used != 0 && round16(attempt.used) < upper) {
                 winner = i;
                 incoming = upper;
