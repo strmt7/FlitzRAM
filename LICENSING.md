@@ -26,6 +26,8 @@ not change independent permissions or third-party terms.
 - `research/adaptive_page/owned_adaptive_page.hpp`
 - `research/adaptive_page/owned_adaptive_page_contract.cpp`
 - `research/adaptive_page/tier_fixture.cpp`
+- `research/adaptive_page/word_fixture.cpp`
+- `research/adaptive_page/word_page.hpp`
 - `research/owned_buffer/README.md`
 - `research/owned_buffer/check_owned_result.ps1`
 - `research/owned_buffer/check_u1_observe.py`
