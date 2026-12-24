@@ -82,6 +82,124 @@ follow or remove an unfamiliar entry. Keep diagnostics local. No native timing,
 working-set result, redistribution finding, or release claim follows from
 these tests.
 
+## Portable word-page projection (separate opt-in research)
+
+The experimental word-page projection in [word_page.hpp](word_page.hpp)
+and [word_fixture.cpp](word_fixture.cpp) is a serial, integer-only
+correctness subject. It accepts a typed 4 KiB input owned by the application,
+a distinct disposable workspace, and a distinct typed output frame.
+The ordered adaptive offers use the same strict earlier-winner policy;
+provably impossible trailing offers can be skipped.
+
+This is not a GPU kernel, a new owning allocator, an archive importer,
+a Windows hook, or an installed memory-compression product. The output is a
+candidate frame, not a retained allocation. The exclusive wire room passed
+to the projection excludes separately accounted object and exterior charges.
+The actual owning application must independently validate a candidate and its
+actual retained capacity before publication. Refusal leaves the output frame
+unchanged; disposable workspace may change. The input must remain immutable.
+There is no internal concurrency or borrowed-buffer lifetime guarantee.
+
+The fixture uses 8 authored pages at all four tiers and 5 authored causal
+pages at the deep tier. It compares all 37 complete proposed serialized
+frames, including header and padding, with actual records of the current
+owning encoder. Its controlled allocator eligibility check requires the
+actual observed vector capacity to equal that record's wire size, not a
+general allocator guarantee. It also checks 37 exact-bound refusals,
+37 one-byte-inside admissions, 111 guarded whole-page owner restores and
+two invalid profile/room refusals. The retained record and output guards
+are checked. These are correctness controls, not workload ratios, measured
+memory savings, throughput, or GPU results.
+
+This test is not part of the default owning interface or the protected
+Windows runner above. Use a disposable ordinary directory and the following
+source-only preparation from the repository root with Python 3. It reads
+only the four named source files, checks their canonical LF bytes and hashes,
+creates a new temporary directory, and derives the temporary single-TU
+fixture owner header with one exact friend declaration. The canonical owner
+is never modified. The fixture's raw output contains authored synthetic
+records; keep actual test diagnostics local.
+
+```python
+from hashlib import sha256
+from pathlib import Path
+from tempfile import mkdtemp
+
+src = Path("research/adaptive_page")
+pins = {
+    "adaptive_page.hpp": (12476, "8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218"),
+    "owned_adaptive_page.hpp": (28548, "fd364bd1100a5ed0b4a42ed16e6c7189894e500149f4dd0770f916188e45c155"),
+    "word_page.hpp": (14438, "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c"),
+    "word_fixture.cpp": (10350, "a7e6762d96af5057004cd4bdcbeee8d4b4f9dcd811dcf75b25aa5cd3f0c3c918"),
+}
+
+def checked(name):
+    size, digest = pins[name]
+    p = src / name
+    if not p.is_file() or p.is_symlink():
+        raise ValueError("unqualified source")
+    with p.open("rb") as f:
+        data = f.read(2 * size + 1)
+    if len(data) > 2 * size:
+        raise ValueError("source extent")
+    rest = data.replace(b"\r\n", b"")
+    if b"\r" in rest or (b"\r\n" in data and b"\n" in rest):
+        raise ValueError("noncanonical line endings")
+    data = data.replace(b"\r\n", b"\n")
+    data.decode("utf-8", "strict")
+    if len(data) != size or sha256(data).hexdigest() != digest:
+        raise ValueError("source identity")
+    return data
+
+roles = {name: checked(name) for name in pins}
+owner = roles.pop("owned_adaptive_page.hpp")
+anchor = b"class OwnedAdaptivePage final {\n    std::vector<Octet> record_;"
+friend = b"    friend struct PrivateTierFixtureAccess; // Only in the separately admitted single-TU witness copy.\n"
+if owner.count(anchor) != 1 or friend in owner:
+    raise ValueError("fixture derivation")
+at = owner.index(anchor) + len(b"class OwnedAdaptivePage final {\n")
+derived = owner[:at] + friend + owner[at:]
+if (len(derived) != 28651
+        or sha256(derived).hexdigest() != "93cf6afb0da76e236572ba30df112db301e091f72c6369228828fd4c21be5111"
+        or derived.replace(friend, b"", 1) != owner):
+    raise ValueError("fixture identity")
+roles["tier_fixture_owner.hpp"] = derived
+work = Path(mkdtemp(prefix="flitzram-word-"))
+for name, data in roles.items():
+    path = work / name
+    with path.open("xb") as f:
+        f.write(data)
+    if path.read_bytes() != data:
+        raise ValueError("fixture readback")
+print(work)
+```
+
+From the printed directory, a supported portable GCC C++20 developer
+session can build and run the test:
+
+    g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -O2 -c word_fixture.cpp -o word_fixture.o
+    g++ word_fixture.o -o word_fixture
+    ./word_fixture > word.stdout
+
+Use a separate fresh prepared directory for the AddressSanitizer and
+UndefinedBehaviorSanitizer configuration:
+
+    g++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -c word_fixture.cpp -o word_fixture.o
+    g++ -fsanitize=address,undefined -fno-sanitize-recover=all word_fixture.o -o word_fixture
+    ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ./word_fixture > word.stdout
+
+Both portable profiles require natural exit 0, empty stderr, and exact
+131,836 bytes of stdout (LF), SHA-256
+`4b4fb34ab51fb57c2323a75fc47b4c1813a6a974545fe4cdc0fc202ce7d0f2c7`.
+The final line is:
+
+    WORD_PAGE portable=37 wire=65056 logical=151552 equal=37 plus=37 restored=111 invalid=2
+
+LeakSanitizer is not covered by the sanitizer configuration. These portable
+controls do not qualify MSVC or the protected Windows checks above, a
+GPU backend, system memory residency, or a release. Do not remove an
+unfamiliar entry from the prepared directory.
+
 ## Calibration credit
 
 The fixed A24 model contains 24 numeric coding choices calibrated on public
