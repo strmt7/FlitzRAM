@@ -37,6 +37,21 @@ this is not secure erasure or permission to expose them across ownership
 boundaries. The caller still supplies the same scratch type and extent for
 the adaptive path.
 
+For an explicitly higher-effort research choice,
+`put_expanded_deep_below(page, work, history, exclusive)` first admits the
+ordinary deep profile under the same retained quota. If that baseline
+refuses, expansion does not rescue it. Only then may the optional four-slot
+history search replace it with a strictly smaller complete wire and
+strictly smaller actual retained vector capacity. Equal choices retain
+the original incumbent. The caller supplies a distinct disposable
+`HistoryExtra` in addition to the existing encoder scratch; neither
+scratch is retained by the page. The caller must independently budget
+the temporary baseline, candidate and old owner plus all scratch, not
+just the final retained quota. The record uses the same envelope and
+decoder, with no new tag. Existing `put_tier_below` choices and ordinary
+deep behavior remain unchanged. This is an application-owned research
+path, not an operating-system memory or speed guarantee.
+
 For applications that deliberately choose only the ordinary RAW/RLE
 alternatives, `put_base_below(page, exclusive)` makes the same base choice
 without an `EncodeScratch` argument. `copy_base_page_into(out)` restores a
@@ -79,10 +94,16 @@ the canonical LF bytes. The real owning header never gains test access.
   with CRLF (53 bytes) and empty stderr.
 - Owning encoder contract: one translation unit, one link, and one no-argument
   run. Expected stdout is
-  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1`
-  with CRLF (115 bytes) and empty stderr. The added base-only controls use
+  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1`
+  with CRLF (182 bytes) and empty stderr. The added base-only controls use
   the explicit no-scratch API, check strict logical equality refusal and
-  reject an adaptive record through that base-only restore route.
+  reject an adaptive record through that base-only restore route. The
+  expanded profile uses an independently authored target with a genuine
+  strict wire/capacity improvement, an old baseline equality refusal
+  despite that opportunity, a baseline-plus-one admission, and an
+  incumbent tie on a solid page; all admitted data are restored through
+  the public guarded decoder. These are bounded contract controls, not
+  a natural workload ratio or a general allocator/performance claim.
 
 - Tier contract: one translation unit with the temporary test header, one link,
   and one no-argument run. The owned fixture compares 32 whole records and
@@ -151,7 +172,7 @@ from tempfile import mkdtemp
 src = Path("research/adaptive_page")
 pins = {
     "adaptive_page.hpp": (12476, "8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218"),
-    "owned_adaptive_page.hpp": (35256, "91a3183971c79e6a6effa9c215e3b27ce3db3ce8c6840e9f529fc7114261fd09"),
+    "owned_adaptive_page.hpp": (40683, "62368c296e803a1b5774e6ddfde760a969f01a73f7b9a6bda8aeb771ef43bc8d"),
     "word_page.hpp": (14438, "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c"),
     "word_fixture.cpp": (12164, "607957883d96e77ff485c7a8d2df76bbe4a7719eb967708a6af2153bf4a200e0"),
 }
@@ -182,8 +203,8 @@ if owner.count(anchor) != 1 or friend in owner:
     raise ValueError("fixture derivation")
 at = owner.index(anchor) + len(b"class OwnedAdaptivePage final {\n")
 derived = owner[:at] + friend + owner[at:]
-if (len(derived) != 35359
-        or sha256(derived).hexdigest() != "c8d57763e10c45768db56251747c87af457dd6590da707dbe34e95232fc60cba"
+if (len(derived) != 40786
+        or sha256(derived).hexdigest() != "754fdf0d2e88d8b60bc83681d98d7b19da9b06ab780bc69920e1767bd289c571"
         or derived.replace(friend, b"", 1) != owner):
     raise ValueError("fixture identity")
 roles["tier_fixture_owner.hpp"] = derived
