@@ -8,6 +8,9 @@
 #include <cstdint>
 #include <cstdio>
 #include <limits>
+#include <memory>
+#include <new>
+#include <type_traits>
 #include <utility>
 
 namespace {
@@ -218,6 +221,125 @@ bool expanded_deep(ap::EncodeScratch& workspace) noexcept {
             ap::Retain::stored && owner.kind() == ap::RecordKind::runs &&
         same_charge(owner.charge(), tie) && intact(owner, solid);
 }
+// Public, candidate-only self-representation alias contract. Pair this test
+// with the self-alias-guarded owning header. Never invoke these directed
+// spans on an unpatched historical owner. The backing array is a live
+// unsigned-char storage provider; the nested owner's bytes are addressed
+// for overlap detection only, never read or overwritten through a test span.
+constexpr auto alias_page=ap::page_bytes;
+constexpr auto alias_owner_at=alias_page;
+constexpr Octet alias_canary=0xa5;
+static_assert(std::is_same_v<Octet,unsigned char>);
+static_assert(alias_owner_at%alignof(ap::OwnedAdaptivePage)==0);
+static_assert(sizeof(ap::OwnedAdaptivePage)<alias_page);
+struct PublicAliasBacking {
+    alignas(ap::OwnedAdaptivePage) Octet storage[3U*alias_page]{};
+    ap::OwnedAdaptivePage* owner;
+    PublicAliasBacking() noexcept {
+        std::fill_n(storage,3U*alias_page,alias_canary);
+        owner=::new (static_cast<void*>(storage+alias_owner_at)) ap::OwnedAdaptivePage;
+    }
+    PublicAliasBacking(const PublicAliasBacking&)=delete;
+    PublicAliasBacking& operator=(const PublicAliasBacking&)=delete;
+    ~PublicAliasBacking(){std::destroy_at(owner);}
+    ap::Output span_at(std::size_t first) noexcept {
+        return ap::Output{storage}.subspan(first,alias_page);
+    }
+    void reset_outside() noexcept {
+        std::fill(storage,storage+alias_owner_at,alias_canary);
+        std::fill(storage+alias_owner_at+sizeof(ap::OwnedAdaptivePage),
+                  storage+3U*alias_page,alias_canary);
+    }
+    bool outside_except(std::size_t first,std::size_t count) const noexcept {
+        if(first>3U*alias_page||count>3U*alias_page-first)return false;
+        for(std::size_t i=0;i<3U*alias_page;++i) {
+            if(i>=alias_owner_at&&i-alias_owner_at<sizeof(ap::OwnedAdaptivePage))continue;
+            if(i>=first&&i-first<count)continue;
+            if(storage[i]!=alias_canary)return false;
+        }
+        return true;
+    }
+};
+bool public_self_alias(ap::EncodeScratch& workspace) noexcept {
+    Page target{};
+    constexpr std::array<Octet,11> phrase{'f','o','r','m','a','t',' ','v','1',';','\n'};
+    for(std::size_t i=0;i<target.size();++i)target[i]=phrase[(i+i/47U)%phrase.size()];
+    const auto raw=noise();
+    const auto same_charge=[](const ap::OwnedAdaptivePage::Charge& a,
+                              const ap::OwnedAdaptivePage::Charge& b) noexcept {
+        return a.object_bytes==b.object_bytes&&a.payload_bytes==b.payload_bytes&&
+            a.envelope_bytes==b.envelope_bytes&&a.stripe_pad==b.stripe_pad&&
+            a.spare==b.spare&&a.actual_capacity==b.actual_capacity;
+    };
+    for(unsigned subject=0;subject<2U;++subject) {
+        PublicAliasBacking backing;
+        auto& owner=*backing.owner;
+        ap::HistoryExtra history{};
+        const auto& original=subject==0U?raw:target;
+        const auto kind=subject==0U?ap::RecordKind::raw:ap::RecordKind::adaptive_pooled;
+        const std::size_t payload=subject==0U?4096U:329U;
+        const auto put=[&](ap::View source) noexcept {
+            return subject==0U?owner.put_base_below(source,unlimited):
+                owner.put_expanded_deep_below(source,workspace,history,unlimited);
+        };
+        if(put(original)!=ap::Retain::stored||owner.kind()!=kind||
+            !charge(owner,payload)||!intact(owner,original))return false;
+        const auto before=owner.charge();
+        workspace.transformed.fill(0x55);workspace.front.fill(0x63);
+        workspace.side.fill(0x71);workspace.recent.fill(17);history.older.fill(29);
+        const auto work_before=workspace;
+        const auto history_before=history;
+        Page decoder{},output{};decoder.fill(0x3c);output.fill(0xf0);
+        const auto decoder_before=decoder,output_before=output;
+        const auto unchanged=[&]() noexcept {
+            return owner.kind()==kind&&same_charge(owner.charge(),before)&&
+                backing.outside_except(0,0)&&decoder==decoder_before&&output==output_before&&
+                workspace.transformed==work_before.transformed&&workspace.front==work_before.front&&
+                workspace.side==work_before.side&&workspace.recent==work_before.recent&&
+                history.older==history_before.older&&intact(owner,original);
+        };
+        // Full owner, exact one-byte left overlap, exact one-byte right
+        // overlap. Each source span is valid storage and must be refused
+        // before any read, even at impossible retained quota zero.
+        const std::array<std::size_t,3> overlap{
+            alias_owner_at,alias_owner_at-alias_page+1U,
+            alias_owner_at+sizeof(ap::OwnedAdaptivePage)-1U};
+        for(auto first:overlap) {
+            auto alias=backing.span_at(first);
+            if(owner.put_base_below(alias,0)!=ap::Retain::overlap||!unchanged())return false;
+            if(owner.put_expanded_deep_below(alias,workspace,history,0)!=ap::Retain::overlap||
+                !unchanged())return false;
+            if(owner.copy_base_page_into(alias)!=ap::Result::overlap||!unchanged())return false;
+            if(owner.copy_page_into(decoder,alias)!=ap::Result::overlap||!unchanged())return false;
+            if(owner.copy_page_into(alias,output)!=ap::Result::overlap||!unchanged())return false;
+        }
+        // Exactly adjacent left/right ranges are not owner overlap. Both
+        // actual output and input roles must remain legal, with every other
+        // non-owner byte unchanged. No allocator capacity equality is
+        // required after a successful new put; the named charge is checked.
+        const std::array<std::size_t,2> adjacent{
+            alias_owner_at-alias_page,alias_owner_at+sizeof(ap::OwnedAdaptivePage)};
+        for(auto first:adjacent) {
+            backing.reset_outside();
+            auto out=backing.span_at(first);
+            const auto restored=subject==0U?owner.copy_base_page_into(out):
+                owner.copy_page_into(decoder,out);
+            if(restored!=ap::Result::restored||owner.kind()!=kind||
+                !same_charge(owner.charge(),before)||
+                !std::equal(out.begin(),out.end(),original.begin(),original.end())||
+                !backing.outside_except(first,alias_page)||!intact(owner,original))return false;
+        }
+        for(auto first:adjacent) {
+            backing.reset_outside();
+            auto input=backing.span_at(first);
+            std::copy(original.begin(),original.end(),input.begin());
+            if(put(input)!=ap::Retain::stored||owner.kind()!=kind||!charge(owner,payload)||
+                !std::equal(input.begin(),input.end(),original.begin(),original.end())||
+                !backing.outside_except(first,alias_page)||!intact(owner,original))return false;
+        }
+    }
+    return true;
+}
 } // namespace
 
 int main() {
@@ -227,6 +349,7 @@ int main() {
     if (!restore_holds(workspace)) return 3;
     if (!base_only()) return 4;
     if (!expanded_deep(workspace)) return 5;
-    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1");
+    if (!public_self_alias(workspace)) return 6;
+    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4");
     return 0;
 }

@@ -29,6 +29,15 @@ The source and scratch/output spans follow the documented ownership and
 aliasing rules. A failed operation does not publish a new record. Decoder
 scratch may change on a refused restore, but the caller output does not.
 
+For this owning class, a valid input span, decoder output or applicable
+scratch storage must also be disjoint from the live owner's own object
+storage as well as its retained record allocation. A recognized operation
+with both correct extent and recognized profile refuses owner overlap
+before the source, scratch or output bytes are accessed, before quota
+selection or ownership changes. Exactly adjacent valid spans remain legal.
+The contract assumes valid caller spans and live objects; it is not a
+forged-pointer, arbitrary-memory, secure erasure or OS security guarantee.
+
 Within one synchronous adaptive offer pass on the same immutable page, the
 first valid offer initializes both full entropy sink arrays. Later offers
 may initialize only strictly bounded sink prefixes, preserving the same
@@ -94,8 +103,8 @@ the canonical LF bytes. The real owning header never gains test access.
   with CRLF (53 bytes) and empty stderr.
 - Owning encoder contract: one translation unit, one link, and one no-argument
   run. Expected stdout is
-  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1`
-  with CRLF (182 bytes) and empty stderr. The added base-only controls use
+  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4`
+  with CRLF (258 bytes) and empty stderr. The added base-only controls use
   the explicit no-scratch API, check strict logical equality refusal and
   reject an adaptive record through that base-only restore route. The
   expanded profile uses an independently authored target with a genuine
@@ -104,6 +113,13 @@ the canonical LF bytes. The real owning header never gains test access.
   incumbent tie on a solid page; all admitted data are restored through
   the public guarded decoder. These are bounded contract controls, not
   a natural workload ratio or a general allocator/performance claim.
+  The self-alias controls use only the public owning API on separately
+  placed live RAW and expanded adaptive owners. They exercise 30 directed
+  overlap refusals, four actual adjacent restores and four adjacent
+  source admissions, with guarded complete restored data, unchanged
+  owner charge on refusal and no read or write through owner-overlapping
+  test spans. Use the exact paired guarded header and fixture; never run
+  those directed spans against an unpatched historical owner.
 
 - Tier contract: one translation unit with the temporary test header, one link,
   and one no-argument run. The owned fixture compares 32 whole records and
@@ -172,7 +188,7 @@ from tempfile import mkdtemp
 src = Path("research/adaptive_page")
 pins = {
     "adaptive_page.hpp": (12476, "8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218"),
-    "owned_adaptive_page.hpp": (40683, "62368c296e803a1b5774e6ddfde760a969f01a73f7b9a6bda8aeb771ef43bc8d"),
+    "owned_adaptive_page.hpp": (41804, "60e4bb4c7ba06062815fa0a90bbf931534fb4fad66538cfc305b226db2a72786"),
     "word_page.hpp": (14438, "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c"),
     "word_fixture.cpp": (12164, "607957883d96e77ff485c7a8d2df76bbe4a7719eb967708a6af2153bf4a200e0"),
 }
@@ -203,8 +219,8 @@ if owner.count(anchor) != 1 or friend in owner:
     raise ValueError("fixture derivation")
 at = owner.index(anchor) + len(b"class OwnedAdaptivePage final {\n")
 derived = owner[:at] + friend + owner[at:]
-if (len(derived) != 40786
-        or sha256(derived).hexdigest() != "754fdf0d2e88d8b60bc83681d98d7b19da9b06ab780bc69920e1767bd289c571"
+if (len(derived) != 41907
+        or sha256(derived).hexdigest() != "4b69fd25a5a02208917377a565892bf75e9750c231708748187b59d8063c3ceb"
         or derived.replace(friend, b"", 1) != owner):
     raise ValueError("fixture identity")
 roles["tier_fixture_owner.hpp"] = derived

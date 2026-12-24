@@ -9,6 +9,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <new>
 #include <optional>
@@ -673,6 +674,19 @@ private:
         {Mode::causal, Transform::delta2_4_lanes}
     }};
 
+    // Caller byte spans must also be disjoint from this live owning object.
+    // Use typed one-past endpoints; never form/read a byte representation of
+    // the owner itself. Same total-order overlap convention as the existing
+    // valid caller-span checks, including half-open adjacent ranges.
+    template<class T, std::size_t Extent>
+    [[nodiscard]] bool overlaps_self(std::span<T, Extent> region) const noexcept {
+        if (region.empty()) return false;
+        const auto less = std::less<const void*>{};
+        return less(static_cast<const void*>(this),
+                    static_cast<const void*>(region.data() + region.size())) &&
+            less(static_cast<const void*>(region.data()), static_cast<const void*>(this + 1));
+    }
+
     // Original committed storage must be included before staging a new
     // baseline in a separate owner. The old work/source checks keep order.
     template<bool Expanded>
@@ -680,15 +694,19 @@ private:
                                        HistoryExtra* history) const noexcept {
         View scratch_repr{};
         if (work) {
-            const auto work_bytes = std::as_writable_bytes(std::span<EncodeScratch, 1>{work, 1});
+            const auto work_region = std::span<EncodeScratch, 1>{work, 1};
+            if (overlaps_self(work_region)) return Retain::overlap;
+            const auto work_bytes = std::as_writable_bytes(work_region);
             scratch_repr = View{reinterpret_cast<const Octet*>(work_bytes.data()), work_bytes.size()};
             if (detail::overlaps(source, scratch_repr) || detail::overlaps(View{record_}, scratch_repr))
                 return Retain::overlap;
         }
-        if (detail::overlaps(View{record_}, source)) return Retain::overlap;
+        if (detail::overlaps(View{record_}, source) || overlaps_self(source)) return Retain::overlap;
         if constexpr (Expanded) {
             if (!history || !work) return Retain::profile;
-            const auto history_bytes = std::as_writable_bytes(std::span<HistoryExtra, 1>{history, 1});
+            const auto history_region = std::span<HistoryExtra, 1>{history, 1};
+            if (overlaps_self(history_region)) return Retain::overlap;
+            const auto history_bytes = std::as_writable_bytes(history_region);
             const View history_repr{reinterpret_cast<const Octet*>(history_bytes.data()), history_bytes.size()};
             if (detail::overlaps(source, history_repr) || detail::overlaps(View{record_}, history_repr) ||
                 detail::overlaps(scratch_repr, history_repr)) return Retain::overlap;
@@ -836,7 +854,8 @@ private:
         if (out.size() != page_bytes || (scratch && scratch->size() != scratch_bytes)) return Result::extent;
         const View all{record_};
         if ((scratch && detail::overlaps(*scratch, out)) || detail::overlaps(all, out) ||
-            (scratch && detail::overlaps(all, *scratch))) return Result::overlap;
+            (scratch && detail::overlaps(all, *scratch)) || overlaps_self(out) ||
+            (scratch && overlaps_self(*scratch))) return Result::overlap;
         if (all.size() < header || !std::equal(magic.begin(), magic.end(), all.begin()) ||
             all[4] != 1 || get16(all, 10) != page_bytes || get16(all, 14) != 0) return Result::record;
         const auto used = get16(all, 8), stripe = get16(all, 12);
