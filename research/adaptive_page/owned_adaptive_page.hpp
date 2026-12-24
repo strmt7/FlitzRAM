@@ -273,6 +273,16 @@ static_assert(sizeof(std::uint64_t) == 8 && std::numeric_limits<Octet>::digits =
     std::memcpy(&word, q.data() + at, sizeof(word));
     return word;
 }
+// Address-order index of the first differing octet in an admitted word.
+// The sentinel preserves the scalar path for mixed-endian representations.
+[[nodiscard]] constexpr std::size_t first_differing_octet(std::uint64_t diff) noexcept {
+    if (diff == 0) return 8;
+    if constexpr (std::endian::native == std::endian::little)
+        return static_cast<std::size_t>(std::countr_zero(diff)) / 8U;
+    else if constexpr (std::endian::native == std::endian::big)
+        return static_cast<std::size_t>(std::countl_zero(diff)) / 8U;
+    else return 8;
+}
 [[nodiscard]] inline std::size_t equal_prefix(View q, std::size_t a, std::size_t b,
                                                std::size_t limit) noexcept {
     std::size_t n = 0;
@@ -280,7 +290,12 @@ static_assert(sizeof(std::uint64_t) == 8 && std::numeric_limits<Octet>::digits =
     while (n < first && q[a+n] == q[b+n]) ++n;
     if (n != first) return n;
     while (limit - n >= 8) {
-        if (prefix_word(q, a+n) != prefix_word(q, b+n)) break;
+        const auto diff = prefix_word(q, a+n) ^ prefix_word(q, b+n);
+        if (diff != 0) {
+            const auto lane = first_differing_octet(diff);
+            if (lane < 8) return n + lane;
+            break;
+        }
         n += 8;
     }
     while (n < limit && q[a+n] == q[b+n]) ++n;
@@ -295,7 +310,12 @@ static_assert(sizeof(std::uint64_t) == 8 && std::numeric_limits<Octet>::digits =
     if (n != first) return n;
     const auto repeat = static_cast<std::uint64_t>(value) * 0x0101010101010101ULL;
     while (limit - n >= 8) {
-        if (prefix_word(q, at+n) != repeat) break;
+        const auto diff = prefix_word(q, at+n) ^ repeat;
+        if (diff != 0) {
+            const auto lane = first_differing_octet(diff);
+            if (lane < 8) return n + lane;
+            break;
+        }
         n += 8;
     }
     while (n < limit && q[at+n] == value) ++n;
