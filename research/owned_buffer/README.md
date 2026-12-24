@@ -172,7 +172,18 @@ packed layout, including padding.
 | raw | 16 | 131072 | 65536 | 0 | 0 |
 
 Require these rows, the three boundary rows below, then `OWNED_POOL_V2_OK`,
-zero exit and no stderr.
+zero exit and no stderr. The existing output and reader grammar do not
+change. The maintained test additionally exercises 14 directed object
+alias refusals, four actual live data allocation output alias refusals,
+24 earlier index/extent/ticket priority controls, four adjacent restores,
+two adjacent source admissions, and stable live data source admission for
+one raw and one packed repack candidate. The controlled `Storage` extension
+witnesses its actual live allocation for the latter tests, not a new public
+borrowed view or measured allocator result. Exact old tickets, complete
+packed snapshots, restored pages, canaries and named charges are checked on
+refusal. Valid source admissions retain ordinary generation semantics.
+Use the exact paired guarded header and maintained fixture; do not invoke
+these directed aliases with an unpatched historical owner.
 `candidates` is an alternative byte count, not another retained copy.
 `capacity` adds actual vector spare bytes to payload and both paddings.
 `retained` adds the full owner object once: offset index, remaining slot
@@ -184,6 +195,19 @@ peak, commit or net resident memory measurements. A single compressed unit
 still needs one slab plus metadata; an all-raw pool costs more than its inputs.
 
 ### Whole-pool admission
+
+In the owning API, valid caller input must not intersect the live pool's
+own object storage. The existing stable source path in its separate live
+byte allocation remains supported: in-place raw replacement is overlap-safe,
+packed replacement consumes the complete input before changing backing bytes,
+and repack copies from the still-live source before swapping. The independent
+writable destination for `copy_page_into` must intersect neither the owner
+object nor its live byte allocation. These checks occur after the old index
+or ticket and extent validation, before source scan, selected record read,
+quota selection or output mutation. An overlap is reported as
+`PoolFailure::overlap` (existing enum values are unchanged). The scope is
+valid spans and live serialized owner/ticket lifetimes; it is not a forged
+pointer, arbitrary-memory, secure erase or OS-wide security guarantee.
 
 `put_below(slot, input, exclusive)` requires the **entire proposed pool**
 (owner object plus the resulting vector's actual capacity) to cost strictly

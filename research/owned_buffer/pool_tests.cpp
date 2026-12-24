@@ -1,9 +1,11 @@
 // In-memory developer controls, not a memory or throughput benchmark.
 #include "owned_pool.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <limits>
+#include <memory>
 #include <new>
 #include <stdexcept>
 #include <type_traits>
@@ -745,6 +747,212 @@ void threshold() {
     check(pool.snapshot() == expected && pool.ledger().retained() > raw_bytes);
     report("near", pool);
 }
+// Candidate-only public overlap controls. Exact same helper body as the
+// separately admitted directed alias fixture; no new public marker or reader
+// grammar. This must be paired with the self-alias-guarded owning header.
+namespace pool_alias_contract {
+using namespace flitzram::research;
+constexpr std::size_t unit=4096,at=unit;
+constexpr unsigned char canary=0xb6;
+constexpr std::size_t ample=(std::numeric_limits<std::size_t>::max)();
+static_assert(std::is_same_v<Buffer::value_type,unsigned char>);
+static_assert(static_cast<unsigned>(PoolFailure::index)==0U&&
+    static_cast<unsigned>(PoolFailure::unit)==1U&&static_cast<unsigned>(PoolFailure::ticket)==2U&&
+    static_cast<unsigned>(PoolFailure::exhausted)==3U&&static_cast<unsigned>(PoolFailure::record)==4U&&
+    static_cast<unsigned>(PoolFailure::not_smaller)==5U&&static_cast<unsigned>(PoolFailure::overlap)==6U);
+void need(bool ok,const char* why) {if(!ok)throw std::logic_error(why);}
+template<class Action>
+void refuses(PoolFailure expected,Action action) {
+    try{action();}catch(PoolFailure actual){need(actual==expected,"refusal category");return;}
+    throw std::logic_error("missing refusal");
+}
+template<class Pool>
+struct Backing {
+    static_assert(at%alignof(Pool)==0);
+    static_assert(sizeof(Pool)<unit);
+    alignas(Pool) unsigned char storage[3U*unit]{};
+    Pool* owner;
+    Backing() {
+        std::fill_n(storage,3U*unit,canary);
+        owner=::new (static_cast<void*>(storage+at)) Pool;
+    }
+    Backing(const Backing&)=delete;
+    Backing& operator=(const Backing&)=delete;
+    ~Backing(){std::destroy_at(owner);}
+    Buffer range(std::size_t first) noexcept {return Buffer{storage}.subspan(first,unit);}
+    void reset_outside() noexcept {
+        std::fill(storage,storage+at,canary);
+        std::fill(storage+at+sizeof(Pool),storage+3U*unit,canary);
+    }
+    bool outside_except(std::size_t first,std::size_t count) const noexcept {
+        if(first>3U*unit||count>3U*unit-first)return false;
+        for(std::size_t i=0;i<3U*unit;++i) {
+            if(i>=at&&i-at<sizeof(Pool))continue;
+            if(i>=first&&i-first<count)continue;
+            if(storage[i]!=canary)return false;
+        }
+        return true;
+    }
+};
+template<class Ledger>
+bool same_bill(const Ledger& a,const Ledger& b) noexcept {
+    return a.live==b.live&&a.raw==b.raw&&a.candidates==b.candidates&&a.payload==b.payload&&
+        a.record_pad==b.record_pad&&a.slab_pad==b.slab_pad&&a.spare==b.spare&&a.capacity==b.capacity&&
+        a.index==b.index&&a.descriptors==b.descriptors&&a.control==b.control;
+}
+template<class Pool>
+bool sound_bill(const Pool& p) {
+    const auto a=p.ledger();const auto size=p.snapshot().size();
+    return a.capacity>=size&&a.spare==a.capacity-size&&
+        size==a.payload+a.record_pad+a.slab_pad&&a.retained()==sizeof(Pool)+a.capacity&&
+        a.index+a.descriptors+a.control==sizeof(Pool);
+}
+void default_object_alias() {
+    Backing<OwnedPool> backing;
+    auto& p=*backing.owner;
+    const auto raw=make_input(fixtures[1]);
+    const Bytes packed(unit);
+    const auto stale=p.put(0,raw);
+    auto a=p.put(0,raw);auto b=p.put(1,packed);
+    OwnedPool other;const auto foreign=other.put(0,raw);
+    const auto snapshot=p.snapshot();const auto ledger=p.ledger();
+    need(ledger.live==2U&&ledger.raw==1U&&p.read(a)==raw&&p.read(b)==packed&&sound_bill(p),
+        "default prime");
+    const auto unchanged=[&] {
+        need(p.snapshot()==snapshot&&same_bill(p.ledger(),ledger)&&p.read(a)==raw&&
+            p.read(b)==packed&&backing.outside_except(0,0)&&other.read(foreign)==raw,
+            "object hold unchanged");
+    };
+    // These are valid spans of an actual storage-providing live object.
+    // They overlap the nested owner but never read/write its representation.
+    const std::array<std::size_t,3> starts{at,at-unit+1U,at+sizeof(OwnedPool)-1U};
+    for(auto first:starts) {
+        auto alias=backing.range(first);
+        refuses(PoolFailure::overlap,[&]{p.copy_page_into(a,alias);});unchanged();
+        refuses(PoolFailure::overlap,[&]{p.copy_page_into(b,alias);});unchanged();
+        refuses(PoolFailure::overlap,[&]{(void)p.put(0,alias);});unchanged();
+        refuses(PoolFailure::overlap,[&]{(void)p.put_below(1,alias,0);});unchanged();
+
+        // Exact old index/extent/ticket priority, new overlap ahead of
+        // quota and any source scan only after valid public geometry.
+        refuses(PoolFailure::index,[&]{(void)p.put(16,alias);});unchanged();
+        refuses(PoolFailure::index,[&]{(void)p.put_below(16,alias,0);});unchanged();
+        refuses(PoolFailure::unit,[&]{(void)p.put(0,alias.first(unit-1U));});unchanged();
+        refuses(PoolFailure::unit,[&]{(void)p.put_below(1,alias.first(unit-1U),0);});unchanged();
+        refuses(PoolFailure::ticket,[&]{p.copy_page_into({},alias);});unchanged();
+        refuses(PoolFailure::ticket,[&]{p.copy_page_into(foreign,alias);});unchanged();
+        refuses(PoolFailure::ticket,[&]{p.copy_page_into(stale,alias);});unchanged();
+        refuses(PoolFailure::unit,[&]{p.copy_page_into(a,alias.first(unit-1U));});unchanged();
+    }
+    const std::array<std::size_t,2> adjacent{at-unit,at+sizeof(OwnedPool)};
+    for(auto first:adjacent) {
+        for(unsigned which=0;which<2U;++which) {
+            backing.reset_outside();auto out=backing.range(first);
+            const auto& expected=which==0U?raw:packed;
+            p.copy_page_into(which==0U?a:b,out);
+            need(std::equal(out.begin(),out.end(),expected.begin(),expected.end())&&
+                backing.outside_except(first,unit)&&p.snapshot()==snapshot&&
+                same_bill(p.ledger(),ledger)&&p.read(a)==raw&&p.read(b)==packed,"adjacent restore");
+        }
+    }
+    // A real successful source update has its ordinary generation semantics.
+    // The full layout is unchanged for the same page. Do not assume the
+    // allocator must make a new allocation with precisely the old capacity.
+    backing.reset_outside();auto left=backing.range(adjacent[0]);
+    std::copy(raw.begin(),raw.end(),left.begin());const auto old_a=a;a=p.put(0,left);
+    refuses(PoolFailure::ticket,[&]{(void)p.read(old_a);});
+    need(p.read(a)==raw&&p.read(b)==packed&&p.snapshot()==snapshot&&sound_bill(p)&&
+        std::equal(left.begin(),left.end(),raw.begin(),raw.end())&&backing.outside_except(adjacent[0],unit),
+        "adjacent source raw");
+    backing.reset_outside();auto right=backing.range(adjacent[1]);
+    std::copy(packed.begin(),packed.end(),right.begin());const auto old_b=b;b=p.put_below(1,right,ample);
+    refuses(PoolFailure::ticket,[&]{(void)p.read(old_b);});
+    need(p.read(a)==raw&&p.read(b)==packed&&p.snapshot()==snapshot&&sound_bill(p)&&
+        std::equal(right.begin(),right.end(),packed.begin(),packed.end())&&backing.outside_except(adjacent[1],unit),
+        "adjacent source packed");
+}
+// The existing private Storage extension is used only as a controlled
+// allocation witness; no real public method exposes borrowed pool data.
+// Default production in-place memmove/packed scratch source paths are not
+// instrumented/altered by this probe. It exercises genuine stable live data
+// source admission on the existing custom-Storage repack path.
+struct Witness : pool_detail::Staging {
+    static inline unsigned char* last{};
+    static inline std::size_t extent{};
+    static inline unsigned scan_calls{},slab_calls{};
+    static Bytes slabs(std::size_t n) {
+        auto result=Staging::slabs(n);last=result.data();extent=result.size();++slab_calls;
+        return result;
+    }
+    static std::size_t scan(View input,Buffer target) {
+        ++scan_calls;return Staging::scan(input,target);
+    }
+    static void reset_counts() noexcept {scan_calls=slab_calls=0;}
+};
+struct ForgetWitness {
+    ~ForgetWitness(){Witness::last=nullptr;Witness::extent=0;}
+};
+using ObservedPool=pool_detail::OwnedPool<Witness>;
+void stable_data_alias() {
+    static_assert(sizeof(ObservedPool)==sizeof(OwnedPool));
+    Backing<ObservedPool> backing;ForgetWitness forget;
+    auto& p=*backing.owner;
+    const auto raw=make_input(fixtures[1]);const Bytes packed(unit);
+    const auto a=p.put(0,raw),b=p.put(1,packed);
+    const auto snapshot=p.snapshot();const auto ledger=p.ledger();
+    need(Witness::last&&Witness::extent==2U*unit&&Witness::extent==snapshot.size()&&
+         std::equal(snapshot.begin(),snapshot.end(),Witness::last)&&p.read(a)==raw&&p.read(b)==packed&&
+         sound_bill(p),"observed exact allocation");
+    Witness::reset_counts();
+    const auto unchanged=[&] {
+        need(p.snapshot()==snapshot&&same_bill(p.ledger(),ledger)&&p.read(a)==raw&&p.read(b)==packed&&
+            Witness::scan_calls==0U&&Witness::slab_calls==0U&&Witness::last&&Witness::extent==snapshot.size()&&
+            std::equal(snapshot.begin(),snapshot.end(),Witness::last)&&backing.outside_except(0,0),
+            "witness hold unchanged");
+    };
+    // Explicit no scan/allocation on an object-alias source refusal.
+    auto object=backing.range(at);
+    refuses(PoolFailure::overlap,[&]{(void)p.put(2,object);});unchanged();
+    refuses(PoolFailure::overlap,[&]{(void)p.put_below(2,object,0);});unchanged();
+    {
+        auto live=Buffer{Witness::last,Witness::extent};
+        for(auto first:{std::size_t{0},unit}) {
+            auto out=live.subspan(first,unit);
+            refuses(PoolFailure::overlap,[&]{p.copy_page_into(a,out);});unchanged();
+            refuses(PoolFailure::overlap,[&]{p.copy_page_into(b,out);});unchanged();
+        }
+    }
+    // Hold a real stable source in the separate live vector until the
+    // successful replacement. Do not use any former pointer after swap.
+    // The padding-rich second slab is a packed candidate; the first slab
+    // is the original raw ramp and remains an ordinary raw candidate.
+    Bytes from_second;
+    const auto c=[&] {
+        const auto source=View{Witness::last,Witness::extent}.subspan(unit,unit);
+        from_second.assign(source.begin(),source.end());
+        need(pool_detail::Staging::scan(source,{})<unit-16U,"stable packed eligibility");
+        return p.put(2,source);
+    }();
+    need(Witness::scan_calls==2U&&Witness::slab_calls==1U&&p.ledger().raw==1U&&
+        p.read(a)==raw&&p.read(b)==packed&&p.read(c)==from_second&&sound_bill(p),"stable source packed");
+    const auto next_layout=p.snapshot();
+    need(Witness::last&&Witness::extent==next_layout.size()&&
+        std::equal(next_layout.begin(),next_layout.end(),Witness::last),"new packed allocation");
+    Witness::reset_counts();
+    const auto d=[&] {
+        const auto source=View{Witness::last,Witness::extent}.first(unit);
+        need(std::equal(source.begin(),source.end(),raw.begin(),raw.end()),"stable raw source");
+        return p.put_below(3,source,ample);
+    }();
+    need(Witness::scan_calls==1U&&Witness::slab_calls==1U&&p.ledger().raw==2U&&
+        p.read(a)==raw&&p.read(b)==packed&&p.read(c)==from_second&&p.read(d)==raw&&sound_bill(p),
+        "stable source raw");
+    const auto final_layout=p.snapshot();
+    need(Witness::last&&Witness::extent==final_layout.size()&&
+        std::equal(final_layout.begin(),final_layout.end(),Witness::last)&&backing.outside_except(0,0),
+        "new raw allocation");
+}
+} // namespace pool_alias_contract
 } // namespace
 
 int main(int argc, char*[]) {
@@ -762,6 +970,8 @@ int main(int argc, char*[]) {
         copy_page_epochs();
         batches();
         threshold();
+        pool_alias_contract::default_object_alias();
+        pool_alias_contract::stable_data_alias();
         if (std::puts("OWNED_POOL_V2_OK") < 0 || std::fflush(stdout) != 0) return 3;
         return 0;
     } catch (...) {
