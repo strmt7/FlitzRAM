@@ -436,11 +436,12 @@ try {
     if ($at -lt 0 -or $canonical.LastIndexOf($needle,[StringComparison]::Ordinal) -ne $at) { Hold 'FIXTURE_OWNER_SOURCE' }
     $addAt=$at+"class OwnedAdaptivePage final {".Length+1
     $fixtureBytes=[Text.UTF8Encoding]::new($false,$true).GetBytes($canonical.Insert($addAt,$onlyFriend))
+    $fixtureExtent=24293
     $fixturePin='7a86f68d6faedd63248dcc002300beecf7d899b132e8fc5f46e37183939dedd2'
-    if ($fixtureBytes.Length -ne 24293 -or (Sha $fixtureBytes) -cne $fixturePin) { Hold 'FIXTURE_OWNER_SOURCE' }
+    if ($fixtureBytes.Length -ne $fixtureExtent -or (Sha $fixtureBytes) -cne $fixturePin) { Hold 'FIXTURE_OWNER_SOURCE' }
     $fixtureHeader='tier_fixture_owner.hpp'
     CreateExact (Join-Path $root $fixtureHeader) $fixtureBytes
-    RecordFile $fixtureHeader 24025 24025
+    RecordFile $fixtureHeader $fixtureExtent $fixtureExtent
     if ($roster[$fixtureHeader][1] -cne $fixturePin) { Hold 'FIXTURE_OWNER_SOURCE' }
 
     foreach($c in $cases) {
