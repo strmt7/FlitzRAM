@@ -31,6 +31,12 @@ struct EncodeScratch {
     std::array<std::int16_t, 1024> recent{};
 };
 
+// Optional extra two older positions per bucket for an explicit expanded
+// deep trial. Caller-owned disposable scratch; never retained in the page.
+struct HistoryExtra {
+    std::array<std::int16_t, 1024> older{};
+};
+
 namespace writer_detail {
 inline constexpr std::size_t header = 16;
 inline constexpr std::uint8_t raw_kind = 0, pairs_kind = 1;
@@ -341,17 +347,28 @@ class TrialPass final {
     detail::Shape prepared{}; // stride zero cannot be an admitted transform.
     TrialScratchUse scratch_use;
     bool initial_full_clear{};
+    template<bool Expanded>
+    [[nodiscard]] Body price_impl(Mode mode, detail::Shape cfg, std::size_t prior_aligned,
+                                  HistoryExtra* history) noexcept;
 public:
     TrialPass(View source, EncodeScratch& scratch,
               TrialScratchUse policy = TrialScratchUse::full_each) noexcept
         : raw(source), work(scratch), scratch_use(policy) {}
     TrialPass(const TrialPass&) = delete;
     TrialPass& operator=(const TrialPass&) = delete;
-    [[nodiscard]] Body price(Mode mode, detail::Shape cfg, std::size_t prior_aligned) noexcept;
+    [[nodiscard]] Body price(Mode mode, detail::Shape cfg, std::size_t prior_aligned) noexcept {
+        return price_impl<false>(mode, cfg, prior_aligned, nullptr);
+    }
+    [[nodiscard]] Body price_expanded(Mode mode, detail::Shape cfg, std::size_t prior_aligned,
+                                      HistoryExtra& history) noexcept {
+        return price_impl<true>(mode, cfg, prior_aligned, &history);
+    }
 };
 
-[[nodiscard]] inline Body TrialPass::price(Mode mode, detail::Shape cfg,
-                                           std::size_t prior_aligned) noexcept {
+template<bool Expanded>
+[[nodiscard]] inline Body TrialPass::price_impl(Mode mode, detail::Shape cfg,
+                                                std::size_t prior_aligned,
+                                                HistoryExtra* history) noexcept {
     if (raw.size() != page_bytes || !is_mode(static_cast<unsigned>(mode)) ||
         (cfg.stride != 1 && cfg.stride != 4) || cfg.order > 2 || prior_aligned < 16 ||
         prior_aligned > page_bytes || prior_aligned % 16 != 0) return {};
@@ -377,6 +394,8 @@ public:
         initial_full_clear = true;
     }
     work.recent.fill(-1);
+    if constexpr (Expanded) history->older.fill(-1);
+    constexpr unsigned slots = Expanded ? 4U : 2U;
     const View q{work.transformed};
     Sink front{front_store}, back{side_store};
     SideWriter side{back};
@@ -417,11 +436,15 @@ public:
     const auto consume = [&](std::size_t n, bool flat) noexcept {
         const auto end = at + n;
         // For a verified selected repeat, all internal triples hash alike.
-        // The last two internal positions overwrite both history slots;
+        // The last slots internal positions overwrite every history slot;
         // still visit every valid boundary triple in the original order.
-        const auto first = flat && n >= 4U ? end - 4U : at;
+        const auto first = flat && n >= slots + 2U ? end - (slots + 2U) : at;
         for (auto i = first; i < end && i + 2 < page_bytes; ++i) {
             const auto k = bucket(i);
+            if constexpr (Expanded) {
+                history->older[k + 1] = history->older[k];
+                history->older[k] = work.recent[k + 1];
+            }
             work.recent[k + 1] = work.recent[k];
             work.recent[k] = static_cast<std::int16_t>(i);
         }
@@ -437,8 +460,13 @@ public:
         bool copy = false;
         if (limit >= 4) {
             const auto k = bucket(at);
-            for (unsigned j = 0; j < 2; ++j) {
-                const auto old = work.recent[k + j];
+            for (unsigned j = 0; j < slots; ++j) {
+                const auto old = [&]() noexcept {
+                    if constexpr (Expanded) {
+                        if (j >= 2U) return history->older[k + j - 2U];
+                    }
+                    return work.recent[k + j];
+                }();
                 if (old < 0) continue;
                 const auto prev = static_cast<std::size_t>(old);
                 if (prev >= at) return {};
@@ -596,6 +624,40 @@ public:
         return put_offers(source, std::span<const Offer>{}, nullptr, exclusive);
     }
 
+    // Explicit higher effort: first admit the genuine existing deep profile.
+    // Replace that incumbent only with a strictly smaller complete wire AND
+    // actual retained charge. Extra scratch and both temporary owners are
+    // not retained by this page; the caller must budget their transient use.
+    [[nodiscard]] Retain put_expanded_deep_below(View source, EncodeScratch& work,
+                                                HistoryExtra& history,
+                                                std::size_t exclusive) noexcept {
+        using namespace writer_detail;
+        if (source.size() != page_bytes) return Retain::extent;
+        const auto disjoint = check_storage<true>(source, &work, &history);
+        if (disjoint != Retain::stored) return disjoint;
+        OwnedAdaptivePage baseline;
+        const auto original = baseline.put_tier_below(source, Quality::deep, work, exclusive);
+        if (original != Retain::stored) return original;
+        const auto baseline_wire = baseline.record_.size();
+        if (baseline_wire < header + 16U || baseline_wire > header + page_bytes ||
+            (baseline_wire - header) % 16U != 0) return Retain::record;
+        OwnedAdaptivePage expanded;
+        const auto candidate = expanded.put_offers_impl<true>(
+            source, offers, &work, (std::min)(exclusive, baseline.charge().retained()),
+            &history, baseline_wire - header);
+        if (candidate == Retain::stored) {
+            if (expanded.record_.size() >= baseline_wire ||
+                expanded.record_.capacity() >= baseline.record_.capacity()) return Retain::record;
+            record_.swap(expanded.record_);
+            return Retain::stored;
+        }
+        // Only expected lack of benefit/quota or allocation refusal can
+        // choose the genuine existing baseline. Other failures preserve us.
+        if (candidate != Retain::quota && candidate != Retain::allocation) return candidate;
+        record_.swap(baseline.record_);
+        return Retain::stored;
+    }
+
 private:
     struct Offer { Mode mode; Transform transform; };
     static constexpr std::array<Offer, 10> offers{{
@@ -611,22 +673,51 @@ private:
         {Mode::causal, Transform::delta2_4_lanes}
     }};
 
+    // Original committed storage must be included before staging a new
+    // baseline in a separate owner. The old work/source checks keep order.
+    template<bool Expanded>
+    [[nodiscard]] Retain check_storage(View source, EncodeScratch* work,
+                                       HistoryExtra* history) const noexcept {
+        View scratch_repr{};
+        if (work) {
+            const auto work_bytes = std::as_writable_bytes(std::span<EncodeScratch, 1>{work, 1});
+            scratch_repr = View{reinterpret_cast<const Octet*>(work_bytes.data()), work_bytes.size()};
+            if (detail::overlaps(source, scratch_repr) || detail::overlaps(View{record_}, scratch_repr))
+                return Retain::overlap;
+        }
+        if (detail::overlaps(View{record_}, source)) return Retain::overlap;
+        if constexpr (Expanded) {
+            if (!history || !work) return Retain::profile;
+            const auto history_bytes = std::as_writable_bytes(std::span<HistoryExtra, 1>{history, 1});
+            const View history_repr{reinterpret_cast<const Octet*>(history_bytes.data()), history_bytes.size()};
+            if (detail::overlaps(source, history_repr) || detail::overlaps(View{record_}, history_repr) ||
+                detail::overlaps(scratch_repr, history_repr)) return Retain::overlap;
+        }
+        return Retain::stored;
+    }
+
     // Inputs and offers are validated by the public entry points. No extra
     // payload is allocated; the retained winner plan contains scalar fields.
     [[nodiscard]] Retain put_offers(View source, std::span<const Offer> request,
                                     EncodeScratch* work, std::size_t exclusive) noexcept {
+        return put_offers_impl<false>(source, request, work, exclusive, nullptr, page_bytes);
+    }
+
+    template<bool Expanded>
+    [[nodiscard]] Retain put_offers_impl(View source, std::span<const Offer> request,
+                                         EncodeScratch* work, std::size_t exclusive,
+                                         HistoryExtra* history, std::size_t wire_upper) noexcept {
         using namespace writer_detail;
         static_assert(static_cast<std::size_t>((std::numeric_limits<std::int16_t>::max)()) >= page_bytes - 1);
         // Only the explicit empty-offer route may omit scratch. Legacy
         // callers still supply and validate the same disjoint work object.
         if (!work && !request.empty()) return Retain::profile;
-        if (work) {
-            const auto work_bytes = std::as_writable_bytes(std::span<EncodeScratch, 1>{work, 1});
-            const View scratch_repr{reinterpret_cast<const Octet*>(work_bytes.data()), work_bytes.size()};
-            if (detail::overlaps(source, scratch_repr) || detail::overlaps(View{record_}, scratch_repr))
-                return Retain::overlap;
+        if constexpr (Expanded) {
+            if (!history || !work || request.empty() || wire_upper < 16U ||
+                wire_upper > page_bytes || wire_upper % 16U != 0) return Retain::profile;
         }
-        if (detail::overlaps(View{record_}, source)) return Retain::overlap;
+        const auto disjoint = check_storage<Expanded>(source, work, history);
+        if (disjoint != Retain::stored) return disjoint;
         if (exclusive <= sizeof(*this)) return Retain::quota;
         const auto room = exclusive - sizeof(*this);
         if (header + 16 >= room) return Retain::quota;
@@ -653,12 +744,19 @@ private:
             // and exclusive scratch. Public scratch objects gain no fields.
             pass.emplace(source, *work, TrialScratchUse::same_source_pass);
         }
+        const auto price = [&](const Offer& spec, std::size_t upper) noexcept {
+            if constexpr (Expanded)
+                return pass->price_expanded(spec.mode, detail::shape(spec.transform), upper, *history);
+            else
+                return pass->price(spec.mode, detail::shape(spec.transform), upper);
+        };
         for (std::size_t i = 0; i < request.size(); ++i) {
-            const auto upper = (std::min)(round16(used), quota_upper);
+            auto upper = (std::min)(round16(used), quota_upper);
+            if constexpr (Expanded) upper = (std::min)(upper, wire_upper);
             if (upper <= minimum_trial_stripe) break;
             const auto spec = request[i];
             if (!pass) return Retain::record;
-            const auto attempt = pass->price(spec.mode, detail::shape(spec.transform), upper);
+            const auto attempt = price(spec, upper);
             if (attempt.used != 0 && round16(attempt.used) < upper) {
                 winner = i;
                 incoming = upper;
@@ -669,6 +767,9 @@ private:
             }
         }
         const auto stripe = round16(used);
+        if constexpr (Expanded) {
+            if (stripe >= wire_upper) return Retain::quota;
+        }
         const auto total = header + stripe;
         if (total >= room) return Retain::quota;
         if (winner != no_winner && winner != request.size() - 1U) {
@@ -676,7 +777,7 @@ private:
             // winning price itself would reject the exact winner as a tie.
             const auto spec = request[winner];
             if (!pass) return Retain::record;
-            const auto again = pass->price(spec.mode, detail::shape(spec.transform), incoming);
+            const auto again = price(spec, incoming);
             if (again.used != adaptive.used || again.front_bits != adaptive.front_bits ||
                 again.side_bits != adaptive.side_bits || round16(again.used) != stripe)
                 return Retain::record;

@@ -165,6 +165,59 @@ bool base_only() noexcept {
     Page solid{}; solid.fill(182);
     return one(solid, ap::RecordKind::runs, 34) && one(noise(), ap::RecordKind::raw, 4096);
 }
+// Maintained public opt-in four-history profile. The authored target was
+// independently exercised through the complete-wire qualification fixture.
+// This canonical contract uses only public ownership and restore endpoints.
+bool expanded_deep(ap::EncodeScratch& workspace) noexcept {
+    Page target{};
+    constexpr std::array<Octet, 11> phrase{'f','o','r','m','a','t',' ','v','1',';','\n'};
+    for (std::size_t i = 0; i < target.size(); ++i)
+        target[i] = phrase[(i + i / 47U) % phrase.size()];
+    Page solid{}; solid.fill(182);
+    ap::HistoryExtra history{};
+    ap::OwnedAdaptivePage baseline, owner;
+    const auto same_charge = [](const ap::OwnedAdaptivePage::Charge& a,
+                                const ap::OwnedAdaptivePage::Charge& b) noexcept {
+        return a.object_bytes == b.object_bytes && a.payload_bytes == b.payload_bytes &&
+            a.envelope_bytes == b.envelope_bytes && a.stripe_pad == b.stripe_pad &&
+            a.spare == b.spare && a.actual_capacity == b.actual_capacity;
+    };
+    if (baseline.put_tier_below(target, ap::Quality::deep, workspace, unlimited) !=
+            ap::Retain::stored || baseline.kind() != ap::RecordKind::adaptive_pooled ||
+        !charge(baseline, 467) || !intact(baseline, target)) return false;
+    const auto before_h2 = baseline.charge();
+    const auto baseline_logical = before_h2.object_bytes + before_h2.envelope_bytes +
+        before_h2.payload_bytes + before_h2.stripe_pad;
+    if (owner.put_base_below(solid, unlimited) != ap::Retain::stored ||
+        owner.kind() != ap::RecordKind::runs || !charge(owner, 34)) return false;
+    const auto prior = owner.charge();
+    // H4 must not rescue a baseline that could not be admitted. Equality
+    // refuses on the original baseline wire, despite a smaller later offer.
+    if (owner.put_expanded_deep_below(target, workspace, history, baseline_logical) !=
+            ap::Retain::quota || owner.kind() != ap::RecordKind::runs ||
+        !same_charge(owner.charge(), prior) || !intact(owner, solid)) return false;
+    if (before_h2.retained() >= unlimited ||
+        owner.put_expanded_deep_below(target, workspace, history, before_h2.retained() + 1U) !=
+            ap::Retain::stored || owner.kind() != ap::RecordKind::adaptive_pooled ||
+        !charge(owner, 329) || !intact(owner, target)) return false;
+    const auto after_h4 = owner.charge();
+    if (after_h4.payload_bytes + after_h4.envelope_bytes + after_h4.stripe_pad >=
+            before_h2.payload_bytes + before_h2.envelope_bytes + before_h2.stripe_pad ||
+        after_h4.actual_capacity >= before_h2.actual_capacity ||
+        after_h4.retained() >= before_h2.retained() ||
+        !same_charge(baseline.charge(), before_h2) || !intact(baseline, target)) return false;
+
+    // A solid page already has a strong base incumbent; expansion must
+    // retain that original kind, named charge and guarded restored data.
+    if (baseline.put_tier_below(solid, ap::Quality::deep, workspace, unlimited) !=
+            ap::Retain::stored || baseline.kind() != ap::RecordKind::runs ||
+        !charge(baseline, 34) || !intact(baseline, solid)) return false;
+    const auto tie = baseline.charge();
+    return tie.retained() < unlimited &&
+        owner.put_expanded_deep_below(solid, workspace, history, tie.retained() + 1U) ==
+            ap::Retain::stored && owner.kind() == ap::RecordKind::runs &&
+        same_charge(owner.charge(), tie) && intact(owner, solid);
+}
 } // namespace
 
 int main() {
@@ -173,6 +226,7 @@ int main() {
     if (!owner_holds(workspace)) return 2;
     if (!restore_holds(workspace)) return 3;
     if (!base_only()) return 4;
-    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1");
+    if (!expanded_deep(workspace)) return 5;
+    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1");
     return 0;
 }
