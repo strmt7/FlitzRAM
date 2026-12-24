@@ -61,6 +61,32 @@ decoder, with no new tag. Existing `put_tier_below` choices and ordinary
 deep behavior remain unchanged. This is an application-owned research
 path, not an operating-system memory or speed guarantee.
 
+For a separate explicit higher-effort research choice,
+`put_surrogate_deep_below(page, work, history, parse, exclusive)` first
+admits the existing expanded deep (four-slot) profile under the same
+strict retained bound. A refused baseline is not rescued. Only an
+admitted adaptive incumbent receives one additional fixed integer-cost
+shortest parse of its exact mode and transform; RAW and RLE skip this
+parse. Immutable-page match history is independent of the selected token
+path, and a bounded range-min recurrence chooses a deterministic route
+under a defined surrogate (twice the front-bit count plus twice the
+literal-tree/push count, not the exact arithmetic-coded entropy cost).
+The common writer still measures the real complete aligned record. A
+candidate replaces the incumbent only when both the complete aligned
+wire and actual retained vector capacity are strictly smaller; equality
+and expected lack of benefit preserve the admitted incumbent. Internal
+record/plan errors remain errors and preserve the original owner.
+
+The caller supplies distinct disposable `ParseScratch` in addition to
+`EncodeScratch` and `HistoryExtra`. Its arrays contain 16,384 match
+table bytes, 16,384 decision bytes and 4,096 range-tree bytes (36,864
+logical array bytes). These arrays, both baseline/candidate owners and
+the old owner are transient caller-budgeted storage, not retained page
+charge. As before, valid disjoint callers are required; the scratch is
+not securely erased. No new decoder tag, envelope or default quality
+change is made. This optional application-owned research choice is not
+an OS, peak/RSS, physical memory, throughput or GPU claim.
+
 For applications that deliberately choose only the ordinary RAW/RLE
 alternatives, `put_base_below(page, exclusive)` makes the same base choice
 without an `EncodeScratch` argument. `copy_base_page_into(out)` restores a
@@ -103,8 +129,8 @@ the canonical LF bytes. The real owning header never gains test access.
   with CRLF (53 bytes) and empty stderr.
 - Owning encoder contract: one translation unit, one link, and one no-argument
   run. Expected stdout is
-  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4`
-  with CRLF (258 bytes) and empty stderr. The added base-only controls use
+  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1`
+  with CRLF (388 bytes) and empty stderr. The added base-only controls use
   the explicit no-scratch API, check strict logical equality refusal and
   reject an adaptive record through that base-only restore route. The
   expanded profile uses an independently authored target with a genuine
@@ -120,6 +146,16 @@ the canonical LF bytes. The real owning header never gains test access.
   owner charge on refusal and no read or write through owner-overlapping
   test spans. Use the exact paired guarded header and fixture; never run
   those directed spans against an unpatched historical owner.
+  The explicit surrogate controls use the exact authored binary target and
+  16-symbol tie from the known panel, the original authored solid and
+  RAW controls, an ordinary-deep strict logical quota refusal and
+  retained-plus-one admission. They verify the strict wire/capacity
+  improvement, incumbent equal-stripe charge, two base skips with no
+  parse-array writes, valid parse-source extent/alias refusal before any
+  work or owner mutation, and every admitted complete guarded restore.
+  The public fixture does not inspect a private owner or claim wire
+  identity from charge alone. Its exact whole-wire controls are
+  independently exercised in the separate private known cohort.
 
 - Tier contract: one translation unit with the temporary test header, one link,
   and one no-argument run. The owned fixture compares 32 whole records and
@@ -188,7 +224,7 @@ from tempfile import mkdtemp
 src = Path("research/adaptive_page")
 pins = {
     "adaptive_page.hpp": (12476, "8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218"),
-    "owned_adaptive_page.hpp": (41804, "60e4bb4c7ba06062815fa0a90bbf931534fb4fad66538cfc305b226db2a72786"),
+    "owned_adaptive_page.hpp": (61351, "bd1bd425f2a3a7a1df9634926e346909c4ccc37c94c78c583eac8537491582b2"),
     "word_page.hpp": (14438, "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c"),
     "word_fixture.cpp": (12164, "607957883d96e77ff485c7a8d2df76bbe4a7719eb967708a6af2153bf4a200e0"),
 }
@@ -219,8 +255,8 @@ if owner.count(anchor) != 1 or friend in owner:
     raise ValueError("fixture derivation")
 at = owner.index(anchor) + len(b"class OwnedAdaptivePage final {\n")
 derived = owner[:at] + friend + owner[at:]
-if (len(derived) != 41907
-        or sha256(derived).hexdigest() != "4b69fd25a5a02208917377a565892bf75e9750c231708748187b59d8063c3ceb"
+if (len(derived) != 61454
+        or sha256(derived).hexdigest() != "87f48a8fd5446526a139992116f0abda4cfb798d50db3f567ed595f6747fb036"
         or derived.replace(friend, b"", 1) != owner):
     raise ValueError("fixture identity")
 roles["tier_fixture_owner.hpp"] = derived
