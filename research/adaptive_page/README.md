@@ -130,7 +130,7 @@ pins = {
     "adaptive_page.hpp": (12476, "8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218"),
     "owned_adaptive_page.hpp": (28548, "fd364bd1100a5ed0b4a42ed16e6c7189894e500149f4dd0770f916188e45c155"),
     "word_page.hpp": (14438, "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c"),
-    "word_fixture.cpp": (10350, "a7e6762d96af5057004cd4bdcbeee8d4b4f9dcd811dcf75b25aa5cd3f0c3c918"),
+    "word_fixture.cpp": (12164, "607957883d96e77ff485c7a8d2df76bbe4a7719eb967708a6af2153bf4a200e0"),
 }
 
 def checked(name):
@@ -194,6 +194,38 @@ Both portable profiles require natural exit 0, empty stderr, and exact
 The final line is:
 
     WORD_PAGE portable=37 wire=65056 logical=151552 equal=37 plus=37 restored=111 invalid=2
+
+For the optional diagnostic of both exclusive wire bounds, run the same
+prepared binary with its one explicit argument. In the strict directory:
+
+    ./word_fixture --bound-metadata > word.bound.stdout
+
+In the separate sanitizer directory:
+
+    ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ./word_fixture --bound-metadata > word.bound.stdout
+
+This mode retains the original full-wire rows and original marker without
+changes, interleaves one additional row per authored case, and ends with a
+separate diagnostic marker. Each additional row records the case, tier,
+exclusive equal room and its complete nine Result fields, followed by
+one-byte-larger exclusive room and its complete nine Result fields.
+The fields are status, kind, transform, winner, incoming, used, wire,
+front bits and side bits. The selected frame is still independently
+checked against the earlier complete owner record. The winning adaptive
+trial's incoming cutoff can change without changing the selected rank,
+streams or serialized bytes. Of these 37 authored cases, 22 have a changed
+incoming cutoff at the tighter legal bound and 15 retain it.
+
+Both diagnostic profiles require natural exit 0, empty stderr, and exact
+134,973 bytes of stdout (LF), SHA-256
+`26bcb9640e47535625374201b8f89bf5dc6a1aba425ce0a7efc56473f4f252c2`.
+The last line is:
+
+    WORD_BOUND_METADATA equal=37 plus=37 changed_incoming=22 same_incoming=15
+
+The original no-argument test and its 131,836-byte receipt remain required
+and unchanged. Keep both captures local. This additional check is not a
+GPU, native Windows, physical memory, throughput or allocator result.
 
 LeakSanitizer is not covered by the sanitizer configuration. These portable
 controls do not qualify MSVC or the protected Windows checks above, a

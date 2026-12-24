@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <limits>
+#include <string_view>
 #include <vector>
 
 namespace flitzram::experimental::adaptive_page {
@@ -115,7 +116,16 @@ bool same_selected(const wp::Result& a,const wp::Result& b) noexcept {
     return a.status==b.status&&a.kind==b.kind&&a.transform==b.transform&&a.winner==b.winner&&
         a.used==b.used&&a.wire==b.wire&&a.front==b.front&&a.side==b.side;
 }
-struct Count {std::size_t rows{},frame_bytes{},logical{},holds{},plus{},copies{};};
+void print_result(const wp::Result& r) {
+    std::printf(" %u %u %u %u %u %u %u %u %u",static_cast<unsigned>(r.status),
+        static_cast<unsigned>(r.kind),static_cast<unsigned>(r.transform),static_cast<unsigned>(r.winner),
+        static_cast<unsigned>(r.incoming),static_cast<unsigned>(r.used),static_cast<unsigned>(r.wire),
+        static_cast<unsigned>(r.front),static_cast<unsigned>(r.side));
+}
+struct Count {
+    std::size_t rows{},frame_bytes{},logical{},holds{},plus{},copies{},changed_incoming{};
+    bool bound_metadata{};
+};
 bool row(const Page& source,unsigned page_id,unsigned t,Count& count) {
     const auto packed=pack(source);
     ap::OwnedAdaptivePage owner;
@@ -153,6 +163,17 @@ bool row(const Page& source,unsigned page_id,unsigned t,Count& count) {
        !std::ranges::equal(ap::PrivateTierFixtureAccess::current(owner),saved)||
        owner.charge().retained()!=charge.retained()||!checked_restore(owner,source))return false;
     ++count.copies;++count.plus;
+    if(count.bound_metadata) {
+        // Exclusive room is one above the complete wire. A selected adaptive
+        // body has a strictly smaller stripe than the prior stripe, and both
+        // are 16-aligned. Thus its incoming cutoff is exactly total, not a
+        // promise that the unlimited winner used the same incoming bound.
+        const auto expected_incoming=plus.winner==wp::none?0U:total;
+        if(equal.status!=wp::Status::quota||equal.kind!=0U||equal.transform!=0U||equal.winner!=wp::none||
+           equal.incoming!=0U||equal.used!=0U||equal.wire!=0U||equal.front!=0U||equal.side!=0U||
+           plus.incoming!=expected_incoming)return false;
+        if(best.incoming!=plus.incoming)++count.changed_incoming;
+    }
     // Actual full proposed bytes, not a copied reference stream. No addresses,
     // timing, GPU/allocator claim, or raw user data (authored fixture only).
     std::printf("WORD_ROW %u %u %u %u %u %u %u %u %u %u ",page_id,t,
@@ -161,6 +182,13 @@ bool row(const Page& source,unsigned page_id,unsigned t,Count& count) {
         static_cast<unsigned>(best.front),static_cast<unsigned>(best.side));
     for(wp::U i=0;i<best.wire;++i)std::printf("%02x",static_cast<unsigned>(wp::get_byte(original.word,i)));
     std::putchar('\n');
+    if(count.bound_metadata) {
+        std::printf("WORD_BOUND %u %u %u",page_id,t,static_cast<unsigned>(total));
+        print_result(equal);
+        std::printf(" %u",static_cast<unsigned>(total+1U));
+        print_result(plus);
+        std::putchar('\n');
+    }
     ++count.rows;count.frame_bytes+=best.wire;count.logical+=wp::page;
     return true;
 }
@@ -175,13 +203,16 @@ bool invalid() noexcept {
     return true;
 }
 }
-int main(int argc,char**) {
-    if(argc!=1)return 64;
-    Count count{};
+int main(int argc,char** argv) {
+    const bool bound_metadata=argc==2&&std::string_view{argv[1]}=="--bound-metadata";
+    if(argc!=1&&!bound_metadata)return 64;
+    Count count{};count.bound_metadata=bound_metadata;
     for(unsigned p=0;p<8;++p)for(unsigned t=0;t<4;++t)if(!row(input(p),p,t,count))return 41;
     for(unsigned p=0;p<5;++p)if(!row(causal_input(p),p+8U,3,count))return 42;
     if(!invalid()||count.rows!=37U||count.frame_bytes!=65056U||count.logical!=151552U||
        count.holds!=37U||count.plus!=37U||count.copies!=111U)return 43;
+    if(count.bound_metadata&&count.changed_incoming!=22U)return 44;
     std::printf("WORD_PAGE portable=37 wire=65056 logical=151552 equal=37 plus=37 restored=111 invalid=2\n");
+    if(count.bound_metadata)std::printf("WORD_BOUND_METADATA equal=37 plus=37 changed_incoming=22 same_incoming=15\n");
     return std::ferror(stdout)?74:0;
 }
