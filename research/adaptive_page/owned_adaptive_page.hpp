@@ -12,6 +12,7 @@
 #include <limits>
 #include <new>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -418,6 +419,12 @@ public:
 }
 
 [[nodiscard]] constexpr std::size_t pair_run(View input, std::size_t at) noexcept {
+    // Preserve the scalar constant-evaluation path. Runtime calls share the
+    // exact bounded equality primitive, now with the independent 255 run cap.
+    if (!std::is_constant_evaluated() && at < input.size()) {
+        const auto limit = (std::min)(std::size_t{255}, input.size() - at);
+        return repeat_prefix(input, at, limit, input[at]);
+    }
     std::size_t run = 1;
     while (run < 255 && run < input.size() - at && input[at + run] == input[at]) ++run;
     return run;
