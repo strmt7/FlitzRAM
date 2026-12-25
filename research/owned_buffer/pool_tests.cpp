@@ -952,6 +952,66 @@ void stable_data_alias() {
         std::equal(final_layout.begin(),final_layout.end(),Witness::last)&&backing.outside_except(0,0),
         "new raw allocation");
 }
+// The passed key is a real live Ticket in a storage-providing array.
+// Never inspect its representation; observe ordinary typed ticket behavior
+// and canaries only outside the reserved object and admitted destination.
+void live_ticket_alias() {
+    using Key=OwnedPool::Ticket;
+    Backing<Key> backing;
+    auto& key=*backing.owner;
+    OwnedPool p,other;
+    const auto raw=make_input(fixtures[1]);
+    const Bytes packed(unit);
+    const auto stale=p.put(0,raw);
+    const auto a=p.put(0,raw),b=p.put(1,packed);
+    const auto foreign=other.put(0,raw);
+    const auto snapshot=p.snapshot();const auto ledger=p.ledger();
+    need(ledger.live==2U&&ledger.raw==1U&&sound_bill(p),"ticket alias prime");
+    const auto unchanged=[&](std::size_t first,std::size_t count) {
+        need(p.snapshot()==snapshot&&same_bill(p.ledger(),ledger)&&p.read(a)==raw&&
+            p.read(b)==packed&&other.read(foreign)==raw&&backing.outside_except(first,count),
+            "ticket alias hold unchanged");
+    };
+    const std::array<std::size_t,3> starts{at,at-unit+1U,at+sizeof(Key)-1U};
+    const std::array<Key,2> valid{a,b};
+    for(std::size_t which=0;which<valid.size();++which) {
+        key=valid[which];
+        const auto& expected=which==0U?raw:packed;
+        for(auto first:starts) {
+            auto out=backing.range(first);
+            auto short_out=first==starts[1]?out.last(unit-1U):out.first(unit-1U);
+            refuses(PoolFailure::overlap,[&]{p.copy_page_into(key,out);});
+            unchanged(0,0);need(p.read(key)==expected,"live ticket retained after overlap");
+            refuses(PoolFailure::unit,[&]{p.copy_page_into(key,short_out);});
+            unchanged(0,0);need(p.read(key)==expected,"live ticket retained after extent");
+        }
+    }
+    const std::array<Key,3> invalid{Key{},foreign,stale};
+    for(std::size_t which=0;which<invalid.size();++which) {
+        key=invalid[which];
+        for(auto first:starts) {
+            auto out=backing.range(first);
+            auto short_out=first==starts[1]?out.last(unit-1U):out.first(unit-1U);
+            refuses(PoolFailure::ticket,[&]{p.copy_page_into(key,out);});
+            unchanged(0,0);refuses(PoolFailure::ticket,[&]{(void)p.read(key);});
+            refuses(PoolFailure::ticket,[&]{p.copy_page_into(key,short_out);});
+            unchanged(0,0);refuses(PoolFailure::ticket,[&]{(void)p.read(key);});
+            if(which==1U)need(other.read(key)==raw,"foreign ticket retained");
+        }
+    }
+    const std::array<std::size_t,2> adjacent{at-unit,at+sizeof(Key)};
+    for(std::size_t which=0;which<valid.size();++which) {
+        key=valid[which];
+        const auto& expected=which==0U?raw:packed;
+        for(auto first:adjacent) {
+            backing.reset_outside();auto out=backing.range(first);
+            p.copy_page_into(key,out);
+            need(std::equal(out.begin(),out.end(),expected.begin(),expected.end())&&
+                p.read(key)==expected,"adjacent live-ticket restore");
+            unchanged(first,unit);
+        }
+    }
+}
 } // namespace pool_alias_contract
 } // namespace
 
@@ -972,6 +1032,7 @@ int main(int argc, char*[]) {
         threshold();
         pool_alias_contract::default_object_alias();
         pool_alias_contract::stable_data_alias();
+        pool_alias_contract::live_ticket_alias();
         if (std::puts("OWNED_POOL_V2_OK") < 0 || std::fflush(stdout) != 0) return 3;
         return 0;
     } catch (...) {

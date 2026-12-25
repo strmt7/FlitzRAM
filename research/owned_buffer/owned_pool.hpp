@@ -249,13 +249,16 @@ public:
     // Copy into the caller's independent, writable page, never a borrowed pool view.
     // As with read(), keep the originating pool and ticket alive and serialize calls.
     // A caller contract error or invalid record leaves the entire destination alone.
-    // Destination must not intersect this live object or its live packed
-    // allocation. This is checked before reading the selected record.
+    // Destination must not intersect this live object, its live packed
+    // allocation, or the actual supplied live ticket. This is checked before
+    // reading the selected record.
     void copy_page_into(const Ticket& key, Buffer output) const {
         if (key.owner_ != this || key.index_ >= slots || !key.generation_ ||
             directory_[key.index_].generation != key.generation_) throw PoolFailure::ticket;
         if (output.size() != unit) throw PoolFailure::unit;
-        if (overlaps_self(output) || overlaps_data(output)) throw PoolFailure::overlap;
+        if (overlaps_self(output) || overlaps_data(output) ||
+            intersects(output, static_cast<const void*>(&key),
+                       static_cast<const void*>(&key + 1))) throw PoolFailure::overlap;
         const View bytes = stored(directory_[key.index_]);
         if (bytes.size() == unit) {
             std::ranges::copy(bytes, output.begin());
