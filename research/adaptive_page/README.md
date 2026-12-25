@@ -157,7 +157,12 @@ offer, then published only if its actual charge fits. Rejected writes
 preserve the old generation, old page, and neighbors. A valid ticket can
 restore into exact disjoint caller scratch/output spans or erase its page;
 erased or replaced tickets never regain access, and generations do not wrap.
-A ticket is meaningful only during its originating pool's lifetime. Pool
+Tickets contain a nonzero monotone owner incarnation, slot and generation,
+not an address. The same linked image never issues an incarnation again;
+on counter exhaustion new pools refuse writes. Old tickets cannot regain
+access after destroying and reconstructing a pool in the same storage.
+Tickets are meaningful only within that single linked-image/process
+incarnation authority, not across restarts or separately loaded copies. Pool
 access is single-threaded or externally serialized, and temporary record
 allocations are separate from the named scratch and retained-storage
 bounds. This is not a physical peak/RSS guarantee, secure erasure, driver,

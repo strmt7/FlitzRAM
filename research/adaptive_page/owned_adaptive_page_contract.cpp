@@ -823,6 +823,51 @@ bool adaptive_page_pool() noexcept {
         !stale(pool,a2.ticket) || !stale(pool,b.ticket) || !stale(pool,c2.ticket)) return false;
     return exact(foreign,f.ticket,solid);
 }
+
+// Two complete lifetimes reuse the same aligned owner storage, index and
+// first slot generation. Old scalar ticket must not access the new record.
+bool adaptive_pool_incarnation() noexcept {
+    using Pool = ap::AdaptivePagePool;
+    using S = Pool::Status;
+    constexpr auto named = Pool::named_writer_scratch_bytes();
+    constexpr auto max = (std::numeric_limits<std::uint64_t>::max)();
+    // Independent local counter exercises the exact production helper,
+    // without modifying the actual global owner-incarnation authority.
+    std::atomic<std::uint64_t> counter{max-1U};
+    if (ap::writer_detail::take_pool_incarnation(counter)!=max-1U ||
+        ap::writer_detail::take_pool_incarnation(counter)!=max ||
+        ap::writer_detail::take_pool_incarnation(counter)!=0U ||
+        ap::writer_detail::take_pool_incarnation(counter)!=0U ||
+        counter.load(std::memory_order_relaxed)!=0U) return false;
+    alignas(Pool) std::array<std::byte,sizeof(Pool)> memory{};
+    Pool::WriterScratch work{};
+    Page old_page{},new_page{};
+    old_page.fill(17U);new_page.fill(93U);
+    auto* a=std::construct_at(reinterpret_cast<Pool*>(memory.data()));
+    const auto first=a->put_compact_below(3U,old_page,work,unlimited,named);
+    const auto first_charge=a->charge(first.ticket);
+    Page scratch{},out{};
+    const auto first_ok=first.status==S::stored && first_charge &&
+        a->copy_page_into(first.ticket,scratch,out)==S::restored && out==old_page;
+    std::destroy_at(a);
+    if (!first_ok) return false;
+
+    auto* b=std::construct_at(reinterpret_cast<Pool*>(memory.data()));
+    const auto second=b->put_compact_below(3U,new_page,work,unlimited,named);
+    const auto before=b->charge();
+    scratch.fill(0x71U);out.fill(0x29U);
+    const auto refused=b->copy_page_into(first.ticket,scratch,out)==S::ticket &&
+        !b->charge(first.ticket) && b->erase(first.ticket)==S::ticket &&
+        std::ranges::all_of(scratch,[](Octet x){return x==0x71U;}) &&
+        std::ranges::all_of(out,[](Octet x){return x==0x29U;});
+    const auto after=b->charge();
+    const auto second_ok=second.status==S::stored && b->charge(second.ticket) &&
+        before.valid && after.valid && before.live_slots==1U && after.live_slots==1U &&
+        before.retained_bytes==after.retained_bytes && before.record_capacity_bytes==after.record_capacity_bytes &&
+        b->copy_page_into(second.ticket,scratch,out)==S::restored && out==new_page;
+    std::destroy_at(b);
+    return refused && second_ok;
+}
 } // namespace
 
 int main() {
@@ -837,6 +882,7 @@ int main() {
     if (!compact_surrogate_deep(workspace)||!compact_checked_copy_order(workspace)) return 8;
     if (!compact_copy_screening(workspace)) return 9;
     if (!adaptive_page_pool()) return 10;
+    if (!adaptive_pool_incarnation()) return 11;
     std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624");
     return 0;
 }
