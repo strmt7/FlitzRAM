@@ -1065,6 +1065,7 @@ class OwnedAdaptivePage final {
     // The separate pool checks every live record region before writing any
     // caller scratch or restore destination. No record view is exposed.
     friend class AdaptivePagePool;
+    friend class AnchoredAdaptivePagePair;
     std::vector<Octet> record_;
 public:
     OwnedAdaptivePage() = default;
@@ -1843,6 +1844,211 @@ private:
     [[nodiscard]] static bool overlaps_object(View span, const T& object) noexcept {
         return !span.empty() && intersects(span.data(), span.data()+span.size(),
                                            &object, &object+1);
+    }
+    [[nodiscard]] static Status from_retain(Retain code) noexcept {
+        switch (code) {
+        case Retain::stored: return Status::stored;
+        case Retain::extent: return Status::extent;
+        case Retain::overlap: return Status::overlap;
+        case Retain::profile: return Status::profile;
+        case Retain::quota: return Status::quota;
+        case Retain::allocation: return Status::allocation;
+        case Retain::record: return Status::record;
+        }
+        return Status::record;
+    }
+    [[nodiscard]] static Status from_restore(Result code) noexcept {
+        switch (code) {
+        case Result::restored: return Status::restored;
+        case Result::extent: return Status::extent;
+        case Result::overlap: return Status::overlap;
+        case Result::profile: return Status::profile;
+        case Result::record: return Status::record;
+        }
+        return Status::record;
+    }
+};
+
+// Separate opt-in fixed two-page owner. Only the target may depend on the
+// immutable same-length anchor, by one bytewise XOR. Both stored records
+// retain the existing complete OwnedAdaptivePage wire; the relation is a
+// private in-memory scalar in this owner, not a new serialized format.
+// Caller serialization and valid live exclusive scratch/spans are required.
+class AnchoredAdaptivePagePair final {
+    static_assert(std::is_nothrow_default_constructible_v<OwnedAdaptivePage> &&
+                  std::is_nothrow_move_assignable_v<OwnedAdaptivePage>);
+public:
+    using CompactScratch = AdaptivePagePool::WriterScratch;
+    struct WriterScratch {
+        CompactScratch compact{};
+        std::array<Octet, page_bytes> residual{};
+    };
+    struct RestoreScratch {
+        std::array<Octet, scratch_bytes> codec{};
+        std::array<Octet, page_bytes> anchor{};
+        std::array<Octet, page_bytes> residual{};
+    };
+    enum class Status { stored, restored, extent, overlap, scratch_quota,
+                        staging_quota, quota, allocation, profile, record, empty };
+    struct PutResult {
+        Status status;
+        bool relative;
+        std::size_t direct_retained, relative_retained, selected_retained;
+        // Actual capacity of the three completed candidate records, not
+        // their transient internal allocation peak.
+        std::size_t staged_record_capacity;
+    };
+    struct Charge {
+        bool valid, ready, relative;
+        std::size_t object_bytes, anchor_capacity, target_capacity, retained_bytes;
+    };
+
+    [[nodiscard]] static constexpr std::size_t named_writer_scratch_bytes() noexcept {
+        return sizeof(WriterScratch);
+    }
+    [[nodiscard]] static constexpr std::size_t named_restore_scratch_bytes() noexcept {
+        return sizeof(RestoreScratch);
+    }
+    [[nodiscard]] static constexpr std::size_t named_stage_request_bytes() noexcept {
+        // Three outer temporary owner objects, at most two earlier final
+        // record requests, and one existing nested compact candidate request.
+        // Old committed records, other stack locals, allocator overhead and
+        // actual nested capacities/RSS/physical peak are not inferred.
+        return 3U * sizeof(OwnedAdaptivePage) +
+            2U * (writer_detail::header + page_bytes) +
+            AdaptivePagePool::named_compact_candidate_request_bytes();
+    }
+
+    AnchoredAdaptivePagePair() = default;
+    AnchoredAdaptivePagePair(const AnchoredAdaptivePagePair&) = delete;
+    AnchoredAdaptivePagePair& operator=(const AnchoredAdaptivePagePair&) = delete;
+    AnchoredAdaptivePagePair(AnchoredAdaptivePagePair&&) = delete;
+    AnchoredAdaptivePagePair& operator=(AnchoredAdaptivePagePair&&) = delete;
+
+    [[nodiscard]] Charge charge() const noexcept {
+        const auto a = anchor_.charge().actual_capacity;
+        const auto b = target_.charge().actual_capacity;
+        const auto total = retained(a, b);
+        if (!total) return {false, ready_, relative_, sizeof(*this), 0U, 0U, 0U};
+        return {true, ready_, relative_, sizeof(*this), a, b, *total};
+    }
+
+    // Same exact underlying compact quality/grammar for every page. The
+    // pair selects a strictly lower full observed retained charge, with the
+    // direct pair retained on a tie. No promise about a different allocator
+    // or hypothetical unobserved trial. All old records stay live until the
+    // final nonthrowing replacement; scratch may be dirty on late refusal.
+    [[nodiscard]] PutResult put_below(View anchor, View target, WriterScratch& work,
+                                      std::size_t retained_exclusive,
+                                      std::size_t named_scratch_limit,
+                                      std::size_t named_stage_limit) noexcept {
+        const auto refuse = [](Status status) noexcept {
+            return PutResult{status, false, 0U, 0U, 0U, 0U};
+        };
+        if (anchor.size() != page_bytes || target.size() != page_bytes) return refuse(Status::extent);
+        if (named_scratch_limit < sizeof(work)) return refuse(Status::scratch_quota);
+        if (named_stage_limit < named_stage_request_bytes()) return refuse(Status::staging_quota);
+        if (intersects(this, this+1, &work, &work+1) ||
+            overlaps_object(anchor, *this) || overlaps_object(target, *this) ||
+            overlaps_object(anchor, work) || overlaps_object(target, work))
+            return refuse(Status::overlap);
+        for (const auto* old : {&anchor_, &target_}) {
+            const View record{old->record_};
+            if (detail::overlaps(record, anchor) || detail::overlaps(record, target) ||
+                overlaps_object(record, work)) return refuse(Status::overlap);
+        }
+        if (retained_exclusive <= sizeof(*this)) return refuse(Status::quota);
+
+        OwnedAdaptivePage a, direct, residual;
+        std::size_t staged = 3U * sizeof(OwnedAdaptivePage);
+        const auto stage = [&](OwnedAdaptivePage& candidate, View source) noexcept {
+            if (!writer_detail::can_stage_compact_candidate(
+                    named_stage_limit, staged, AdaptivePagePool::named_compact_candidate_request_bytes()))
+                return Status::staging_quota;
+            const auto code = candidate.put_compact_surrogate_deep_below(
+                source, work.compact.encode, work.compact.history, work.compact.parse, max_size);
+            if (code != Retain::stored) return from_retain(code);
+            const auto c = candidate.charge();
+            if (candidate.kind() == RecordKind::empty || c.object_bytes != sizeof(OwnedAdaptivePage))
+                return Status::record;
+            if (!writer_detail::can_stage_compact_candidate(
+                    named_stage_limit, staged, c.actual_capacity)) return Status::staging_quota;
+            staged += c.actual_capacity;
+            return Status::stored;
+        };
+        if (const auto code = stage(a, anchor); code != Status::stored) return refuse(code);
+        if (const auto code = stage(direct, target); code != Status::stored) return refuse(code);
+        for (std::size_t i = 0; i < page_bytes; ++i)
+            work.residual[i] = static_cast<Octet>(anchor[i] ^ target[i]);
+        if (const auto code = stage(residual, work.residual); code != Status::stored) return refuse(code);
+        const auto direct_total = retained(a.charge().actual_capacity, direct.charge().actual_capacity);
+        const auto relative_total = retained(a.charge().actual_capacity, residual.charge().actual_capacity);
+        if (!direct_total || !relative_total) return refuse(Status::record);
+        const bool relative = *relative_total < *direct_total;
+        const auto selected = relative ? *relative_total : *direct_total;
+        if (selected >= retained_exclusive) return refuse(Status::quota);
+
+        anchor_ = std::move(a);
+        target_ = relative ? std::move(residual) : std::move(direct);
+        relative_ = relative;
+        ready_ = true;
+        return {Status::stored, relative, *direct_total, *relative_total, selected,
+                staged - 3U * sizeof(OwnedAdaptivePage)};
+    }
+
+    [[nodiscard]] Status copy_anchor_into(RestoreScratch& work, Output out,
+                                          std::size_t named_scratch_limit) const noexcept {
+        return copy(false, work, out, named_scratch_limit);
+    }
+    [[nodiscard]] Status copy_target_into(RestoreScratch& work, Output out,
+                                          std::size_t named_scratch_limit) const noexcept {
+        return copy(true, work, out, named_scratch_limit);
+    }
+
+private:
+    static constexpr auto max_size = (std::numeric_limits<std::size_t>::max)();
+    OwnedAdaptivePage anchor_{}, target_{};
+    bool relative_{}, ready_{};
+
+    [[nodiscard]] static constexpr std::optional<std::size_t>
+    retained(std::size_t a, std::size_t b) noexcept {
+        if (a > max_size - sizeof(AnchoredAdaptivePagePair) ||
+            b > max_size - sizeof(AnchoredAdaptivePagePair) - a) return std::nullopt;
+        return sizeof(AnchoredAdaptivePagePair) + a + b;
+    }
+    [[nodiscard]] static bool intersects(const void* a, const void* a_end,
+                                         const void* b, const void* b_end) noexcept {
+        const std::less<const void*> less{};
+        return less(a, b_end) && less(b, a_end);
+    }
+    template<class T>
+    [[nodiscard]] static bool overlaps_object(View span, const T& object) noexcept {
+        return !span.empty() && intersects(span.data(), span.data()+span.size(),
+                                           &object, &object+1);
+    }
+    [[nodiscard]] Status copy(bool target, RestoreScratch& work, Output out,
+                              std::size_t named_scratch_limit) const noexcept {
+        if (out.size() != page_bytes) return Status::extent;
+        if (named_scratch_limit < sizeof(work)) return Status::scratch_quota;
+        if (intersects(this, this+1, &work, &work+1) ||
+            overlaps_object(View{out}, *this) || overlaps_object(View{out}, work))
+            return Status::overlap;
+        for (const auto* old : {&anchor_, &target_}) {
+            const View record{old->record_};
+            if (detail::overlaps(record, out) || overlaps_object(record, work))
+                return Status::overlap;
+        }
+        if (!ready_) return Status::empty;
+        if (!target || !relative_)
+            return from_restore((target ? target_ : anchor_).copy_page_into(work.codec, out));
+        // No outward target write until both complete private restores pass.
+        const auto a = anchor_.copy_page_into(work.codec, work.anchor);
+        if (a != Result::restored) return from_restore(a);
+        const auto b = target_.copy_page_into(work.codec, work.residual);
+        if (b != Result::restored) return from_restore(b);
+        for (std::size_t i = 0; i < page_bytes; ++i)
+            out[i] = static_cast<Octet>(work.anchor[i] ^ work.residual[i]);
+        return Status::restored;
     }
     [[nodiscard]] static Status from_retain(Retain code) noexcept {
         switch (code) {

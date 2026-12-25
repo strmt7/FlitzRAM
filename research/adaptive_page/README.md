@@ -546,3 +546,41 @@ late quota rollback after a staged candidate, strict quota equality,
 empty-generation invalidation, neighbor validation and maximum reverse
 sixteen-slot transactions. Its previous complete output marker is preserved,
 and the new assertions execute before that marker.
+
+### Opt-in immutable two-page anchor
+
+`AnchoredAdaptivePagePair` stores exactly two application-owned pages.
+The first page is an independent anchor. The target may be represented
+by its own existing compact record or by an equal-size XOR residual
+against the immutable anchor, also encoded with the existing compact
+owner. This is a private in-memory relationship, not a new archive or
+page-wire format. There is one hop, no recursive reference or separately
+mutable anchor, and the caller serializes access.
+
+The writer prices both actual complete target records with the same
+compact codec and charges the pair object plus both selected actual
+record capacities. The relative form wins only on a strict total
+retained-byte reduction; direct wins a tie. Replacement is committed
+only after every candidate and all limits are satisfied. Failure
+preserves the prior pair; caller scratch may be dirty on late refusal.
+The separate named staging request covers the three outer candidates,
+two prior maximum record requests and the existing active nested
+compact candidate request. Already completed actual capacities are
+checked before starting each candidate, then checked after it.
+This is not a hard allocator or physical peak, RSS, or a full-stack
+measurement.
+
+Restoring a relative target requires two complete privately decoded
+pages and a single XOR into disjoint caller output; no target bytes
+are exposed until both restores pass. The independent bounded restore
+scratch covers the codec and both page buffers. The caller must keep
+the owning object and all supplied spans live and exclusive as required.
+
+The maintained no-argument contract checks identical and one-byte
+mutated authored incompressible pages, an exact direct tie, a strict
+direct win, complete restoration, named scratch and retained quota
+refusals and old-pair preservation. The separate `--anchor-pair` control
+reports complete actual retained charges and the named stage/scratch
+counts for these same fixed authored cases after all assertions pass.
+It does not establish a general compression ratio, a system RAM
+replacement, device/native execution, pressure behavior or throughput.
