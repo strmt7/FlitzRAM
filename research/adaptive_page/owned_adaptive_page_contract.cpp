@@ -880,8 +880,20 @@ bool adaptive_pool_batch() noexcept {
     constexpr auto stage16 = Pool::named_batch_stage_request_bytes(Pool::slot_count);
     static_assert(stage2 && stage16 && !Pool::named_batch_stage_request_bytes(0U) &&
                   !Pool::named_batch_stage_request_bytes(17U));
-    static_assert(*stage2 == sizeof(std::array<ap::OwnedAdaptivePage,16U>) +
-                  2U*(ap::writer_detail::header+ap::page_bytes));
+    constexpr auto candidate_request = Pool::named_compact_candidate_request_bytes();
+    constexpr auto outer_objects = sizeof(std::array<ap::OwnedAdaptivePage,16U>);
+    constexpr auto max_record_request = ap::writer_detail::header+ap::page_bytes;
+    static_assert(candidate_request == 3U*sizeof(ap::OwnedAdaptivePage)+2U*max_record_request);
+    static_assert(*stage2 == outer_objects+max_record_request+candidate_request &&
+                  *stage16 == outer_objects+15U*max_record_request+candidate_request);
+    // Exact staged-capacity arithmetic is shared with the production gate:
+    // equality, one less, already-overdrawn and maximum size never wrap.
+    namespace wd = ap::writer_detail;
+    static_assert(wd::can_stage_compact_candidate(*stage2,outer_objects+max_record_request,candidate_request));
+    static_assert(!wd::can_stage_compact_candidate(*stage2-1U,outer_objects+max_record_request,candidate_request));
+    static_assert(!wd::can_stage_compact_candidate(1U,2U,0U));
+    static_assert(wd::can_stage_compact_candidate(unlimited,unlimited-candidate_request,candidate_request));
+    static_assert(!wd::can_stage_compact_candidate(unlimited,unlimited-candidate_request+1U,candidate_request));
     Pool pool, foreign;
     Pool::WriterScratch work{};
     Page solid{}, replacement{}, neighbor{}, raw{};

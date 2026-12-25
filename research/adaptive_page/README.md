@@ -529,13 +529,17 @@ tickets and preserves every prior owner, generation and retained charge.
 
 The caller supplies the existing single reusable writer scratch, an exclusive
 aggregate retained-storage budget and an independent inclusive named staging
-request limit. `named_batch_stage_request_bytes(count)` is the fixed
-candidate-owner array plus at most one 4112-byte vector request per admitted
-entry; the implementation also checks observed candidate capacities. Old
+request limit. `named_batch_stage_request_bytes(count)` counts the fixed
+candidate-owner array, up to 4112 requested bytes for each earlier staged
+record, and the active compact codec's two overlapping maximum record
+requests plus its three nested temporary owner objects. Before each candidate
+the implementation checks the remaining named request against already staged
+actual record capacities and checks the new capacity before adding it. Old
 storage remains live until successful commit, and late failure may overwrite
-caller scratch. These figures are not a physical peak limit, RSS, allocator
-overhead or a full stack-memory measurement. No persistence, power-loss,
-whole-system RAM replacement, concurrent access or speed claim is made.
+caller scratch. These figures are not a capacity limit on the nested
+allocator requests, a physical peak limit, RSS, allocator overhead or a full
+stack-memory measurement. No persistence, power-loss, whole-system RAM
+replacement, concurrent access or speed claim is made.
 
 The maintained no-argument owner contract now includes preflight refusals,
 late quota rollback after a staged candidate, strict quota equality,
