@@ -157,19 +157,29 @@ function Signed-Compiler($h,$command){
         $fixedFrameworkCatalog=($h.row.role -ceq 'netfx64/tlbref.dll')
         # Closed exact five held compiler-bin runtime roles only. Each is
         # independently subject to the exact named publisher and normal current chain.
-        # Three observed leaves are separately pinned; only the two explicitly
-        # unobserved leaves may be identified by the exact verified primary chain.
+        # All five distinct file roles now have an exact observed leaf pin.
         $compatibilityRuntimePins=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
         $fixedRows=[ordered]@{
             'vcruntime140.dll' = @(176576,'9d12c295fba8685169363c04bc6fccf59b411056a9e7ba4fb0c9925890c949f0','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',1655,'224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4','2650247AC56048BC7928663C02733D25898A1D6E')
             'msvcp140.dll' = @(652224,'f4e03fd1479712e9224d7a9ff10bfe03a91718639985cbfaf25dbe374d55c09f','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',1655,'224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4','2650247AC56048BC7928663C02733D25898A1D6E')
             'vcruntime140_1.dll' = @(50544,'89dacbd95c48e636dce8fccb5c67aa47db4fd1af4b83c6c8dcad3539173446e2','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',1640,'20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45','FD696F80D310D74E24DCE1F5120B8C00C67DE42A')
-            'msvcp140_1.dll' = @(35696,'aca2dcb3244aed066f3da13e69976ec9eb5645802d6b8cdf58c562688067c94c','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',0,'','')
-            'msvcp140_atomic_wait.dll' = @(58736,'64847efbac073ce862be9ddd129e14c73383f56aafd032e5d8ec0852f8cc3780','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',0,'','')
+            'msvcp140_1.dll' = @(35696,'aca2dcb3244aed066f3da13e69976ec9eb5645802d6b8cdf58c562688067c94c','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',1640,'20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45','FD696F80D310D74E24DCE1F5120B8C00C67DE42A')
+            'msvcp140_atomic_wait.dll' = @(58736,'64847efbac073ce862be9ddd129e14c73383f56aafd032e5d8ec0852f8cc3780','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',1640,'20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45','FD696F80D310D74E24DCE1F5120B8C00C67DE42A')
         }
         foreach($fixedRow in $fixedRows.GetEnumerator()){$compatibilityRuntimePins.Add($fixedRow.Key,$fixedRow.Value)}
         $fixedCompatibilityRuntime=$compatibilityRuntimePins.ContainsKey($h.row.role)
-        $fixedMathRuntime=($h.row.role -ceq 'math.dll')
+        # The actual R1fd batch independently observed every one of these five
+        # exact held files. No wildcard or publisher-only new role is admitted.
+        $compilerPca2024Pins=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+        $pca2024Rows=[ordered]@{
+            'math.dll' = @(282960,'0121d08fd72b44eb1a3d7e24922de6e23de01ac6dd44de04d557bd3717febdcf','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','19.52.37032.0','Microsoft 3rd Party Application Component','CN=Microsoft 3rd Party Application Component, O=Microsoft Corporation, L=Redmond, S=Washington, C=US',1550,'36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2','C18BBD6EF7A93BF993072A3724004FF0357255D7')
+            'tbbmalloc.dll' = @(107344,'bbda5c342528c6471078cacb525bec9ea419f227783e21d548b77ab7cf82740a','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','2021.4','Microsoft 3rd Party Application Component','CN=Microsoft 3rd Party Application Component, O=Microsoft Corporation, L=Redmond, S=Washington, C=US',1550,'36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2','C18BBD6EF7A93BF993072A3724004FF0357255D7')
+            'msvcdis140.dll' = @(2219320,'47779915ffb29f8f75cf1b76f35847009d6bfac80ec18b6f0fc3bc9b3d8deb3c','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0','Microsoft Corporation','CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US',1529,'d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed','AB172913A2960A224809EE8A0C371CD47A079B72')
+            'msobj140.dll' = @(182624,'6812a3ad476a908a3f9764205fe2c3c9fa0f18790f07c0507aecd1211d8e9221','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0','Microsoft Corporation','CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US',1544,'c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850','1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1')
+            'pgodb140.dll' = @(107320,'3f7652db956d6c30a69e16943c85a3260bf2bf204065fd954ad794e5e7615e58','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37029.0','Microsoft Corporation','CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US',1529,'d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed','AB172913A2960A224809EE8A0C371CD47A079B72')
+        }
+        foreach($fixedRow in $pca2024Rows.GetEnumerator()){$compilerPca2024Pins.Add($fixedRow.Key,$fixedRow.Value)}
+        $fixedCompilerPca2024=$compilerPca2024Pins.ContainsKey($h.row.role)
         if($fixedFrameworkCatalog){
             # This single observed protected OS catalog role is not a
             # generalized compiler signer identity or a trust override.
@@ -184,20 +194,21 @@ function Signed-Compiler($h,$command){
                 $row.signer.issuer -ceq 'CN=Windows Production PCA 2023, O=Microsoft Corporation, C=US' -and
                 $row.signer.derBytes -eq 1508 -and $row.signer.derSHA256 -ceq 'bd4560612d5a7e770b8cfb2d035dde90dafcf8ce13439235ff1b38fc4a3c7390' -and
                 $row.signer.thumbprintSHA1 -ceq 'A28356221F80483A8509067973B88770557C9300') 'exact observed protected Framework catalog signer and held file'
-        }elseif($fixedMathRuntime){
-            # This single actually observed protected compiler-bin role is
-            # independent of the compatibility-runtime and generic signer gates.
-            Need ([string]::Equals($h.file.FullName,'C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\math.dll',[StringComparison]::OrdinalIgnoreCase) -and
-                $h.row.bytes -eq 282960 -and $h.row.sha256 -ceq '0121d08fd72b44eb1a3d7e24922de6e23de01ac6dd44de04d557bd3717febdcf' -and
-                $h.row.owner -ceq 'S-1-5-32-544' -and
-                $h.row.aclSha256 -ceq '8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23' -and
-                $h.row.fileVersion -ceq '19.52.37032.0' -and
-                $row.kind -ceq 'Authenticode' -and $row.signer.simpleName -ceq 'Microsoft 3rd Party Application Component' -and
+        }elseif($fixedCompilerPca2024){
+            # Each selected role must match the independently observed exact
+            # immutable file path, owner, ACL, version, body and leaf DER.
+            $fixedPin=$compilerPca2024Pins[$h.row.role]
+            Need ([string]::Equals($h.file.FullName,('C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\'+$h.row.role),[StringComparison]::OrdinalIgnoreCase) -and
+                $fixedPin.Count -eq 10 -and
+                $h.row.bytes -eq $fixedPin[0] -and $h.row.sha256 -ceq $fixedPin[1] -and
+                $h.row.owner -ceq $fixedPin[2] -and $h.row.aclSha256 -ceq $fixedPin[3] -and
+                $h.row.fileVersion -ceq $fixedPin[4] -and
+                $row.kind -ceq 'Authenticode' -and $row.signer.simpleName -ceq $fixedPin[5] -and
                 $row.signer.issuerSimpleName -ceq 'Microsoft Code Signing PCA 2024' -and
-                $row.signer.subject -ceq 'CN=Microsoft 3rd Party Application Component, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
+                $row.signer.subject -ceq $fixedPin[6] -and
                 $row.signer.issuer -ceq 'CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US' -and
-                $row.signer.derBytes -eq 1550 -and $row.signer.derSHA256 -ceq '36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2' -and
-                $row.signer.thumbprintSHA1 -ceq 'C18BBD6EF7A93BF993072A3724004FF0357255D7') 'exact observed stock math runtime signer and held file'
+                $row.signer.derBytes -eq $fixedPin[7] -and $row.signer.derSHA256 -ceq $fixedPin[8] -and
+                $row.signer.thumbprintSHA1 -ceq $fixedPin[9]) 'exact observed fixed PCA2024 compiler role and signer'
         }elseif($fixedCompatibilityRuntime){
             # Exact explicit role and previously held body; neither the
             # publisher string nor the chain is a general signer exception.
@@ -212,18 +223,8 @@ function Signed-Compiler($h,$command){
                 $row.signer.subject -ceq 'CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
                 $row.signer.issuer -ceq 'CN=Microsoft Windows Third Party Component CA 2013, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
                 $fixedPin.Count -eq 8) 'exact stock compatibility runtime named publisher and held file'
-            if($fixedPin[5] -gt 0){
-                Need ($row.signer.derBytes -eq $fixedPin[5] -and $row.signer.derSHA256 -ceq $fixedPin[6] -and
-                    $row.signer.thumbprintSHA1 -ceq $fixedPin[7]) 'exact previously observed compatibility runtime leaf'
-            }else{
-                # Only these two exact held, named and byte-pinned roles have
-                # no previously observed leaf. Current normal full primary
-                # chain and the exact actual leaf join below remain mandatory.
-                Need ($h.row.role -cin @('msvcp140_1.dll','msvcp140_atomic_wait.dll') -and
-                    $fixedPin[5] -eq 0 -and $fixedPin[6] -ceq '' -and $fixedPin[7] -ceq '' -and
-                    $row.signer.derBytes -gt 0 -and $row.signer.derSHA256 -cmatch '^[0-9a-f]{64}$' -and
-                    $row.signer.thumbprintSHA1 -cmatch '^[0-9A-F]{40}$') 'exact closed current compatibility runtime leaf observation roles'
-            }
+            Need ($fixedPin[5] -gt 0 -and $row.signer.derBytes -eq $fixedPin[5] -and
+                $row.signer.derSHA256 -ceq $fixedPin[6] -and $row.signer.thumbprintSHA1 -ceq $fixedPin[7]) 'exact observed compatibility runtime leaf'
         }else{
             Need ($row.signer.simpleName -ceq 'Microsoft Corporation') 'stock valid exact Microsoft signer name'
         }
@@ -241,17 +242,17 @@ function Signed-Compiler($h,$command){
                 $row.chain.elements[1].derSHA256 -ceq '4f771e28419476af6791f116f65e963812ee85f841a8184e85f592ba3d51a4bf' -and
                 $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
                 $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'exact official Framework catalog chain nodes'
-        }elseif($fixedMathRuntime){
+        }elseif($fixedCompilerPca2024){
             # Exact official Microsoft Code Signing PCA 2024 DER verified
             # against the exact Root 2011 public RSA signature; normal current
             # system chain above must independently pass, not an alternate root.
             Need ($row.chain.elements.Count -eq 3 -and
-                $row.chain.elements[0].simpleName -ceq 'Microsoft 3rd Party Application Component' -and
-                $row.chain.elements[0].derSHA256 -ceq '36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2' -and
+                $row.chain.elements[0].simpleName -ceq $fixedPin[5] -and
+                $row.chain.elements[0].derSHA256 -ceq $fixedPin[8] -and
                 $row.chain.elements[1].simpleName -ceq 'Microsoft Code Signing PCA 2024' -and
                 $row.chain.elements[1].derSHA256 -ceq '3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f' -and
                 $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2011' -and
-                $row.chain.elements[2].derSHA256 -ceq '847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61') 'exact official math runtime chain nodes'
+                $row.chain.elements[2].derSHA256 -ceq '847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61') 'exact official fixed PCA2024 compiler role chain nodes'
         }elseif($fixedCompatibilityRuntime){
             # Exact publisher CA2013 and Root2011 DER, whose issuer and
             # signature were independently joined; normal current chain must pass.
@@ -269,9 +270,8 @@ function Signed-Compiler($h,$command){
     }
 }
 # Monotone metadata-only observation of the exact selected and already-held
-# roles below after the first actual blocked signer, or before any unassessed
-# provisional compiler role could be admitted. No new paths, loader, compiler,
-# generic acceptance, or successor. Existing accepted rows may be reused
+# roles below after a failed exact signer admission only. No new paths,
+# loader, compiler, generic acceptance, or successor. Existing accepted rows may be reused
 # only from this same attempt after an exact held-role repeat.
 function Observe-FixedRemainingCompilerRoles($images,$command){
     $fixed=[ordered]@{
@@ -606,21 +606,17 @@ try{
     $result.phase='nominal-compiler-closure'
     $seenSystem=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     $api=[Collections.Generic.SortedSet[string]]::new([StringComparer]::Ordinal)
+    $exactAdditionalCompilerRoles=@('vcruntime140.dll','msvcp140.dll','vcruntime140_1.dll','msvcp140_1.dll','msvcp140_atomic_wait.dll','math.dll','tbbmalloc.dll','msvcdis140.dll','msobj140.dll','pgodb140.dll')
     for($i=0;$i -lt $compilerImages.Count;$i++){
         Need ($i -lt 32) 'finite selected compiler image closure'
         $h=$compilerImages[$i]
         $meta=Read-Pe $h
         $result.phase='ordinary-compiler-signer'
-        # These four exact already-held roles have no previously observed
-        # signer identity. Obtain every remaining typed role in one attempt,
-        # then hold before compiler independent of the observed result.
-        if($h.row.role -cin @('tbbmalloc.dll','msvcdis140.dll','msobj140.dll','pgodb140.dll')){
-            $result.phase='ordinary-remaining-compiler-signer-batch'
-            Observe-FixedRemainingCompilerRoles $compilerImages $getSig
-            Need $false 'remaining exact compiler signer identities require independent admission'
-        }
+        # R1fd independently observed all seven exact held roles. Every one
+        # is re-admitted separately with its exact current normal full chain.
+        # The batch below is retained solely as typed observation on failure.
         try{Signed-Compiler $h $getSig}catch{
-            if($h.row.role -cin @('math.dll','msvcp140_1.dll','msvcp140_atomic_wait.dll')){
+            if($h.row.role -cin @('math.dll','msvcp140_atomic_wait.dll','tbbmalloc.dll','msvcdis140.dll','msobj140.dll','pgodb140.dll','msvcp140_1.dll')){
                 Observe-FixedRemainingCompilerRoles $compilerImages $getSig
             }
             throw
@@ -650,7 +646,8 @@ try{
             }
             if($exists){
                 $result.nominalRole.pathKind='SAME_BIN'
-                Need ($compilerImages.Count -lt 32 -and $seenCompiler.Add($name)) 'bounded new stock same-directory role'
+                Need ($name -cin $exactAdditionalCompilerRoles -and $compilerImages.Count -lt 32 -and
+                    $seenCompiler.Add($name)) 'only independently observed exact same-directory compiler roles'
                 $compilerImages.Add((Stock-Role $sibling $name 0 '' ''))
             }else{
                 $system=[IO.Path]::Combine('C:\Windows\System32',$name)
@@ -694,14 +691,15 @@ try{
         $result.netfxDelayTlbref.sameBin -ceq 'FILE_NOT_FOUND' -and $result.netfxDelayTlbref.system32 -ceq 'FILE_NOT_FOUND' -and
         $result.netfxDelayTlbref.candidate -ceq 'HELD_PE_MICROSOFT_VALID_CURRENT_CHAIN') 'exact selected Framework candidate and complete receipt mandatory'
     Need ($signatureRows.Count -eq $compilerImages.Count+1 -and $nominalRows.Count -eq $compilerImages.Count) 'complete finite nominal compiler image receipts'
-    # All five closed exact runtime roles must be visited, separately signed
-    # and have a complete independently normal current chain before compile.
-    foreach($runtimeRole in @('vcruntime140.dll','msvcp140.dll','vcruntime140_1.dll','msvcp140_1.dll','msvcp140_atomic_wait.dll')){
+    # The five original compiler tools and all ten exact same-directory
+    # roles must address a unique held image; every selected role is signed.
+    Need ($compilerImages.Count -eq ($toolSpecs.Count+$exactAdditionalCompilerRoles.Count)) 'closed exact compiler image count'
+    foreach($runtimeRole in $exactAdditionalCompilerRoles){
         $runtimeReceipts=[Collections.Generic.List[object]]::new()
         foreach($runtimeReceipt in $signatureRows){if($runtimeReceipt.role -ceq $runtimeRole){$runtimeReceipts.Add($runtimeReceipt)}}
         Need ($runtimeReceipts.Count -eq 1 -and $runtimeReceipts[0].status -ceq 'Valid' -and
             $runtimeReceipts[0].kind -ceq 'Authenticode' -and $null -ne $runtimeReceipts[0].chain -and
-            $runtimeReceipts[0].chain.valid -and $runtimeReceipts[0].chain.elements.Count -eq 3) 'complete five fixed compatibility runtime role receipts'
+            $runtimeReceipts[0].chain.valid -and $runtimeReceipts[0].chain.elements.Count -eq 3) 'complete ten fixed compiler role receipts'
     }
     $result.nominalRole=$null
     $result.apiContracts=@($api)
