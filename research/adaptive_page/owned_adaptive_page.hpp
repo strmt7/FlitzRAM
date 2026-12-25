@@ -1066,6 +1066,7 @@ class OwnedAdaptivePage final {
     // caller scratch or restore destination. No record view is exposed.
     friend class AdaptivePagePool;
     friend class AnchoredAdaptivePagePair;
+    friend class AnchoredAdaptivePagePool;
     std::vector<Octet> record_;
 public:
     OwnedAdaptivePage() = default;
@@ -1875,6 +1876,7 @@ private:
 // private in-memory scalar in this owner, not a new serialized format.
 // Caller serialization and valid live exclusive scratch/spans are required.
 class AnchoredAdaptivePagePair final {
+    friend class AnchoredAdaptivePagePool;
     static_assert(std::is_nothrow_default_constructible_v<OwnedAdaptivePage> &&
                   std::is_nothrow_move_assignable_v<OwnedAdaptivePage>);
 public:
@@ -2069,6 +2071,208 @@ private:
         case Result::overlap: return Status::overlap;
         case Result::profile: return Status::profile;
         case Result::record: return Status::record;
+        }
+        return Status::record;
+    }
+};
+
+// Eight independent immutable anchor/target pairs (sixteen logical pages).
+// Unlike the older single-page pool, each slot is replaced as one complete
+// pair via its generation expectation. There is no cross-slot dependency.
+// All storage is application-owned; caller serialization is required.
+class AnchoredAdaptivePagePool final {
+public:
+    using Pair = AnchoredAdaptivePagePair;
+    using Status = AdaptivePagePool::Status;
+    using WriterScratch = Pair::WriterScratch;
+    using RestoreScratch = Pair::RestoreScratch;
+    static constexpr std::size_t pair_count = 8U;
+    static constexpr std::size_t logical_page_count = 2U * pair_count;
+
+    class Ticket {
+        friend class AnchoredAdaptivePagePool;
+        std::uint64_t incarnation_{};
+        std::size_t index_{};
+        std::uint64_t generation_{};
+        Ticket(std::uint64_t incarnation, std::size_t index, std::uint64_t generation) noexcept
+            : incarnation_(incarnation), index_(index), generation_(generation) {}
+    public:
+        Ticket() = default;
+    };
+    class SlotExpectation {
+        friend class AnchoredAdaptivePagePool;
+        std::uint64_t incarnation_{};
+        std::size_t index_{};
+        std::uint64_t generation_{};
+        SlotExpectation(std::uint64_t incarnation, std::size_t index, std::uint64_t generation) noexcept
+            : incarnation_(incarnation), index_(index), generation_(generation) {}
+    public:
+        SlotExpectation() = default;
+    };
+    struct PutResult { Status status; Ticket ticket; };
+    struct Charge {
+        bool valid;
+        std::size_t object_bytes, record_capacity_bytes, retained_bytes, live_pairs;
+    };
+
+    AnchoredAdaptivePagePool() = default;
+    AnchoredAdaptivePagePool(const AnchoredAdaptivePagePool&) = delete;
+    AnchoredAdaptivePagePool& operator=(const AnchoredAdaptivePagePool&) = delete;
+    AnchoredAdaptivePagePool(AnchoredAdaptivePagePool&&) = delete;
+    AnchoredAdaptivePagePool& operator=(AnchoredAdaptivePagePool&&) = delete;
+
+    [[nodiscard]] static constexpr std::size_t named_writer_scratch_bytes() noexcept {
+        return Pair::named_writer_scratch_bytes();
+    }
+    [[nodiscard]] static constexpr std::size_t named_restore_scratch_bytes() noexcept {
+        return Pair::named_restore_scratch_bytes();
+    }
+    [[nodiscard]] static constexpr std::size_t named_stage_request_bytes() noexcept {
+        return Pair::named_stage_request_bytes();
+    }
+
+    [[nodiscard]] std::optional<SlotExpectation> expect_slot(std::size_t index) const noexcept {
+        if (index >= pair_count || incarnation_ == 0U) return std::nullopt;
+        return SlotExpectation{incarnation_, index, generations_[index]};
+    }
+    [[nodiscard]] Charge charge() const noexcept {
+        std::size_t total = sizeof(*this), live = 0U;
+        for (const auto& pair : pairs_) {
+            const auto c = pair.charge();
+            if (!add_capacity(c, total)) return {false, sizeof(*this), 0U, 0U, 0U};
+            if (c.ready) ++live;
+        }
+        // Every pair object is already included in the containing pool.
+        return {true, sizeof(*this), total - sizeof(*this), total, live};
+    }
+    [[nodiscard]] std::optional<Pair::Charge> charge(Ticket ticket) const noexcept {
+        if (!valid(ticket)) return std::nullopt;
+        return pairs_[ticket.index_].charge();
+    }
+
+    // Only the expected pair may change. The old pair and neighbors stay
+    // owned until the underlying exact pair's nonthrowing commit. The whole
+    // proposed retained quota is exclusive; scratch and stage are inclusive
+    // named bounds, not a physical or transient heap capacity ceiling.
+    [[nodiscard]] PutResult put_pair_below(SlotExpectation expected, View anchor, View target,
+                                           WriterScratch& work, std::size_t retained_exclusive,
+                                           std::size_t named_scratch_limit,
+                                           std::size_t named_stage_limit) noexcept {
+        const auto refuse = [](Status reason) noexcept { return PutResult{reason, {}}; };
+        const auto index = expected.index_;
+        if (incarnation_ == 0U) return refuse(Status::exhausted);
+        if (index >= pair_count || expected.incarnation_ != incarnation_ ||
+            expected.generation_ != generations_[index]) return refuse(Status::ticket);
+        if (generations_[index] == max_generation) return refuse(Status::exhausted);
+        if (anchor.size() != page_bytes || target.size() != page_bytes) return refuse(Status::extent);
+        if (named_scratch_limit < named_writer_scratch_bytes()) return refuse(Status::scratch_quota);
+        if (named_stage_limit < named_stage_request_bytes()) return refuse(Status::staging_quota);
+        if (pool_overlap(anchor, target, work)) return refuse(Status::overlap);
+
+        std::size_t other = sizeof(*this);
+        for (std::size_t i = 0U; i < pair_count; ++i) {
+            const auto c = pairs_[i].charge();
+            if (i == index) {
+                if (!valid_charge(c)) return refuse(Status::record);
+            } else if (!add_capacity(c, other)) return refuse(Status::record);
+        }
+        if (retained_exclusive <= other) return refuse(Status::quota);
+        const auto room = retained_exclusive - other;
+        // The pair's own charge includes its in-place object whereas the
+        // whole pool already counts it. Translate that charge exactly once.
+        if (room > max_size - sizeof(Pair)) return refuse(Status::record);
+        const auto next = generations_[index] + 1U;
+        const auto accepted = pairs_[index].put_below(anchor, target, work, room + sizeof(Pair),
+                                                       named_scratch_limit, named_stage_limit);
+        if (accepted.status != Pair::Status::stored) return refuse(from_pair(accepted.status));
+        // No fallible step follows the pair's exact commit. Publication and
+        // the ticket update are one serialized operation.
+        generations_[index] = next;
+        return {Status::stored, Ticket{incarnation_, index, next}};
+    }
+
+    [[nodiscard]] Status copy_anchor_into(Ticket ticket, RestoreScratch& work, Output out,
+                                          std::size_t named_scratch_limit) const noexcept {
+        return copy(ticket, false, work, out, named_scratch_limit);
+    }
+    [[nodiscard]] Status copy_target_into(Ticket ticket, RestoreScratch& work, Output out,
+                                          std::size_t named_scratch_limit) const noexcept {
+        return copy(ticket, true, work, out, named_scratch_limit);
+    }
+    [[nodiscard]] Status erase(Ticket ticket) noexcept {
+        if (!valid(ticket)) return Status::ticket;
+        auto& pair = pairs_[ticket.index_];
+        pair.anchor_ = OwnedAdaptivePage{};
+        pair.target_ = OwnedAdaptivePage{};
+        pair.relative_ = pair.ready_ = false;
+        auto& generation = generations_[ticket.index_];
+        if (generation != max_generation) ++generation;
+        return Status::erased;
+    }
+
+private:
+    static constexpr auto max_size = (std::numeric_limits<std::size_t>::max)();
+    static constexpr auto max_generation = (std::numeric_limits<std::uint64_t>::max)();
+    inline static std::atomic<std::uint64_t> next_incarnation_{1U};
+    const std::uint64_t incarnation_{writer_detail::take_pool_incarnation(next_incarnation_)};
+    std::array<Pair, pair_count> pairs_{};
+    std::array<std::uint64_t, pair_count> generations_{};
+
+    [[nodiscard]] static bool valid_charge(const Pair::Charge& c) noexcept {
+        return c.valid && c.object_bytes == sizeof(Pair) &&
+            (c.ready ? (c.anchor_capacity != 0U && c.target_capacity != 0U) :
+                       (!c.relative && c.anchor_capacity == 0U && c.target_capacity == 0U));
+    }
+    [[nodiscard]] static bool add_capacity(const Pair::Charge& c, std::size_t& total) noexcept {
+        if (!valid_charge(c) || c.anchor_capacity > max_size - total ||
+            c.target_capacity > max_size - total - c.anchor_capacity) return false;
+        total += c.anchor_capacity + c.target_capacity;
+        return true;
+    }
+    [[nodiscard]] bool valid(Ticket ticket) const noexcept {
+        return incarnation_ != 0U && ticket.incarnation_ == incarnation_ &&
+            ticket.index_ < pair_count && ticket.generation_ != 0U &&
+            ticket.generation_ == generations_[ticket.index_] && pairs_[ticket.index_].ready_;
+    }
+    template<class Scratch>
+    [[nodiscard]] bool pool_overlap(View first, View second, const Scratch& work) const noexcept {
+        if (Pair::intersects(this, this+1, &work, &work+1) ||
+            Pair::overlaps_object(first, *this) || Pair::overlaps_object(first, work) ||
+            Pair::overlaps_object(second, *this) || Pair::overlaps_object(second, work))
+            return true;
+        for (const auto& pair : pairs_) {
+            for (const auto* page : {&pair.anchor_, &pair.target_}) {
+                const View record{page->record_};
+                if (detail::overlaps(record, first) || detail::overlaps(record, second) ||
+                    Pair::overlaps_object(record, work))
+                    return true;
+            }
+        }
+        return false;
+    }
+    [[nodiscard]] Status copy(Ticket ticket, bool target, RestoreScratch& work, Output out,
+                              std::size_t named_scratch_limit) const noexcept {
+        if (out.size() != page_bytes) return Status::extent;
+        if (named_scratch_limit < named_restore_scratch_bytes()) return Status::scratch_quota;
+        if (pool_overlap(View{out}, {}, work)) return Status::overlap;
+        if (!valid(ticket)) return Status::ticket;
+        const auto& pair = pairs_[ticket.index_];
+        return from_pair(target ? pair.copy_target_into(work, out, named_scratch_limit) :
+                                  pair.copy_anchor_into(work, out, named_scratch_limit));
+    }
+    [[nodiscard]] static Status from_pair(Pair::Status code) noexcept {
+        switch (code) {
+        case Pair::Status::stored: return Status::stored;
+        case Pair::Status::restored: return Status::restored;
+        case Pair::Status::extent: return Status::extent;
+        case Pair::Status::overlap: return Status::overlap;
+        case Pair::Status::scratch_quota: return Status::scratch_quota;
+        case Pair::Status::staging_quota: return Status::staging_quota;
+        case Pair::Status::quota: return Status::quota;
+        case Pair::Status::allocation: return Status::allocation;
+        case Pair::Status::profile: return Status::profile;
+        case Pair::Status::record: return Status::record;
+        case Pair::Status::empty: return Status::record;
         }
         return Status::record;
     }

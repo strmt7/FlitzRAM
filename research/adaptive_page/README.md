@@ -584,3 +584,47 @@ reports complete actual retained charges and the named stage/scratch
 counts for these same fixed authored cases after all assertions pass.
 It does not establish a general compression ratio, a system RAM
 replacement, device/native execution, pressure behavior or throughput.
+
+### Opt-in anchored application-owned pool
+
+`AnchoredAdaptivePagePool` owns eight independent anchor/target pairs
+(sixteen logical pages). A slot's anchor and target are immutable
+together until the pair is replaced. No pair references another pair.
+The existing independent direct target and one-hop XOR candidate are
+priced through `AnchoredAdaptivePagePair`; no new codec, wire format,
+default behavior, cross-slot dependency or decoder is introduced.
+
+An opaque slot expectation identifies the originating pool incarnation
+and current generation, including empty slots. Replacement uses the
+exact expected slot, and only a successful serialized pair commit
+advances the generation and returns a restoration ticket. The same
+incarnation allocation helper saturates without wrapping. Erasure
+invalidates a live ticket and releases both records; a maximal
+generation remains retired. A stale, default or foreign expectation
+cannot replace a current pair, and stale or foreign tickets cannot
+restore or erase one. The incarnation is process-local to this linked
+image and ticket type, not a persistent or cross-process identifier.
+The pool is noncopyable and nonmovable. Callers must serialize access.
+
+The exclusive proposed whole-pool retained quota counts the containing
+object and every selected live record capacity exactly once. An
+individual pair's own inline object is not counted twice. The pair
+receives only its remaining quota, translated to its local charge
+with checked arithmetic. Every old record remains valid until the
+pair's successful nonthrowing replacement; other slots retain their
+tickets and data. A late refusal can dirty caller scratch, but not
+publish any new pair or generation. Named scratch and staging bounds
+are the existing pair's independent inclusive limits. They are not a
+guarantee about nested actual allocation peak, allocator overhead,
+RSS, or physical memory pressure.
+
+The maintained no-argument contract also checks seven preflight
+refusals, late retained quota equality and plus-one replacement,
+complete neighbor restores, stale/foreign expectations and tickets,
+empty-slot ABA protection, same-address reconstruction, and all eight
+pairs filled and erased in reverse slot order. The separate
+`--anchor-pool` control reports complete derived retained charge and
+named request/scratch counts for these same fixed authored pages.
+This is application-owned memory only, not a system-wide RAM or
+paging replacement, persistence, crash durability, GPU execution,
+throughput or a universal compression ratio.
