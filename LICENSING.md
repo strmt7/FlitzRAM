@@ -60,6 +60,7 @@ terms; no rights in them are granted here.
 
 - `research/adaptive_page/gpu_compact_predecessor.hpp`
 - `research/adaptive_page/gpu_compact_predecessor_contract.cpp`
+- `research/adaptive_page/gpu_compact_predecessor.hlsl`
 
 This scope covers only the copyrightable original expression owned by the
 licensor. It grants no rights in Microsoft SDK headers, libraries, compiler or
