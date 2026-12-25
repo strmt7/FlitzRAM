@@ -268,3 +268,21 @@ dependencies, linked runtime material, packaging and distribution requirements.
 No Store package is presently designated by this notice, and no price,
 commercial-use authorization or downstream distribution entitlement is granted
 or proposed here.
+
+## Original stock CNG public-vector known-answer witness
+
+- `research/aead/cng_aes_gcm_known_answer.cpp`
+- `research/aead/README.md`
+- `tools/native_qualification/run_cng_aead_known_answer.ps1`
+- `.github/workflows/flitz-cng-aead-known-answer.yml`
+
+Only copyrightable original expression owned by the licensor is included.
+The fixed public mathematical known-answer values are not a claim of
+ownership of the AES or GCM standards. No supplier cryptographic
+implementation is imported or redistributed. Windows APIs, stock CNG
+provider, SDK, compiler, static/runtime libraries, runner services and
+generated artifacts remain governed by their own applicable terms.
+Prior grants and third-party notices remain intact. This separate
+nonshipping engineering witness does not authorize user-data encryption,
+a product key or nonce policy, FIPS validation, Store release, Smart App
+Control or commercial distribution.
