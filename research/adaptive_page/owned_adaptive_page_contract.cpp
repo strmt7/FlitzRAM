@@ -440,6 +440,107 @@ bool surrogate_deep(ap::EncodeScratch& workspace) noexcept {
         !untouched())return false;
     return true;
 }
+// Separate explicit compact public API. Same authored disjoint/alias controls,
+// no private owner access and no assertion about allocator peak or OS memory.
+bool compact_surrogate_deep(ap::EncodeScratch& workspace) noexcept {
+    Page target{}, tie{}, raw{}, solid{};
+    std::uint32_t a=0x92d68ca1U,b=0xc001d00dU,c=0x7f4a7c15U;
+    const auto step=[](std::uint32_t& x) noexcept {
+        x^=x<<13U;x^=x>>17U;x^=x<<5U;return x;
+    };
+    for(std::size_t i=0;i<target.size();++i) {
+        target[i]=static_cast<Octet>((step(a)%2U)!=0U?0U:65U);
+        tie[i]=static_cast<Octet>(step(b)%16U);
+        raw[i]=static_cast<Octet>(step(c)&255U);
+    }
+    solid.fill(18);
+    ap::HistoryExtra history{};
+    ap::CompactParseScratch parse{};
+    if(parse.predecessors.size()*sizeof(Octet)!=6144U||parse.decisions.size()*sizeof(Octet)!=16384U||
+       parse.trees.size()*parse.trees.front().size()*sizeof(std::uint32_t)!=4096U)return false;
+    parse.predecessors.fill(0xa5U);parse.decisions.fill(0x6d);
+    for(auto& tree:parse.trees)tree.fill(0x76543210U);
+    const auto original_parse=parse;
+    const auto equal_parse=[&]() noexcept {
+        return parse.predecessors==original_parse.predecessors&&parse.decisions==original_parse.decisions&&
+            parse.trees==original_parse.trees;
+    };
+    const auto same_charge=[](const ap::OwnedAdaptivePage::Charge& x,
+                             const ap::OwnedAdaptivePage::Charge& y) noexcept {
+        return x.object_bytes==y.object_bytes&&x.payload_bytes==y.payload_bytes&&
+            x.envelope_bytes==y.envelope_bytes&&x.stripe_pad==y.stripe_pad&&
+            x.spare==y.spare&&x.actual_capacity==y.actual_capacity;
+    };
+    const auto logical=[](const ap::OwnedAdaptivePage::Charge& x) noexcept {
+        return x.object_bytes+x.payload_bytes+x.envelope_bytes+x.stripe_pad;
+    };
+    ap::OwnedAdaptivePage h2,h4,owner;
+    using K=ap::RecordKind;
+    using R=ap::Retain;
+    if(h2.put_tier_below(target,ap::Quality::deep,workspace,unlimited)!=R::stored||
+        h2.kind()!=K::adaptive_pooled||!charge(h2,1758U)||!intact(h2,target)||
+        h4.put_expanded_deep_below(target,workspace,history,unlimited)!=R::stored||
+        h4.kind()!=K::adaptive_pooled||!charge(h4,1601U)||!intact(h4,target)||
+        owner.put_base_below(solid,unlimited)!=R::stored||owner.kind()!=K::runs||
+        !charge(owner,34U)||!intact(owner,solid))return false;
+    const auto two=h2.charge(),four=h4.charge(),before=owner.charge();
+    // The genuine H4 (and its ordinary deep prerequisite) must be admitted
+    // first. A smaller later parse is not allowed to rescue quota refusal.
+    if(owner.put_compact_surrogate_deep_below(target,workspace,history,parse,logical(two))!=R::quota||
+        owner.kind()!=K::runs||!same_charge(owner.charge(),before)||
+        !intact(owner,solid)||!equal_parse())return false;
+    if(two.retained()>=unlimited||
+        owner.put_compact_surrogate_deep_below(target,workspace,history,parse,two.retained()+1U)!=R::stored||
+        owner.kind()!=K::adaptive_pooled||!charge(owner,1466U)||!intact(owner,target))return false;
+    const auto improved=owner.charge();
+    if(logical(improved)>=logical(four)||improved.actual_capacity>=four.actual_capacity||
+        improved.retained()>=four.retained()||!same_charge(h2.charge(),two)||
+        !same_charge(h4.charge(),four)||!intact(h2,target)||!intact(h4,target))return false;
+
+    // The exact known adaptive equal-stripe opportunity retains H4, not
+    // the smaller unaligned trial body. Public API checks named charge
+    // and complete guarded restore; the private whole-wire cohort checks
+    // byte identity (no test friend in this public owner).
+    if(h4.put_expanded_deep_below(tie,workspace,history,unlimited)!=R::stored||
+        h4.kind()!=K::adaptive_pooled||!charge(h4,2205U)||!intact(h4,tie))return false;
+    const auto tied=h4.charge();
+    if(owner.put_compact_surrogate_deep_below(tie,workspace,history,parse,unlimited)!=R::stored||
+        owner.kind()!=K::adaptive_pooled||!same_charge(owner.charge(),tied)||
+        !intact(owner,tie)||!same_charge(h4.charge(),tied)||!intact(h4,tie))return false;
+
+    // Both genuine base-only incumbents skip any parse state writes.
+    parse=original_parse;
+    for(unsigned base=0;base<2U;++base) {
+        const auto& page=base==0U?solid:raw;
+        const auto kind=base==0U?K::runs:K::raw;
+        const std::size_t payload=base==0U?34U:4096U;
+        if(h4.put_expanded_deep_below(page,workspace,history,unlimited)!=R::stored||
+            h4.kind()!=kind||!charge(h4,payload)||!intact(h4,page))return false;
+        const auto old=h4.charge();
+        if(owner.put_compact_surrogate_deep_below(page,workspace,history,parse,unlimited)!=R::stored||
+            owner.kind()!=kind||!same_charge(owner.charge(),old)||
+            !intact(owner,page)||!equal_parse())return false;
+    }
+
+    // Valid subspan of the live CompactParseScratch decision array. Never
+    // form overlapping typed objects or run this against old source.
+    const auto old=owner.charge();
+    workspace.transformed.fill(0x63);workspace.front.fill(0x55);
+    workspace.side.fill(0xaa);workspace.recent.fill(17);history.older.fill(29);
+    const auto work_before=workspace;
+    const auto hist_before=history;
+    const auto untouched=[&]() noexcept {
+        return equal_parse()&&workspace.transformed==work_before.transformed&&
+            workspace.front==work_before.front&&workspace.side==work_before.side&&
+            workspace.recent==work_before.recent&&history.older==hist_before.older&&
+            owner.kind()==K::raw&&same_charge(owner.charge(),old)&&intact(owner,raw);
+    };
+    const auto overlap=ap::View{parse.decisions}.first(ap::page_bytes);
+    if(owner.put_compact_surrogate_deep_below(overlap.first(ap::page_bytes-1U),workspace,history,parse,0)!=R::extent||
+        !untouched()||owner.put_compact_surrogate_deep_below(overlap,workspace,history,parse,0)!=R::overlap||
+        !untouched())return false;
+    return true;
+}
 } // namespace
 
 int main() {
@@ -451,6 +552,7 @@ int main() {
     if (!expanded_deep(workspace)) return 5;
     if (!public_self_alias(workspace)) return 6;
     if (!surrogate_deep(workspace)) return 7;
-    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1");
+    if (!compact_surrogate_deep(workspace)) return 8;
+    std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624");
     return 0;
 }

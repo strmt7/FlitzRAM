@@ -46,6 +46,14 @@ struct ParseScratch {
     std::array<std::array<std::uint32_t, 256>, 4> trees{};
 };
 
+// Explicit compact alternative, not a change to the original ParseScratch.
+// Every two 12-bit predecessors occupy three complete disposable octets.
+struct CompactParseScratch {
+    std::array<Octet, page_bytes * 3U / 2U> predecessors{};
+    std::array<Octet, page_bytes * 4U> decisions{};
+    std::array<std::array<std::uint32_t, 256>, 4> trees{};
+};
+
 namespace writer_detail {
 inline constexpr std::size_t header = 16;
 inline constexpr std::uint8_t raw_kind = 0, pairs_kind = 1;
@@ -432,25 +440,115 @@ struct SurrogateMatch { std::size_t source, copy, repeat; };
     return true;
 }
 
+// A separate compact chronological representation of the exact same four
+// nearest prior bucket positions. Build all pair bytes without reading dirty
+// predecessor storage; the last two positions never start valid triples.
+inline constexpr std::size_t compact_no_predecessor = page_bytes - 1U;
+inline constexpr std::size_t compact_invalid_predecessor = page_bytes - 2U;
+[[nodiscard]] constexpr std::size_t compact_bucket(View q, std::size_t at) noexcept {
+    return 2U * ((251U * q[at] ^ 31U * q[at + 1U] ^ q[at + 2U]) & 511U);
+}
+[[nodiscard]] inline bool surrogate_matches(View q, EncodeScratch& work, HistoryExtra&,
+                                             CompactParseScratch& parse) noexcept {
+    if (q.size() != page_bytes) return false;
+    work.recent.fill(-1);
+    std::size_t even = compact_no_predecessor;
+    for (std::size_t at = 0; at < page_bytes; ++at) {
+        auto value = compact_no_predecessor;
+        if (at + 2U < page_bytes) {
+            const auto k = compact_bucket(q, at);
+            const auto old = work.recent[k];
+            if (old >= 0) {
+                value = static_cast<std::size_t>(old);
+                if (value >= at) return false;
+            }
+            work.recent[k] = static_cast<std::int16_t>(at);
+        }
+        if (at % 2U == 0) even = value;
+        else {
+            const auto i = 3U * (at / 2U);
+            parse.predecessors[i] = static_cast<Octet>(even & 255U);
+            parse.predecessors[i + 1U] = static_cast<Octet>((even >> 8U) | ((value & 15U) << 4U));
+            parse.predecessors[i + 2U] = static_cast<Octet>(value >> 4U);
+        }
+    }
+    return true;
+}
+[[nodiscard]] constexpr std::size_t compact_predecessor(const CompactParseScratch& parse,
+                                                         std::size_t at) noexcept {
+    if (at >= page_bytes) return compact_invalid_predecessor;
+    const auto i = 3U * (at / 2U);
+    const auto a = static_cast<std::size_t>(parse.predecessors[i]);
+    const auto b = static_cast<std::size_t>(parse.predecessors[i + 1U]);
+    const auto c = static_cast<std::size_t>(parse.predecessors[i + 2U]);
+    return at % 2U == 0 ? a | ((b & 15U) << 8U) : (b >> 4U) | (c << 4U);
+}
+[[nodiscard]] inline bool surrogate_match_at(View q, const ParseScratch& parse, std::size_t at,
+                                              SurrogateMatch& result) noexcept {
+    if (q.size() != page_bytes || at >= page_bytes) return false;
+    result = surrogate_match(parse.matches[at]);
+    return true;
+}
+[[nodiscard]] inline bool surrogate_match_at(View q, const CompactParseScratch& parse, std::size_t at,
+                                              SurrogateMatch& result) noexcept {
+    if (q.size() != page_bytes || at >= page_bytes) return false;
+    const auto limit = (std::min)(match_limit, page_bytes - at);
+    const auto run = repeat_prefix(q, at, limit, q[at]);
+    SurrogateMatch next{0U, 0U, run >= 4U ? run : 0U};
+    if (limit >= 4U) {
+        const auto k = compact_bucket(q, at);
+        auto cursor = at;
+        for (unsigned j = 0; j < 4U; ++j) {
+            const auto prev = compact_predecessor(parse, cursor);
+            if (prev == compact_no_predecessor) break;
+            if (prev >= compact_invalid_predecessor || prev >= cursor ||
+                compact_bucket(q, prev) != k) return false;
+            cursor = prev;
+            // Each prior link counts, even when too close for a legal copy.
+            const auto upper = (std::min)(limit, at - prev);
+            if (upper < 4U) continue;
+            const auto n = equal_prefix(q, at, prev, upper);
+            if (n >= 4U && n > next.copy) { next.copy = n; next.source = prev; }
+        }
+    }
+    result = next;
+    return true;
+}
+
 [[nodiscard]] constexpr Octet encode_surrogate_decision(unsigned act, std::size_t len) noexcept {
     return static_cast<Octet>(act == 0U ? len - 1U : act == 1U ? 192U + len - 4U : 128U + len - 4U);
 }
 struct SurrogateStep { unsigned act; std::size_t len, source; };
 struct SurrogatePlan { bool good{}; Octet root{}; std::uint32_t cost{}; };
 
+[[nodiscard]] inline SurrogateStep decode_surrogate_decision(View q, std::size_t at,
+                                                               unsigned code, std::size_t source) noexcept {
+    if (code < 128U) return {0U, code + 1U, 0U};
+    if (code < 192U) return {q[at] == 0U ? 3U : 2U, code - 128U + 4U, 0U};
+    return {1U, code - 192U + 4U, source};
+}
 [[nodiscard]] inline SurrogateStep surrogate_step(View q, const ParseScratch& parse,
                                                   std::size_t at, unsigned prior, Octet root) noexcept {
     const auto code = static_cast<unsigned>(prior == 4U ? root : parse.decisions[at * 4U + prior]);
-    if (code < 128U) return {0U, code + 1U, 0U};
-    if (code < 192U) return {q[at] == 0U ? 3U : 2U, code - 128U + 4U, 0U};
-    return {1U, code - 192U + 4U, surrogate_match(parse.matches[at]).source};
+    return decode_surrogate_decision(q, at, code, code >= 192U ?
+        surrogate_match(parse.matches[at]).source : 0U);
+}
+template<class Parse>
+[[nodiscard]] inline bool checked_surrogate_step(View q, const Parse& parse, std::size_t at,
+                                                  unsigned prior, Octet root, SurrogateStep& step,
+                                                  SurrogateMatch& match) noexcept {
+    if (prior > 4U || !surrogate_match_at(q, parse, at, match)) return false;
+    const auto code = static_cast<unsigned>(prior == 4U ? root : parse.decisions[at * 4U + prior]);
+    step = decode_surrogate_decision(q, at, code, match.source);
+    return true;
 }
 
 // Exact interval minima in four 128-position rolling trees. A low packed
 // value prefers low cost, then the rightmost absolute target (longest tie).
 // Only after ALL queries and prior states at a position are done may the
 // live at+128 residue be overwritten. No arithmetic stream cost is inferred.
-[[nodiscard]] inline SurrogatePlan plan_surrogate(View q, ParseScratch& parse) noexcept {
+template<class Parse>
+[[nodiscard]] inline SurrogatePlan plan_surrogate_impl(View q, Parse& parse) noexcept {
     if (q.size() != page_bytes) return {};
     for (auto& tree : parse.trees) tree.fill(surrogate_inf);
     std::uint32_t prefix = 0;
@@ -488,7 +586,8 @@ struct SurrogatePlan { bool good{}; Octet root{}; std::uint32_t cost{}; };
         const auto one = literal_proxy(q[at]);
         if (prefix < one) return {};
         prefix -= one;
-        const auto m = surrogate_match(parse.matches[at]);
+        SurrogateMatch m{};
+        if (!surrogate_match_at(q, parse, at, m)) return {};
         const auto remaining = page_bytes - at;
         const auto match_max = (std::min)(match_limit, remaining);
         if ((m.copy != 0 && (m.copy < 4U || m.copy > match_max || m.source >= at ||
@@ -551,18 +650,26 @@ struct SurrogatePlan { bool good{}; Octet root{}; std::uint32_t cost{}; };
     }
     return prefix == 0 ? result : SurrogatePlan{};
 }
+[[nodiscard]] inline SurrogatePlan plan_surrogate(View q, ParseScratch& parse) noexcept {
+    return plan_surrogate_impl(q, parse);
+}
+[[nodiscard]] inline SurrogatePlan plan_surrogate(View q, CompactParseScratch& parse) noexcept {
+    return plan_surrogate_impl(q, parse);
+}
 
 // Check the whole selected route before any real token emission, including
 // full matching source geometry and exact declared cost, not a side bound.
-[[nodiscard]] inline bool check_surrogate(View q, const ParseScratch& parse,
-                                          SurrogatePlan plan) noexcept {
+template<class Parse>
+[[nodiscard]] inline bool check_surrogate_impl(View q, const Parse& parse,
+                                               SurrogatePlan plan) noexcept {
     if (!plan.good || q.size() != page_bytes) return false;
     unsigned prior = 4;
     std::uint32_t cost = 0;
     for (std::size_t at = 0; at < page_bytes;) {
-        const auto step = surrogate_step(q, parse, at, prior, plan.root);
-        const auto m = surrogate_match(parse.matches[at]);
-        if (step.len == 0 || step.len > page_bytes - at) return false;
+        SurrogateStep step{};
+        SurrogateMatch m{};
+        if (!checked_surrogate_step(q, parse, at, prior, plan.root, step, m) ||
+            step.len == 0 || step.len > page_bytes - at) return false;
         std::uint32_t proxy = 0;
         if (step.act == 0U) {
             if (step.len > literal_limit) return false;
@@ -587,6 +694,12 @@ struct SurrogatePlan { bool good{}; Octet root{}; std::uint32_t cost{}; };
     }
     return cost == plan.cost;
 }
+[[nodiscard]] inline bool check_surrogate(View q, const ParseScratch& parse, SurrogatePlan plan) noexcept {
+    return check_surrogate_impl(q, parse, plan);
+}
+[[nodiscard]] inline bool check_surrogate(View q, const CompactParseScratch& parse, SurrogatePlan plan) noexcept {
+    return check_surrogate_impl(q, parse, plan);
+}
 
 struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
 
@@ -607,9 +720,9 @@ class TrialPass final {
     detail::Shape prepared{}; // stride zero cannot be an admitted transform.
     TrialScratchUse scratch_use;
     bool initial_full_clear{};
-    template<bool Expanded, bool Surrogate = false>
+    template<bool Expanded, bool Surrogate = false, class Parse = ParseScratch>
     [[nodiscard]] Body price_impl(Mode mode, detail::Shape cfg, std::size_t prior_aligned,
-                                  HistoryExtra* history, ParseScratch* parse = nullptr,
+                                  HistoryExtra* history, Parse* parse = nullptr,
                                   bool* plan_ok = nullptr) noexcept;
 public:
     TrialPass(View source, EncodeScratch& scratch,
@@ -629,12 +742,17 @@ public:
                                        bool& plan_ok) noexcept {
         return price_impl<true, true>(mode, cfg, prior_aligned, &history, &parse, &plan_ok);
     }
+    [[nodiscard]] Body price_compact_surrogate(Mode mode, detail::Shape cfg, std::size_t prior_aligned,
+                                               HistoryExtra& history, CompactParseScratch& parse,
+                                               bool& plan_ok) noexcept {
+        return price_impl<true, true>(mode, cfg, prior_aligned, &history, &parse, &plan_ok);
+    }
 };
 
-template<bool Expanded, bool Surrogate>
+template<bool Expanded, bool Surrogate, class Parse>
 [[nodiscard]] inline Body TrialPass::price_impl(Mode mode, detail::Shape cfg,
                                                 std::size_t prior_aligned,
-                                                HistoryExtra* history, ParseScratch* parse,
+                                                HistoryExtra* history, Parse* parse,
                                                 bool* plan_ok) noexcept {
     static_assert(!Surrogate || Expanded);
     if constexpr (Surrogate) {
@@ -712,7 +830,14 @@ template<bool Expanded, bool Surrogate>
         // common sink's expected strict-price refusal.
         *plan_ok = true;
         while (at < page_bytes) {
-            const auto step = surrogate_step(q, *parse, at, prior, plan.root);
+            SurrogateStep step{};
+            if constexpr (std::is_same_v<Parse, CompactParseScratch>) {
+                SurrogateMatch match{};
+                if (!checked_surrogate_step(q, *parse, at, prior, plan.root, step, match)) {
+                    *plan_ok = false;
+                    return {};
+                }
+            } else step = surrogate_step(q, *parse, at, prior, plan.root);
             if (!token(step.act, at, step.len, step.source)) return {};
             at += step.len;
         }
@@ -954,6 +1079,22 @@ public:
     [[nodiscard]] Retain put_surrogate_deep_below(View source, EncodeScratch& work,
                                                  HistoryExtra& history, ParseScratch& parse,
                                                  std::size_t exclusive) noexcept {
+        return put_surrogate_deep_impl(source, work, history, parse, exclusive);
+    }
+
+    // Same exact fixed surrogate and incumbent, with explicit compact caller
+    // storage. No default, retained representation, or physical memory claim.
+    [[nodiscard]] Retain put_compact_surrogate_deep_below(View source, EncodeScratch& work,
+                                                         HistoryExtra& history, CompactParseScratch& parse,
+                                                         std::size_t exclusive) noexcept {
+        return put_surrogate_deep_impl(source, work, history, parse, exclusive);
+    }
+
+private:
+    template<class Parse>
+    [[nodiscard]] Retain put_surrogate_deep_impl(View source, EncodeScratch& work,
+                                                 HistoryExtra& history, Parse& parse,
+                                                 std::size_t exclusive) noexcept {
         using namespace writer_detail;
         if (source.size() != page_bytes) return Retain::extent;
         const auto disjoint = check_storage<true>(source, &work, &history);
@@ -996,7 +1137,6 @@ public:
         return Retain::stored;
     }
 
-private:
     struct Offer { Mode mode; Transform transform; };
     static constexpr std::array<Offer, 10> offers{{
         {Mode::pooled, Transform::identity},
@@ -1068,6 +1208,25 @@ private:
                               representation);
     }
 
+    // The new compact path checks live typed caller extents directly. Keep
+    // the original dense overload and its established check order unchanged.
+    [[nodiscard]] bool check_parse_storage(View source, EncodeScratch& work,
+                                           HistoryExtra& history, CompactParseScratch& parse) const noexcept {
+        const auto region = std::span<CompactParseScratch, 1>{&parse, 1};
+        if (overlaps_self(region)) return false;
+        const auto overlaps = [](auto a, auto b) noexcept {
+            if (a.empty() || b.empty()) return false;
+            const auto less = std::less<const void*>{};
+            return less(static_cast<const void*>(a.data()),
+                        static_cast<const void*>(b.data() + b.size())) &&
+                less(static_cast<const void*>(b.data()),
+                     static_cast<const void*>(a.data() + a.size()));
+        };
+        return !overlaps(source, region) && !overlaps(View{record_}, region) &&
+            !overlaps(std::span<EncodeScratch, 1>{&work, 1}, region) &&
+            !overlaps(std::span<HistoryExtra, 1>{&history, 1}, region);
+    }
+
     // Inputs and offers are validated by the public entry points. No extra
     // payload is allocated; the retained winner plan contains scalar fields.
     [[nodiscard]] Retain put_offers(View source, std::span<const Offer> request,
@@ -1075,11 +1234,11 @@ private:
         return put_offers_impl<false>(source, request, work, exclusive, nullptr, page_bytes);
     }
 
-    template<bool Expanded, bool Surrogate = false>
+    template<bool Expanded, bool Surrogate = false, class Parse = ParseScratch>
     [[nodiscard]] Retain put_offers_impl(View source, std::span<const Offer> request,
                                          EncodeScratch* work, std::size_t exclusive,
                                          HistoryExtra* history, std::size_t wire_upper,
-                                         ParseScratch* parse = nullptr) noexcept {
+                                         Parse* parse = nullptr) noexcept {
         using namespace writer_detail;
         static_assert(!Surrogate || Expanded);
         static_assert(static_cast<std::size_t>((std::numeric_limits<std::int16_t>::max)()) >= page_bytes - 1);
@@ -1124,10 +1283,14 @@ private:
         }
         [[maybe_unused]] bool plan_ok = false;
         const auto price = [&](const Offer& spec, std::size_t upper) noexcept {
-            if constexpr (Surrogate)
-                return pass->price_surrogate(spec.mode, detail::shape(spec.transform), upper, *history,
-                                             *parse, plan_ok);
-            else if constexpr (Expanded)
+            if constexpr (Surrogate) {
+                if constexpr (std::is_same_v<Parse, CompactParseScratch>)
+                    return pass->price_compact_surrogate(spec.mode, detail::shape(spec.transform), upper, *history,
+                                                         *parse, plan_ok);
+                else
+                    return pass->price_surrogate(spec.mode, detail::shape(spec.transform), upper, *history,
+                                                 *parse, plan_ok);
+            } else if constexpr (Expanded)
                 return pass->price_expanded(spec.mode, detail::shape(spec.transform), upper, *history);
             else
                 return pass->price(spec.mode, detail::shape(spec.transform), upper);
