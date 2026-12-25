@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_main:
-        description: Exact current main commit for this manually authorized WARP stock metadata control
+        description: Exact current main commit for this manually authorized fixed UCRT archive observation
         required: true
         type: string
 
@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 1
           lfs: false
           submodules: false
-      - name: Fixed WARP stock metadata (no compiler, link or device)
+      - name: Fixed WARP UCRT archive metadata only (no compiler, link or device)
         shell: pwsh -NoLogo -NoProfile -NonInteractive -File {0}
         run: |
           Microsoft.PowerShell.Core\Set-StrictMode -Version Latest
@@ -53,15 +53,15 @@ jobs:
               }
           }
           function Hash-Held([IO.FileStream]$s) {
-              if ($s.Length -ne 37187) {
-                  [Console]::WriteLine(('FLITZ_D3D12_WARP_METADATA_ACTOR_EXTENT observed={0} expected=37187' -f $s.Length))
+              if ($s.Length -ne 19675) {
+                  [Console]::WriteLine(('FLITZ_D3D12_WARP_METADATA_ACTOR_EXTENT observed={0} expected=19675' -f $s.Length))
               }
-              Need ($s.Length -eq 37187) 'ACTOR_EXTENT'
+              Need ($s.Length -eq 19675) 'ACTOR_EXTENT'
               $s.Position = 0
-              $bytes = [byte[]]::new(37187)
+              $bytes = [byte[]]::new(19675)
               $s.ReadExactly($bytes, 0, $bytes.Length)
               Need ($s.ReadByte() -eq -1) 'ACTOR_EOF'
-              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq 'c4445ef3b06880f8cba91f261eef8c7d2a3a461f914b6353db6c9799712e6615') 'ACTOR_SHA256'
+              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '735e069cd6aadad58cad2a28275597d4bc4a775d3fdc53767f6711ac48f255ac') 'ACTOR_SHA256'
               return ,$bytes
           }
           Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11') 'STOCK_ENGINE'
@@ -110,5 +110,5 @@ jobs:
                   $sourceStream.Dispose()
               }
           }
-          [Console]::WriteLine('FLITZ_D3D12_WARP_STOCK_METADATA observed_fixed_roles=YES compiler=NO link=NO device=NO runtime=NO')
+          [Console]::WriteLine('FLITZ_D3D12_WARP_UCRT_ARCHIVE_METADATA observed_fixed_archive=YES compiler=NO link=NO device=NO runtime=NO')
           exit 0
