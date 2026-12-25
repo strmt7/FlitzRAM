@@ -226,3 +226,7 @@ does not grant rights to the compiler, standard library, Windows or Microsoft
 Store services, or change any other current or historical application/source
 grants, third-party terms or required notices. The corresponding source
 control result alone is not product release qualification.
+
+## Original DXC-only software WARP authored cohort
+
+Under the existing Flitz Noncommercial Source License, Efstratios Mitridis makes available only the newly authored copyrightable original expression he owns in `research/adaptive_page/gpu_compact_warp_dxc_cohort.cpp`, `tools/native_qualification/run_gpu_compact_warp_dxc_cohort.ps1`, its exact private qualification workflow, scoped documentation and checkout records. Reused original prior witness and codec expression retains its previous provenance and grants. Microsoft stock SDK, compiler, Windows/WARP, generated shader or linked binary, independent third-party source, patent and platform terms are not relicensed or commercially qualified. This is a nonshipping software compatibility diagnostic, not a product GPU backend, release, signing or retail grant.
