@@ -5,3 +5,7 @@ tools/native_qualification/compile_gpu_compact_d3d12.ps1 text eol=lf
 research/adaptive_page/gpu_compact_predecessor.hlsl text eol=lf
 research/adaptive_page/owned_adaptive_page.hpp text eol=lf
 tools/native_qualification/observe_gpu_warp_stock_roles.ps1 text eol=lf
+research/adaptive_page/adaptive_page.hpp text eol=lf
+research/adaptive_page/gpu_compact_warp_parity.cpp text eol=lf
+tools/native_qualification/run_gpu_compact_warp.ps1 text eol=lf
+tools/native_qualification/warp_stock_role_pins.json text eol=lf

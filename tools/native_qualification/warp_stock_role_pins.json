@@ -1,0 +1,2675 @@
+{
+  "schema": "FLITZ_RAM_WARP_FIXED_ROLE_PINS_R1",
+  "image": "20261213.340.1",
+  "roots": [
+    {
+      "role": "compiler-bin",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "1d257a0e0a24d1ce8b31a5dfd12dff169d1304bba654b57ca8950845f8d651f2"
+    },
+    {
+      "role": "sdk-bin",
+      "owner": "S-1-5-18",
+      "aclSha256": "52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767"
+    },
+    {
+      "role": "sdk-shared",
+      "owner": "S-1-5-18",
+      "aclSha256": "52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767"
+    },
+    {
+      "role": "sdk-um",
+      "owner": "S-1-5-18",
+      "aclSha256": "52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767"
+    },
+    {
+      "role": "msvc-lib",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "1d257a0e0a24d1ce8b31a5dfd12dff169d1304bba654b57ca8950845f8d651f2"
+    },
+    {
+      "role": "sdk-ucrt-lib",
+      "owner": "S-1-5-18",
+      "aclSha256": "52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767"
+    },
+    {
+      "role": "sdk-um-lib",
+      "owner": "S-1-5-18",
+      "aclSha256": "52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767"
+    },
+    {
+      "role": "system32",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "76df4d7bffd291b13d653fdda9ec51e51b101b1e2964d023f2f2ce023557724b"
+    }
+  ],
+  "roles": [
+    {
+      "role": "compiler-bin/cl.exe",
+      "root": "compiler-bin",
+      "relative": "cl.exe",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 784232,
+      "sha256": "d8c46a127d398eba987caecda686ec54f8563774535d364a784aaffac7daadee",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "19.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1529,
+        "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed",
+        "thumbprintSHA1": "AB172913A2960A224809EE8A0C371CD47A079B72",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "advapi32.dll",
+          "kernel32.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-process-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-conio-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "ole32.dll",
+          "msvcp140.dll",
+          "vcruntime140_1.dll"
+        ],
+        "delayImports": [
+          "version.dll"
+        ],
+        "certificateBytes": 10088,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/c1xx.dll",
+      "root": "compiler-bin",
+      "relative": "c1xx.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 12583264,
+      "sha256": "b81dee743af12f5447d091b132a15613e3ab28aeae69b3c16c708101a7926691",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "19.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1544,
+        "derSHA256": "c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850",
+        "thumbprintSHA1": "1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "advapi32.dll",
+          "kernel32.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-conio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "ntdll.dll",
+          "msvcp140.dll",
+          "ole32.dll",
+          "shlwapi.dll",
+          "psapi.dll",
+          "api-ms-win-core-winrt-roparameterizediid-l1-1-0.dll"
+        ],
+        "delayImports": [
+          "xmllite.dll",
+          "mscoree.dll",
+          "icuuc.dll",
+          "math.dll",
+          "oleaut32.dll",
+          "bcrypt.dll",
+          "tlbref.dll"
+        ],
+        "certificateBytes": 10080,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/c2.dll",
+      "root": "compiler-bin",
+      "relative": "c2.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 12683576,
+      "sha256": "edec5bd39cd78cf31137e7a387f94753dc69b5a1ed5a16725a61aa1bfbe67580",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "19.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1529,
+        "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed",
+        "thumbprintSHA1": "AB172913A2960A224809EE8A0C371CD47A079B72",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll",
+          "msvcp140.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-conio-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-multibyte-l1-1-0.dll",
+          "advapi32.dll",
+          "msvcp140_atomic_wait.dll",
+          "shlwapi.dll",
+          "tbbmalloc.dll",
+          "msvcdis140.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll"
+        ],
+        "delayImports": [
+          "ole32.dll",
+          "dbghelp.dll",
+          "oleaut32.dll",
+          "mscoree.dll",
+          "msobj140.dll",
+          "pgodb140.dll"
+        ],
+        "certificateBytes": 10040,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/mspdbcore.dll",
+      "root": "compiler-bin",
+      "relative": "mspdbcore.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 1528632,
+      "sha256": "b0c5a6f7ada4aa2e282d6107970b466051493297525aeddb5a0dbb8ab302f496",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1529,
+        "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed",
+        "thumbprintSHA1": "AB172913A2960A224809EE8A0C371CD47A079B72",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "advapi32.dll",
+          "kernel32.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-multibyte-l1-1-0.dll",
+          "api-ms-win-crt-conio-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "msvcp140.dll",
+          "msvcp140_atomic_wait.dll",
+          "msvcp140_1.dll",
+          "tbbmalloc.dll",
+          "rpcrt4.dll",
+          "api-ms-win-crt-math-l1-1-0.dll"
+        ],
+        "delayImports": [
+          "msobj140.dll"
+        ],
+        "certificateBytes": 10040,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/mspdbsrv.exe",
+      "root": "compiler-bin",
+      "relative": "mspdbsrv.exe",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 230752,
+      "sha256": "bcc707840095d405d50117fcdf7a885b43959299e578caae3103fc7ae16a3e6b",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1529,
+        "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed",
+        "thumbprintSHA1": "AB172913A2960A224809EE8A0C371CD47A079B72",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "advapi32.dll",
+          "kernel32.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "rpcrt4.dll",
+          "mspdbcore.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10080,
+        "sections": null
+      }
+    },
+    {
+      "role": "engine/pwsh.exe",
+      "root": "engine",
+      "relative": "pwsh.exe",
+      "phase": "build",
+      "kind": "ENGINE",
+      "bytes": 301344,
+      "sha256": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "7.6.11.500",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "engine/System.Management.Automation.dll",
+      "root": "engine",
+      "relative": "System.Management.Automation.dll",
+      "phase": "build",
+      "kind": "ENGINE",
+      "bytes": 19674936,
+      "sha256": "f650c1e47a91991bb2abea37f1cbd3bc73c17d28c096d91f25896f37e0c34fcf",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "7.6.11.500",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "engine/Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1",
+      "root": "engine",
+      "relative": "Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1",
+      "phase": "build",
+      "kind": "ENGINE",
+      "bytes": 15415,
+      "sha256": "fcf6ceab40a322289e03dbbf5ec67b66f0d1e28b3fa36c17d24aba58cf0fb1e0",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "engine/Microsoft.PowerShell.Security.dll",
+      "root": "engine",
+      "relative": "Microsoft.PowerShell.Security.dll",
+      "phase": "build",
+      "kind": "ENGINE",
+      "bytes": 345888,
+      "sha256": "d74f408d35e40acbecdd44901ec9cf203ad7ecfc8bf11d4fbf8918a7f08f1651",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "7.6.11.500",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "engine/Modules/Microsoft.PowerShell.Security/Security.types.ps1xml",
+      "root": "engine",
+      "relative": "Modules/Microsoft.PowerShell.Security/Security.types.ps1xml",
+      "phase": "build",
+      "kind": "ENGINE",
+      "bytes": 20149,
+      "sha256": "0f6fbb5936c00f2dd5a572158c8bc6984037ad0b88d11a342dbf9156e7c0f871",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/advapi32.dll",
+      "root": "system32",
+      "relative": "advapi32.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 766072,
+      "sha256": "a6ca21a4a4eebe07cc74dddcc0c9b1373c3947cac4cc22b8ac1eadd54463f014",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.3624 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/kernel32.dll",
+      "root": "system32",
+      "relative": "kernel32.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 857856,
+      "sha256": "ea6ea7ae7fc4c8231e8703a20c669381ef0573122d28cda85fed8ba9d739313b",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.33822 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "compiler-bin/vcruntime140.dll",
+      "root": "compiler-bin",
+      "relative": "vcruntime140.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 176576,
+      "sha256": "9d12c295fba8685169363c04bc6fccf59b411056a9e7ba4fb0c9925890c949f0",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Windows Software Compatibility Publisher",
+        "issuerName": "Microsoft Windows Third Party Component CA 2013",
+        "subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Third Party Component CA 2013, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "derBytes": 1655,
+        "derSHA256": "224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4",
+        "thumbprintSHA1": "2650247AC56048BC7928663C02733D25898A1D6E",
+        "chain": [
+          {
+            "name": "Microsoft Windows Software Compatibility Publisher",
+            "derSHA256": "224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4"
+          },
+          {
+            "name": "Microsoft Windows Third Party Component CA 2013",
+            "derSHA256": "8ef01bb5e07987053659e039e5a72580c88c444bc1a31ab412ce81a4ad53044e"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "kernel32.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 20416,
+        "sections": null
+      }
+    },
+    {
+      "role": "system32/ole32.dll",
+      "root": "system32",
+      "relative": "ole32.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 1708056,
+      "sha256": "7c04e298bf478b5081d2d4305f933c9b7006e778a83a91ba80f757d4b62ecf7d",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.6725 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "compiler-bin/msvcp140.dll",
+      "root": "compiler-bin",
+      "relative": "msvcp140.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 652224,
+      "sha256": "f4e03fd1479712e9224d7a9ff10bfe03a91718639985cbfaf25dbe374d55c09f",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Windows Software Compatibility Publisher",
+        "issuerName": "Microsoft Windows Third Party Component CA 2013",
+        "subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Third Party Component CA 2013, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "derBytes": 1655,
+        "derSHA256": "224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4",
+        "thumbprintSHA1": "2650247AC56048BC7928663C02733D25898A1D6E",
+        "chain": [
+          {
+            "name": "Microsoft Windows Software Compatibility Publisher",
+            "derSHA256": "224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4"
+          },
+          {
+            "name": "Microsoft Windows Third Party Component CA 2013",
+            "derSHA256": "8ef01bb5e07987053659e039e5a72580c88c444bc1a31ab412ce81a4ad53044e"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "vcruntime140.dll",
+          "vcruntime140_1.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "kernel32.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 20416,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/vcruntime140_1.dll",
+      "root": "compiler-bin",
+      "relative": "vcruntime140_1.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 50544,
+      "sha256": "89dacbd95c48e636dce8fccb5c67aa47db4fd1af4b83c6c8dcad3539173446e2",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Windows Software Compatibility Publisher",
+        "issuerName": "Microsoft Windows Third Party Component CA 2013",
+        "subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Third Party Component CA 2013, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "derBytes": 1640,
+        "derSHA256": "20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45",
+        "thumbprintSHA1": "FD696F80D310D74E24DCE1F5120B8C00C67DE42A",
+        "chain": [
+          {
+            "name": "Microsoft Windows Software Compatibility Publisher",
+            "derSHA256": "20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45"
+          },
+          {
+            "name": "Microsoft Windows Third Party Component CA 2013",
+            "derSHA256": "8ef01bb5e07987053659e039e5a72580c88c444bc1a31ab412ce81a4ad53044e"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "vcruntime140.dll",
+          "kernel32.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 20336,
+        "sections": null
+      }
+    },
+    {
+      "role": "system32/version.dll",
+      "root": "system32",
+      "relative": "version.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 55192,
+      "sha256": "cea99f212af557a9613150c5509631403ed0f05f5d9a06ac42039bd59b40e39a",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.1150 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/ntdll.dll",
+      "root": "system32",
+      "relative": "ntdll.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 2541760,
+      "sha256": "f47edd6fd2263b2d0336b4e0d37e4ff28c1186e4345befbb5dda2998884858cf",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.34029 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/shlwapi.dll",
+      "root": "system32",
+      "relative": "shlwapi.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 445144,
+      "sha256": "c4e3278b2ebac6045a16fa4ce3bb810c6454c50260e08696b4b5cb8f6166f715",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.1 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/psapi.dll",
+      "root": "system32",
+      "relative": "psapi.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 42696,
+      "sha256": "aee47f2535e0196552513d37be8411a9b9c649a50c3d847488162580d8b88793",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.1 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/xmllite.dll",
+      "root": "system32",
+      "relative": "xmllite.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 249480,
+      "sha256": "9c115afa36b32c69fd2d9c3354b5a4189a678e4c3c9acca225f997e20f12a86d",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.33158 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/mscoree.dll",
+      "root": "system32",
+      "relative": "mscoree.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 430080,
+      "sha256": "07f1ea065c452d37da2ad56ce505184e41947c42a560d8235276e0fb8b758701",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.3624 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/icuuc.dll",
+      "root": "system32",
+      "relative": "icuuc.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 36864,
+      "sha256": "59d134ddc15ae0594f0a328979f8201662fc82634ddb7c537b156e7cf871f5eb",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "72, 1, 0, 4 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "compiler-bin/math.dll",
+      "root": "compiler-bin",
+      "relative": "math.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 282960,
+      "sha256": "0121d08fd72b44eb1a3d7e24922de6e23de01ac6dd44de04d557bd3717febdcf",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "19.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft 3rd Party Application Component",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft 3rd Party Application Component, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1550,
+        "derSHA256": "36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2",
+        "thumbprintSHA1": "C18BBD6EF7A93BF993072A3724004FF0357255D7",
+        "chain": [
+          {
+            "name": "Microsoft 3rd Party Application Component",
+            "derSHA256": "36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "vcruntime140.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "kernel32.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10064,
+        "sections": null
+      }
+    },
+    {
+      "role": "system32/oleaut32.dll",
+      "root": "system32",
+      "relative": "oleaut32.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 911968,
+      "sha256": "30d217947638f7a574e27327748a07b0bb6b4bd9c3eb11112daaf8fa7ac97ebc",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.34029 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/bcrypt.dll",
+      "root": "system32",
+      "relative": "bcrypt.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 195144,
+      "sha256": "869addb035dca86e5b83c6a014c87627546eac27f114eeb7eb9111d805115e0a",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.34029 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "netfx64/tlbref.dll",
+      "root": "netfx64",
+      "relative": "tlbref.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 131640,
+      "sha256": "149939a7580eb7efbf7f5cdf308842d39bd5b3ee048ebea20fed2127c3a323d6",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "4.8.9221.0 built by: NET481REL1LAST_25H2",
+      "signature": {
+        "kind": "Catalog",
+        "leafName": "Microsoft Windows",
+        "issuerName": "Windows Production PCA 2023",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Windows Production PCA 2023, O=Microsoft Corporation, C=US",
+        "derBytes": 1508,
+        "derSHA256": "bd4560612d5a7e770b8cfb2d035dde90dafcf8ce13439235ff1b38fc4a3c7390",
+        "thumbprintSHA1": "A28356221F80483A8509067973B88770557C9300",
+        "chain": [
+          {
+            "name": "Microsoft Windows",
+            "derSHA256": "bd4560612d5a7e770b8cfb2d035dde90dafcf8ce13439235ff1b38fc4a3c7390"
+          },
+          {
+            "name": "Windows Production PCA 2023",
+            "derSHA256": "4f771e28419476af6791f116f65e963812ee85f841a8184e85f592ba3d51a4bf"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "advapi32.dll",
+          "kernel32.dll",
+          "ole32.dll",
+          "oleaut32.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10296,
+        "sections": 7
+      }
+    },
+    {
+      "role": "compiler-bin/msvcp140_atomic_wait.dll",
+      "root": "compiler-bin",
+      "relative": "msvcp140_atomic_wait.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 58736,
+      "sha256": "64847efbac073ce862be9ddd129e14c73383f56aafd032e5d8ec0852f8cc3780",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Windows Software Compatibility Publisher",
+        "issuerName": "Microsoft Windows Third Party Component CA 2013",
+        "subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Third Party Component CA 2013, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "derBytes": 1640,
+        "derSHA256": "20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45",
+        "thumbprintSHA1": "FD696F80D310D74E24DCE1F5120B8C00C67DE42A",
+        "chain": [
+          {
+            "name": "Microsoft Windows Software Compatibility Publisher",
+            "derSHA256": "20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45"
+          },
+          {
+            "name": "Microsoft Windows Third Party Component CA 2013",
+            "derSHA256": "8ef01bb5e07987053659e039e5a72580c88c444bc1a31ab412ce81a4ad53044e"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "msvcp140.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "advapi32.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "kernel32.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 20336,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/tbbmalloc.dll",
+      "root": "compiler-bin",
+      "relative": "tbbmalloc.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 107344,
+      "sha256": "bbda5c342528c6471078cacb525bec9ea419f227783e21d548b77ab7cf82740a",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "2021.4",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft 3rd Party Application Component",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft 3rd Party Application Component, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1550,
+        "derSHA256": "36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2",
+        "thumbprintSHA1": "C18BBD6EF7A93BF993072A3724004FF0357255D7",
+        "chain": [
+          {
+            "name": "Microsoft 3rd Party Application Component",
+            "derSHA256": "36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10064,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/msvcdis140.dll",
+      "root": "compiler-bin",
+      "relative": "msvcdis140.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 2219320,
+      "sha256": "47779915ffb29f8f75cf1b76f35847009d6bfac80ec18b6f0fc3bc9b3d8deb3c",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1529,
+        "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed",
+        "thumbprintSHA1": "AB172913A2960A224809EE8A0C371CD47A079B72",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10040,
+        "sections": null
+      }
+    },
+    {
+      "role": "system32/dbghelp.dll",
+      "root": "system32",
+      "relative": "dbghelp.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 2307560,
+      "sha256": "e9786d6cfbf1500838f6f308e173631e6ec5064ec695bb847e6e833871e5e840",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.33438 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "compiler-bin/msobj140.dll",
+      "root": "compiler-bin",
+      "relative": "msobj140.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 182624,
+      "sha256": "6812a3ad476a908a3f9764205fe2c3c9fa0f18790f07c0507aecd1211d8e9221",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1544,
+        "derSHA256": "c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850",
+        "thumbprintSHA1": "1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "msvcp140.dll",
+          "tbbmalloc.dll",
+          "api-ms-win-crt-math-l1-1-0.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10080,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/pgodb140.dll",
+      "root": "compiler-bin",
+      "relative": "pgodb140.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 107320,
+      "sha256": "3f7652db956d6c30a69e16943c85a3260bf2bf204065fd954ad794e5e7615e58",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37029.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1529,
+        "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed",
+        "thumbprintSHA1": "AB172913A2960A224809EE8A0C371CD47A079B72",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll",
+          "msvcp140.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "mspdbcore.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10040,
+        "sections": null
+      }
+    },
+    {
+      "role": "compiler-bin/msvcp140_1.dll",
+      "root": "compiler-bin",
+      "relative": "msvcp140_1.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 35696,
+      "sha256": "aca2dcb3244aed066f3da13e69976ec9eb5645802d6b8cdf58c562688067c94c",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Windows Software Compatibility Publisher",
+        "issuerName": "Microsoft Windows Third Party Component CA 2013",
+        "subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Third Party Component CA 2013, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "derBytes": 1640,
+        "derSHA256": "20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45",
+        "thumbprintSHA1": "FD696F80D310D74E24DCE1F5120B8C00C67DE42A",
+        "chain": [
+          {
+            "name": "Microsoft Windows Software Compatibility Publisher",
+            "derSHA256": "20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45"
+          },
+          {
+            "name": "Microsoft Windows Third Party Component CA 2013",
+            "derSHA256": "8ef01bb5e07987053659e039e5a72580c88c444bc1a31ab412ce81a4ad53044e"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "msvcp140.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "kernel32.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 20336,
+        "sections": null
+      }
+    },
+    {
+      "role": "system32/rpcrt4.dll",
+      "root": "system32",
+      "relative": "rpcrt4.dll",
+      "phase": "build",
+      "kind": "OS_BOUNDARY",
+      "bytes": 1182992,
+      "sha256": "9c101cd61f8a1f05f340147cc82588bfa1e95c03757294aed1dbb4af8d34a87e",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.1 (WinBuild.160101.0800)",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "compiler-bin/link.exe",
+      "root": "compiler-bin",
+      "relative": "link.exe",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 3592544,
+      "sha256": "5aaf9365fabd86eb2a7f3fccd85c835e1453c462a93d44270058ba583414c276",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1529,
+        "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed",
+        "thumbprintSHA1": "AB172913A2960A224809EE8A0C371CD47A079B72",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "advapi32.dll",
+          "kernel32.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-conio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "msvcp140.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-core-memory-l1-1-6.dll",
+          "api-ms-win-core-memory-l1-1-5.dll",
+          "msvcp140_atomic_wait.dll",
+          "tbbmalloc.dll"
+        ],
+        "delayImports": [
+          "pgodb140.dll",
+          "imagehlp.dll",
+          "ole32.dll",
+          "oleaut32.dll",
+          "mscoree.dll",
+          "msvcdis140.dll"
+        ],
+        "certificateBytes": 10080,
+        "sections": 6
+      }
+    },
+    {
+      "role": "compiler-bin/cvtres.exe",
+      "root": "compiler-bin",
+      "relative": "cvtres.exe",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 46536,
+      "sha256": "3ff5863a972cfffd3761161d1ae70c2f663723e84c8c37b3a66661c765207c97",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1544,
+        "derSHA256": "c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850",
+        "thumbprintSHA1": "1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "advapi32.dll",
+          "kernel32.dll",
+          "vcruntime140_1.dll",
+          "vcruntime140.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-filesystem-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-conio-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10184,
+        "sections": 6
+      }
+    },
+    {
+      "role": "compiler-bin/vctip.exe",
+      "root": "compiler-bin",
+      "relative": "vctip.exe",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 521696,
+      "sha256": "726bdba9ae9c4de7a1085825bed6bdb6daee5d41e117059d634cecd5da0839db",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "14.52.37032.0",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1544,
+        "derSHA256": "c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850",
+        "thumbprintSHA1": "1D77A9B9E8FE2075D9AD15123257FB90DB0DA4A1",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850"
+          },
+          {
+            "name": "Microsoft Code Signing PCA 2024",
+            "derSHA256": "3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2011",
+            "derSHA256": "847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "vcruntime140.dll",
+          "advapi32.dll",
+          "kernel32.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "vcruntime140_1.dll",
+          "msvcp140.dll",
+          "ole32.dll",
+          "oleaut32.dll",
+          "mscoree.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10208,
+        "sections": 7
+      }
+    },
+    {
+      "role": "sdk-bin/fxc.exe",
+      "root": "sdk-bin",
+      "relative": "fxc.exe",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 182720,
+      "sha256": "3c1d8f3aa0d1c970732f14d61d3a4b5dfa8ca4b7c81d567643f39f6cef412010",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "10.0.26100.9457 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Windows Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1813,
+        "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb",
+        "thumbprintSHA1": "B835FC295FFB94EA2FCA23B0E9C1EDA3FBA4E07D",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb"
+          },
+          {
+            "name": "Microsoft Windows Code Signing PCA 2024",
+            "derSHA256": "fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "kernel32.dll",
+          "d3dcompiler_47.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10688,
+        "sections": 7
+      }
+    },
+    {
+      "role": "sdk-bin/d3dcompiler_47.dll",
+      "root": "sdk-bin",
+      "relative": "d3dcompiler_47.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 4741568,
+      "sha256": "8d48f0096f75c46d9c2180ed0fb12c1cb8124b3f3cc6e1262538819cbb23404c",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "10.0.26100.9457 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Windows Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1813,
+        "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb",
+        "thumbprintSHA1": "B835FC295FFB94EA2FCA23B0E9C1EDA3FBA4E07D",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb"
+          },
+          {
+            "name": "Microsoft Windows Code Signing PCA 2024",
+            "derSHA256": "fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll",
+          "advapi32.dll",
+          "rpcrt4.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10688,
+        "sections": 8
+      }
+    },
+    {
+      "role": "sdk-bin/dxc.exe",
+      "root": "sdk-bin",
+      "relative": "dxc.exe",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 278440,
+      "sha256": "073a5d88b2643622905677ef463d1ca3d4dcc7ae4a8295431d36377a57e599d8",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "1.9.2602.17",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Windows Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1813,
+        "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb",
+        "thumbprintSHA1": "B835FC295FFB94EA2FCA23B0E9C1EDA3FBA4E07D",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb"
+          },
+          {
+            "name": "Microsoft Windows Code Signing PCA 2024",
+            "derSHA256": "fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "kernel32.dll",
+          "version.dll",
+          "ole32.dll",
+          "oleaut32.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10664,
+        "sections": 6
+      }
+    },
+    {
+      "role": "sdk-bin/dxcompiler.dll",
+      "root": "sdk-bin",
+      "relative": "dxcompiler.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 14261232,
+      "sha256": "495033935c058fc6d318ac257afdfa910795bf41b7e5ba905a0e7191dc8bd4fa",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "1.9.2602.17",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Windows Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1828,
+        "derSHA256": "f2540c63525e9566ffbbe630b860674a115ce2ce14dd8399ed53c376c920912f",
+        "thumbprintSHA1": "0A24A6CC7DDDD7F637BCF9578B6CE274A7AF132A",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "f2540c63525e9566ffbbe630b860674a115ce2ce14dd8399ed53c376c920912f"
+          },
+          {
+            "name": "Microsoft Windows Code Signing PCA 2024",
+            "derSHA256": "fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll",
+          "ole32.dll",
+          "oleaut32.dll",
+          "advapi32.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-environment-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10736,
+        "sections": 6
+      }
+    },
+    {
+      "role": "sdk-bin/dxil.dll",
+      "root": "sdk-bin",
+      "relative": "dxil.dll",
+      "phase": "build",
+      "kind": "PE",
+      "bytes": 1503656,
+      "sha256": "db108ffef7bcecb984bdccf2b4725719d65b2ce7f1ebc40019dbe6c5a7016e09",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "1.9.2602.17",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Windows Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1813,
+        "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb",
+        "thumbprintSHA1": "B835FC295FFB94EA2FCA23B0E9C1EDA3FBA4E07D",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb"
+          },
+          {
+            "name": "Microsoft Windows Code Signing PCA 2024",
+            "derSHA256": "fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll",
+          "ole32.dll",
+          "advapi32.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10664,
+        "sections": 6
+      }
+    },
+    {
+      "role": "sdk-bin/mt.exe",
+      "root": "sdk-bin",
+      "relative": "mt.exe",
+      "phase": "metadata-only",
+      "kind": "PE",
+      "bytes": 1976744,
+      "sha256": "fa74dd31612c78de40169599640fb955ef9ccb9f2dfabf80f100022ff1b8bc22",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "10.0.26100.9457 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Windows Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1813,
+        "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb",
+        "thumbprintSHA1": "B835FC295FFB94EA2FCA23B0E9C1EDA3FBA4E07D",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb"
+          },
+          {
+            "name": "Microsoft Windows Code Signing PCA 2024",
+            "derSHA256": "fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "ntdll.dll",
+          "kernel32.dll",
+          "ole32.dll",
+          "advapi32.dll",
+          "shell32.dll",
+          "imagehlp.dll",
+          "bcrypt.dll",
+          "oleaut32.dll",
+          "user32.dll",
+          "midlrtmd.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10664,
+        "sections": 8
+      }
+    },
+    {
+      "role": "sdk-bin/rc.exe",
+      "root": "sdk-bin",
+      "relative": "rc.exe",
+      "phase": "metadata-only",
+      "kind": "PE",
+      "bytes": 55736,
+      "sha256": "9e2ee68da28b3318f50a9f1008d64567a9b402bda384a007a9b71a3f16bd011b",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "10.0.26100.9457 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Windows Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1828,
+        "derSHA256": "f2540c63525e9566ffbbe630b860674a115ce2ce14dd8399ed53c376c920912f",
+        "thumbprintSHA1": "0A24A6CC7DDDD7F637BCF9578B6CE274A7AF132A",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "f2540c63525e9566ffbbe630b860674a115ce2ce14dd8399ed53c376c920912f"
+          },
+          {
+            "name": "Microsoft Windows Code Signing PCA 2024",
+            "derSHA256": "fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "kernel32.dll",
+          "msvcrt.dll",
+          "rcdll.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10680,
+        "sections": 7
+      }
+    },
+    {
+      "role": "sdk-bin/rcdll.dll",
+      "root": "sdk-bin",
+      "relative": "rcdll.dll",
+      "phase": "metadata-only",
+      "kind": "PE",
+      "bytes": 264616,
+      "sha256": "4452fa0b470749e6fd70ed2ed2ac859fc243fbe4b67e6875250cfaec64f4388a",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "10.0.26100.9457 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Authenticode",
+        "leafName": "Microsoft Corporation",
+        "issuerName": "Microsoft Windows Code Signing PCA 2024",
+        "subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US",
+        "derBytes": 1813,
+        "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb",
+        "thumbprintSHA1": "B835FC295FFB94EA2FCA23B0E9C1EDA3FBA4E07D",
+        "chain": [
+          {
+            "name": "Microsoft Corporation",
+            "derSHA256": "0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb"
+          },
+          {
+            "name": "Microsoft Windows Code Signing PCA 2024",
+            "derSHA256": "fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "msvcrt.dll",
+          "user32.dll",
+          "kernel32.dll",
+          "bcrypt.dll",
+          "servicingcommon.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 10664,
+        "sections": 7
+      }
+    },
+    {
+      "role": "sdk-shared/dxgi1_4.h",
+      "root": "sdk-shared",
+      "relative": "dxgi1_4.h",
+      "phase": "build",
+      "kind": "HEADER",
+      "bytes": 60277,
+      "sha256": "69f8a3028afe3560fbb026dbdc3dfa923e17d4a8bfe93173a1737a522fd95e11",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-shared/dxgi1_3.h",
+      "root": "sdk-shared",
+      "relative": "dxgi1_3.h",
+      "phase": "build",
+      "kind": "HEADER",
+      "bytes": 82506,
+      "sha256": "481308a20158c062d70fee7801a23d390827ddfe2b40d792cdb31d532650db99",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-shared/dxgi1_2.h",
+      "root": "sdk-shared",
+      "relative": "dxgi1_2.h",
+      "phase": "build",
+      "kind": "HEADER",
+      "bytes": 94216,
+      "sha256": "437968928ac29f1b5facb43035b89e85d2ac605f57bdbd354af94d57d9b3c31a",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-shared/dxgi.h",
+      "root": "sdk-shared",
+      "relative": "dxgi.h",
+      "phase": "build",
+      "kind": "HEADER",
+      "bytes": 104147,
+      "sha256": "4b983ac75717296191a5faef4a87ff0b02b0e8d6202cd5af85bf75accea2cbbe",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-shared/dxgiformat.h",
+      "root": "sdk-shared",
+      "relative": "dxgiformat.h",
+      "phase": "build",
+      "kind": "HEADER",
+      "bytes": 8022,
+      "sha256": "0ac14d7da595c528e0f14c64685d83596c392d36a0ab49ce2ecab05299e6c0d0",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-shared/dxgitype.h",
+      "root": "sdk-shared",
+      "relative": "dxgitype.h",
+      "phase": "build",
+      "kind": "HEADER",
+      "bytes": 2725,
+      "sha256": "1fd2510bb1b5ee2fc240a9505e0ff5fee603cb80ccc576a7c03780f23337effa",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-um/d3d12.h",
+      "root": "sdk-um",
+      "relative": "d3d12.h",
+      "phase": "build",
+      "kind": "HEADER",
+      "bytes": 1573980,
+      "sha256": "0813f7a03528c2106f9ef2b2225268aa106bd0e31907986571de318f4e4e0e21",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-um/d3dcommon.h",
+      "root": "sdk-um",
+      "relative": "d3dcommon.h",
+      "phase": "build",
+      "kind": "HEADER",
+      "bytes": 51955,
+      "sha256": "1eae450a81bc357709f07feb724ca5813dde3c3fd8bb44f603f2172ae9e43b04",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "msvc-lib/libcmt.lib",
+      "root": "msvc-lib",
+      "relative": "libcmt.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 6516864,
+      "sha256": "3e31fc7708c00abdc5f3af055e09b56c846f703754ca85666a4d3493ed2434e8",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "msvc-lib/libcpmt.lib",
+      "root": "msvc-lib",
+      "relative": "libcpmt.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 24813370,
+      "sha256": "38f93a4bc260370875feb1c3ee62e701b368636dca6a6f0718322ab19ecd4acd",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "msvc-lib/libvcruntime.lib",
+      "root": "msvc-lib",
+      "relative": "libvcruntime.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 2350150,
+      "sha256": "4af4da72047bd579ef45a3c75fda7c16ee6e2f441c72e32770b3c113c2595a1f",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "msvc-lib/oldnames.lib",
+      "root": "msvc-lib",
+      "relative": "oldnames.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 150126,
+      "sha256": "12d4d6b34cf13c22371ce765877fb746b545c01fff4747ea085f772cdc0ba048",
+      "owner": "S-1-5-32-544",
+      "aclSha256": "8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-um-lib/d3d12.lib",
+      "root": "sdk-um-lib",
+      "relative": "d3d12.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 5424,
+      "sha256": "3f48f63768e65fc0be7eb2bb9c06f96965bf2b692a3e96a5ffb2679ba8aeac1b",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-um-lib/dxgi.lib",
+      "root": "sdk-um-lib",
+      "relative": "dxgi.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 5522,
+      "sha256": "181cf09753c8db1ec62aaacc91574f1c6b54ae13526d1e77e83fd051c756af7f",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-um-lib/kernel32.lib",
+      "root": "sdk-um-lib",
+      "relative": "kernel32.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 311908,
+      "sha256": "842f5ce7ad8cf5aab7491b791e7968d2be510ae93f4019d3311797289399d221",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-um-lib/advapi32.lib",
+      "root": "sdk-um-lib",
+      "relative": "advapi32.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 178306,
+      "sha256": "ecafe89a632a35b183c2129d2d8612b31a4d43a9cda78c4b2e3bc6b130ae3c6f",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-um-lib/ole32.lib",
+      "root": "sdk-um-lib",
+      "relative": "ole32.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 118864,
+      "sha256": "f7b6d1e4a2f2a16c6a78ed821c8aa7f0b488112bb4da778285086e4588ca197a",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "sdk-um-lib/uuid.lib",
+      "root": "sdk-um-lib",
+      "relative": "uuid.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 8969608,
+      "sha256": "bbe8429a3c8c3a950d471bea1a3252cef5b4fe137f73196c5c983e7d8d268996",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    },
+    {
+      "role": "system32/d3d12.dll",
+      "root": "system32",
+      "relative": "d3d12.dll",
+      "phase": "software-runtime",
+      "kind": "PE",
+      "bytes": 157544,
+      "sha256": "038c378615f358b07b43f23b9a1d8f99925331be398ba6adbc25d82759aae8dd",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.33648 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Catalog",
+        "leafName": "Microsoft Windows",
+        "issuerName": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Production PCA 2026 RSA2048-SHA256, O=Microsoft Corporation, C=US",
+        "derBytes": 1321,
+        "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a",
+        "thumbprintSHA1": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "chain": [
+          {
+            "name": "Microsoft Windows",
+            "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a"
+          },
+          {
+            "name": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+            "derSHA256": "3727f477eff0fde6c1707eaec91575888ccd9f429f9810e44db39552c8c7e78d"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "msvcp_win.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "api-ms-win-core-synch-l1-1-0.dll",
+          "api-ms-win-core-heap-l1-1-0.dll",
+          "api-ms-win-core-errorhandling-l1-1-0.dll",
+          "api-ms-win-core-threadpool-l1-2-0.dll",
+          "api-ms-win-core-processthreads-l1-1-0.dll",
+          "api-ms-win-core-localization-l1-2-0.dll",
+          "api-ms-win-core-debug-l1-1-0.dll",
+          "api-ms-win-core-handle-l1-1-0.dll",
+          "api-ms-win-core-string-l1-1-0.dll",
+          "api-ms-win-core-heap-l2-1-0.dll",
+          "api-ms-win-eventing-provider-l1-1-0.dll",
+          "api-ms-win-core-registry-l1-1-0.dll",
+          "api-ms-win-core-libraryloader-l1-2-1.dll",
+          "api-ms-win-core-sysinfo-l1-1-0.dll",
+          "api-ms-win-core-profile-l1-1-0.dll",
+          "api-ms-win-core-interlocked-l1-1-0.dll",
+          "api-ms-win-core-rtlsupport-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-1.dll",
+          "api-ms-win-core-file-l1-1-0.dll",
+          "api-ms-win-core-psapi-l1-1-0.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 22376,
+        "sections": 7
+      }
+    },
+    {
+      "role": "system32/d3d12core.dll",
+      "root": "system32",
+      "relative": "d3d12core.dll",
+      "phase": "software-runtime",
+      "kind": "PE",
+      "bytes": 3550304,
+      "sha256": "b9b848358d7acd4365d89f904e9e94b849caaf3e79b1ca35b8ff79a245ef958c",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.33648 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Catalog",
+        "leafName": "Microsoft Windows",
+        "issuerName": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Production PCA 2026 RSA2048-SHA256, O=Microsoft Corporation, C=US",
+        "derBytes": 1321,
+        "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a",
+        "thumbprintSHA1": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "chain": [
+          {
+            "name": "Microsoft Windows",
+            "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a"
+          },
+          {
+            "name": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+            "derSHA256": "3727f477eff0fde6c1707eaec91575888ccd9f429f9810e44db39552c8c7e78d"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "msvcp_win.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "api-ms-win-core-memory-l1-1-0.dll",
+          "api-ms-win-core-synch-l1-1-0.dll",
+          "api-ms-win-core-heap-l1-1-0.dll",
+          "api-ms-win-core-errorhandling-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-0.dll",
+          "api-ms-win-eventing-provider-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-1.dll",
+          "api-ms-win-core-threadpool-l1-2-0.dll",
+          "api-ms-win-core-sysinfo-l1-1-0.dll",
+          "api-ms-win-core-localization-l1-2-0.dll",
+          "api-ms-win-core-debug-l1-1-0.dll",
+          "api-ms-win-core-libraryloader-l1-2-1.dll",
+          "api-ms-win-core-handle-l1-1-0.dll",
+          "api-ms-win-core-apiquery-l2-1-0.dll",
+          "api-ms-win-core-heap-l2-1-0.dll",
+          "api-ms-win-core-string-l1-1-0.dll",
+          "api-ms-win-security-base-l1-1-0.dll",
+          "api-ms-win-core-registry-l1-1-0.dll",
+          "api-ms-win-core-rtlsupport-l1-1-0.dll",
+          "api-ms-win-core-profile-l1-1-0.dll",
+          "api-ms-win-core-interlocked-l1-1-0.dll",
+          "api-ms-win-core-com-l1-1-0.dll",
+          "ntdll.dll",
+          "api-ms-win-core-quirks-l1-1-0.dll",
+          "api-ms-win-core-memory-l1-1-1.dll",
+          "api-ms-win-core-windowserrorreporting-l1-1-1.dll",
+          "api-ms-win-core-version-l1-1-1.dll",
+          "api-ms-win-core-version-l1-1-0.dll",
+          "api-ms-win-core-file-l1-1-0.dll",
+          "api-ms-win-core-sysinfo-l1-2-0.dll",
+          "api-ms-win-service-management-l2-1-0.dll",
+          "api-ms-win-core-wow64-l1-1-1.dll",
+          "api-ms-win-core-registry-l2-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-3.dll",
+          "api-ms-win-core-psapi-l1-1-0.dll",
+          "api-ms-win-core-file-l1-2-2.dll",
+          "api-ms-win-core-file-l1-2-0.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-core-timezone-l1-1-0.dll",
+          "api-ms-win-core-delayload-l1-1-1.dll",
+          "api-ms-win-core-delayload-l1-1-0.dll",
+          "api-ms-win-core-file-l2-1-0.dll"
+        ],
+        "delayImports": [
+          "api-ms-win-security-lsalookup-ansi-l2-1-0.dll",
+          "dxgi.dll",
+          "ext-ms-win-dx-d3dkmt-dxcore-l1-1-0.dll",
+          "ext-ms-win-dx-d3dkmt-dxcore-l1-1-5.dll",
+          "ext-ms-win-dx-d3dkmt-dxcore-l1-1-3.dll",
+          "ext-ms-win-dx-d3dkmt-dxcore-l1-1-1.dll",
+          "ext-ms-win-dx-d3dkmt-dxcore-l1-1-4.dll",
+          "ext-ms-win-ntuser-uicontext-ext-l1-1-0.dll",
+          "ext-ms-win-wer-reporting-l1-1-0.dll",
+          "ext-ms-win-dxcore-l1-1-0.dll"
+        ],
+        "certificateBytes": 80992,
+        "sections": 10
+      }
+    },
+    {
+      "role": "system32/dxgi.dll",
+      "root": "system32",
+      "relative": "dxgi.dll",
+      "phase": "software-runtime",
+      "kind": "PE",
+      "bytes": 1316288,
+      "sha256": "1e98adbcedc34e6166fcaba07c70cb06778dd4a8ae21a18b8aa58ed5d9c9a291",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.34029 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Catalog",
+        "leafName": "Microsoft Windows",
+        "issuerName": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Production PCA 2026 RSA2048-SHA256, O=Microsoft Corporation, C=US",
+        "derBytes": 1321,
+        "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a",
+        "thumbprintSHA1": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "chain": [
+          {
+            "name": "Microsoft Windows",
+            "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a"
+          },
+          {
+            "name": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+            "derSHA256": "3727f477eff0fde6c1707eaec91575888ccd9f429f9810e44db39552c8c7e78d"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "msvcp_win.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "ntdll.dll",
+          "win32u.dll",
+          "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "api-ms-win-core-synch-l1-1-0.dll",
+          "api-ms-win-core-heap-l1-1-0.dll",
+          "api-ms-win-core-errorhandling-l1-1-0.dll",
+          "api-ms-win-core-threadpool-l1-2-0.dll",
+          "api-ms-win-core-processthreads-l1-1-0.dll",
+          "api-ms-win-core-localization-l1-2-0.dll",
+          "api-ms-win-core-debug-l1-1-0.dll",
+          "api-ms-win-core-handle-l1-1-0.dll",
+          "api-ms-win-core-string-l1-1-0.dll",
+          "api-ms-win-security-base-l1-1-0.dll",
+          "api-ms-win-core-heap-l2-1-0.dll",
+          "api-ms-win-core-synch-l1-2-1.dll",
+          "api-ms-win-core-errorhandling-l1-1-2.dll",
+          "api-ms-win-core-version-l1-1-0.dll",
+          "api-ms-win-core-libraryloader-l1-2-1.dll",
+          "api-ms-win-core-string-obsolete-l1-1-0.dll",
+          "api-ms-win-core-profile-l1-1-0.dll",
+          "api-ms-win-core-sysinfo-l1-1-0.dll",
+          "api-ms-win-core-registry-l1-1-0.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-core-quirks-l1-1-0.dll",
+          "api-ms-win-core-kernel32-legacy-l1-1-0.dll",
+          "api-ms-win-core-psapi-l1-1-0.dll",
+          "api-ms-win-core-util-l1-1-0.dll",
+          "api-ms-win-core-atoms-l1-1-0.dll",
+          "api-ms-win-core-version-l1-1-1.dll",
+          "api-ms-win-power-setting-l1-1-0.dll",
+          "api-ms-win-core-interlocked-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-1.dll",
+          "api-ms-win-core-memory-l1-1-0.dll",
+          "api-ms-win-core-apiquery-l1-1-0.dll",
+          "kernelbase.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-core-file-l1-1-0.dll",
+          "api-ms-win-core-path-l1-1-0.dll",
+          "api-ms-win-core-shlwapi-obsolete-l1-1-0.dll",
+          "api-ms-win-core-kernel32-legacy-ansi-l1-1-0.dll",
+          "api-ms-win-core-delayload-l1-1-1.dll",
+          "api-ms-win-core-delayload-l1-1-0.dll"
+        ],
+        "delayImports": [
+          "ext-ms-win-dwmapidxgi-ext-l1-1-0.dll",
+          "ext-ms-onecore-dcomp-l1-1-0.dll",
+          "ext-ms-win-ntuser-rectangle-ext-l1-1-0.dll",
+          "ext-ms-win-rtcore-ntuser-sysparams-l1-1-0.dll",
+          "ext-ms-win-ntuser-uicontext-ext-l1-1-0.dll",
+          "ext-ms-win-gdi-dc-create-l1-1-0.dll",
+          "ext-ms-win-gdi-dc-l1-2-0.dll",
+          "ext-ms-win-rtcore-gdi-devcaps-l1-1-0.dll",
+          "ext-ms-win-gdi-draw-l1-1-0.dll",
+          "ext-ms-win-gdi-draw-l1-1-1.dll",
+          "ext-ms-win-rtcore-gdi-object-l1-1-0.dll",
+          "ext-ms-win-rtcore-gdi-rgn-l1-1-0.dll",
+          "ext-ms-win-rtcore-ntuser-dc-access-l1-1-0.dll",
+          "ext-ms-win-ntuser-message-l1-1-0.dll",
+          "ext-ms-win-rtcore-ntuser-cursor-l1-1-0.dll",
+          "ext-ms-win-ntuser-sysparams-ext-l1-1-1.dll",
+          "ext-ms-win-ntuser-window-l1-1-0.dll",
+          "ext-ms-win-ntuser-window-l1-1-1.dll",
+          "ext-ms-win-ntuser-windowclass-l1-1-0.dll",
+          "ext-ms-win-ntuser-misc-l1-2-0.dll",
+          "ext-ms-win-ntuser-keyboard-l1-1-0.dll",
+          "ext-ms-win-ntuser-gui-l1-1-0.dll",
+          "ext-ms-win-ntuser-private-l1-1-1.dll",
+          "ext-ms-win-rtcore-ntuser-dpi-l1-1-0.dll",
+          "oleaut32.dll",
+          "api-ms-win-core-winrt-l1-1-0.dll",
+          "api-ms-win-rtcore-ntuser-synch-l1-1-0.dll",
+          "api-ms-win-dx-d3dkmt-l1-1-0.dll",
+          "api-ms-win-dx-d3dkmt-l1-1-1.dll",
+          "api-ms-win-dx-d3dkmt-l1-1-7.dll",
+          "api-ms-win-dx-d3dkmt-l1-1-3.dll",
+          "api-ms-win-appmodel-runtime-l1-1-0.dll",
+          "api-ms-win-service-management-l1-1-0.dll",
+          "api-ms-win-service-winsvc-l1-1-0.dll",
+          "api-ms-win-shlwapi-winrt-storage-l1-1-1.dll",
+          "api-ms-win-rtcore-ntuser-private-l1-1-7.dll",
+          "api-ms-win-core-com-l1-1-0.dll",
+          "api-ms-win-dx-d3dkmt-l1-1-4.dll",
+          "api-ms-win-core-winrt-string-l1-1-0.dll",
+          "api-ms-win-core-winrt-error-l1-1-0.dll",
+          "api-ms-win-core-winrt-error-l1-1-1.dll",
+          "api-ms-win-gdi-dpiinfo-l1-1-0.dll",
+          "api-ms-win-security-sddl-l1-1-0.dll",
+          "ext-ms-mf-pal-l2-1-0.dll",
+          "dcomp.dll",
+          "ext-ms-win-dx-dxdbhelper-l1-1-0.dll",
+          "ext-ms-win-dx-dxdbhelper-l1-1-2.dll",
+          "ext-ms-win-dx-dxdbhelper-l1-1-1.dll",
+          "ext-ms-win-dx-dxdbhelper-l1-1-3.dll",
+          "ext-ms-win-dx-dxdbhelper-l1-1-4.dll",
+          "ext-ms-win-appmodel-shellexecute-l1-1-0.dll",
+          "ext-ms-win-dwmapidxgi-ext-l1-1-1.dll",
+          "ext-ms-win-shell32-shellfolders-l1-1-0.dll",
+          "api-ms-win-core-com-l1-1-1.dll"
+        ],
+        "certificateBytes": 42432,
+        "sections": 10
+      }
+    },
+    {
+      "role": "system32/d3d10warp.dll",
+      "root": "system32",
+      "relative": "d3d10warp.dll",
+      "phase": "software-runtime",
+      "kind": "PE",
+      "bytes": 5996960,
+      "sha256": "c23e2c3b518fd1a610e7ed40e3e3ed830afdc6e4d99fcec7dbcccab402246010",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.33648 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Catalog",
+        "leafName": "Microsoft Windows",
+        "issuerName": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Production PCA 2026 RSA2048-SHA256, O=Microsoft Corporation, C=US",
+        "derBytes": 1321,
+        "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a",
+        "thumbprintSHA1": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "chain": [
+          {
+            "name": "Microsoft Windows",
+            "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a"
+          },
+          {
+            "name": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+            "derSHA256": "3727f477eff0fde6c1707eaec91575888ccd9f429f9810e44db39552c8c7e78d"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "ntdll.dll",
+          "api-ms-win-core-synch-l1-1-0.dll",
+          "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "api-ms-win-core-profile-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-0.dll",
+          "api-ms-win-core-sysinfo-l1-1-0.dll",
+          "api-ms-win-core-interlocked-l1-1-0.dll",
+          "api-ms-win-core-debug-l1-1-0.dll",
+          "api-ms-win-core-errorhandling-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-1.dll",
+          "api-ms-win-core-string-l1-1-0.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-core-processenvironment-l1-1-0.dll",
+          "api-ms-win-core-memory-l1-1-0.dll",
+          "api-ms-win-core-handle-l1-1-0.dll",
+          "api-ms-win-core-console-l2-1-0.dll",
+          "api-ms-win-core-console-l1-1-0.dll",
+          "msvcp_win.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-core-heap-l1-1-0.dll",
+          "api-ms-win-core-threadpool-l1-2-0.dll",
+          "api-ms-win-core-localization-l1-2-0.dll",
+          "api-ms-win-core-registry-l1-1-0.dll",
+          "api-ms-win-core-systemtopology-l1-1-0.dll",
+          "api-ms-win-core-wow64-l1-1-1.dll",
+          "api-ms-win-core-psapi-ansi-l1-1-0.dll",
+          "api-ms-win-security-base-l1-1-0.dll",
+          "api-ms-win-core-synch-l1-2-1.dll",
+          "api-ms-win-core-heap-l2-1-0.dll",
+          "api-ms-win-core-file-l1-1-0.dll",
+          "api-ms-win-core-io-l1-1-0.dll",
+          "api-ms-win-core-namedpipe-l1-1-0.dll",
+          "api-ms-win-core-libraryloader-l1-2-1.dll",
+          "api-ms-win-eventing-provider-l1-1-0.dll",
+          "api-ms-win-core-xstate-l2-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-2.dll",
+          "api-ms-win-core-errorhandling-l1-1-2.dll",
+          "api-ms-win-core-memory-l1-1-3.dll",
+          "api-ms-win-core-apiquery-l1-1-0.dll",
+          "api-ms-win-core-delayload-l1-1-1.dll",
+          "api-ms-win-core-delayload-l1-1-0.dll"
+        ],
+        "delayImports": [
+          "ext-ms-win-rtcore-ntuser-dc-access-l1-1-0.dll",
+          "ext-ms-win-rtcore-ntuser-sysparams-l1-1-0.dll",
+          "ext-ms-win-gdi-dc-create-l1-1-0.dll",
+          "ext-ms-win-rtcore-gdi-devcaps-l1-1-0.dll",
+          "ext-ms-win-gdi-draw-l1-1-0.dll",
+          "ext-ms-win-gdi-render-l1-1-0.dll",
+          "ext-ms-win-dx-d3dkmt-gdi-l1-1-0.dll",
+          "mfplat.dll",
+          "rpcrt4.dll",
+          "api-ms-win-security-sddl-ansi-l1-1-0.dll",
+          "userenv.dll",
+          "api-ms-win-security-sddl-l1-1-0.dll",
+          "api-ms-win-core-com-l1-1-0.dll"
+        ],
+        "certificateBytes": 123296,
+        "sections": 8
+      }
+    },
+    {
+      "role": "system32/dxcore.dll",
+      "root": "system32",
+      "relative": "dxcore.dll",
+      "phase": "software-runtime",
+      "kind": "PE",
+      "bytes": 278392,
+      "sha256": "2036a59ddf1bf591c3d0c92dd9aab20d0dddf136010686f474964c069fe5a3a2",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.32995 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Catalog",
+        "leafName": "Microsoft Windows",
+        "issuerName": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Production PCA 2026 RSA2048-SHA256, O=Microsoft Corporation, C=US",
+        "derBytes": 1321,
+        "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a",
+        "thumbprintSHA1": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "chain": [
+          {
+            "name": "Microsoft Windows",
+            "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a"
+          },
+          {
+            "name": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+            "derSHA256": "3727f477eff0fde6c1707eaec91575888ccd9f429f9810e44db39552c8c7e78d"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "msvcp_win.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "ntdll.dll",
+          "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "api-ms-win-core-synch-l1-1-0.dll",
+          "api-ms-win-core-heap-l1-1-0.dll",
+          "api-ms-win-core-errorhandling-l1-1-0.dll",
+          "api-ms-win-core-threadpool-l1-2-0.dll",
+          "api-ms-win-core-processthreads-l1-1-0.dll",
+          "api-ms-win-core-localization-l1-2-0.dll",
+          "api-ms-win-core-debug-l1-1-0.dll",
+          "api-ms-win-core-handle-l1-1-0.dll",
+          "api-ms-win-core-string-l1-1-0.dll",
+          "api-ms-win-eventing-provider-l1-1-0.dll",
+          "api-ms-win-core-registry-l1-1-0.dll",
+          "api-ms-win-core-sysinfo-l1-1-0.dll",
+          "api-ms-win-core-version-l1-1-1.dll",
+          "api-ms-win-core-version-l1-1-0.dll",
+          "api-ms-win-core-file-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-1.dll",
+          "api-ms-win-core-psapi-l1-1-0.dll",
+          "api-ms-win-core-heap-l2-1-0.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-core-profile-l1-1-0.dll",
+          "api-ms-win-core-interlocked-l1-1-0.dll",
+          "win32u.dll",
+          "api-ms-win-core-delayload-l1-1-1.dll",
+          "api-ms-win-core-delayload-l1-1-0.dll",
+          "api-ms-win-core-apiquery-l1-1-0.dll"
+        ],
+        "delayImports": [
+          "rpcrt4.dll",
+          "api-ms-win-devices-config-l1-1-1.dll",
+          "api-ms-win-core-com-l1-1-0.dll",
+          "ext-ms-win-gdi-internal-uap-init-l1-1-0.dll"
+        ],
+        "certificateBytes": 12152,
+        "sections": 8
+      }
+    },
+    {
+      "role": "system32/d3dcompiler_47.dll",
+      "root": "system32",
+      "relative": "d3dcompiler_47.dll",
+      "phase": "software-runtime",
+      "kind": "PE",
+      "bytes": 4669440,
+      "sha256": "015616be4b6c57165e7d5b0feee3d2f7e4d3cad801f27c7886f5ad97478e7883",
+      "owner": "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464",
+      "aclSha256": "7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f",
+      "fileVersion": "10.0.26100.34029 (WinBuild.160101.0800)",
+      "signature": {
+        "kind": "Catalog",
+        "leafName": "Microsoft Windows",
+        "issuerName": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+        "subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "issuer": "CN=Microsoft Windows Production PCA 2026 RSA2048-SHA256, O=Microsoft Corporation, C=US",
+        "derBytes": 1321,
+        "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a",
+        "thumbprintSHA1": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "chain": [
+          {
+            "name": "Microsoft Windows",
+            "derSHA256": "e984867eeb6c36df23ac5d84af2c0cf8553d7e6bd5af63f8ccb02de97841f07a"
+          },
+          {
+            "name": "Microsoft Windows Production PCA 2026 RSA2048-SHA256",
+            "derSHA256": "3727f477eff0fde6c1707eaec91575888ccd9f429f9810e44db39552c8c7e78d"
+          },
+          {
+            "name": "Microsoft Root Certificate Authority 2010",
+            "derSHA256": "df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e"
+          }
+        ]
+      },
+      "nominal": {
+        "imports": [
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-private-l1-1-0.dll",
+          "api-ms-win-core-libraryloader-l1-2-0.dll",
+          "api-ms-win-core-string-l1-1-0.dll",
+          "api-ms-win-core-synch-l1-1-0.dll",
+          "api-ms-win-core-debug-l1-1-0.dll",
+          "api-ms-win-core-heap-l1-1-0.dll",
+          "api-ms-win-core-file-l1-2-0.dll",
+          "api-ms-win-core-errorhandling-l1-1-0.dll",
+          "api-ms-win-core-file-l1-1-0.dll",
+          "api-ms-win-core-handle-l1-1-0.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "api-ms-win-core-processthreads-l1-1-0.dll",
+          "api-ms-win-core-processenvironment-l1-1-0.dll",
+          "api-ms-win-core-memory-l1-1-0.dll",
+          "api-ms-win-core-sysinfo-l1-1-0.dll",
+          "api-ms-win-core-rtlsupport-l1-1-0.dll",
+          "api-ms-win-core-processthreads-l1-1-1.dll",
+          "api-ms-win-core-profile-l1-1-0.dll",
+          "api-ms-win-core-interlocked-l1-1-0.dll",
+          "api-ms-win-core-heap-l2-1-0.dll",
+          "api-ms-win-core-registry-l1-1-0.dll",
+          "api-ms-win-core-localization-l1-2-0.dll",
+          "api-ms-win-core-io-l1-1-0.dll",
+          "api-ms-win-core-kernel32-legacy-l1-1-0.dll",
+          "rpcrt4.dll",
+          "msvcp_win.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-core-string-obsolete-l1-1-0.dll",
+          "api-ms-win-security-cryptoapi-l1-1-0.dll"
+        ],
+        "delayImports": [],
+        "certificateBytes": 0,
+        "sections": 7
+      }
+    },
+    {
+      "role": "sdk-ucrt-lib/libucrt.lib",
+      "root": "sdk-ucrt-lib",
+      "relative": "libucrt.lib",
+      "phase": "build",
+      "kind": "COFF_ARCHIVE",
+      "bytes": 43370172,
+      "sha256": "c3a20426b5142bfd0848468a3b95c47440759f0391ef2764e5020672811803cb",
+      "owner": "S-1-5-18",
+      "aclSha256": "240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e",
+      "fileVersion": "",
+      "signature": null,
+      "nominal": null
+    }
+  ],
+  "novelSystem32": [
+    {
+      "role": "system32/imagehlp.dll",
+      "name": "imagehlp.dll",
+      "phase": "build",
+      "source": "compiler-bin/link.exe delay"
+    },
+    {
+      "role": "system32/msvcp_win.dll",
+      "name": "msvcp_win.dll",
+      "phase": "software-runtime",
+      "source": "exact prior WARP system nominal direct"
+    },
+    {
+      "role": "system32/win32u.dll",
+      "name": "win32u.dll",
+      "phase": "software-runtime",
+      "source": "exact prior WARP system nominal direct"
+    },
+    {
+      "role": "system32/kernelbase.dll",
+      "name": "kernelbase.dll",
+      "phase": "software-runtime",
+      "source": "exact prior WARP system nominal direct"
+    },
+    {
+      "role": "system32/dcomp.dll",
+      "name": "dcomp.dll",
+      "phase": "software-runtime",
+      "source": "exact prior WARP system nominal direct"
+    },
+    {
+      "role": "system32/mfplat.dll",
+      "name": "mfplat.dll",
+      "phase": "software-runtime",
+      "source": "exact prior WARP system nominal direct"
+    },
+    {
+      "role": "system32/userenv.dll",
+      "name": "userenv.dll",
+      "phase": "software-runtime",
+      "source": "exact prior WARP system nominal direct"
+    }
+  ],
+  "scope": "Historical exact known stock role pins for current in-actor re-admission, not a simultaneous previous hold. Three unused SDK helper roles metadata-only, no direct invocation. Finite direct nominal dependencies only, no complete loader graph. Additional fixed System32 paths current ordinary protected OS observations separate."
+}
