@@ -26,6 +26,13 @@ synthetic data using the public Windows Compression API. XPRESS is a
 developer baseline only, not a deployment choice or a claim about what
 Windows uses internally. The probe does not change memory settings.
 
+The intended end-user distribution is a free Microsoft Store application with
+optional premium features purchased through the Store. No product, Store
+package or premium entitlement is currently qualified. AMD HIP is the preferred
+product GPU compute route. Compatibility with older hardware is a separate
+qualification task; software or compatibility research controls do not
+establish another product GPU backend.
+
 The [pool experiment](research/owned_buffer/README.md#separate-pool-control)
 checks replacement and storage accounting for sixteen application-owned
 buffers. A replacement can be rejected before publication if the proposed
