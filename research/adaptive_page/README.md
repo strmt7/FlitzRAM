@@ -442,3 +442,19 @@ The retained records bind the input identities, not the exact publisher
 editions. The repository's [licensing notice](../../LICENSING.md) covers
 only the original material designated there; it does not change any rights
 or terms of these data sources.
+
+### Opt-in compact predecessor transport
+
+`gpu_compact_predecessor.hpp` provides a portable CPU fallback and whole
+readback admission for the existing compact predecessor bytes. Input is
+1-32 immutable transformed 4096-octet pages in explicit numeric R32 words;
+output/status have independent eight-word guard regions. The complete payload,
+status and guards must match before the compact output is exposed, and the
+caller must establish immutable disjoint spans and serialization. Named maximum
+transport is 395264 bytes; this is not physical allocation, residency or peak.
+The standalone C++ contract tests authored controls and accepts exactly three
+optional previously observed fixture roles for whole-byte parity with the
+existing compact writer. The normal writer still uses its existing path.
+No shader, native GPU backend, compiled artifact, hardware, driver, runtime
+or retirement is admitted by this control; no automatic GPU use, wire or
+ABI/default change, physical savings, or whole-OS memory claim.
