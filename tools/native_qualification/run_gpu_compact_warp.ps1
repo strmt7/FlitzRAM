@@ -232,7 +232,7 @@ function Stock-Role([string]$p,[string]$name,[long]$expectedBytes,[string]$expec
         Need ($expectedBytes -eq 43370172 -and $expectedHash -ceq 'c3a20426b5142bfd0848468a3b95c47440759f0391ef2764e5020672811803cb') 'only exact observed large UCRT archive'
         $cap=43370172
     }elseif($expectedBytes -eq 0){
-        Need ($script:novelNames.Contains($name)) 'only fixed novel protected System32 boundary'
+        Need ($script:novelNames.Contains($name)) 'only fixed novel protected System32 or exact SDK linker boundary'
         $cap=16MB
     }
     Need ($n -gt 0 -and $n -le $cap -and $script:reservedBytes -le (256MB-$n) -and $script:stock.Count -lt 96) 'bounded selected current stock extent'
@@ -810,11 +810,18 @@ function Run-Direct([string]$role,[string]$path,[string[]]$arguments,[int]$milli
             'LINK'{'compiler-bin/link.exe'}
         }
         Need ($script:currentStock.ContainsKey($fixedRole) -and $path -ceq $script:currentStock[$fixedRole].file.FullName) 'only exact held stock direct tool'
-        $childPath=if($role -cin @('FXC','DXC')){$script:roots['sdk-bin']+';'+$script:roots['system32']}else{$script:roots['compiler-bin']+';'+$script:roots['system32']}
+        $childPath=if($role -cin @('FXC','DXC')){$script:roots['sdk-bin']+';'+$script:roots['system32']}elseif($role -ceq 'LINK'){
+            $script:result.phase='linker-auxiliary-repeat'
+            $selected=$script:result.linkAuxiliary.selectedRole
+            $repeat=Link-AuxiliaryPlacement
+            Need ($repeat -ceq $selected -and $script:currentStock.ContainsKey($repeat)) 'same exact held linker auxiliary placement before link'
+            $script:roots['compiler-bin']+';'+$script:roots['sdk-bin']+';'+$script:roots['system32']
+        }else{$script:roots['compiler-bin']+';'+$script:roots['system32']}
     }
     # No path/argument comes from external event text except the previously
     # fixed equality-tested source head and Boolean mode. Private directory
-    # and direct binary are fixed; no shell, profile, PATH search, or retry.
+    # and direct binary are fixed; no shell, profile, actor PATH lookup, or retry.
+    # LINK alone receives the fixed SDK-bin path for its own stock auxiliary calls; implicit child identity is not claimed.
     $row=[ordered]@{role=$role;pid=$null;birthUtcTicks=$null;rc=$null;directExit='UNASSESSED';dualEOF='UNASSESSED';stdout=$null;stderr=$null;diagnostics=@();diagnosticDecode='UNASSESSED';diagnosticRowsTruncated=$false}
     $script:directRows.Add($row)
     $script:result.phase='direct-'+$role
@@ -1109,8 +1116,7 @@ function Known-Stock($p){
     }elseif($kind -ceq 'PE'){$script:peSpecs.Add([ordered]@{h=$h;pin=$p})}
     elseif($kind -ceq 'HEADER'){$script:headerCount++}
 }
-function Novel-Stock($spec,$command){
-    $role=JText $spec 'role';$relative=JText $spec 'name'
+function Novel-Stock([string]$role,[string]$relative,$command){
     Need ($role -ceq ('system32/'+$relative) -and $script:novelNames.Contains($role) -and !$script:currentStock.ContainsKey($role)) 'exact distinct novel System32 role'
     $row=[ordered]@{role=$role;status='HOLD';held=$null;signature=$null;nominal=$null;predicate=$null;failureType=$null;hresult=$null;errorLine=$null}
     $script:novelReceipts.Add($row)
@@ -1131,6 +1137,66 @@ function Novel-Stock($spec,$command){
         $row.hresult=[int]$_.Exception.HResult;$row.errorLine=$_.InvocationInfo.ScriptLineNumber
         $row.deniedAccess=$script:result.deniedAccess
     }
+}
+function Novel-SdkMidl($command){
+    $role='sdk-bin/midlrtmd.dll'
+    Need ($script:novelNames.Contains($role) -and !$script:currentStock.ContainsKey($role)) 'exact distinct novel SDK linker role'
+    $row=[ordered]@{role=$role;status='HOLD';held=$null;signature=$null;nominal=$null;predicate=$null;failureType=$null;hresult=$null;errorLine=$null}
+    $script:novelReceipts.Add($row)
+    $script:result.predicate=$null;$script:result.accessRole=$null;$script:result.deniedAccess=$null
+    try{
+        $h=Stock-Role (Exact-RolePath 'sdk-bin' 'midlrtmd.dll') $role 0 '' ''
+        $row.held=$h.row
+        Need ($h.row.owner -ceq 'S-1-5-18' -and
+            $h.row.aclSha256 -ceq '240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e' -and
+            $h.row.fileVersion -is [string] -and $h.row.fileVersion.Length -gt 0) 'exact current protected SDK linker role metadata'
+        Observe-Signature $h $command $row
+        $signature=$row.signature;$leaf=$signature.signer;$chain=$signature.chain
+        # The sole previously unobserved SDK role is an exact direct import
+        # of the admitted mt.exe. No unknown signer, publisher or alternate
+        # primary chain is an acceptable substitute for this fixed SDK role.
+        Need ($signature.kind -ceq 'Authenticode' -and $leaf.simpleName -ceq 'Microsoft Corporation' -and
+            $leaf.subject -ceq 'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
+            $leaf.issuerSimpleName -ceq 'Microsoft Windows Code Signing PCA 2024' -and
+            $leaf.issuer -ceq 'CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US' -and
+            $chain.elements.Count -eq 3 -and $chain.elements[0].simpleName -ceq $leaf.simpleName -and
+            $chain.elements[0].derSHA256 -ceq $leaf.derSHA256 -and
+            $chain.elements[1].simpleName -ceq 'Microsoft Windows Code Signing PCA 2024' -and
+            $chain.elements[1].derSHA256 -ceq 'fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2' -and
+            $chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
+            $chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'fixed SDK linker role ordinary primary chain'
+        $g=Read-Pe $h
+        $row.nominal=[ordered]@{machine=$g.machine;sections=$g.sections;imports=$g.imports;delayImports=$g.delayImports;certificateBytes=$g.certificateBytes;closure='FINITE_NOMINAL_ONLY'}
+        # Unlike a fixed System32 boundary, the newly selected SDK image
+        # contributes all its ordinary and delay imports to the closed check.
+        $script:nominalRows.Add([ordered]@{role=$role;machine=$g.machine;sections=$g.sections;imports=$g.imports;delayImports=$g.delayImports;certificateBytes=$g.certificateBytes;dependencyClosure='FINITE_NOMINAL_ONLY'})
+        $script:nominalByRole.Add($role,$g)
+        $script:currentStock.Add($role,$h);$script:stockByPath.Add($h.file.FullName,$h)
+        $row.status='OBSERVED'
+    }catch{
+        $row.predicate=$script:result.predicate
+        $type=$_.Exception.GetType().FullName;$row.failureType=if($type -cmatch '^[A-Za-z0-9_.+]{1,160}$'){$type}else{'OTHER'}
+        $row.hresult=[int]$_.Exception.HResult;$row.errorLine=$_.InvocationInfo.ScriptLineNumber
+        $row.deniedAccess=$script:result.deniedAccess
+    }
+}
+function Link-AuxiliaryPlacement{
+    $sdkMidl=Present-File (Exact-RolePath 'sdk-bin' 'midlrtmd.dll')
+    $systemMidl=Present-File (Exact-RolePath 'system32' 'midlrtmd.dll')
+    $row=[ordered]@{sdkMidlPresent=$sdkMidl;systemMidlPresent=$systemMidl;selectedRole=$null;shadowChecks=0;directChildPath='COMPILER_BIN;SDK_BIN;SYSTEM32';implicitlyStartedHelpers='UNASSESSED'}
+    $script:result.linkAuxiliary=$row
+    Need ($sdkMidl -xor $systemMidl) 'unique fixed SDK or System32 midlrtmd placement'
+    Need (!(Present-File (Exact-RolePath 'compiler-bin' 'midlrtmd.dll'))) 'no fixed compiler-bin midlrtmd shadow'
+    $row.shadowChecks++
+    $row.selectedRole=if($sdkMidl){'sdk-bin/midlrtmd.dll'}else{'system32/midlrtmd.dll'}
+    foreach($name in @('rc.exe','rcdll.dll','mt.exe')){
+        Need ($script:currentStock.ContainsKey('sdk-bin/'+$name)) 'exact previously observed SDK linker auxiliary held'
+        foreach($root in @('compiler-bin','system32')){
+            Need (!(Present-File (Exact-RolePath $root $name))) 'no fixed duplicate auxiliary at another admitted stock root'
+            $row.shadowChecks++
+        }
+    }
+    return $row.selectedRole
 }
 $held=[Collections.Generic.List[object]]::new()
 $rows=[Collections.Generic.List[object]]::new()
@@ -1164,7 +1230,7 @@ $systemFileACL='7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f
 $oldModulePath=$env:PSModulePath;$PSModuleAutoLoadingPreference='None';$modulePathChanged=$false
 $doc=$null;$runtimeRequested=$false;$work=$null;$owner=$null;$stageIdentity=$null;$tokenOwner=$null
 $outputOwners=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
-$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_WARP_PARITY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;runtimeRequested=$false;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();stockRoles=@();directories=@();nonEffectiveCreatorOwner=@();nonEffectiveCreatorOwnerRepeated=0;signatures=@();novelSystem32=@();nominalImports=@();nominalEdge=$null;nominalEdgeCount=0;apiContracts=@();archives=@();includeNormalizationControls=$null;includePathObservation=$null;includeNormalization=$null;includes=@();direct=@();shaders=@();coff=$null;linkedPE=$null;outputRoles=@();outputOwners=@();outputOwnerObservation=$null;stageIdentity=$null;tokenOwner=$null;ownerControls=$null;softwareRows=@();softwareHold=@();runtime='NO';device='NO';hardware='NO';timing='NO';physical='NO';trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';artifactUpload='NO';SACOn='UNASSESSED'}
+$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_WARP_PARITY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;runtimeRequested=$false;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();stockRoles=@();directories=@();nonEffectiveCreatorOwner=@();nonEffectiveCreatorOwnerRepeated=0;signatures=@();novelSystem32=@();novelSdkLinker=@();linkAuxiliary=$null;nominalImports=@();nominalEdge=$null;nominalEdgeCount=0;apiContracts=@();archives=@();includeNormalizationControls=$null;includePathObservation=$null;includeNormalization=$null;includes=@();direct=@();shaders=@();coff=$null;linkedPE=$null;outputRoles=@();outputOwners=@();outputOwnerObservation=$null;stageIdentity=$null;tokenOwner=$null;ownerControls=$null;softwareRows=@();softwareHold=@();runtime='NO';device='NO';hardware='NO';timing='NO';physical='NO';trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';artifactUpload='NO';SACOn='UNASSESSED'}
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
     Need ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and $env:GITHUB_RUN_ATTEMPT -ceq '1' -and $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:RUNNER_ENVIRONMENT -ceq 'github-hosted' -and $env:RUNNER_OS -ceq 'Windows' -and $env:RUNNER_ARCH -ceq 'X64' -and $env:GITHUB_SHA -cmatch '^[0-9a-f]{64}$' -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA) 'exact owner manual public stock main'
@@ -1185,7 +1251,7 @@ try{
         @('research\adaptive_page\owned_adaptive_page.hpp',122892,'5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd'),
         @('research\adaptive_page\adaptive_page.hpp',12501,'66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8'),
         @('research\adaptive_page\gpu_compact_warp_parity.cpp',15818,'15178bec4f6519e0c009d8385024e43958031eeae293fcb0929be6b65cddfc4f'),
-        @('tools\native_qualification\warp_stock_role_pins.json',104790,'039d9fe98bd0fe1db14840deea19d2160404f1bd113bdedb12dfb960e1356116')
+        @('tools\native_qualification\warp_stock_role_pins.json',105625,'71640d05959a173854da7645245dad86f815f3dd9c2043e70e483f157c984611')
     )
     foreach($spec in $specs){
         $path=[IO.Path]::Combine($repo,$spec[0])
@@ -1231,25 +1297,21 @@ try{
     Need ($rootRows.Count -eq 14) 'complete exact root and include directory roster'
     $result.phase='stock-role-metadata'
     $all=$manifest.GetProperty('roles');$novel=$manifest.GetProperty('novelSystem32')
-    Need ($all.GetArrayLength() -eq 71 -and $novel.GetArrayLength() -eq 7) 'closed known and seven exact novel role manifests'
+    Need ($all.GetArrayLength() -eq 71 -and $novel.GetArrayLength() -eq 11) 'closed known and eleven fixed System32 role manifests'
     $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    $build=0;$software=0;$metadata=0;$knownSelectedBytes=0L
+    $build=0;$software=0;$knownSelectedBytes=0L
     foreach($p in $all.EnumerateArray()){
         $role=JText $p 'role';$phase=JText $p 'phase'
-        Need ($seen.Add($role) -and $phase -cin @('build','software-runtime','metadata-only')) 'unique closed role phase'
+        Need ($seen.Add($role) -and $phase -cin @('build','software-runtime')) 'unique closed role phase'
         if((JText $p 'root') -ceq 'system32'){[void]$knownSystem.Add($role)}
-        if($phase -ceq 'metadata-only'){
-            Need ($role -cin @('sdk-bin/mt.exe','sdk-bin/rc.exe','sdk-bin/rcdll.dll')) 'only three observed unused SDK auxiliary roles'
-            $metadata++;continue
-        }
         if($phase -ceq 'build'){$build++}else{$software++;if(!$runtimeRequested){continue}}
         Known-Stock $p
         $knownSelectedBytes+=(JLong $p 'bytes')
     }
-    $knownCount=if($runtimeRequested){68}else{62}
-    $knownBytes=if($runtimeRequested){193769498L}else{177800570L}
-    $peCount=if($runtimeRequested){30}else{24}
-    Need ($build -eq 62 -and $software -eq 6 -and $metadata -eq 3 -and $currentStock.Count -eq $knownCount -and
+    $knownCount=if($runtimeRequested){71}else{65}
+    $knownBytes=if($runtimeRequested){196066594L}else{180097666L}
+    $peCount=if($runtimeRequested){33}else{27}
+    Need ($build -eq 65 -and $software -eq 6 -and $currentStock.Count -eq $knownCount -and
         $stockBytes -eq $knownBytes -and $reservedBytes -eq $knownBytes -and $knownSelectedBytes -eq $knownBytes -and
         $peSpecs.Count -eq $peCount -and $archives.Count -eq 11 -and $headerCount -eq 8) 'complete exact current known-role extents and kind census'
     $result.phase='stock-engine'
@@ -1274,18 +1336,25 @@ try{
     }
     Need ($signatureRows.Count -eq $peCount -and $nominalRows.Count -eq $peCount) 'complete exact known selected PE current signatures and nominal geometry'
     $result.phase='fixed-novel-OS-role-batch'
-    $fixedNovel=@('system32/imagehlp.dll','system32/msvcp_win.dll','system32/win32u.dll','system32/kernelbase.dll','system32/dcomp.dll','system32/mfplat.dll','system32/userenv.dll')
+    $fixedNovel=@('system32/imagehlp.dll','system32/msvcp_win.dll','system32/win32u.dll','system32/kernelbase.dll','system32/dcomp.dll','system32/mfplat.dll','system32/userenv.dll','system32/msvcrt.dll','system32/user32.dll','system32/servicingcommon.dll','system32/shell32.dll')
     foreach($role in $fixedNovel){[void]$novelNames.Add($role);[void]$knownSystem.Add($role)}
     $nindex=0
     foreach($p in $novel.EnumerateArray()){
         $role=JText $p 'role';$phase=JText $p 'phase'
-        $wantedPhase=if($nindex -eq 0){'build'}else{'software-runtime'}
+        $wantedPhase=if($nindex -eq 0 -or $nindex -ge 7){'build'}else{'software-runtime'}
         Need ($role -ceq $fixedNovel[$nindex] -and $phase -ceq $wantedPhase) 'closed exact novel role and mode'
         $nindex++
-        if($phase -ceq 'build' -or $runtimeRequested){Novel-Stock $p $getSig}
+        if($phase -ceq 'build' -or $runtimeRequested){Novel-Stock $role (JText $p 'name') $getSig}
     }
-    $novelCount=if($runtimeRequested){7}else{1}
-    Need ($nindex -eq 7 -and $novelReceipts.Count -eq $novelCount) 'complete selected novel batch count'
+    $result.phase='fixed-linker-auxiliary-placement'
+    $selectedMidl=Link-AuxiliaryPlacement
+    [void]$novelNames.Add($selectedMidl)
+    if($selectedMidl -ceq 'sdk-bin/midlrtmd.dll'){Novel-SdkMidl $getSig}else{
+        [void]$knownSystem.Add($selectedMidl)
+        Novel-Stock $selectedMidl 'midlrtmd.dll' $getSig
+    }
+    $novelCount=if($runtimeRequested){12}else{6}
+    Need ($nindex -eq 11 -and $novelReceipts.Count -eq $novelCount) 'complete selected novel batch count'
     foreach($row in $novelReceipts){Need ($row.status -ceq 'OBSERVED' -and $null -ne $row.signature -and $row.signature.chain.valid) 'every fixed novel current signature and protected role admitted before tools'}
     Need ($currentStock.Count -eq ($knownCount+$novelCount) -and $stock.Count -eq $currentStock.Count -and $stockBytes -eq $reservedBytes -and $stockBytes -le 256MB) 'complete closed held current stock aggregate'
     $result.predicate=$null;$result.accessRole=$null;$result.deniedAccess=$null
@@ -1399,7 +1468,10 @@ try{
     $result.predicate=$firstPredicate;$result.phase=$firstPhase;$result.accessRole=$firstAccess;$result.deniedAccess=$firstDenied;$result.outputOwnerObservation=$firstOutputOwner
     $result.sourceRoles=$rows.ToArray();$result.stockRoles=$stockRows.ToArray();$result.directories=$directoryReceipts.ToArray()
     $result.nonEffectiveCreatorOwner=$nonEffectiveCreatorOwner.ToArray();$result.nonEffectiveCreatorOwnerRepeated=$nonEffectiveCreatorOwnerRepeated
-    $result.signatures=$signatureRows.ToArray();$result.novelSystem32=$novelReceipts.ToArray();$result.nominalImports=$nominalRows.ToArray();$result.archives=$archives.ToArray()
+    $result.signatures=$signatureRows.ToArray()
+    $systemObservations=[Collections.Generic.List[object]]::new();$sdkObservations=[Collections.Generic.List[object]]::new()
+    foreach($row in $novelReceipts){if($row.role.StartsWith('system32/',[StringComparison]::Ordinal)){$systemObservations.Add($row)}else{$sdkObservations.Add($row)}}
+    $result.novelSystem32=$systemObservations.ToArray();$result.novelSdkLinker=$sdkObservations.ToArray();$result.nominalImports=$nominalRows.ToArray();$result.archives=$archives.ToArray()
     $result.includes=$includeRows.ToArray();$result.direct=$directRows.ToArray();$result.outputRoles=@(foreach($h in $outputs){$h.row})
     $result.outputOwners=@(foreach($row in $outputOwners.Values){$row})
     $result.reservedBytes=$reservedBytes;$result.observedBytes=$stockBytes
