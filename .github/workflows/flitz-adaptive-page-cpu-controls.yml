@@ -12,6 +12,8 @@ name: "FlitzRAM adaptive-page CPU controls"
       - "research/adaptive_page/owned_adaptive_page.hpp"
       - "research/adaptive_page/owned_adaptive_page_contract.cpp"
       - "research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp"
+      - "research/adaptive_page/owned_adaptive_buffer.hpp"
+      - "research/adaptive_page/owned_adaptive_buffer_contract.cpp"
       - "research/adaptive_page/gpu_compact_predecessor.hpp"
       - "research/adaptive_page/gpu_compact_predecessor_contract.cpp"
 
@@ -289,7 +291,8 @@ jobs:
                             "tools": tools}, sort_keys=True))
           leaves = ("adaptive_page.hpp", "adaptive_page_contract.cpp", "link_peer.cpp",
                     "owned_adaptive_page.hpp", "owned_adaptive_page_contract.cpp",
-                    "owned_adaptive_anchor_pool_contract.cpp", "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp")
+                    "owned_adaptive_anchor_pool_contract.cpp", "owned_adaptive_buffer.hpp", "owned_adaptive_buffer_contract.cpp",
+                    "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp")
           source = {}
           for i, leaf in enumerate(leaves):
               role = "research/adaptive_page/" + leaf
@@ -308,6 +311,21 @@ jobs:
               "anchor_pool": b"FLITZ_RAM_ANCHOR_POOL_R1 pairs=8 logical_pages=16 filled=8 erased=8 preflight=7 foreign_stale=YES aba=YES same_address=YES neighbor=YES rollback=YES exact=YES object=520 pair_object=56 neighbor_capacity=4176 relative_capacity=4176 two_pairs=8872 full_capacity=33408 full_retained=33928 stage_request=16592 writer_scratch=47072 restore_scratch=12288 timing=NO physical=NO\n",
               "anchor_batch": b"FLITZ_RAM_ANCHOR_BATCH_R1 max_pairs=8 preflight=10 late_quota=YES equality_plus_one=YES request_order=YES neighbor=YES stale_aba=YES exact=YES timing=NO physical=NO\n",
           }
+          def buffer_charge(raw):
+              prefix = b"FLITZ_RAM_ADAPTIVE_BUFFER_R1 bytes=65536 cross_pair=YES quota_rollback=YES exact=YES timing=NO physical=NO\n"
+              need(raw.startswith(prefix), "complete A4 status")
+              match = re.fullmatch(
+                  rb"FLITZ_RAM_ADAPTIVE_BUFFER_CHARGE_R1 object=([0-9]{1,9}) initial_capacity=([0-9]{1,9}) "
+                  rb"initial_retained=([0-9]{1,9}) updated_retained=([0-9]{1,9}) tail_retained=([0-9]{1,9}) "
+                  rb"replaced_retained=([0-9]{1,9}) read_scratch=([0-9]{1,9}) writer_scratch=([0-9]{1,9})\n",
+                  raw[len(prefix):])
+              need(match is not None, "complete A4 charge row")
+              obj, cap, initial, updated, tail, replaced, read, writer = map(int, match.groups())
+              need(0 < obj < initial < 65536 and cap == initial - obj and
+                   obj < updated < 65536 and obj < tail < 65536 and replaced == initial and
+                   65536 < read < 2 * 1024 * 1024 and 65536 < writer < 2 * 1024 * 1024,
+                   "exact controlled A4 retained and named scratch arithmetic")
+
           common = ["-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
           san = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
           flags = {"strict": common + ["-O2"],
@@ -318,6 +336,7 @@ jobs:
               "link_peer.cpp": ("link_peer.cpp", "adaptive_page.hpp"),
               "owned_adaptive_page_contract.cpp": ("owned_adaptive_page_contract.cpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
               "owned_adaptive_anchor_pool_contract.cpp": ("owned_adaptive_anchor_pool_contract.cpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
+              "owned_adaptive_buffer_contract.cpp": ("owned_adaptive_buffer_contract.cpp", "owned_adaptive_buffer.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
               "gpu_compact_predecessor_contract.cpp": ("gpu_compact_predecessor_contract.cpp", "gpu_compact_predecessor.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
           }
           outcomes = {}
@@ -342,7 +361,7 @@ jobs:
                   print(json.dumps({"profile": profile, "tu": tu, "orderedMMD": expected_deps,
                                     "object": identity(obj)}, sort_keys=True))
               for mode, inputs in (("decoder", ["adaptive_page_contract.o", "link_peer.o"]),
-                                   ("owner", ["owned_adaptive_page_contract.o", "owned_adaptive_anchor_pool_contract.o"]),
+                                   ("owner", ["owned_adaptive_page_contract.o", "owned_adaptive_anchor_pool_contract.o", "owned_adaptive_buffer_contract.o"]),
                                    ("transport", ["gpu_compact_predecessor_contract.o"])):
                   argv = [gxx, *(san if profile == "san" else []), *inputs, "-o", mode]
                   need(observe(profile + "-link-" + mode, argv, scope, 65536, 60) == b"", "quiet ordered link")
@@ -373,10 +392,17 @@ jobs:
                       need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable owner executable after batch direct")
                       outcomes[profile, "anchor_batch"] = targeted
                       print(profile + " anchor_batch: " + targeted.decode("ascii").rstrip("\n"))
+                      targeted = observe(profile + "-direct-anchor-buffer", [str(exe), "--anchor-buffer"],
+                                         scope, 4096, 90, direct_environment)
+                      buffer_charge(targeted)
+                      need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable owner executable after buffer direct")
+                      outcomes[profile, "anchor_buffer"] = targeted
+                      print(profile + " anchor_buffer: " + targeted.decode("ascii").rstrip("\n"))
               need({leaf: held(scope / leaf, 2 * 1024 * 1024) for leaf in leaves} == writes, "source closure after profile")
           for mode in expected:
               need(outcomes["strict", mode] == outcomes["san", mode] == expected[mode], "complete cross-profile parity")
+          need(outcomes["strict", "anchor_buffer"] == outcomes["san", "anchor_buffer"], "complete A4 cross-profile parity")
           need({name: protected(Path(name)) for name in tools} == tools and not list(home.iterdir()) and not list(tmp.iterdir()), "stock tools and private scratch")
-          need(len(labels) == 47, "closed command count")
-          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=10 mmd=28 link=6 direct=10 complete_parity=YES lsan=NO native=NO")
+          need(len(labels) == 55, "closed command count")
+          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=12 mmd=36 link=6 direct=12 complete_parity=YES lsan=NO native=NO")
           PY

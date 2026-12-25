@@ -17,6 +17,7 @@
 namespace flitzram::experimental::adaptive_page::contract {
 bool anchored_pool_contract(bool report) noexcept;
 bool anchored_batch_contract(bool report) noexcept;
+bool anchored_buffer_contract(bool report) noexcept;
 }
 
 namespace {
@@ -1155,6 +1156,7 @@ int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--anchor-pair") return anchored_pair(true) ? 0 : 13;
     if (argc == 2 && std::string_view(argv[1]) == "--anchor-pool") return ap::contract::anchored_pool_contract(true) ? 0 : 15;
     if (argc == 2 && std::string_view(argv[1]) == "--anchor-batch") return ap::contract::anchored_batch_contract(true) ? 0 : 16;
+    if (argc == 2 && std::string_view(argv[1]) == "--anchor-buffer") return ap::contract::anchored_buffer_contract(true) ? 0 : 17;
     if (argc != 1) return 14;
     ap::EncodeScratch workspace;
     if (!positives(workspace)) return 1;
@@ -1172,6 +1174,7 @@ int main(int argc, char** argv) {
     if (!anchored_pair(false)) return 13;
     if (!ap::contract::anchored_pool_contract(false)) return 15;
     if (!ap::contract::anchored_batch_contract(false)) return 16;
+    if (!ap::contract::anchored_buffer_contract(false)) return 17;
     std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624");
     return 0;
 }

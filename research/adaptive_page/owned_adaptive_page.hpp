@@ -2081,6 +2081,7 @@ private:
 // pair via its generation expectation. There is no cross-slot dependency.
 // All storage is application-owned; caller serialization is required.
 class AnchoredAdaptivePagePool final {
+    friend class AnchoredAdaptiveBuffer; // Closed application-buffer alias admission only.
 public:
     using Pair = AnchoredAdaptivePagePair;
     using Status = AdaptivePagePool::Status;
