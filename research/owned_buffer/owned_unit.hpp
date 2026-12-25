@@ -14,7 +14,7 @@ using Bytes = std::vector<unsigned char>;
 using View = std::span<const unsigned char>;
 using Buffer = std::span<unsigned char>;
 
-enum class Failure { unit, frame_extent, restore_extent, bytes, input_changed, frame_changed };
+enum class Failure { unit, frame_extent, restore_extent, bytes, input_changed, frame_changed, pattern };
 enum class Pattern { zero, ramp, noise };
 
 struct Fixture {
@@ -41,6 +41,8 @@ inline void require_unit(std::size_t size) {
 
 [[nodiscard]] inline Bytes make_input(const Fixture& fixture) {
     require_unit(fixture.size);
+    if (fixture.pattern != Pattern::zero && fixture.pattern != Pattern::ramp &&
+        fixture.pattern != Pattern::noise) throw Failure::pattern;
     Bytes data(fixture.size);
     std::uint32_t state = 0x6d2b79f5U;
     for (std::size_t i = 0; i < data.size(); ++i) {
