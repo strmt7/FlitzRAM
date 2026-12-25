@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -1521,6 +1522,21 @@ private:
     }
 };
 
+namespace writer_detail {
+// Saturating incarnation allocator. Identity is unique in this linked image
+// until exhaustion, never reused. Zero is a permanently exhausted counter.
+// Relaxed atomic ordering only provides uniqueness, not pool synchronization.
+[[nodiscard]] inline std::uint64_t take_pool_incarnation(std::atomic<std::uint64_t>& counter) noexcept {
+    auto current = counter.load(std::memory_order_relaxed);
+    while (current != 0U) {
+        const auto next = current == (std::numeric_limits<std::uint64_t>::max)() ? 0U : current + 1U;
+        if (counter.compare_exchange_weak(current, next, std::memory_order_relaxed,
+                                         std::memory_order_relaxed)) return current;
+    }
+    return 0U;
+}
+} // namespace writer_detail
+
 // Separate opt-in application-owned pool. No change to OwnedAdaptivePage,
 // the older packed OwnedPool, or the retained page wire. Single-threaded:
 // the caller must serialize access and keep all supplied objects live.
@@ -1545,11 +1561,11 @@ public:
     };
     class Ticket {
         friend class AdaptivePagePool;
-        const AdaptivePagePool* owner_{};
+        std::uint64_t incarnation_{};
         std::size_t index_{};
         std::uint64_t generation_{};
-        Ticket(const AdaptivePagePool* owner, std::size_t index, std::uint64_t generation) noexcept
-            : owner_(owner), index_(index), generation_(generation) {}
+        Ticket(std::uint64_t incarnation, std::size_t index, std::uint64_t generation) noexcept
+            : incarnation_(incarnation), index_(index), generation_(generation) {}
     public:
         Ticket() = default;
     };
@@ -1602,7 +1618,7 @@ public:
                 return refuse(Status::overlap);
         }
         const auto current = generations_[index];
-        if (current == max_generation) return refuse(Status::exhausted);
+        if (incarnation_ == 0U || current == max_generation) return refuse(Status::exhausted);
         const auto next = current + 1U;
         std::size_t other = sizeof(*this);
         for (std::size_t i = 0; i < slot_count; ++i) {
@@ -1629,7 +1645,7 @@ public:
         // on all prior refusals.
         pages_[index] = std::move(candidate);
         generations_[index] = next;
-        return {Status::stored, Ticket{this, index, next}};
+        return {Status::stored, Ticket{incarnation_, index, next}};
     }
 
     // Scratch and output are exact caller buffers, never pool storage.
@@ -1659,11 +1675,14 @@ public:
 private:
     static constexpr auto max_size = (std::numeric_limits<std::size_t>::max)();
     static constexpr auto max_generation = (std::numeric_limits<std::uint64_t>::max)();
+    inline static std::atomic<std::uint64_t> next_incarnation_{1U};
+    const std::uint64_t incarnation_{writer_detail::take_pool_incarnation(next_incarnation_)};
     std::array<OwnedAdaptivePage, slot_count> pages_{};
     std::array<std::uint64_t, slot_count> generations_{};
 
     [[nodiscard]] bool valid(Ticket ticket) const noexcept {
-        return ticket.owner_ == this && ticket.index_ < slot_count && ticket.generation_ != 0U &&
+        return incarnation_ != 0U && ticket.incarnation_ == incarnation_ &&
+            ticket.index_ < slot_count && ticket.generation_ != 0U &&
             ticket.generation_ == generations_[ticket.index_] &&
             pages_[ticket.index_].kind() != RecordKind::empty;
     }
