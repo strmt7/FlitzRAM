@@ -349,12 +349,15 @@ $signatureRows=[Collections.Generic.List[object]]::new()
 $nominalRows=[Collections.Generic.List[object]]::new()
 $nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $stockBytes=0L
+$netfxTlbCandidate=$null
+$netfxTlbRoot=$null
+$netfxTlbRootAccess=$null
 $psRoot='C:\Program Files\PowerShell\7'
 $oldModulePath=$env:PSModulePath
 $PSModuleAutoLoadingPreference='None'
 $modulePathChanged=$false
 $includeRows=[Collections.Generic.List[object]]::new()
-$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;nonEffectiveCreatorOwner=@();postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();nominalImports=@();apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
+$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;nonEffectiveCreatorOwner=@();postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();nominalImports=@();nominalRole=$null;netfxDelayTlbref=$null;apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
 $child=$null
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
@@ -438,20 +441,55 @@ try{
             Need ($name -cmatch '^[-a-z0-9._]{1,124}\.dll$' -and $name -cnotmatch '\.\.') 'bounded exact nominal DLL name'
             Need ($name -cnotmatch '^(?:d3d12|dxgi|amd.*|ati.*|nvapi.*|nvcuda.*|opencl|vulkan-1|hip.*|rocm.*)\.dll$') 'no device-related nominal import'
             if($name -cmatch '^(?:api|ext)-ms-win-[-a-z0-9.]+\.dll$'){[void]$api.Add($name);Need ($api.Count -le 128) 'bounded virtual API contracts';continue}
+            $delayOnly=($meta.delayImports -ccontains $name -and $meta.imports -cnotcontains $name)
+            $result.nominalRole=[ordered]@{image=$h.row.role;name=$name;kind=if($delayOnly){'DELAY_ONLY'}else{'NORMAL'};pathKind='UNRESOLVED'}
+            if($null -ne $netfxTlbCandidate -and $name -ceq 'tlbref.dll'){
+                Need ($h.row.role -ceq 'c1xx.dll' -and $delayOnly) 'fixed Framework candidate remains only the selected c1xx delay import'
+                continue
+            }
             if($seenCompiler.Contains($name) -or $seenSystem.Contains($name)){continue}
             $sibling=[IO.Path]::Combine($bin,$name)
             $exists=$true
             try{[void][IO.File]::GetAttributes($sibling)}catch [IO.FileNotFoundException]{$exists=$false}
             if($exists){
+                $result.nominalRole.pathKind='SAME_BIN'
                 Need ($compilerImages.Count -lt 32 -and $seenCompiler.Add($name)) 'bounded new stock same-directory role'
                 $compilerImages.Add((Stock-Role $sibling $name 0 '' ''))
             }else{
+                $system=[IO.Path]::Combine('C:\Windows\System32',$name)
+                $result.nominalRole.pathKind='SYSTEM32'
+                if($h.row.role -ceq 'c1xx.dll' -and $name -ceq 'tlbref.dll' -and $delayOnly){
+                    # Only the actual selected delay-only TlbRef edge may have a separate
+                    # protected Framework64 candidate. FileNotFound is not access denied,
+                    # directory-not-found, reparse, or any other missing/invalid role.
+                    Parents $system
+                    $systemExists=$true
+                    try{[void][IO.File]::GetAttributes($system)}catch [IO.FileNotFoundException]{$systemExists=$false}
+                    if(!$systemExists){
+                        $result.nominalRole.pathKind='NETFX64_FIXED_DELAY_CANDIDATE'
+                        $result.netfxDelayTlbref=[ordered]@{image='c1xx.dll';name='tlbref.dll';kind='DELAY_ONLY';sameBin='FILE_NOT_FOUND';system32='FILE_NOT_FOUND';candidate='UNASSESSED';candidatePE=$null;rootRepeat=$false;loaded='UNASSESSED';childPathUnchanged=$true}
+                        $netfxTlbRoot=[IO.DirectoryInfo]::new('C:\Windows\Microsoft.NET\Framework64\v4.0.30319')
+                        $netfxTlbPath=[IO.Path]::Combine($netfxTlbRoot.FullName,'tlbref.dll')
+                        Parents $netfxTlbPath
+                        $netfxTlbRootAccess=Stock-Access $netfxTlbRoot 'netfx64-fixed-delay-root'
+                        $netfxTlbCandidate=Stock-Role $netfxTlbPath 'netfx64/tlbref.dll' 0 '' ''
+                        $netfxMeta=Read-Pe $netfxTlbCandidate
+                        $result.netfxDelayTlbref.candidatePE=[ordered]@{machine=$netfxMeta.machine;sections=$netfxMeta.sections;imports=$netfxMeta.imports;delayImports=$netfxMeta.delayImports;certificateBytes=$netfxMeta.certificateBytes}
+                        $result.phase='ordinary-framework-delay-candidate-signer'
+                        Signed-Compiler $netfxTlbCandidate $getSig
+                        $result.phase='nominal-compiler-closure'
+                        $result.netfxDelayTlbref.candidate='HELD_PE_MICROSOFT_VALID_CURRENT_CHAIN'
+                        continue
+                    }
+                }
                 Need ($seenSystem.Add($name) -and $seenSystem.Count -le 64) 'bounded ordinary direct system boundary'
-                [void](Stock-Role ([IO.Path]::Combine('C:\Windows\System32',$name)) ('system32/'+$name) 0 '' '')
+                [void](Stock-Role $system ('system32/'+$name) 0 '' '')
             }
         }
     }
-    Need ($signatureRows.Count -eq $compilerImages.Count -and $nominalRows.Count -eq $compilerImages.Count) 'complete finite nominal compiler image receipts'
+    $extraCandidate=if($null -ne $netfxTlbCandidate){1}else{0}
+    Need ($signatureRows.Count -eq $compilerImages.Count+$extraCandidate -and $nominalRows.Count -eq $compilerImages.Count) 'complete finite nominal compiler image receipts'
+    $result.nominalRole=$null
     $result.apiContracts=@($api)
     foreach($h in $stock){Repeat-Stock $h}
     $env:PSModulePath=$oldModulePath;$modulePathChanged=$false
@@ -483,6 +521,12 @@ try{
     $si.Environment['PATH']=$bin+';C:\Windows\System32';$si.Environment['VSLANG']='1033';$si.Environment['TMP']=$work;$si.Environment['TEMP']=$work
     foreach($role in $held){Repeat $role}
     foreach($h in $stock){Repeat-Stock $h}
+    if($null -ne $netfxTlbCandidate){
+        Parents $netfxTlbCandidate.file.FullName
+        $access=Stock-Access $netfxTlbRoot 'netfx64-fixed-delay-root-repeat'
+        Need ($access.owner -ceq $netfxTlbRootAccess.owner -and $access.sha256 -ceq $netfxTlbRootAccess.sha256) 'same protected Framework candidate directory access'
+        $result.netfxDelayTlbref.rootRepeat=$true
+    }
     $result.phase='compile-only'
     $row=[ordered]@{argv=$compilerArgs.ToArray();pid=$null;birthUtcTicks=$null;rc=$null;directExit='UNASSESSED';dualEOF='UNASSESSED';stdout=$null;stderr=$null}
     $result.direct=$row
@@ -602,6 +646,19 @@ try{
             $result.status='HOLD'
             if($null -eq $result.postFailure){$result.postFailure=[ordered]@{role=$role.row.role;hresult=[int]$_.Exception.HResult}}
         }finally{$role.stream.Dispose()}
+    }
+    $result.predicate=$firstPredicate;$result.phase=$firstPhase
+    if($null -ne $netfxTlbCandidate){
+        try{
+            Parents $netfxTlbCandidate.file.FullName
+            $access=Stock-Access $netfxTlbRoot 'netfx64-fixed-delay-root-post'
+            Need ($access.owner -ceq $netfxTlbRootAccess.owner -and $access.sha256 -ceq $netfxTlbRootAccess.sha256) 'same protected Framework candidate directory post-access'
+            $result.netfxDelayTlbref.rootRepeat=$true
+        }catch{
+            $result.status='HOLD';$result.netfxDelayTlbref.rootRepeat=$false
+            if($null -eq $result.postFailure){$result.postFailure=[ordered]@{role='netfx64-fixed-delay-root';hresult=[int]$_.Exception.HResult}}
+        }
+        $result.nonEffectiveCreatorOwner=$nonEffectiveCreatorOwner.ToArray()
     }
     $result.predicate=$firstPredicate;$result.phase=$firstPhase
     $result.accessRole=$firstAccessRole;$result.deniedAccess=$firstDeniedAccess
