@@ -36,7 +36,24 @@ Never replace failed samples or merge partial runs.
 Record exact source, tool versions, platform and actual results; mark any
 unrun checks and keep private logs out of public Git. A build does not prove
 test execution. Correctness alone establishes neither memory savings nor speed
-and does not authorize release or OS integration.
+and does not authorize release or OS integration. AMD HIP is the preferred and currently approved product GPU compute route.
+A future non-HIP compatibility route for older hardware requires separate
+authorization, exact output-equivalence, runtime and platform qualification.
+Software and compatibility research controls do not establish another product
+GPU backend or GPU execution.
+
+- Target future end-user distribution through the Microsoft Store only: a
+  free base application and separately approved premium features purchased
+  through the Store. No alternative payment integration or direct owner/user
+  development-build delivery. Keep new-work premium admission separate from
+  existing-data access, integrity, recovery, cancellation and safe completion.
+  A customer purchase requires an explicit user action in the official Store
+  UI. Development agents must not make purchases, submit or publish without
+  explicit maintainer authorization. Historical and engineering package checks
+  are not product
+  release authorization. Qualification includes exact shipped code, dependency
+  rights, package identity/signing and supported Windows with Smart App Control
+  enabled; unresolved rights or paid prerequisites remain blocking.
 
 ## Legal and licensing research
 
