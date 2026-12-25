@@ -19,8 +19,8 @@ enum class Pattern { zero, ramp, noise };
 
 struct Fixture {
     std::string_view id;
-    std::size_t size;
-    Pattern pattern;
+    std::size_t size{};
+    Pattern pattern{Pattern::zero};
     std::string_view sha256;
 };
 

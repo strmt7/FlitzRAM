@@ -9,6 +9,10 @@ no user data. It has no system-memory hooks or deployment dependencies.
 1. `contract_tests.cpp` exercises the codec-independent caller with a copy
    operation and a deliberately expanding representation. It rejects invalid
    sizes, incorrect reported lengths, an omitted final zero and a changed byte.
+   A default-constructed fixture has empty labels, size zero and the zero
+   pattern; the input constructor refuses this unconfigured unit extent.
+   This candidate-only check does not change the explicit authored fixtures
+   or the existing contract output marker.
    Its storage examples include a one-byte win, a tie and an overflow trap.
 2. `xpress_smoke.cpp` exercises Microsoft's [Compression API](https://learn.microsoft.com/en-us/windows/win32/api/compressapi/nf-compressapi-createcompressor)
    with `COMPRESS_ALGORITHM_XPRESS` in buffer mode, not `COMPRESS_RAW` or
