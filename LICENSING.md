@@ -181,3 +181,14 @@ system headers or libraries, binaries, attestation data, generated reports,
 other third-party inputs, historical grants or combined works are granted.
 No title, commercial distribution eligibility, CMake graph, native Windows,
 GPU, product build, execution or repository-wide scanner coverage is inferred.
+
+## Original application-owned adaptive arena self-residency witness
+
+- `research/self_residency/adaptive_arena_self_residency.cpp`
+- `tools/native_qualification/run_adaptive_arena_self_residency.ps1`
+- `.github/workflows/flitz-adaptive-arena-self-residency.yml`
+
+Only copyrightable original expression owned by the licensor is included.
+Windows APIs, SDKs, tools, generated artifacts, runtime and runner services,
+prior independent grants, AGPL text and third-party material remain subject
+to their own terms. No title, distribution or system-memory rights are inferred.
