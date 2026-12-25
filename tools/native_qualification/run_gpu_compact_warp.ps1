@@ -814,7 +814,7 @@ function Run-Direct([string]$role,[string]$path,[string[]]$arguments,[int]$milli
             $script:result.phase='linker-auxiliary-repeat'
             $selected=$script:result.linkAuxiliary.selectedRole
             $repeat=Link-AuxiliaryPlacement
-            Need ($repeat -ceq $selected -and $script:currentStock.ContainsKey($repeat)) 'same exact held linker auxiliary placement before link'
+            Need ($repeat -ceq $selected -and $script:currentStock.ContainsKey($repeat) -and $script:currentStock.ContainsKey('sdk-bin/servicingcommon.dll')) 'same exact held linker auxiliary placement before link'
             $script:roots['compiler-bin']+';'+$script:roots['sdk-bin']+';'+$script:roots['system32']
         }else{$script:roots['compiler-bin']+';'+$script:roots['system32']}
     }
@@ -1116,18 +1116,56 @@ function Known-Stock($p){
     }elseif($kind -ceq 'PE'){$script:peSpecs.Add([ordered]@{h=$h;pin=$p})}
     elseif($kind -ceq 'HEADER'){$script:headerCount++}
 }
+function Open-NovelRole([string]$root,[string]$relative,[string]$role){
+    $path=Exact-RolePath $root $relative
+    if($script:linkPriorPins.ContainsKey($role)){
+        $pin=$script:linkPriorPins[$role]
+        Need ((JLong $pin 'bytes') -gt 0 -and (JLong $pin 'bytes') -le 16MB) 'exact prior current bounded linker role extent'
+        $h=Stock-Role $path $role (JLong $pin 'bytes') (JText $pin 'sha256') (JText $pin 'fileVersion')
+        Need ($h.row.owner -ceq (JText $pin 'owner') -and $h.row.aclSha256 -ceq (JText $pin 'aclSha256')) 'exact prior current linker role owner and ACL'
+        return ,$h
+    }
+    return ,(Stock-Role $path $role 0 '' '')
+}
+function Match-NovelPrior($h,$row,$g,[string]$priorRole=''){
+    if($priorRole -ceq ''){$priorRole=$h.row.role}else{
+        Need ($h.row.role -ceq 'sdk-bin/servicingcommon.dll' -and $priorRole -ceq 'system32/servicingcommon.dll') 'only exact same-body selected servicingcommon signer comparison'
+        Need ($script:linkPriorPins.ContainsKey($priorRole)) 'exact prior System32 servicingcommon role observation'
+    }
+    if(!$script:linkPriorPins.ContainsKey($priorRole)){return}
+    $pin=$script:linkPriorPins[$priorRole]
+    $s=$row.signature;$leaf=$s.signer;$chain=$s.chain
+    $signature=$pin.GetProperty('signature')
+    Need ($s.kind -ceq (JText $signature 'kind') -and $leaf.simpleName -ceq (JText $signature 'leafName') -and
+        $leaf.issuerSimpleName -ceq (JText $signature 'issuerName') -and $leaf.subject -ceq (JText $signature 'subject') -and
+        $leaf.issuer -ceq (JText $signature 'issuer') -and $leaf.derBytes -eq (JLong $signature 'derBytes') -and
+        $leaf.derSHA256 -ceq (JText $signature 'derSHA256') -and $leaf.thumbprintSHA1 -ceq (JText $signature 'thumbprintSHA1')) 'exact prior current observed linker role leaf'
+    $want=$signature.GetProperty('chain')
+    Need ($want.GetArrayLength() -eq 3 -and $chain.elements.Count -eq 3) 'exact prior current observed linker chain count'
+    $i=0
+    foreach($node in $want.EnumerateArray()){
+        Need ($chain.elements[$i].simpleName -ceq (JText $node 'name') -and
+            $chain.elements[$i].derSHA256 -ceq (JText $node 'derSHA256')) 'exact prior current observed linker chain node'
+        $i++
+    }
+    $nominal=$pin.GetProperty('nominal')
+    Same-Strings $g.imports (JStrings $nominal 'imports' 512)
+    Same-Strings $g.delayImports (JStrings $nominal 'delayImports' 512)
+    Need ($g.certificateBytes -eq (JLong $nominal 'certificateBytes') -and $g.sections -eq (JLong $nominal 'sections')) 'exact prior current observed linker nominal body'
+}
 function Novel-Stock([string]$role,[string]$relative,$command){
     Need ($role -ceq ('system32/'+$relative) -and $script:novelNames.Contains($role) -and !$script:currentStock.ContainsKey($role)) 'exact distinct novel System32 role'
     $row=[ordered]@{role=$role;status='HOLD';held=$null;signature=$null;nominal=$null;predicate=$null;failureType=$null;hresult=$null;errorLine=$null}
     $script:novelReceipts.Add($row)
     $script:result.predicate=$null;$script:result.accessRole=$null;$script:result.deniedAccess=$null
     try{
-        $h=Stock-Role (Exact-RolePath 'system32' $relative) $role 0 '' ''
+        $h=Open-NovelRole 'system32' $relative $role
         $row.held=$h.row
         Need ($h.row.owner -ceq $script:ti -and $h.row.aclSha256 -ceq $script:systemFileACL -and
             $h.row.fileVersion -is [string] -and $h.row.fileVersion.Length -gt 0) 'exact current protected novel role metadata'
         Observe-NovelSystemSignature $h $command $row
         $g=Read-Pe $h
+        Match-NovelPrior $h $row $g
         $row.nominal=[ordered]@{machine=$g.machine;sections=$g.sections;imports=$g.imports;delayImports=$g.delayImports;certificateBytes=$g.certificateBytes;closure='CURRENT_OS_BOUNDARY_ONLY'}
         $script:currentStock.Add($role,$h);$script:stockByPath.Add($h.file.FullName,$h)
         $row.status='OBSERVED'
@@ -1138,24 +1176,60 @@ function Novel-Stock([string]$role,[string]$relative,$command){
         $row.deniedAccess=$script:result.deniedAccess
     }
 }
-function Novel-SdkMidl($command){
-    $role='sdk-bin/midlrtmd.dll'
+function Same-ServicingCommonBody($sdkHeld,$systemHeld){
+    Need ($sdkHeld.row.role -ceq 'sdk-bin/servicingcommon.dll' -and $systemHeld.row.role -ceq 'system32/servicingcommon.dll' -and
+        $sdkHeld.file.FullName -ceq (Exact-RolePath 'sdk-bin' 'servicingcommon.dll') -and
+        $systemHeld.file.FullName -ceq (Exact-RolePath 'system32' 'servicingcommon.dll') -and
+        $sdkHeld.row.bytes -eq 1045304 -and $systemHeld.row.bytes -eq 1045304 -and
+        $sdkHeld.row.sha256 -ceq '3c75589afbab85b103a8d3c91022a55ba4ce448a36b3d8c48713c8163d4881f3' -and
+        $systemHeld.row.sha256 -ceq $sdkHeld.row.sha256 -and
+        $sdkHeld.row.fileVersion -ceq '10.0.26100.34029 (WinBuild.160101.0800)' -and
+        $systemHeld.row.fileVersion -ceq $sdkHeld.row.fileVersion) 'only exact independently held same servicingcommon body identities'
+    $left=[byte[]]::new(65536);$right=[byte[]]::new(65536)
+    $sdkHeld.stream.Position=0;$systemHeld.stream.Position=0
+    $remaining=1045304
+    while($remaining -gt 0){
+        $n=[Math]::Min(65536,$remaining)
+        $sdkHeld.stream.ReadExactly($left,0,$n);$systemHeld.stream.ReadExactly($right,0,$n)
+        for($i=0;$i -lt $n;$i++){if($left[$i] -ne $right[$i]){return $false}}
+        $remaining-=$n
+    }
+    return ($sdkHeld.stream.ReadByte() -eq -1 -and $systemHeld.stream.ReadByte() -eq -1)
+}
+function Novel-SdkLink([string]$role,$command){
+    $relative=switch -CaseSensitive ($role){
+        'sdk-bin/midlrtmd.dll'{'midlrtmd.dll'}
+        'sdk-bin/servicingcommon.dll'{'servicingcommon.dll'}
+        default{Need $false 'only two fixed SDK linker roles'}
+    }
     Need ($script:novelNames.Contains($role) -and !$script:currentStock.ContainsKey($role)) 'exact distinct novel SDK linker role'
     $row=[ordered]@{role=$role;status='HOLD';held=$null;signature=$null;nominal=$null;predicate=$null;failureType=$null;hresult=$null;errorLine=$null}
     $script:novelReceipts.Add($row)
     $script:result.predicate=$null;$script:result.accessRole=$null;$script:result.deniedAccess=$null
     try{
-        $h=Stock-Role (Exact-RolePath 'sdk-bin' 'midlrtmd.dll') $role 0 '' ''
+        $h=Open-NovelRole 'sdk-bin' $relative $role
         $row.held=$h.row
         Need ($h.row.owner -ceq 'S-1-5-18' -and
             $h.row.aclSha256 -ceq '240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e' -and
             $h.row.fileVersion -is [string] -and $h.row.fileVersion.Length -gt 0) 'exact current protected SDK linker role metadata'
+        $sameSystemBody=$false
+        if($role -ceq 'sdk-bin/servicingcommon.dll' -and $h.row.bytes -eq 1045304 -and
+            $h.row.sha256 -ceq '3c75589afbab85b103a8d3c91022a55ba4ce448a36b3d8c48713c8163d4881f3' -and
+            $h.row.fileVersion -ceq '10.0.26100.34029 (WinBuild.160101.0800)'){
+            Need ($script:currentStock.ContainsKey('system32/servicingcommon.dll')) 'exact independently held prior System32 servicingcommon body'
+            $systemHeld=$script:currentStock['system32/servicingcommon.dll']
+            Need (Same-ServicingCommonBody $h $systemHeld) 'complete independently held same servicingcommon bytes'
+            $sameSystemBody=$true
+        }
+        $row['sameExactSystemBody']=$sameSystemBody
         Observe-Signature $h $command $row
         $signature=$row.signature;$leaf=$signature.signer;$chain=$signature.chain
-        # The sole previously unobserved SDK role is an exact direct import
-        # of the admitted mt.exe. No unknown signer, publisher or alternate
-        # primary chain is an acceptable substitute for this fixed SDK role.
-        Need ($signature.kind -ceq 'Authenticode' -and $leaf.simpleName -ceq 'Microsoft Corporation' -and
+        # The exact prior current midlrtmd role is an mt.exe direct import.
+        # The sole unobserved SDK body is the actual rcdll.dll same-bin
+        # servicingcommon import. Both require the ordinary exact primary
+        # SDK publisher chain; no generic substitution or OS fallback.
+        if(!$sameSystemBody){
+            Need ($signature.kind -ceq 'Authenticode' -and $leaf.simpleName -ceq 'Microsoft Corporation' -and
             $leaf.subject -ceq 'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
             $leaf.issuerSimpleName -ceq 'Microsoft Windows Code Signing PCA 2024' -and
             $leaf.issuer -ceq 'CN=Microsoft Windows Code Signing PCA 2024, O=Microsoft Corporation, C=US' -and
@@ -1165,9 +1239,11 @@ function Novel-SdkMidl($command){
             $chain.elements[1].derSHA256 -ceq 'fe229efc927f6d77b738896752a21803a59736baa17bf5be9a50c72e219cbcd2' -and
             $chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
             $chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'fixed SDK linker role ordinary primary chain'
+        }
         $g=Read-Pe $h
+        if($sameSystemBody){Match-NovelPrior $h $row $g 'system32/servicingcommon.dll'}else{Match-NovelPrior $h $row $g}
         $row.nominal=[ordered]@{machine=$g.machine;sections=$g.sections;imports=$g.imports;delayImports=$g.delayImports;certificateBytes=$g.certificateBytes;closure='FINITE_NOMINAL_ONLY'}
-        # Unlike a fixed System32 boundary, the newly selected SDK image
+        # Unlike a fixed System32 boundary, each selected SDK image
         # contributes all its ordinary and delay imports to the closed check.
         $script:nominalRows.Add([ordered]@{role=$role;machine=$g.machine;sections=$g.sections;imports=$g.imports;delayImports=$g.delayImports;certificateBytes=$g.certificateBytes;dependencyClosure='FINITE_NOMINAL_ONLY'})
         $script:nominalByRole.Add($role,$g)
@@ -1185,10 +1261,12 @@ function Link-AuxiliaryPlacement{
     $systemMidl=Present-File (Exact-RolePath 'system32' 'midlrtmd.dll')
     $row=[ordered]@{sdkMidlPresent=$sdkMidl;systemMidlPresent=$systemMidl;selectedRole=$null;shadowChecks=0;directChildPath='COMPILER_BIN;SDK_BIN;SYSTEM32';implicitlyStartedHelpers='UNASSESSED'}
     $script:result.linkAuxiliary=$row
-    Need ($sdkMidl -xor $systemMidl) 'unique fixed SDK or System32 midlrtmd placement'
+    Need ($sdkMidl -and !$systemMidl) 'exact prior unique SDK-bin midlrtmd placement'
     Need (!(Present-File (Exact-RolePath 'compiler-bin' 'midlrtmd.dll'))) 'no fixed compiler-bin midlrtmd shadow'
     $row.shadowChecks++
-    $row.selectedRole=if($sdkMidl){'sdk-bin/midlrtmd.dll'}else{'system32/midlrtmd.dll'}
+    $row.selectedRole='sdk-bin/midlrtmd.dll'
+    $row['sdkServicingCommonPresent']=Present-File (Exact-RolePath 'sdk-bin' 'servicingcommon.dll')
+    Need ($row.sdkServicingCommonPresent) 'exact observed SDK same-bin servicingcommon role remains present'
     foreach($name in @('rc.exe','rcdll.dll','mt.exe')){
         Need ($script:currentStock.ContainsKey('sdk-bin/'+$name)) 'exact previously observed SDK linker auxiliary held'
         foreach($root in @('compiler-bin','system32')){
@@ -1218,6 +1296,7 @@ $stockByPath=[Collections.Generic.Dictionary[string,object]]::new([StringCompare
 $currentStock=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $knownSystem=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $novelNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$linkPriorPins=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $peSpecs=[Collections.Generic.List[object]]::new()
 $headerCount=0;$archives=[Collections.Generic.List[object]]::new()
 $includeRows=[Collections.Generic.List[object]]::new()
@@ -1251,7 +1330,7 @@ try{
         @('research\adaptive_page\owned_adaptive_page.hpp',122892,'5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd'),
         @('research\adaptive_page\adaptive_page.hpp',12501,'66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8'),
         @('research\adaptive_page\gpu_compact_warp_parity.cpp',15818,'15178bec4f6519e0c009d8385024e43958031eeae293fcb0929be6b65cddfc4f'),
-        @('tools\native_qualification\warp_stock_role_pins.json',105625,'71640d05959a173854da7645245dad86f815f3dd9c2043e70e483f157c984611')
+        @('tools\native_qualification\warp_stock_role_pins.json',129701,'0b04c0733048e87afe3f824c9bef458e4e9779dac4b1ba1dc4ab8f12e00ccf2e')
     )
     foreach($spec in $specs){
         $path=[IO.Path]::Combine($repo,$spec[0])
@@ -1295,6 +1374,16 @@ try{
     Exact-Directory 'netfx64-fixed-delay-root' $roots['netfx64'] '' ''
     for($i=0;$i -lt $includeRoots.Count;$i++){Exact-Directory ('include-root-'+$i) $includeRoots[$i] '' ''}
     Need ($rootRows.Count -eq 14) 'complete exact root and include directory roster'
+    $result.phase='fixed-prior-linker-observations'
+    $previousLink=$manifest.GetProperty('linkPreviouslyObserved')
+    $previousRoles=@('system32/imagehlp.dll','system32/msvcrt.dll','system32/user32.dll','system32/servicingcommon.dll','system32/shell32.dll','sdk-bin/midlrtmd.dll')
+    Need ($previousLink.GetArrayLength() -eq $previousRoles.Count) 'exact six prior current linker role observations'
+    $index=0
+    foreach($p in $previousLink.EnumerateArray()){
+        $role=JText $p 'role'
+        Need ($role -ceq $previousRoles[$index]) 'exact ordered prior current linker role observation'
+        $linkPriorPins.Add($role,$p);$index++
+    }
     $result.phase='stock-role-metadata'
     $all=$manifest.GetProperty('roles');$novel=$manifest.GetProperty('novelSystem32')
     Need ($all.GetArrayLength() -eq 71 -and $novel.GetArrayLength() -eq 11) 'closed known and eleven fixed System32 role manifests'
@@ -1348,12 +1437,12 @@ try{
     }
     $result.phase='fixed-linker-auxiliary-placement'
     $selectedMidl=Link-AuxiliaryPlacement
-    [void]$novelNames.Add($selectedMidl)
-    if($selectedMidl -ceq 'sdk-bin/midlrtmd.dll'){Novel-SdkMidl $getSig}else{
-        [void]$knownSystem.Add($selectedMidl)
-        Novel-Stock $selectedMidl 'midlrtmd.dll' $getSig
+    Need ($selectedMidl -ceq 'sdk-bin/midlrtmd.dll') 'exact prior SDK midlrtmd selection'
+    foreach($role in @($selectedMidl,'sdk-bin/servicingcommon.dll')){
+        [void]$novelNames.Add($role)
+        Novel-SdkLink $role $getSig
     }
-    $novelCount=if($runtimeRequested){12}else{6}
+    $novelCount=if($runtimeRequested){13}else{7}
     Need ($nindex -eq 11 -and $novelReceipts.Count -eq $novelCount) 'complete selected novel batch count'
     foreach($row in $novelReceipts){Need ($row.status -ceq 'OBSERVED' -and $null -ne $row.signature -and $row.signature.chain.valid) 'every fixed novel current signature and protected role admitted before tools'}
     Need ($currentStock.Count -eq ($knownCount+$novelCount) -and $stock.Count -eq $currentStock.Count -and $stockBytes -eq $reservedBytes -and $stockBytes -le 256MB) 'complete closed held current stock aggregate'
