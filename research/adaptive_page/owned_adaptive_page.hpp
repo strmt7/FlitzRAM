@@ -974,6 +974,8 @@ public:
     OwnedAdaptivePage() = default;
     OwnedAdaptivePage(const OwnedAdaptivePage&) = delete;
     OwnedAdaptivePage& operator=(const OwnedAdaptivePage&) = delete;
+    // A move from a distinct live owner leaves that source empty and reusable.
+    // Self move assignment remains a no-op.
     OwnedAdaptivePage(OwnedAdaptivePage&& other) noexcept { record_.swap(other.record_); }
     OwnedAdaptivePage& operator=(OwnedAdaptivePage&& other) noexcept {
         if (this != &other) {
