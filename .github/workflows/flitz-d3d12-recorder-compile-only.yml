@@ -50,12 +50,12 @@ jobs:
               if (!$ok) { throw [InvalidOperationException]::new('fixed current source parser HOLD') }
           }
           function Hash-Held([IO.FileStream]$s) {
-              Need ($s.Length -eq 52609)
+              Need ($s.Length -eq 52610)
               $s.Position = 0
-              $bytes = [byte[]]::new(52609)
+              $bytes = [byte[]]::new(52610)
               $s.ReadExactly($bytes, 0, $bytes.Length)
               Need ($s.ReadByte() -eq -1)
-              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '158ee9eb6b327560be13f6c5294ad249cf68d67c28e2166fb5a1933c904ce68f')
+              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '6e2f86284d45974872d18e6109e983fd6311d3087317f3d05acc207873333bab')
               return ,$bytes
           }
           Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11')

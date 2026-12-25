@@ -185,7 +185,7 @@ function Signed-Compiler($h,$command){
                 $row.chain.elements[1].simpleName -ceq 'Windows Production PCA 2023' -and
                 $row.chain.elements[1].derSHA256 -ceq '4f771e28419476af6791f116f65e963812ee85f841a8184e85f592ba3d51a4bf' -and
                 $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
-                $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84bc31eec6f3c163e') 'exact official Framework catalog chain nodes'
+                $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'exact official Framework catalog chain nodes'
         }
     }finally{
         if($null -ne $sig.SignerCertificate){$sig.SignerCertificate.Dispose()}
