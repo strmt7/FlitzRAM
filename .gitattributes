@@ -2,3 +2,6 @@ research/adaptive_page/gpu_compact_predecessor.hpp text eol=lf
 research/adaptive_page/gpu_compact_d3d12.hpp text eol=lf
 research/adaptive_page/gpu_compact_recording_compile_only.cpp text eol=lf
 tools/native_qualification/compile_gpu_compact_d3d12.ps1 text eol=lf
+research/adaptive_page/gpu_compact_predecessor.hlsl text eol=lf
+research/adaptive_page/owned_adaptive_page.hpp text eol=lf
+tools/native_qualification/observe_gpu_warp_stock_roles.ps1 text eol=lf
