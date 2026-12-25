@@ -59,15 +59,15 @@ jobs:
               }
           }
           function Hash-Held([IO.FileStream]$s) {
-              if ($s.Length -ne 101878) {
-                  [Console]::WriteLine(('FLITZ_D3D12_WARP_BUILD_ACTOR_EXTENT observed={0} expected=101878' -f $s.Length))
+              if ($s.Length -ne 107581) {
+                  [Console]::WriteLine(('FLITZ_D3D12_WARP_BUILD_ACTOR_EXTENT observed={0} expected=107581' -f $s.Length))
               }
-              Need ($s.Length -eq 101878) 'ACTOR_EXTENT'
+              Need ($s.Length -eq 107581) 'ACTOR_EXTENT'
               $s.Position = 0
-              $bytes = [byte[]]::new(101878)
+              $bytes = [byte[]]::new(107581)
               $s.ReadExactly($bytes, 0, $bytes.Length)
               Need ($s.ReadByte() -eq -1) 'ACTOR_EOF'
-              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '1eb16a5e1f31fc2119423a755fc1f24a1953f8a022b5ad198538c7fd3662df0c') 'ACTOR_SHA256'
+              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '2341c338d48a07bb6e1bdccbcdd6671bf56b55aad7915f816635ab3d5ea9d1ff') 'ACTOR_SHA256'
               return ,$bytes
           }
           Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11') 'STOCK_ENGINE'

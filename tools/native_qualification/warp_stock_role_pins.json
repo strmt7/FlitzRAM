@@ -1648,7 +1648,7 @@
       "role": "sdk-bin/mt.exe",
       "root": "sdk-bin",
       "relative": "mt.exe",
-      "phase": "metadata-only",
+      "phase": "build",
       "kind": "PE",
       "bytes": 1976744,
       "sha256": "fa74dd31612c78de40169599640fb955ef9ccb9f2dfabf80f100022ff1b8bc22",
@@ -1701,7 +1701,7 @@
       "role": "sdk-bin/rc.exe",
       "root": "sdk-bin",
       "relative": "rc.exe",
-      "phase": "metadata-only",
+      "phase": "build",
       "kind": "PE",
       "bytes": 55736,
       "sha256": "9e2ee68da28b3318f50a9f1008d64567a9b402bda384a007a9b71a3f16bd011b",
@@ -1747,7 +1747,7 @@
       "role": "sdk-bin/rcdll.dll",
       "root": "sdk-bin",
       "relative": "rcdll.dll",
-      "phase": "metadata-only",
+      "phase": "build",
       "kind": "PE",
       "bytes": 264616,
       "sha256": "4452fa0b470749e6fd70ed2ed2ac859fc243fbe4b67e6875250cfaec64f4388a",
@@ -2669,7 +2669,31 @@
       "name": "userenv.dll",
       "phase": "software-runtime",
       "source": "exact prior WARP system nominal direct"
+    },
+    {
+      "role": "system32/msvcrt.dll",
+      "name": "msvcrt.dll",
+      "phase": "build",
+      "source": "fixed SDK linker auxiliary direct nominal"
+    },
+    {
+      "role": "system32/user32.dll",
+      "name": "user32.dll",
+      "phase": "build",
+      "source": "fixed SDK linker auxiliary direct nominal"
+    },
+    {
+      "role": "system32/servicingcommon.dll",
+      "name": "servicingcommon.dll",
+      "phase": "build",
+      "source": "fixed SDK linker auxiliary direct nominal"
+    },
+    {
+      "role": "system32/shell32.dll",
+      "name": "shell32.dll",
+      "phase": "build",
+      "source": "fixed SDK linker auxiliary direct nominal"
     }
   ],
-  "scope": "Historical exact known stock role pins for current in-actor re-admission, not a simultaneous previous hold. Three unused SDK helper roles metadata-only, no direct invocation. Finite direct nominal dependencies only, no complete loader graph. Additional fixed System32 paths current ordinary protected OS observations separate."
+  "scope": "Historical exact known stock role pins for current in-actor re-admission, not a simultaneous previous hold. Three SDK resource/manifest auxiliary roles observed before and now required as exact held build roles for the fixed linker. Finite direct nominal dependencies only, no complete loader graph. Additional fixed System32 paths current ordinary protected OS observations separate. The mt.exe direct midlrtmd.dll edge admits only one exact current SDK-bin/System32 placement and is checked separately by the actor."
 }
