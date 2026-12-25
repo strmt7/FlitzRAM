@@ -1,0 +1,274 @@
+{
+  "schema": "FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R1",
+  "git_object_format": "sha256",
+  "basis": [
+    "-std=c++20",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Werror",
+    "-O2"
+  ],
+  "reference": {
+    "head": "f8b8cd0a3a7699820891172816d24c455069133bbd25c44560a8706f8262e134",
+    "tree": "61e6517722b74e44262ca3c0e738aa8013f6e50f1fdfec883540a725edb20ada",
+    "existing_cpu_run": 51820030863,
+    "existing_cpu_job": 160204588649,
+    "existing_cpu_head": "221f99948d49f66d490e411c459a0d9afc439a649eeb7f981a93afa6ed6593bf"
+  },
+  "conventional": [
+    {
+      "path": "research/adaptive_page/adaptive_page.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/adaptive_page_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/gpu_compact_d3d12.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/gpu_compact_predecessor.hlsl",
+      "mode": "100644",
+      "kind": "HLSL",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/gpu_compact_predecessor.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/gpu_compact_predecessor_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/gpu_compact_recording_compile_only.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/gpu_compact_warp_parity.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/link_peer.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_arena.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_arena_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_buffer.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_buffer_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_page.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_page_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/tier_fixture.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/word_fixture.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/word_page.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/owned_buffer/contract_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/owned_buffer/owned_pool.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/owned_buffer/owned_unit.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/owned_buffer/pool_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/owned_buffer/u1_control.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/owned_buffer/u1_observe.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/owned_buffer/u1_owners.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/owned_buffer/xpress_smoke.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/self_residency/arena.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/self_residency/arena_controls.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/self_residency/frm1_wire_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/self_residency/probe.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/self_residency/region_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    }
+  ],
+  "direct_roles": [
+    {
+      "source": "research/adaptive_page/adaptive_page_contract.cpp",
+      "local_dependencies": [
+        "research/adaptive_page/adaptive_page_contract.cpp",
+        "research/adaptive_page/adaptive_page.hpp"
+      ]
+    },
+    {
+      "source": "research/adaptive_page/gpu_compact_predecessor_contract.cpp",
+      "local_dependencies": [
+        "research/adaptive_page/gpu_compact_predecessor_contract.cpp",
+        "research/adaptive_page/gpu_compact_predecessor.hpp",
+        "research/adaptive_page/owned_adaptive_page.hpp",
+        "research/adaptive_page/adaptive_page.hpp"
+      ]
+    },
+    {
+      "source": "research/adaptive_page/link_peer.cpp",
+      "local_dependencies": [
+        "research/adaptive_page/link_peer.cpp",
+        "research/adaptive_page/adaptive_page.hpp"
+      ]
+    },
+    {
+      "source": "research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp",
+      "local_dependencies": [
+        "research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp",
+        "research/adaptive_page/owned_adaptive_page.hpp",
+        "research/adaptive_page/adaptive_page.hpp"
+      ]
+    },
+    {
+      "source": "research/adaptive_page/owned_adaptive_arena_contract.cpp",
+      "local_dependencies": [
+        "research/adaptive_page/owned_adaptive_arena_contract.cpp",
+        "research/adaptive_page/owned_adaptive_arena.hpp",
+        "research/adaptive_page/owned_adaptive_buffer.hpp",
+        "research/adaptive_page/owned_adaptive_page.hpp",
+        "research/adaptive_page/adaptive_page.hpp"
+      ]
+    },
+    {
+      "source": "research/adaptive_page/owned_adaptive_buffer_contract.cpp",
+      "local_dependencies": [
+        "research/adaptive_page/owned_adaptive_buffer_contract.cpp",
+        "research/adaptive_page/owned_adaptive_buffer.hpp",
+        "research/adaptive_page/owned_adaptive_page.hpp",
+        "research/adaptive_page/adaptive_page.hpp"
+      ]
+    },
+    {
+      "source": "research/adaptive_page/owned_adaptive_page_contract.cpp",
+      "local_dependencies": [
+        "research/adaptive_page/owned_adaptive_page_contract.cpp",
+        "research/adaptive_page/owned_adaptive_page.hpp",
+        "research/adaptive_page/adaptive_page.hpp"
+      ]
+    }
+  ],
+  "scope": "Seven existing portable direct CPU translation units, no CMake or compile database; all other conventional tracked roles explicitly unassessed; current native immutable Git data bound separately."
+}

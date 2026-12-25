@@ -155,3 +155,29 @@ independent grants or third-party material. This development control does
 not establish commercial distribution eligibility, hardware performance,
 Smart App Control qualification, or rights to redistribute any generated
 shader or executable.
+
+## Original selected direct CPU Clang development controls
+
+- `tools/ci/clang_ram_direct_material.py`
+- `tools/ci/clang_ram_direct_enrollment.json`
+- `tools/ci/test_clang_ram_direct_material.py`
+- `tools/ci/clang_ram_publisher_tools.py`
+- `tools/ci/clang_known_calibration.py`
+- `tools/ci/clang_l0_dependency_report.py`
+- `tools/ci/clang_sarif_observation.py`
+- `tools/ci/clang_ram_direct_analyzer.py`
+- `tools/ci/test_clang_ram_direct_analyzer.py`
+- `.github/workflows/clang-ram-direct-command.yml`
+
+Only the copyrightable original expression owned by the licensor is included
+in this scope. The original shared calibration, SARIF observation, dependency
+report and bounded publisher/runner helper expression is carried from the
+exact FlitzZip source revision `1aa0162edc3a05575821f5382980d3491bc36137`,
+whose original shared tooling lineage includes FlitzFS
+`e9843919d8459f4f2cb4fb57f20527cab7e8b278`. Reuse is limited to the expressly
+listed original development controls; existing independent grants and notices
+are preserved. No rights in Git, GitHub Actions, runner services, LLVM, Clang,
+system headers or libraries, binaries, attestation data, generated reports,
+other third-party inputs, historical grants or combined works are granted.
+No title, commercial distribution eligibility, CMake graph, native Windows,
+GPU, product build, execution or repository-wide scanner coverage is inferred.
