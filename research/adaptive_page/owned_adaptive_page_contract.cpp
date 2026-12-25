@@ -691,6 +691,138 @@ bool compact_copy_screening(ap::EncodeScratch& workspace) noexcept {
     page[645U]=215U; // The nearest candidate now matches exactly five bytes.
     return exact(448U);
 }
+
+// Real opt-in multi-page ownership: exact restoration, aggregate strict
+// retained charge, explicit scratch, and process-local generation tickets.
+bool adaptive_page_pool() noexcept {
+    using Pool = ap::AdaptivePagePool;
+    using S = Pool::Status;
+    static_assert(Pool::slot_count == 16U && !std::is_copy_constructible_v<Pool> &&
+                  !std::is_move_constructible_v<Pool>);
+    constexpr auto named = Pool::named_writer_scratch_bytes();
+    static_assert(named == sizeof(Pool::WriterScratch) &&
+                  Pool::named_restore_scratch_bytes == ap::scratch_bytes);
+    Pool pool, foreign;
+    Pool::WriterScratch work{};
+    Page solid{}; solid.fill(18U);
+    const auto adaptive=pattern();
+    Page raw{};
+    std::uint32_t random_state=0x7f4a7c15U;
+    for (auto& octet : raw) {
+        random_state^=random_state<<13U;random_state^=random_state>>17U;random_state^=random_state<<5U;
+        octet=static_cast<Octet>(random_state&255U);
+    }
+    const auto total=[&](std::size_t live,std::size_t cap) noexcept {
+        const auto c=pool.charge();
+        return c.valid && c.object_bytes==sizeof(Pool) && c.live_slots==live &&
+            c.record_capacity_bytes==cap && c.retained_bytes==sizeof(Pool)+cap;
+    };
+    const auto exact=[&](const Pool& p,Pool::Ticket ticket,const Page& page) noexcept {
+        std::array<Octet,ap::scratch_bytes+2U> scratch{};
+        std::array<Octet,ap::page_bytes+2U> out{};
+        scratch.fill(0x71U); out.fill(0x29U);
+        return p.copy_page_into(ticket,ap::Output{scratch}.subspan(1,ap::scratch_bytes),
+                                ap::Output{out}.subspan(1,ap::page_bytes))==S::restored &&
+            scratch.front()==0x71U && scratch.back()==0x71U &&
+            out.front()==0x29U && out.back()==0x29U &&
+            std::ranges::equal(ap::View{out}.subspan(1,ap::page_bytes),page);
+    };
+    const auto stale=[&](const Pool& p,Pool::Ticket ticket) noexcept {
+        Page scratch{},out{};
+        scratch.fill(0x71U);out.fill(0x29U);
+        return p.copy_page_into(ticket,scratch,out)==S::ticket && !p.charge(ticket) &&
+            std::ranges::all_of(scratch,[](Octet b){return b==0x71U;}) &&
+            std::ranges::all_of(out,[](Octet b){return b==0x29U;});
+    };
+    work.encode.transformed.fill(0x63U);work.encode.front.fill(0x55U);
+    work.encode.side.fill(0xaaU);work.encode.recent.fill(17);
+    work.history.older.fill(29);work.parse.predecessors.fill(0xa5U);
+    work.parse.decisions.fill(0x6dU);for (auto& tree : work.parse.trees) tree.fill(0x76543210U);
+    const auto before=work;
+    const auto untouched=[&]() noexcept {
+        return work.encode.transformed==before.encode.transformed && work.encode.front==before.encode.front &&
+            work.encode.side==before.encode.side && work.encode.recent==before.encode.recent &&
+            work.history.older==before.history.older && work.parse.predecessors==before.parse.predecessors &&
+            work.parse.decisions==before.parse.decisions && work.parse.trees==before.parse.trees;
+    };
+    if (!total(0,0) || !stale(pool,{}) || pool.erase({})!=S::ticket ||
+        pool.put_compact_below(16U,solid,work,unlimited,named).status!=S::index ||
+        pool.put_compact_below(0U,ap::View{solid}.first(ap::page_bytes-1U),work,unlimited,named).status!=S::extent ||
+        pool.put_compact_below(0U,solid,work,unlimited,named-1U).status!=S::scratch_quota ||
+        pool.put_compact_below(0U,work.encode.transformed,work,unlimited,named).status!=S::overlap ||
+        pool.put_compact_below(0U,solid,work,sizeof(Pool),named).status!=S::quota ||
+        !untouched() || !total(0,0)) return false;
+
+    // Live placement-backed pool alias. Inspect only canaries outside the
+    // constructed object's bytes, never its private representation.
+    struct Placement {
+        enum : std::size_t { offset = alignof(Pool) };
+        alignas(Pool) Octet storage[ap::page_bytes+sizeof(Pool)+offset]{};
+        Pool* object;
+        Placement() noexcept {
+            std::fill_n(storage,sizeof(storage),static_cast<Octet>(0x91U));
+            object=::new (static_cast<void*>(storage+offset)) Pool;
+        }
+        ~Placement(){std::destroy_at(object);}
+        Placement(const Placement&)=delete;
+        Placement& operator=(const Placement&)=delete;
+    } placement;
+    const auto alias=ap::Output{placement.storage}.first(ap::page_bytes);
+    Page decode{};decode.fill(0x71U);
+    if (placement.object->put_compact_below(0U,alias,work,unlimited,named).status!=S::overlap ||
+        placement.object->copy_page_into({},decode,alias)!=S::overlap ||
+        placement.object->charge().live_slots!=0U || !untouched() ||
+        !std::ranges::all_of(decode,[](Octet b){return b==0x71U;})) return false;
+    for (std::size_t i=0;i<sizeof(placement.storage);++i) {
+        if (i>=Placement::offset && i-Placement::offset<sizeof(Pool)) continue;
+        if (placement.storage[i]!=0x91U) return false;
+    }
+
+    const auto a=pool.put_compact_below(0U,solid,work,unlimited,named);
+    const auto b=pool.put_compact_below(15U,adaptive,work,unlimited,named);
+    const auto c=pool.put_compact_below(7U,raw,work,unlimited,named);
+    if (a.status!=S::stored || b.status!=S::stored || c.status!=S::stored) return false;
+    const auto ca=pool.charge(a.ticket),cb=pool.charge(b.ticket),cc=pool.charge(c.ticket);
+    if (!ca || !cb || !cc || ca->kind!=ap::RecordKind::runs ||
+        (cb->kind!=ap::RecordKind::adaptive_pooled && cb->kind!=ap::RecordKind::adaptive_causal) ||
+        cc->kind!=ap::RecordKind::raw) return false;
+    const auto ac=ca->record.actual_capacity,bc=cb->record.actual_capacity,rc=cc->record.actual_capacity;
+    if (!total(3,ac+bc+rc) || !exact(pool,a.ticket,solid) || !exact(pool,b.ticket,adaptive) ||
+        !exact(pool,c.ticket,raw)) return false;
+
+    // Exactly equal retained charge must refuse. At one byte more, the
+    // unchanged solid base record fits; only its replaced ticket goes stale.
+    const auto old=pool.charge().retained_bytes;
+    const auto refused=pool.put_compact_below(0U,solid,work,old,named);
+    if (refused.status!=S::quota || !stale(pool,refused.ticket) || !total(3,ac+bc+rc) ||
+        !exact(pool,a.ticket,solid) || !exact(pool,b.ticket,adaptive) || !exact(pool,c.ticket,raw)) return false;
+    const auto a2=pool.put_compact_below(0U,solid,work,old+1U,named);
+    if (a2.status!=S::stored || !stale(pool,a.ticket) || pool.erase(a.ticket)!=S::ticket ||
+        !total(3,ac+bc+rc) || !exact(pool,a2.ticket,solid) || !exact(pool,b.ticket,adaptive) ||
+        !exact(pool,c.ticket,raw)) return false;
+
+    // Independent live pool tickets cannot be used in either other pool.
+    const auto f=foreign.put_compact_below(0U,solid,work,unlimited,named);
+    if (f.status!=S::stored || !stale(pool,f.ticket) || !stale(foreign,a2.ticket) ||
+        foreign.erase(a2.ticket)!=S::ticket || !exact(foreign,f.ticket,solid)) return false;
+    Page output{}; output.fill(0x55U);
+    if (pool.copy_page_into(a2.ticket,output,output)!=S::overlap ||
+        !std::ranges::all_of(output,[](Octet x){return x==0x55U;}) ||
+        pool.copy_page_into(a2.ticket,ap::Output{output}.first(ap::scratch_bytes-1U),output)!=S::extent) return false;
+
+    // Erase returns storage, and reusing that index never revives a ticket.
+    if (pool.erase(c.ticket)!=S::erased || !stale(pool,c.ticket) || pool.erase(c.ticket)!=S::ticket ||
+        !total(2,ac+bc) || !exact(pool,a2.ticket,solid) || !exact(pool,b.ticket,adaptive)) return false;
+    const auto c2=pool.put_compact_below(7U,solid,work,unlimited,named);
+    const auto c2charge=pool.charge(c2.ticket);
+    if (c2.status!=S::stored || !c2charge || c2charge->kind!=ap::RecordKind::runs ||
+        !stale(pool,c.ticket) || !exact(pool,c2.ticket,solid) ||
+        !total(3,ac+bc+c2charge->record.actual_capacity)) return false;
+    if (pool.erase(a2.ticket)!=S::erased || pool.erase(b.ticket)!=S::erased ||
+        pool.erase(c2.ticket)!=S::erased || !total(0,0) ||
+        !stale(pool,a2.ticket) || !stale(pool,b.ticket) || !stale(pool,c2.ticket)) return false;
+    return exact(foreign,f.ticket,solid);
+}
 } // namespace
 
 int main() {
@@ -704,6 +836,7 @@ int main() {
     if (!surrogate_deep(workspace)) return 7;
     if (!compact_surrogate_deep(workspace)||!compact_checked_copy_order(workspace)) return 8;
     if (!compact_copy_screening(workspace)) return 9;
+    if (!adaptive_page_pool()) return 10;
     std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624");
     return 0;
 }

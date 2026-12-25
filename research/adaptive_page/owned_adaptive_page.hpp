@@ -1061,6 +1061,9 @@ inline void put16(Output out, std::size_t at, std::size_t n) noexcept {
 // Move-only app-owned value. No borrowed view, raw record importer, implicit
 // decoder escape, driver, access to another process, or OS paging integration.
 class OwnedAdaptivePage final {
+    // The separate pool checks every live record region before writing any
+    // caller scratch or restore destination. No record view is exposed.
+    friend class AdaptivePagePool;
     std::vector<Octet> record_;
 public:
     OwnedAdaptivePage() = default;
@@ -1515,6 +1518,186 @@ private:
             n += body[i];
         }
         return Result::restored;
+    }
+};
+
+// Separate opt-in application-owned pool. No change to OwnedAdaptivePage,
+// the older packed OwnedPool, or the retained page wire. Single-threaded:
+// the caller must serialize access and keep all supplied objects live.
+class AdaptivePagePool final {
+    static_assert(std::is_nothrow_default_constructible_v<OwnedAdaptivePage> &&
+                  std::is_nothrow_move_assignable_v<OwnedAdaptivePage>);
+public:
+    static constexpr std::size_t slot_count = 16U;
+    struct WriterScratch {
+        EncodeScratch encode{};
+        HistoryExtra history{};
+        CompactParseScratch parse{};
+    };
+    [[nodiscard]] static constexpr std::size_t named_writer_scratch_bytes() noexcept {
+        return sizeof(WriterScratch);
+    }
+    static constexpr std::size_t named_restore_scratch_bytes = scratch_bytes;
+
+    enum class Status {
+        stored, restored, erased, index, extent, overlap, scratch_quota,
+        quota, allocation, profile, record, ticket, exhausted
+    };
+    class Ticket {
+        friend class AdaptivePagePool;
+        const AdaptivePagePool* owner_{};
+        std::size_t index_{};
+        std::uint64_t generation_{};
+        Ticket(const AdaptivePagePool* owner, std::size_t index, std::uint64_t generation) noexcept
+            : owner_(owner), index_(index), generation_(generation) {}
+    public:
+        Ticket() = default;
+    };
+    struct PutResult { Status status; Ticket ticket; };
+    struct Charge {
+        bool valid;
+        std::size_t object_bytes, record_capacity_bytes, retained_bytes, live_slots;
+    };
+    struct SlotCharge { RecordKind kind; OwnedAdaptivePage::Charge record; };
+
+    AdaptivePagePool() = default;
+    AdaptivePagePool(const AdaptivePagePool&) = delete;
+    AdaptivePagePool& operator=(const AdaptivePagePool&) = delete;
+    AdaptivePagePool(AdaptivePagePool&&) = delete;
+    AdaptivePagePool& operator=(AdaptivePagePool&&) = delete;
+
+    [[nodiscard]] Charge charge() const noexcept {
+        std::size_t capacity = 0, live = 0;
+        for (const auto& page : pages_) {
+            const auto c = page.charge().actual_capacity;
+            if (c > max_size - sizeof(*this) - capacity) return {false, sizeof(*this), 0, 0, 0};
+            capacity += c;
+            if (page.kind() != RecordKind::empty) ++live;
+        }
+        // The per-page objects are already included in sizeof(*this).
+        return {true, sizeof(*this), capacity, sizeof(*this) + capacity, live};
+    }
+    [[nodiscard]] std::optional<SlotCharge> charge(Ticket ticket) const noexcept {
+        if (!valid(ticket)) return std::nullopt;
+        const auto& page = pages_[ticket.index_];
+        return SlotCharge{page.kind(), page.charge()};
+    }
+
+    // An exclusive retained-storage bound for the complete proposed pool,
+    // plus an independent inclusive bound on the caller's named writer
+    // scratch. Neither is a peak allocation, RSS, or physical-memory limit.
+    // The existing compact offer's no-rescue policy remains intact.
+    [[nodiscard]] PutResult put_compact_below(std::size_t index, View source, WriterScratch& work,
+                                               std::size_t retained_exclusive,
+                                               std::size_t named_scratch_limit) noexcept {
+        const auto refuse = [](Status status) noexcept { return PutResult{status, {}}; };
+        if (index >= slot_count) return refuse(Status::index);
+        if (source.size() != page_bytes) return refuse(Status::extent);
+        if (named_scratch_limit < sizeof(work)) return refuse(Status::scratch_quota);
+        if (overlaps_object(source, *this) || overlaps_object(source, work) ||
+            intersects(this, this+1, &work, &work+1)) return refuse(Status::overlap);
+        for (const auto& page : pages_) {
+            const View record{page.record_};
+            if (detail::overlaps(record, source) || overlaps_object(record, work))
+                return refuse(Status::overlap);
+        }
+        const auto current = generations_[index];
+        if (current == max_generation) return refuse(Status::exhausted);
+        const auto next = current + 1U;
+        std::size_t other = sizeof(*this);
+        for (std::size_t i = 0; i < slot_count; ++i) {
+            if (i == index) continue;
+            const auto cap = pages_[i].charge().actual_capacity;
+            if (cap > max_size - other) return refuse(Status::record);
+            other += cap;
+        }
+        if (retained_exclusive <= other) return refuse(Status::quota);
+        const auto room = retained_exclusive - other;
+        // The temporary owner counts its own object; the pool counts it
+        // inside sizeof(*this) already. Translate once, with checked addition.
+        if (room > max_size - sizeof(OwnedAdaptivePage)) return refuse(Status::record);
+        const auto local_exclusive = room + sizeof(OwnedAdaptivePage);
+        OwnedAdaptivePage candidate;
+        const auto code = candidate.put_compact_surrogate_deep_below(
+            source, work.encode, work.history, work.parse, local_exclusive);
+        if (code != Retain::stored) return refuse(from_retain(code));
+        const auto new_charge = candidate.charge();
+        if (candidate.kind() == RecordKind::empty || new_charge.object_bytes != sizeof(OwnedAdaptivePage) ||
+            new_charge.actual_capacity >= room) return refuse(Status::record);
+        // No throwing operation lies between these two owner/generation
+        // writes. The old record and every neighboring ticket remain valid
+        // on all prior refusals.
+        pages_[index] = std::move(candidate);
+        generations_[index] = next;
+        return {Status::stored, Ticket{this, index, next}};
+    }
+
+    // Scratch and output are exact caller buffers, never pool storage.
+    // Invalid/stale/foreign tickets do not grant any access to a page.
+    [[nodiscard]] Status copy_page_into(Ticket ticket, Output scratch, Output out) const noexcept {
+        if (scratch.size() != scratch_bytes || out.size() != page_bytes) return Status::extent;
+        if (overlaps_object(View{scratch}, *this) || overlaps_object(View{out}, *this) ||
+            detail::overlaps(scratch, out)) return Status::overlap;
+        for (const auto& page : pages_) {
+            const View record{page.record_};
+            if (detail::overlaps(record, scratch) || detail::overlaps(record, out))
+                return Status::overlap;
+        }
+        if (!valid(ticket)) return Status::ticket;
+        return from_restore(pages_[ticket.index_].copy_page_into(scratch, out));
+    }
+    [[nodiscard]] Status erase(Ticket ticket) noexcept {
+        if (!valid(ticket)) return Status::ticket;
+        // A maximum-generation slot may still release its allocation. It
+        // remains retired: the next put refuses rather than wrapping.
+        pages_[ticket.index_] = OwnedAdaptivePage{};
+        auto& current = generations_[ticket.index_];
+        if (current != max_generation) ++current;
+        return Status::erased;
+    }
+
+private:
+    static constexpr auto max_size = (std::numeric_limits<std::size_t>::max)();
+    static constexpr auto max_generation = (std::numeric_limits<std::uint64_t>::max)();
+    std::array<OwnedAdaptivePage, slot_count> pages_{};
+    std::array<std::uint64_t, slot_count> generations_{};
+
+    [[nodiscard]] bool valid(Ticket ticket) const noexcept {
+        return ticket.owner_ == this && ticket.index_ < slot_count && ticket.generation_ != 0U &&
+            ticket.generation_ == generations_[ticket.index_] &&
+            pages_[ticket.index_].kind() != RecordKind::empty;
+    }
+    [[nodiscard]] static bool intersects(const void* a, const void* a_end,
+                                         const void* b, const void* b_end) noexcept {
+        const std::less<const void*> less{};
+        return less(a, b_end) && less(b, a_end);
+    }
+    template<class T>
+    [[nodiscard]] static bool overlaps_object(View span, const T& object) noexcept {
+        return !span.empty() && intersects(span.data(), span.data()+span.size(),
+                                           &object, &object+1);
+    }
+    [[nodiscard]] static Status from_retain(Retain code) noexcept {
+        switch (code) {
+        case Retain::stored: return Status::stored;
+        case Retain::extent: return Status::extent;
+        case Retain::overlap: return Status::overlap;
+        case Retain::profile: return Status::profile;
+        case Retain::quota: return Status::quota;
+        case Retain::allocation: return Status::allocation;
+        case Retain::record: return Status::record;
+        }
+        return Status::record;
+    }
+    [[nodiscard]] static Status from_restore(Result code) noexcept {
+        switch (code) {
+        case Result::restored: return Status::restored;
+        case Result::extent: return Status::extent;
+        case Result::overlap: return Status::overlap;
+        case Result::profile: return Status::profile;
+        case Result::record: return Status::record;
+        }
+        return Status::record;
     }
 };
 } // namespace flitzram::experimental::adaptive_page

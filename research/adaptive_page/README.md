@@ -144,6 +144,25 @@ The caller still budgets all other scratch and concurrent owners. The
 compact arrays are not securely erased; valid disjoint callers are
 required, and the same extent-before-overlap refusal applies.
 
+A separate opt-in `AdaptivePagePool` composes sixteen application-owned
+pages with process-local generation tickets. It does not change the older
+packed RAW/RLE pool, the existing owner API, or the page wire. A caller
+supplies a distinct `WriterScratch` and an inclusive bound on its named
+typed storage (`named_writer_scratch_bytes()`); the independent exclusive
+retained bound covers the complete proposed pool, namely its object plus
+the sum of the actual record vector capacities. The page-object charge is
+already inside the pool object and is not counted twice. A replacement is
+encoded into a separate candidate using the existing compact no-rescue
+offer, then published only if its actual charge fits. Rejected writes
+preserve the old generation, old page, and neighbors. A valid ticket can
+restore into exact disjoint caller scratch/output spans or erase its page;
+erased or replaced tickets never regain access, and generations do not wrap.
+A ticket is meaningful only during its originating pool's lifetime. Pool
+access is single-threaded or externally serialized, and temporary record
+allocations are separate from the named scratch and retained-storage
+bounds. This is not a physical peak/RSS guarantee, secure erasure, driver,
+system-wide RAM replacement, or performance claim.
+
 For applications that deliberately choose only the ordinary RAW/RLE
 alternatives, `put_base_below(page, exclusive)` makes the same base choice
 without an `EncodeScratch` argument. `copy_base_page_into(out)` restores a
