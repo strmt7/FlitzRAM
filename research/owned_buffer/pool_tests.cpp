@@ -40,7 +40,12 @@ void account(const auto& pool, std::size_t live, std::size_t raw,
 }
 
 // Exercise the original trial hook without counting unrelated allocations.
-struct TrialWatch : pool_detail::Staging {
+// Test policy explicitly supplies both hooks rather than inheriting defaults.
+struct TrialWatch {
+    static std::size_t scan(View input, Buffer target) {
+        return pool_detail::Staging::scan(input, target);
+    }
+    static Bytes slabs(std::size_t n) { return pool_detail::Staging::slabs(n); }
     static inline unsigned requests{};
     static void reserve(Bytes& trial, std::size_t n) {
         check(trial.capacity() == 0 && n == 8192);
@@ -73,7 +78,7 @@ bool no_trial() {
 }
 
 // Count the classification and slab stages, and observe bounded emission.
-struct Observed : pool_detail::Staging {
+struct Observed {
     static inline unsigned calls{}, emits{};
     static inline std::size_t declared{};
     static inline bool fail{}, spare{}, wrong_extent{};
@@ -82,16 +87,16 @@ struct Observed : pool_detail::Staging {
     static std::size_t scan(View input, Buffer target) {
         if (target.empty()) {
             check(++calls == 1);
-            const auto n = Staging::scan(input, target);
+            const auto n = pool_detail::Staging::scan(input, target);
             return declared ? declared : n;
         }
         check(calls == 2 && ++emits == 1);
-        return Staging::scan(input, target);
+        return pool_detail::Staging::scan(input, target);
     }
     static Bytes slabs(std::size_t n) {
         check(++calls == 2);
         if (fail) throw std::bad_alloc{};
-        auto bytes = Staging::slabs(wrong_extent ? n + 1 : n);
+        auto bytes = pool_detail::Staging::slabs(wrong_extent ? n + 1 : n);
         if (spare) bytes.reserve(n + 1);
         return bytes;
     }
@@ -876,16 +881,16 @@ void default_object_alias() {
 // Default production in-place memmove/packed scratch source paths are not
 // instrumented/altered by this probe. It exercises genuine stable live data
 // source admission on the existing custom-Storage repack path.
-struct Witness : pool_detail::Staging {
+struct Witness {
     static inline unsigned char* last{};
     static inline std::size_t extent{};
     static inline unsigned scan_calls{},slab_calls{};
     static Bytes slabs(std::size_t n) {
-        auto result=Staging::slabs(n);last=result.data();extent=result.size();++slab_calls;
+        auto result=pool_detail::Staging::slabs(n);last=result.data();extent=result.size();++slab_calls;
         return result;
     }
     static std::size_t scan(View input,Buffer target) {
-        ++scan_calls;return Staging::scan(input,target);
+        ++scan_calls;return pool_detail::Staging::scan(input,target);
     }
     static void reset_counts() noexcept {scan_calls=slab_calls=0;}
 };
