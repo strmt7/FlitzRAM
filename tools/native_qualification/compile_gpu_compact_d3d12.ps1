@@ -36,6 +36,113 @@ function Repeat($heldRole){
     Need ((Hash $heldRole.stream $heldRole.row.bytes) -ceq $heldRole.row.sha256 -and (Stamp $heldRole.file) -ceq $heldRole.row.stamp) 'same exact held body'
     Parents $heldRole.file.FullName;$heldRole.row.repeat=$true
 }
+# Only absolute ordinary DOS source/stock paths can be observed. Windows
+# includes may carry forward separators and explicit lexical dot segments.
+# Independently reduce the bounded components, then require .NET to agree.
+# A dot traversal must stay within the admitted source/MSVC include root or
+# the exact SDK version's already selected roots (including their common
+# parent for a cross-sibling transition). Never accept UNC/device/ADS paths,
+# DOS aliases, ambiguous trailing segments, or a new source/header root.
+function Include-RootOrdinal([string]$path,[string[]]$roots,[bool]$allowRoot){
+    for($i=0;$i -lt $roots.Count;$i++){
+        if(($allowRoot -and [string]::Equals($path,$roots[$i],[StringComparison]::OrdinalIgnoreCase)) -or
+            $path.StartsWith($roots[$i]+'\',[StringComparison]::OrdinalIgnoreCase)){return $i}
+    }
+    return -1
+}
+function Include-Path([string]$value,[string[]]$roots,[string]$sdkRoot){
+    $r=[ordered]@{ok=$false;kind='DOS_GEOMETRY';path=$null;root=-1;relative=$null;slash=$false;dots=0;popped=@()}
+    if($null -eq $value -or $value.Length -lt 4 -or $value.Length -gt 768 -or
+        $value.Substring(0,3) -cnotmatch '^[CcDd]:[\\/]\z' -or
+        ![IO.Path]::IsPathFullyQualified($value)){return ,$r}
+    $r.slash=$value.Contains('/')
+    $parts=$value.Substring(3) -split '[\\/]'
+    if($parts.Count -lt 1 -or $parts.Count -gt 32){$r.kind='COMPONENT_COUNT';return ,$r}
+    $stack=[Collections.Generic.List[string]]::new()
+    $popped=[Collections.Generic.List[string]]::new()
+    $volume=$value.Substring(0,2).ToUpperInvariant()+'\'
+    for($i=0;$i -lt $parts.Count;$i++){
+        $seg=$parts[$i]
+        if($seg -ceq '.' -or $seg -ceq '..'){
+            $r.dots++
+            if($i -eq $parts.Count-1 -or $stack.Count -eq 0){$r.kind='DOT_GEOMETRY';return ,$r}
+            $prefix=$volume+[string]::Join('\',[string[]]$stack.ToArray())
+            $which=Include-RootOrdinal $prefix $roots $true
+            $atSdk=[string]::Equals($prefix,$sdkRoot,[StringComparison]::OrdinalIgnoreCase)
+            if($which -lt 0 -and !$atSdk){$r.kind='DOT_OUTSIDE_ROOT';return ,$r}
+            $popped.Add($prefix)
+            if($seg -ceq '..'){
+                $stack.RemoveAt($stack.Count-1)
+                $parent=$volume+[string]::Join('\',[string[]]$stack.ToArray())
+                $parentRoot=Include-RootOrdinal $parent $roots $true
+                if($parentRoot -lt 0 -and ![string]::Equals($parent,$sdkRoot,[StringComparison]::OrdinalIgnoreCase)){
+                    $r.kind='DOT_ESCAPE';return ,$r
+                }
+                # A cross-root transition is limited to the exact SDK common
+                # parent, never from a source or MSVC root to a different root.
+                if($parentRoot -ne $which -and ($which -lt 2 -or
+                    ![string]::Equals($parent,$sdkRoot,[StringComparison]::OrdinalIgnoreCase))){
+                    $r.kind='DOT_ESCAPE';return ,$r
+                }
+            }
+        }else{
+            if($seg.Length -lt 1 -or $seg.Length -gt 256 -or $seg -cnotmatch '^[A-Za-z0-9_(). -]+\z' -or
+                $seg.EndsWith('.') -or $seg.EndsWith(' ') -or
+                $seg -imatch '^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|\z)'){
+                $r.kind='UNSAFE_COMPONENT';return ,$r
+            }
+            $stack.Add($seg)
+        }
+    }
+    $path=$volume+[string]::Join('\',[string[]]$stack.ToArray())
+    $which=Include-RootOrdinal $path $roots $false
+    if($which -lt 0){$r.kind='FINAL_ROOT';return ,$r}
+    $relative=$path.Substring($roots[$which].Length+1)
+    if($relative.Length -lt 1 -or $relative.Length -gt 256 -or $relative -cnotmatch '^[A-Za-z0-9_.\\-]+\z'){
+        $r.kind='RELATIVE_ROLE';return ,$r
+    }
+    try{
+        if(![string]::Equals([IO.Path]::GetFullPath($value),$path,[StringComparison]::OrdinalIgnoreCase) -or
+            [IO.Path]::GetFullPath($path) -cne $path){$r.kind='DOTNET_DISAGREEMENT';return ,$r}
+    }catch{$r.kind='DOTNET_HOLD';return ,$r}
+    $r.ok=$true;$r.kind=if($r.dots -gt 0){'DOT_SEGMENTS'}elseif($r.slash){'FORWARD_SEPARATOR'}else{'ORDINARY'}
+    $r.path=$path;$r.root=$which;$r.relative=$relative;$r.popped=$popped.ToArray()
+    return ,$r
+}
+function Include-PathControls{
+    $roots=@('D:\flitz-pure\source','C:\flitz-pure\msvc\include','C:\flitz-pure\sdk\ucrt',
+        'C:\flitz-pure\sdk\shared','C:\flitz-pure\sdk\um','C:\flitz-pure\sdk\winrt')
+    $sdk='C:\flitz-pure\sdk'
+    $positive=@(
+        @('D:\flitz-pure\source\owner.hpp',0,'owner.hpp','ORDINARY'),
+        @('D:/flitz-pure/source/owner.hpp',0,'owner.hpp','FORWARD_SEPARATOR'),
+        @('d:\flitz-pure\source\.\owner.hpp',0,'owner.hpp','DOT_SEGMENTS'),
+        @('C:\flitz-pure\sdk\um\..\shared\win.h',3,'win.h','DOT_SEGMENTS'),
+        @('C:/flitz-pure/sdk/shared/sub/../win.h',3,'win.h','DOT_SEGMENTS'),
+        @('c:\flitz-pure\msvc\include\vector',1,'vector','ORDINARY'))
+    foreach($row in $positive){
+        $q=Include-Path $row[0] $roots $sdk
+        Need ($q.ok -and $q.root -eq $row[1] -and $q.relative -ceq $row[2] -and $q.kind -ceq $row[3]) 'authored positive include normalization control'
+    }
+    $negative=@(
+        @('owner.hpp','DOS_GEOMETRY'),@('D:owner.hpp','DOS_GEOMETRY'),
+        @('\\server\share\owner.hpp','DOS_GEOMETRY'),@('\\?\D:\flitz-pure\source\owner.hpp','DOS_GEOMETRY'),
+        @('D:\flitz-pure\source\owner.hpp:stream','UNSAFE_COMPONENT'),
+        @('D:\flitz-pure\source\owner.hpp ','UNSAFE_COMPONENT'),
+        @('D:\flitz-pure\source\..\owner.hpp','DOT_ESCAPE'),
+        @('C:\flitz-pure\sdk\other\..\shared\win.h','DOT_OUTSIDE_ROOT'),
+        @('D:\flitz-pure\source\\owner.hpp','UNSAFE_COMPONENT'),
+        @('D:\flitz-pure\source\.','DOT_GEOMETRY'),
+        @('D:\flitz-pure\source\CON.h','UNSAFE_COMPONENT'),
+        @('C:\flitz-pure\sdk\other\win.h','FINAL_ROOT'),
+        @('C:\flitz-pure\msvc\include\..\include\vector','DOT_ESCAPE'),
+        @('C:\flitz-pure\sdk\..\sdk\shared\win.h','DOT_ESCAPE'))
+    foreach($row in $negative){
+        $q=Include-Path $row[0] $roots $sdk
+        Need (!$q.ok -and $q.kind -ceq $row[1] -and $null -eq $q.path) 'authored negative include normalization control'
+    }
+    return ,([ordered]@{positive=$positive.Count;negative=$negative.Count;fileIo='NO'})
+}
 function New-Capture([IO.Stream]$stream,[int]$cap){
     return @{stream=$stream;cap=$cap;buffer=[byte[]]::new($cap+1);scratch=[byte[]]::new(8192);count=0;overflow=$false;done=$false;pending=$null;discard=$false}
 }
@@ -534,7 +641,7 @@ $oldModulePath=$env:PSModulePath
 $PSModuleAutoLoadingPreference='None'
 $modulePathChanged=$false
 $includeRows=[Collections.Generic.List[object]]::new()
-$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;nonEffectiveCreatorOwner=@();postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();remainingCompilerSigners=@();nominalImports=@();nominalRole=$null;netfxDelayTlbref=$null;apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
+$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;nonEffectiveCreatorOwner=@();postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();remainingCompilerSigners=@();nominalImports=@();nominalRole=$null;netfxDelayTlbref=$null;apiContracts=@();includes=@();includeNormalizationControls=$null;includePathObservation=$null;includeNormalization=$null;direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
 $child=$null
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
@@ -552,6 +659,8 @@ try{
     $bin=[IO.Path]::Combine($msvc,'bin\Hostx64\x64')
     $sdk='C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0'
     $includeRoots=@([IO.Path]::Combine($msvc,'include'),[IO.Path]::Combine($sdk,'ucrt'),[IO.Path]::Combine($sdk,'shared'),[IO.Path]::Combine($sdk,'um'),[IO.Path]::Combine($sdk,'winrt'))
+    $result.phase='include-normalizer-controls'
+    $result.includeNormalizationControls=Include-PathControls
     $result.phase='stock-include-roots'
     for($roleOrdinal=0;$roleOrdinal -lt $includeRoots.Count;$roleOrdinal++){
         $dir=$includeRoots[$roleOrdinal]
@@ -796,17 +905,38 @@ try{
     $stdout=$decoder.GetString($ob)
     $result.phase='include-graph'
     $known=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-    $total=0L
+    $total=0L;$traceRows=0;$ordinary=0;$slash=0;$dots=0
+    $allRoots=@($source)+$includeRoots
     foreach($line in $stdout -split '\r?\n'){
         if($line -cmatch '^Note: including file:\s+(.+)$'){
-            $p=$Matches[1].Trim()
-            Need ([IO.Path]::IsPathFullyQualified($p) -and [IO.Path]::GetFullPath($p) -ceq $p) 'canonical include path'
-            $which=-1;$relative=$null
-            $allRoots=@($source)+$includeRoots
-            for($i=0;$i -lt $allRoots.Count;$i++){
-                if($p.StartsWith($allRoots[$i]+'\',[StringComparison]::OrdinalIgnoreCase)){$which=$i;$relative=$p.Substring($allRoots[$i].Length+1);break}
+            # Keep the exact captured lexical text. Trimming a trailing space
+            # could alias a different DOS path and is not an allowed repair.
+            $rawInclude=$Matches[1];$traceRows++
+            $result.includePathObservation=[ordered]@{ordinal=$traceRows;chars=$rawInclude.Length;kind='UNASSESSED';root=-1;forwardSeparator=$false;dotSegments=0;poppedDirectories=0}
+            Need ($traceRows -le 4096) 'bounded include trace rows'
+            $resolved=Include-Path $rawInclude $allRoots $sdk
+            $result.includePathObservation.kind=$resolved.kind
+            $result.includePathObservation.root=$resolved.root
+            $result.includePathObservation.forwardSeparator=$resolved.slash
+            $result.includePathObservation.dotSegments=$resolved.dots
+            $result.includePathObservation.poppedDirectories=$resolved.popped.Count
+            Need ($resolved.ok) 'ordinary canonical include trace admission'
+            $p=$resolved.path;$which=$resolved.root;$relative=$resolved.relative
+            if($resolved.kind -ceq 'DOT_SEGMENTS'){$dots++}
+            elseif($resolved.kind -ceq 'FORWARD_SEPARATOR'){$slash++}
+            else{$ordinary++}
+            # Verify even prefixes removed by lexical dot reduction. These
+            # are known selected directories, never unrelated raw paths.
+            foreach($prefix in $resolved.popped){
+                Parents ([IO.Path]::Combine($prefix,'exact-boundary'))
+                $prefixRoot=Include-RootOrdinal $prefix $allRoots $true
+                if($prefixRoot -gt 0 -or [string]::Equals($prefix,$sdk,[StringComparison]::OrdinalIgnoreCase)){
+                    [void](Stock-Access ([IO.DirectoryInfo]::new($prefix)) 'post-include-normalized-directory')
+                }
             }
-            Need ($which -ge 0 -and $relative.Length -gt 0 -and $relative.Length -le 256 -and $relative -cmatch '^[A-Za-z0-9_.\\-]+$') 'exact include root/relative role'
+            if($which -eq 0){
+                Need ($relative -cin @('gpu_compact_d3d12.hpp','gpu_compact_predecessor.hpp')) 'exact original include role'
+            }
             if($known.Add($p)){
                 Need ($known.Count -le 1024) 'bounded include roles'
                 Parents $p;$f=[IO.FileInfo]::new($p);$stamp=Stamp $f
@@ -818,6 +948,9 @@ try{
         }
         elseif($line -cne '' -and $line -cne 'gpu_compact_recording_compile_only.cpp'){Need $false 'unexpected compiler stdout beyond include trace'}
     }
+    $result.includeNormalization=[ordered]@{traceRows=$traceRows;ordinary=$ordinary;forwardSeparator=$slash;dotSegments=$dots;unique=$known.Count}
+    Need ($traceRows -eq ($ordinary+$slash+$dots)) 'complete include normalization census'
+    $result.includePathObservation=$null
     Need ($known.Count -gt 0) 'actual include graph observed'
     foreach($name in @('gpu_compact_d3d12.hpp','gpu_compact_predecessor.hpp')){Need ($known.Contains([IO.Path]::Combine($source,$name))) 'actual original header included'}
     $result.includes=$includeRows.ToArray()
