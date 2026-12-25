@@ -230,3 +230,21 @@ control result alone is not product release qualification.
 ## Original DXC-only software WARP authored cohort
 
 Under the existing Flitz Noncommercial Source License, Efstratios Mitridis makes available only the newly authored copyrightable original expression he owns in `research/adaptive_page/gpu_compact_warp_dxc_cohort.cpp`, `tools/native_qualification/run_gpu_compact_warp_dxc_cohort.ps1`, its exact private qualification workflow, scoped documentation and checkout records. Reused original prior witness and codec expression retains its previous provenance and grants. Microsoft stock SDK, compiler, Windows/WARP, generated shader or linked binary, independent third-party source, patent and platform terms are not relicensed or commercially qualified. This is a nonshipping software compatibility diagnostic, not a product GPU backend, release, signing or retail grant.
+
+## Original fresh-owner streaming integrity admission
+
+- `research/adaptive_page/owned_adaptive_ingest.hpp`
+- `research/adaptive_page/ingest_cng_sha256.hpp`
+- `research/adaptive_page/arena_ingest_fixture.hpp`
+- `research/adaptive_page/arena_ingest_contract_tests.hpp`
+- `research/adaptive_page/owned_adaptive_ingest_contract.cpp`
+- `research/adaptive_page/owned_adaptive_ingest_cng_contract.cpp`
+
+Only copyrightable original expression owned by the licensor in these
+files and the original additive private friend and test-registration
+changes is covered. Prior grants, AGPL text and third-party rights remain
+intact. Stock Windows CNG APIs, SDK, compiler, static/runtime libraries,
+runner services and generated artifacts are not covered. The controlled
+fixture checker is not a cryptographic implementation. Source control
+results do not establish CNG/FIPS validation, commercial distribution,
+system-memory interception, Smart App Control or product release rights.

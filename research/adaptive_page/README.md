@@ -784,3 +784,63 @@ formats, product paths, and earlier research witnesses are unchanged.
 The prior exact stock Windows software operation ladder at `ab7689a60c7f71852ec48c05da9d7ccc489a42d25cb18d0faea8cc13ef3b644f` (owner run 51844633818) completed all five build commands and the queue-only, empty-list, four-word copy/fence, original minimal FXC canary and original DXC one-page software witnesses. The latter compared all 1,544 output words, 520 status words and 6,144 compact predecessor bytes to the existing CPU and owner controls. The final original complex FXC one-page process returned an access violation after its accepted fence event, before an observed wait return or readback. The complete ladder therefore held; that outcome does not establish a general FXC defect or an underlying cause. These are ordinary standard hosted software WARP observations, not AMD hardware, timing, SAC, release or retail rights qualification.
 
 The distinct DXC-only cohort does not retry the complex FXC path or invoke FXC. Four separately started fixed synthetic processes select the original `cs_6_0` shader and exact software adapter: one zero page, one periodic page, one deterministic xorshift page and 32 mixed pages covering zero, periodic, xorshift and sparse patterns. Complete CPU transport comparison covers all 35 pages (54,040 output and 18,200 status words, 215,040 compact predecessor bytes). Each page additionally uses the existing CPU-owned adaptive codec and a separate cold restored raw page with adjacent canaries; GPU transport bytes are not injected into that owner. The named local CPU owner quota is exclusive 8,192 bytes per page, not an allocator or physical memory peak limit. All fresh process, stock-tool, complete shader output, exact software adapter, completion and no-successor-on-unknown gates remain required. The distinct workflow defaults to build/link only; software execution requires separate exact owner authorization. No result from this new cohort is asserted until its own exact actual evidence is recorded. No product backend change, hardware inference, speed claim, release asset or private user code deployment follows.
+
+## Fresh-owner incremental 64 KiB admission (A7)
+
+The separate A6 authored self-residency experiment measured a complete
+16 MiB raw-versus-owned process cohort after retention and cold restoration.
+All four matched pairs per fixture showed lower private commit and private
+working set for the owned representation. Median retained private-commit
+reductions were 96.44% for zero data and 42.14% for the paired-near data on
+that one qualified hosted Windows x64 cohort. The measured temporary commit
+peaks were higher for the original whole-buffer admission, particularly for
+paired-near data. These are dated fixture-specific measurements, not OS-wide,
+GPU, universal memory, production or physical allocation guarantees.
+
+The separate A7 fresh-owner candidate addresses the full raw input copy
+without replacing the existing whole-buffer API. A one-shot private
+transaction admits an independently expected complete length of 1–256
+exact 64 KiB chunks and expected SHA-256 integrity digest; callers submit
+one immutable range at a time in exact ascending ordinal order. No source
+view is retained. The final target must be genuinely empty, distinct and
+serialized. Only after every chunk is privately complete, the digest
+matches, its provider is known retired, and all actual record capacities
+are re-summed does the candidate publish by nonthrowing ownership transfer.
+A refusal or abort discards the private candidate; it cannot change an
+existing ready destination or publish a prefix. An expected digest is not
+authentication or producer authority.
+
+Strict retained accounting charges the arena and every chunk object once
+plus each actual retained record capacity. Inclusive named staging admission
+charges the empty destination object, the whole live builder, all reserved
+chunk objects, one current 64 KiB input range, final digest temporary,
+declared provider-object cap, earlier actual candidate capacities and the
+existing whole-chunk nested request. Named writer scratch remains separate.
+No full raw source is required by this API, but unrelated caller allocations,
+hidden provider or allocator overhead, physical working-set peaks and an
+already live owner's replacement peak are not bounded by that named charge.
+
+The separately authored Windows alias binds stock CNG incremental SHA-256,
+queries the exact algorithm pseudo handle and bounds the provider-declared
+object request to 4096 bytes before creating a provider-owned hash object.
+It uses only ordinary hashing and exact own-handle retirement. Unknown
+retirement refuses publication and later serialized native admissions in
+the linked image; it is not a process-tree or resource-release guarantee.
+The portable test-only provider verifies a fixed authored byte roster and
+returns independently pinned fixture digests; it is intentionally not a
+portable SHA-256, authentication or shipping provider.
+
+Maintained portable strict/sanitizer controls are explicit: exact one-shot
+admission, 18 directed ordinary refusals, six fixture-provider refusals,
+destructor retirement, strict equal/plus-one retained quota, earlier-capacity
+late stage refusal, empty and occupied target custody, mutated source
+separation, full reverse cold readback and all cross-chunk boundaries.
+The distinct Windows test source uses stock CNG and three public SHA-256
+known answers before the same ordinary controls and complete zero/paired
+16 MiB fixtures. These are source/test scopes; native incremental CNG,
+actual fresh-owner peak comparison and any product integration require
+separate genuine results. The existing A6 actor's immutable arena source
+pin is mechanically updated for the private friend declaration only; its
+prior successful residency measurement remains dated, not rerun here.
+Existing FRM1 formats, whole-buffer replacement, readback and default
+product paths remain unchanged.

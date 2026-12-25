@@ -201,6 +201,7 @@ public:
     }
 
 private:
+    template<class> friend class BasicFreshArenaIngest; // Closed fresh-owner staging only.
     using Storage = std::unique_ptr<Chunk[]>;
     Storage chunks_{};
     std::size_t count_{};
