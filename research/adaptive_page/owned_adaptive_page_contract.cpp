@@ -10,6 +10,7 @@
 #include <limits>
 #include <memory>
 #include <new>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
@@ -1019,9 +1020,134 @@ bool adaptive_pool_batch() noexcept {
         exact(pool,good.tickets[0],replacement) && exact(pool,good.tickets[1],replacement) &&
         exact(pool,n.ticket,neighbor) && exact(pool,fresh_result.tickets[0],solid);
 }
+
+// Separate fixed two-page test. The first page is the previous authored
+// incompressible xorshift fixture, then an exact copy, a one-byte mutation,
+// an unrelated solid target, and a zero-anchor direct tie. Only named
+// retained charge is compared; no physical allocation or timing metric.
+bool anchored_pair(bool report) noexcept {
+    using Pair = ap::AnchoredAdaptivePagePair;
+    using S = Pair::Status;
+    static_assert(!std::is_copy_constructible_v<Pair> && !std::is_move_constructible_v<Pair>);
+    constexpr auto writer = Pair::named_writer_scratch_bytes();
+    constexpr auto restore = Pair::named_restore_scratch_bytes();
+    constexpr auto stage = Pair::named_stage_request_bytes();
+    static_assert(writer == sizeof(Pair::WriterScratch) && restore == sizeof(Pair::RestoreScratch));
+    static_assert(stage == 3U*sizeof(ap::OwnedAdaptivePage) +
+                  2U*(ap::writer_detail::header+ap::page_bytes) +
+                  ap::AdaptivePagePool::named_compact_candidate_request_bytes());
+    Pair pair;
+    Pair::WriterScratch work{};
+    Pair::RestoreScratch read{};
+    Page raw{}, changed{}, zero{}, solid{};
+    solid.fill(0x55U);
+    std::uint32_t random_state=0x7f4a7c15U;
+    for(auto& octet : raw) {
+        random_state^=random_state<<13U;random_state^=random_state>>17U;random_state^=random_state<<5U;
+        octet=static_cast<Octet>(random_state&255U);
+    }
+    changed=raw;changed[2017]^=0x5aU;
+    const auto saved_raw=raw,saved_changed=changed;
+    std::array<Octet,ap::page_bytes+2U> out{};
+    const auto untouched_output=[&]() noexcept {
+        return std::ranges::all_of(out,[](Octet value){return value==0x39U;});
+    };
+    const auto exact=[&](const Page& a,const Page& b) noexcept {
+        out.fill(0x39U);
+        const auto dst=ap::Output{out}.subspan(1,ap::page_bytes);
+        if(pair.copy_anchor_into(read,dst,restore)!=S::restored ||
+            !std::ranges::equal(dst,a) || out.front()!=0x39U || out.back()!=0x39U) return false;
+        out.fill(0x39U);
+        return pair.copy_target_into(read,dst,restore)==S::restored &&
+            std::ranges::equal(dst,b) && out.front()==0x39U && out.back()==0x39U;
+    };
+    const auto refusal=[](const Pair::PutResult& r,S reason) noexcept {
+        return r.status==reason && !r.relative && r.direct_retained==0U &&
+            r.relative_retained==0U && r.selected_retained==0U && r.staged_record_capacity==0U;
+    };
+    const auto charged=[&](const Pair::PutResult& r) noexcept {
+        const auto c=pair.charge();
+        if(r.status!=S::stored || !c.valid || !c.ready || c.relative!=r.relative ||
+            c.object_bytes!=sizeof(Pair) || c.retained_bytes!=r.selected_retained ||
+            c.retained_bytes!=sizeof(Pair)+c.anchor_capacity+c.target_capacity ||
+            r.direct_retained<sizeof(Pair)+c.anchor_capacity ||
+            r.relative_retained<sizeof(Pair)+c.anchor_capacity ||
+            r.selected_retained!=(std::min)(r.direct_retained,r.relative_retained)) return false;
+        const auto d=r.direct_retained-sizeof(Pair)-c.anchor_capacity;
+        const auto rel=r.relative_retained-sizeof(Pair)-c.anchor_capacity;
+        return d>0U && rel>0U && r.staged_record_capacity==c.anchor_capacity+d+rel &&
+            c.target_capacity==(r.relative?rel:d) &&
+            r.relative==(r.relative_retained<r.direct_retained);
+    };
+    const auto empty=pair.charge();
+    out.fill(0x39U);work.residual.fill(0x6dU);const auto canary=work.residual;
+    if(!empty.valid || empty.ready || empty.relative || empty.retained_bytes!=sizeof(Pair) ||
+        pair.copy_target_into(read,ap::Output{out}.subspan(1,ap::page_bytes),restore)!=S::empty ||
+        !untouched_output() ||
+        !refusal(pair.put_below(raw,ap::View{changed}.first(ap::page_bytes-1U),work,unlimited,writer,stage),S::extent) ||
+        !refusal(pair.put_below(raw,changed,work,unlimited,writer-1U,stage),S::scratch_quota) ||
+        !refusal(pair.put_below(raw,changed,work,unlimited,writer,stage-1U),S::staging_quota) ||
+        !refusal(pair.put_below(work.residual,changed,work,unlimited,writer,stage),S::overlap) ||
+        !refusal(pair.put_below(raw,changed,work,sizeof(Pair),writer,stage),S::quota) ||
+        work.residual!=canary || pair.charge().ready) return false;
+
+    const auto near=pair.put_below(raw,changed,work,unlimited,writer,stage);
+    const auto near_charge=pair.charge();
+    if(!charged(near) || !near.relative || near.relative_retained>=near.direct_retained ||
+        !exact(raw,changed) || raw!=saved_raw || changed!=saved_changed) return false;
+    // The full candidate charge is exclusive. Refuse after all three
+    // candidates have been staged, then verify every byte of the old pair.
+    if(!refusal(pair.put_below(raw,changed,work,near.selected_retained,writer,stage),S::quota) ||
+        pair.charge().retained_bytes!=near.selected_retained || !exact(raw,changed) ||
+        !refusal(pair.put_below(raw,changed,work,unlimited,writer,stage-1U),S::staging_quota) ||
+        !exact(raw,changed)) return false;
+    const auto plus=pair.put_below(raw,changed,work,near.selected_retained+1U,writer,stage);
+    if(!charged(plus) || !plus.relative || plus.selected_retained!=near.selected_retained ||
+        !exact(raw,changed)) return false;
+
+    out.fill(0x39U);read.anchor.fill(0x71U);
+    const auto scratch_canary=read.anchor;
+    if(pair.copy_target_into(read,ap::Output{out}.subspan(1,ap::page_bytes),restore-1U)!=S::scratch_quota ||
+        !untouched_output() ||
+        pair.copy_target_into(read,read.anchor,restore)!=S::overlap ||
+        read.anchor!=scratch_canary || !exact(raw,changed) ||
+        pair.copy_anchor_into(read,ap::Output{out}.first(ap::page_bytes-1U),restore)!=S::extent) return false;
+
+    // Same immutable input span twice is legal; no pointer identity or
+    // default codec change is assumed.
+    const auto identical=pair.put_below(raw,raw,work,unlimited,writer,stage);
+    const auto identical_charge=pair.charge();
+    if(!charged(identical) || !identical.relative || !exact(raw,raw)) return false;
+    // A zero anchor leaves the target bytes unchanged by XOR: equal exact
+    // candidate charge must choose the direct arm.
+    const auto tie=pair.put_below(zero,raw,work,unlimited,writer,stage);
+    if(!charged(tie) || tie.relative || tie.direct_retained!=tie.relative_retained || !exact(zero,raw)) return false;
+    // A solid target is cheap directly while its XOR residual resembles
+    // the authored incompressible anchor: strict direct win.
+    const auto direct=pair.put_below(raw,solid,work,unlimited,writer,stage);
+    if(!charged(direct) || direct.relative || direct.direct_retained>=direct.relative_retained ||
+        !exact(raw,solid) || raw!=saved_raw || changed!=saved_changed) return false;
+
+    if(report) {
+        if(std::printf("FLITZ_RAM_ANCHOR_PAIR_R1 cases=4 wins=2 ties=1 direct=1 object=%zu "
+            "near_anchor=%zu near_direct=%zu near_relative=%zu near_selected=%zu near_staged=%zu "
+            "identical_anchor=%zu identical_direct=%zu identical_relative=%zu identical_selected=%zu identical_staged=%zu "
+            "tie_direct=%zu tie_relative=%zu direct_direct=%zu direct_relative=%zu "
+            "stage_request=%zu writer_scratch=%zu restore_scratch=%zu exact=YES timing=NO physical=NO\n",
+            sizeof(Pair),near_charge.anchor_capacity,near.direct_retained,near.relative_retained,
+            near.selected_retained,near.staged_record_capacity,identical_charge.anchor_capacity,
+            identical.direct_retained,identical.relative_retained,identical.selected_retained,
+            identical.staged_record_capacity,tie.direct_retained,tie.relative_retained,
+            direct.direct_retained,direct.relative_retained,stage,writer,restore)<0 || std::fflush(stdout)!=0)
+            return false;
+    }
+    return true;
+}
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2 && std::string_view(argv[1]) == "--anchor-pair") return anchored_pair(true) ? 0 : 13;
+    if (argc != 1) return 14;
     ap::EncodeScratch workspace;
     if (!positives(workspace)) return 1;
     if (!owner_holds(workspace)) return 2;
@@ -1035,6 +1161,7 @@ int main() {
     if (!adaptive_page_pool()) return 10;
     if (!adaptive_pool_incarnation()) return 11;
     if (!adaptive_pool_batch()) return 12;
+    if (!anchored_pair(false)) return 13;
     std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624");
     return 0;
 }
