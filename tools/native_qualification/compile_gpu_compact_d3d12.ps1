@@ -56,7 +56,8 @@ function Captured($c){
     $raw=[byte[]]::new($c.count);[Array]::Copy($c.buffer,$raw,$c.count);return ,$raw
 }
 function Require([bool]$ok,[string]$reason){Need $ok $reason}
-function Stock-Access([IO.FileSystemInfo]$f){
+function Stock-Access([IO.FileSystemInfo]$f,[string]$role){
+    $script:result.accessRole=$role
     $acl=[IO.FileSystemAclExtensions]::GetAccessControl($f)
     $owner=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
     $ti='S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
@@ -64,9 +65,28 @@ function Stock-Access([IO.FileSystemInfo]$f){
     Need ($owner -cin $trusted) 'stock role owner'
     $rules=$acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
     Need ($rules.Count -gt 0 -and $rules.Count -le 128) 'bounded stock ACL rules'
-    foreach($rule in $rules){
+    for($ordinal=0;$ordinal -lt $rules.Count;$ordinal++){
+        $rule=$rules[$ordinal]
         if($rule.AccessControlType -eq [Security.AccessControl.AccessControlType]::Allow -and $rule.IdentityReference.Value -cnotin $trusted){
-            Need (([long]$rule.FileSystemRights -band 0x500d0156L) -eq 0) 'no untrusted stock write-like allow ACE'
+            $mask=[long]$rule.FileSystemRights -band 0x500d0156L
+            if($mask -ne 0){
+                $sid=$rule.IdentityReference.Value
+                $current=[Security.Principal.WindowsIdentity]::GetCurrent()
+                try{$isCurrent=$null -ne $current.User -and $sid -ceq $current.User.Value}finally{$current.Dispose()}
+                $category=if($isCurrent){'CURRENT_PRINCIPAL'}
+                elseif($sid -ceq 'S-1-5-32-545'){'BUILTIN_USERS'}
+                elseif($sid -ceq 'S-1-5-11'){'AUTHENTICATED_USERS'}
+                elseif($sid -ceq 'S-1-1-0'){'EVERYONE'}
+                elseif($sid -ceq 'S-1-15-2-1'){'APPLICATION_PACKAGES'}
+                elseif($sid -ceq 'S-1-15-2-2'){'RESTRICTED_APP_PACKAGES'}
+                else{'OTHER_NON_STOCK'}
+                $script:result.deniedAccess=[ordered]@{
+                    role=$role;ordinal=$ordinal;ruleCount=$rules.Count;
+                    category=$category;currentPrincipal=$isCurrent;writeLikeMask=$mask;
+                    inherited=[bool]$rule.IsInherited
+                }
+                Need $false 'no untrusted stock write-like allow ACE'
+            }
         }
     }
     $sec=[Security.AccessControl.AccessControlSections]::Owner -bor [Security.AccessControl.AccessControlSections]::Group -bor [Security.AccessControl.AccessControlSections]::Access
@@ -79,7 +99,7 @@ function Stock-Role([string]$p,[string]$name,[long]$expectedBytes,[string]$expec
     Parents $p;$f=[IO.FileInfo]::new($p);$stamp=Stamp $f;$n=$f.Length
     Need ($n -gt 0 -and $n -le 32MB -and $script:stockBytes+$n -le 128MB -and $script:stock.Count -lt 64) 'bounded selected stock extent'
     Need ($expectedBytes -eq 0 -or $n -eq $expectedBytes) 'exact prior selected stock extent'
-    $access=Stock-Access $f
+    $access=Stock-Access $f 'selected-stock-file'
     $fh=[IO.File]::Open($p,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
     try{
         $hash=Hash $fh $n
@@ -95,7 +115,7 @@ function Stock-Role([string]$p,[string]$name,[long]$expectedBytes,[string]$expec
 }
 function Repeat-Stock($h){
     Repeat $h
-    $a=Stock-Access $h.file
+    $a=Stock-Access $h.file 'repeat-stock-file'
     Need ($a.owner -ceq $h.row.owner -and $a.sha256 -ceq $h.row.aclSha256 -and [Diagnostics.FileVersionInfo]::GetVersionInfo($h.file.FullName).FileVersion -ceq $h.row.fileVersion) 'same held stock ACL and version'
 }
 function CommandIdentity([string]$qualified,[string]$name,[string]$module,[string]$dll){
@@ -315,7 +335,7 @@ $oldModulePath=$env:PSModulePath
 $PSModuleAutoLoadingPreference='None'
 $modulePathChanged=$false
 $includeRows=[Collections.Generic.List[object]]::new()
-$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();nominalImports=@();apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
+$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();nominalImports=@();apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
 $child=$null
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
@@ -333,8 +353,13 @@ try{
     $bin=[IO.Path]::Combine($msvc,'bin\Hostx64\x64')
     $sdk='C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0'
     $includeRoots=@([IO.Path]::Combine($msvc,'include'),[IO.Path]::Combine($sdk,'ucrt'),[IO.Path]::Combine($sdk,'shared'),[IO.Path]::Combine($sdk,'um'),[IO.Path]::Combine($sdk,'winrt'))
-    foreach($dir in $includeRoots){Parents ([IO.Path]::Combine($dir,'exact-boundary'));[void](Stock-Access ([IO.DirectoryInfo]::new($dir)))}
-    [void](Stock-Access ([IO.DirectoryInfo]::new($bin)))
+    $result.phase='stock-include-roots'
+    for($roleOrdinal=0;$roleOrdinal -lt $includeRoots.Count;$roleOrdinal++){
+        $dir=$includeRoots[$roleOrdinal]
+        Parents ([IO.Path]::Combine($dir,'exact-boundary'))
+        [void](Stock-Access ([IO.DirectoryInfo]::new($dir)) ('include-root-'+$roleOrdinal))
+    }
+    [void](Stock-Access ([IO.DirectoryInfo]::new($bin)) 'compiler-bin')
     Need ([IO.DriveInfo]::new('C:\').AvailableFreeSpace -ge 8GB) 'fresh ordinary hosted disk floor'
     $result.phase='stock-tool-roles'
     $toolSpecs=@(
@@ -358,8 +383,8 @@ try{
     foreach($n in @('DOTNET_STARTUP_HOOKS','DOTNET_ADDITIONAL_DEPS','DOTNET_SHARED_STORE','CORECLR_ENABLE_PROFILING','CORECLR_PROFILER','CORECLR_PROFILER_PATH','CORECLR_PROFILER_PATH_32','CORECLR_PROFILER_PATH_64','COR_ENABLE_PROFILING','COR_PROFILER','COR_PROFILER_PATH','COR_PROFILER_PATH_32','COR_PROFILER_PATH_64','DEVPATH','__COMPAT_LAYER')){Need ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($n,'Process'))) 'no named startup injection selectors'}
     Need ([string]::Equals($env:SystemRoot,'C:\Windows',[StringComparison]::OrdinalIgnoreCase) -and [string]::Equals($env:windir,'C:\Windows',[StringComparison]::OrdinalIgnoreCase)) 'exact current Windows roots'
     $result.phase='stock-engine'
-    [void](Stock-Access ([IO.DirectoryInfo]::new($psRoot)))
-    [void](Stock-Access ([IO.DirectoryInfo]::new([IO.Path]::Combine($psRoot,'Modules\Microsoft.PowerShell.Security'))))
+    [void](Stock-Access ([IO.DirectoryInfo]::new($psRoot)) 'stock-powershell-root')
+    [void](Stock-Access ([IO.DirectoryInfo]::new([IO.Path]::Combine($psRoot,'Modules\Microsoft.PowerShell.Security'))) 'stock-security-module-root')
     Need ($ExecutionContext.SessionState.LanguageMode.ToString() -ceq 'FullLanguage' -and [string]::Equals($PSHOME,$psRoot,[StringComparison]::OrdinalIgnoreCase)) 'exact ordinary stock PowerShell home'
     $proc=[Diagnostics.Process]::GetCurrentProcess()
     try{
@@ -510,7 +535,7 @@ try{
             if($known.Add($p)){
                 Need ($known.Count -le 1024) 'bounded include roles'
                 Parents $p;$f=[IO.FileInfo]::new($p);$stamp=Stamp $f
-                if($which -gt 0){[void](Stock-Access $f)}
+                if($which -gt 0){[void](Stock-Access $f ('post-include-root-'+$which))}
                 Need ($f.Length -gt 0 -and $f.Length -le 8MB -and $total+$f.Length -le 128MB) 'bounded include extent'
                 $fh=[IO.File]::Open($p,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
                 try{$n=$f.Length;$hash=Hash $fh $n;Need ((Hash $fh $n) -ceq $hash -and (Stamp $f) -ceq $stamp) 'same post-observed include role';$total+=$n;$includeRows.Add([ordered]@{root=$which;relative=$relative;bytes=$n;sha256=$hash})}finally{$fh.Dispose()}
@@ -546,6 +571,7 @@ try{
     if($modulePathChanged){$env:PSModulePath=$oldModulePath}
     $result.stockRoles=$stockRows.ToArray();$result.signatures=$signatureRows.ToArray();$result.nominalImports=$nominalRows.ToArray()
     $firstPredicate=$result.predicate;$firstPhase=$result.phase
+    $firstAccessRole=$result.accessRole;$firstDeniedAccess=$result.deniedAccess
     foreach($h in $stock){
         try{Repeat-Stock $h}catch{
             $result.status='HOLD'
@@ -559,6 +585,7 @@ try{
         }finally{$role.stream.Dispose()}
     }
     $result.predicate=$firstPredicate;$result.phase=$firstPhase
+    $result.accessRole=$firstAccessRole;$result.deniedAccess=$firstDeniedAccess
     $result.sourceRoles=$rows.ToArray();$result.tools=$toolRows.ToArray()
 }
 [Console]::WriteLine([System.Text.Json.JsonSerializer]::Serialize([object]$result,[Collections.Specialized.OrderedDictionary],[System.Text.Json.JsonSerializerOptions]::new()))
