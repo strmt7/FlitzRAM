@@ -45,7 +45,7 @@ GH = (
     15257291,
     "09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e",
 )
-STOCK = (12508, "6596f828836f4b3ec5153998c4bf24d9d7dadec593060bff7bf224e5a7cb3f34")
+STOCK = (12511, "253b663e77384d94d51a1103f8f599959831df04a9e445183107b1a2ceed8579")
 REPORT = (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6")
 CASES = (
     ("known.c", b"int flitz_known_null(void) {\n    int *p = 0;\n    return *p;\n}\n", "c17", True),
