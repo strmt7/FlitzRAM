@@ -1,0 +1,309 @@
+name: "FlitzRAM adaptive-page CPU controls"
+
+"on":
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/flitz-adaptive-page-cpu-controls.yml"
+      - "research/adaptive_page/adaptive_page.hpp"
+      - "research/adaptive_page/adaptive_page_contract.cpp"
+      - "research/adaptive_page/link_peer.cpp"
+      - "research/adaptive_page/owned_adaptive_page.hpp"
+      - "research/adaptive_page/owned_adaptive_page_contract.cpp"
+
+permissions:
+  contents: read
+
+jobs:
+  portable-cpu:
+    name: "Adaptive-page decoder and owned-page CPU controls"
+    # Standard public hosted runner; private or unknown visibility is not coverage.
+    if: ${{ toJSON(github.event.repository.private) == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Require this public repository and exact main revision
+        shell: bash
+        env:
+          REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_EVENT_NAME" in
+            push|workflow_dispatch) ;;
+            *) exit 78 ;;
+          esac
+          test "$GITHUB_REPOSITORY" = strmt7/FlitzRAM
+          test "$GITHUB_REF" = refs/heads/main
+          test "$REPOSITORY_PRIVATE" = false
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{64}$ &&
+             "${GITHUB_WORKFLOW_SHA:-}" == "$GITHUB_SHA" ]]
+
+      - name: Check out the exact requested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: "${{ github.sha }}"
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+
+      - name: Build and verify both maintained CPU controls
+        shell: bash
+        env:
+          REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+        run: |
+          set -euo pipefail
+          umask 077
+          exec /usr/bin/python3 -I -S -B -u - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import json
+          import os
+          import re
+          import resource
+          import signal
+          import stat
+          import struct
+          import subprocess
+          import sys
+          import tempfile
+          import time
+          
+          # Only this public, exact-main, fixed five-role CPU research cohort.
+          # This is not a native Windows, product, GPU, allocator-peak or speed test.
+          def need(ok, label):
+              if not ok:
+                  raise RuntimeError("HOLD: " + label)
+          
+          def identity(body):
+              return {
+                  "bytes": len(body),
+                  "sha256": hashlib.sha256(body).hexdigest(),
+                  "git": hashlib.sha256(b"blob " + str(len(body)).encode("ascii") + b"\x00" + body).hexdigest(),
+              }
+          
+          def held(path, cap):
+              need(path.is_absolute() and path.resolve(strict=True) == path and not path.is_symlink(),
+                   "exact local file")
+              fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+              stamp = lambda s: (s.st_dev, s.st_ino, s.st_size, s.st_mode, s.st_ctime_ns, s.st_mtime_ns, s.st_nlink)
+              with os.fdopen(fd, "rb") as file:
+                  a = os.fstat(file.fileno())
+                  need(stat.S_ISREG(a.st_mode) and a.st_nlink == 1 and 0 <= a.st_size <= cap, "file extent")
+                  body = file.read(a.st_size + 1)
+                  z = os.fstat(file.fileno())
+              need(stamp(a) == stamp(z) == stamp(path.lstat()) and len(body) == a.st_size, "stable file custody")
+              return body, (a.st_dev, a.st_ino)
+          
+          def protected(path):
+              resolved = path.resolve(strict=True)
+              s = resolved.stat()
+              need(resolved.is_relative_to(Path("/usr")) and s.st_uid == 0 and
+                   stat.S_ISREG(s.st_mode) and not (s.st_mode & 0o022) and
+                   not os.access(resolved, os.W_OK) and os.access(resolved, os.X_OK),
+                   "protected stock runner tool")
+              body, _ = held(resolved, 64 * 1024 * 1024)
+              return {"path": str(resolved), **identity(body)}
+          
+          def limits():
+              resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+              resource.setrlimit(resource.RLIMIT_CPU, (180, 180))
+              resource.setrlimit(resource.RLIMIT_FSIZE, (16 * 1024 * 1024, 16 * 1024 * 1024))
+          
+          def observe(label, argv, cwd, outcap, seconds, extra=None):
+              need(label not in labels and re.fullmatch(r"[a-z0-9-]+", label), "unique command")
+              labels.add(label)
+              op, ep = logs / (label + ".stdout"), logs / (label + ".stderr")
+              p, rc, why, retired = None, None, None, False
+              start = time.monotonic()
+              with op.open("xb") as out, ep.open("xb") as err:
+                  try:
+                      p = subprocess.Popen(
+                          argv, cwd=cwd, env=environment | (extra or {}), stdin=subprocess.DEVNULL,
+                          stdout=out, stderr=err, close_fds=True, start_new_session=True, preexec_fn=limits)
+                  except (OSError, subprocess.SubprocessError):
+                      why = "launch-unconfirmed"
+                  if p is not None:
+                      while True:
+                          try:
+                              rc = p.wait(timeout=0.25)
+                              break
+                          except subprocess.TimeoutExpired:
+                              try:
+                                  if time.monotonic() - start <= seconds and op.stat().st_size <= outcap and ep.stat().st_size <= 65536:
+                                      continue
+                                  why = "time-or-stream-cap"
+                              except OSError:
+                                  why = "observation-unconfirmed"
+                          except (OSError, subprocess.SubprocessError):
+                              why = "wait-unconfirmed"
+                          # Poll the original live child before the only permitted signal.
+                          # Never signal a numeric group after reaping the original process.
+                          try:
+                              rc = p.poll()
+                          except (OSError, subprocess.SubprocessError):
+                              why = "poll-unconfirmed"
+                              rc = None
+                          else:
+                              if rc is None:
+                                  try:
+                                      os.killpg(p.pid, signal.SIGKILL)
+                                  except ProcessLookupError:
+                                      pass
+                                  except OSError:
+                                      why = "signal-unconfirmed"
+                                  try:
+                                      rc = p.wait(timeout=10)
+                                  except (OSError, subprocess.SubprocessError):
+                                      why = "retirement-wait-unconfirmed"
+                                      rc = None
+                          break
+                      if type(rc) is int:
+                          try:
+                              os.killpg(p.pid, 0)
+                          except ProcessLookupError:
+                              retired = True
+                          except OSError:
+                              why = "group-query-unconfirmed"
+              # Unknown retirement is sticky. Do not inspect or hash unknown captures.
+              if type(rc) is not int or not retired:
+                  print(json.dumps({"command": label, "rc": rc, "retired": False, "reason": why or "retirement-unconfirmed",
+                                    "stdout": "UNASSESSED", "stderr": "UNASSESSED"}, sort_keys=True))
+                  need(False, label + ": retirement unconfirmed; streams UNASSESSED")
+              try:
+                  body, a = held(op, outcap)
+                  err, b = held(ep, 65536)
+                  need(a != b, label + ": distinct captures")
+              except (OSError, RuntimeError):
+                  print(json.dumps({"command": label, "rc": rc, "retired": True, "reason": "capture-unconfirmed",
+                                    "stdout": "UNASSESSED", "stderr": "UNASSESSED"}, sort_keys=True))
+                  need(False, label + ": capture unconfirmed; streams UNASSESSED")
+              print(json.dumps({"command": label, "rc": rc, "retired": True, "reason": why,
+                                "stdout": identity(body), "stderr": identity(err)}, sort_keys=True))
+              need(rc == 0 and why is None and not err, label + ": natural rc/stderr")
+              return body
+          
+          def exact_arg(label, argv, cwd, outcap=4096):
+              return observe(label, argv, cwd, outcap, 30)
+          
+          need(sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode and
+               not sys.flags.optimize, "isolated stock Python")
+          need(os.environ.get("GITHUB_REPOSITORY") == "strmt7/FlitzRAM" and
+               os.environ.get("GITHUB_REF") == "refs/heads/main" and
+               os.environ.get("GITHUB_EVENT_NAME") in ("push", "workflow_dispatch") and
+               os.environ.get("REPOSITORY_PRIVATE") == "false" and os.environ.get("RUNNER_OS") == "Linux" and
+               os.environ.get("RUNNER_ARCH") == "X64" and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
+               "provider scope")
+          sha = os.environ.get("GITHUB_SHA", "")
+          need(re.fullmatch(r"[0-9a-f]{64}", sha) is not None and int(sha, 16) != 0 and
+               os.environ.get("GITHUB_WORKFLOW_SHA") == sha, "workflow/commit identity")
+          image = os.environ.get("ImageVersion", "")
+          need(re.fullmatch(r"[0-9]{8}\.[0-9]{1,6}\.[0-9]{1,6}", image) is not None, "published image version shape")
+          # Accept only a real calendar date in the documented numeric image stamp.
+          need(time.strftime("%Y%m%d", time.strptime(image[:8], "%Y%m%d")) == image[:8], "image version date")
+          repo = Path(os.environ["GITHUB_WORKSPACE"])
+          temp = Path(os.environ["RUNNER_TEMP"])
+          for directory in (repo, temp):
+              need(directory.is_absolute() and directory.resolve(strict=True) == directory and
+                   directory.is_dir() and not directory.is_symlink(), "private runner directory")
+          need(os.statvfs(temp).f_bavail * os.statvfs(temp).f_frsize >= 512 * 1024 * 1024, "scratch capacity")
+          root = Path(tempfile.mkdtemp(prefix="flitz-adaptive-cpu-", dir=temp))
+          logs, home, tmp = root / "logs", root / "home", root / "tmp"
+          for directory in (logs, home, tmp):
+              directory.mkdir(mode=0o700)
+          environment = {
+              "HOME": str(home), "TMPDIR": str(tmp), "PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
+              "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_NO_REPLACE_OBJECTS": "1",
+              "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0",
+          }
+          labels = set()
+          git = "/usr/bin/git"
+          gxx = "/usr/bin/g++-14"
+          tools = {name: protected(Path(name)) for name in (git, gxx, sys.executable)}
+          need(exact_arg("git-head", [git, "rev-parse", "--verify", "HEAD"], repo) == sha.encode() + b"\n", "checkout head")
+          need(exact_arg("git-format", [git, "rev-parse", "--show-object-format=storage"], repo) == b"sha256\n", "native SHA256")
+          tree = exact_arg("git-tree", [git, "rev-parse", "--verify", "HEAD^{tree}"], repo).decode("ascii").strip()
+          need(re.fullmatch(r"[0-9a-f]{64}", tree) is not None and int(tree, 16) != 0, "tree identity")
+          need(exact_arg("gcc-version", [gxx, "-dumpfullversion"], root) == b"14.2.0\n", "stock GCC14.2.0 available")
+          need(exact_arg("gcc-target", [gxx, "-dumpmachine"], root) == b"x86_64-linux-gnu\n", "stock x64 target")
+          print(json.dumps({"source": sha, "tree": tree, "image": image, "compiler": "GCC14.2.0",
+                            "runner": "ubuntu-24.04 x64", "runnerEnvironment": os.environ["RUNNER_ENVIRONMENT"],
+                            "runnerOS": os.environ["RUNNER_OS"], "runnerArch": os.environ["RUNNER_ARCH"],
+                            "tools": tools}, sort_keys=True))
+          leaves = ("adaptive_page.hpp", "adaptive_page_contract.cpp", "link_peer.cpp",
+                    "owned_adaptive_page.hpp", "owned_adaptive_page_contract.cpp")
+          source = {}
+          for i, leaf in enumerate(leaves):
+              role = "research/adaptive_page/" + leaf
+              row = exact_arg("tree-role-" + str(i), [git, "ls-tree", sha, "--", role], repo)
+              match = re.fullmatch(rb"100644 blob ([0-9a-f]{64})\t" + re.escape(role.encode("ascii")) + rb"\n", row)
+              need(match is not None, "fixed regular tracked source role")
+              oid = match.group(1).decode("ascii")
+              body = exact_arg("blob-role-" + str(i), [git, "cat-file", "blob", oid], repo, 2 * 1024 * 1024)
+              need(identity(body)["git"] == oid and body, "exact native source body")
+              source[leaf] = body
+              print(json.dumps({"sourceRole": role, **identity(body)}, sort_keys=True))
+          expected = {
+              "decoder": b"adaptive_page_contract cases=10 bytes=40960 holds=8\n",
+              "owner": b"adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624\n",
+          }
+          common = ["-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
+          san = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
+          flags = {"strict": common + ["-O2"],
+                   "san": common + ["-O1", "-g", "-fsanitize=address,undefined",
+                                    "-fno-omit-frame-pointer", "-fno-sanitize-recover=all"]}
+          deps = {
+              "adaptive_page_contract.cpp": ("adaptive_page_contract.cpp", "adaptive_page.hpp"),
+              "link_peer.cpp": ("link_peer.cpp", "adaptive_page.hpp"),
+              "owned_adaptive_page_contract.cpp": ("owned_adaptive_page_contract.cpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
+          }
+          outcomes = {}
+          for profile in ("strict", "san"):
+              scope = root / profile
+              scope.mkdir(mode=0o700)
+              for leaf, body in source.items():
+                  with (scope / leaf).open("xb") as f:
+                      f.write(body)
+              writes = {leaf: held(scope / leaf, 2 * 1024 * 1024) for leaf in leaves}
+              need(all(writes[leaf][0] == source[leaf] for leaf in leaves), "staged source closure")
+              need(len({row[1] for row in writes.values()}) == len(leaves), "distinct staged source roles")
+              for tu, expected_deps in deps.items():
+                  stem = tu.removesuffix(".cpp")
+                  argv = [gxx, *flags[profile], "-MMD", "-MF", stem + ".d", "-c", tu, "-o", stem + ".o"]
+                  need(observe(profile + "-compile-" + stem.replace("_", "-"), argv, scope, 65536, 90) == b"", "quiet compile")
+                  raw, _ = held(scope / (stem + ".d"), 65536)
+                  left, right = raw.decode("ascii").replace("\\\n", " ").split(":", 1)
+                  need(left.strip() == stem + ".o" and tuple(right.split()) == expected_deps, "exact ordered MMD roles")
+                  obj, _ = held(scope / (stem + ".o"), 16 * 1024 * 1024)
+                  need(len(obj) >= 64 and obj[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<HH", obj, 16) == (1, 62), "fresh x64 relocatable")
+                  print(json.dumps({"profile": profile, "tu": tu, "orderedMMD": expected_deps,
+                                    "object": identity(obj)}, sort_keys=True))
+              for mode, inputs in (("decoder", ["adaptive_page_contract.o", "link_peer.o"]),
+                                   ("owner", ["owned_adaptive_page_contract.o"])):
+                  argv = [gxx, *(san if profile == "san" else []), *inputs, "-o", mode]
+                  need(observe(profile + "-link-" + mode, argv, scope, 65536, 60) == b"", "quiet ordered link")
+                  exe = scope / mode
+                  elf, _ = held(exe, 16 * 1024 * 1024)
+                  need(len(elf) >= 64 and elf[:6] == b"\x7fELF\x02\x01" and
+                       struct.unpack_from("<H", elf, 16)[0] in (2, 3) and struct.unpack_from("<H", elf, 18)[0] == 62 and
+                       os.access(exe, os.X_OK), "fresh x64 executable")
+                  print(json.dumps({"profile": profile, "mode": mode, "orderedLinkObjects": inputs,
+                                    "elf": identity(elf)}, sort_keys=True))
+                  body = observe(profile + "-direct-" + mode, [str(exe)], scope, 4096, 90,
+                                 {"ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+                                  "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"} if profile == "san" else None)
+                  need(body == expected[mode], "complete current fixture marker")
+                  need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable executable after direct")
+                  outcomes[profile, mode] = body
+                  print(profile + " " + mode + ": " + body.decode("ascii").rstrip("\n"))
+              need({leaf: held(scope / leaf, 2 * 1024 * 1024) for leaf in leaves} == writes, "source closure after profile")
+          for mode in expected:
+              need(outcomes["strict", mode] == outcomes["san", mode] == expected[mode], "complete cross-profile parity")
+          need({name: protected(Path(name)) for name in tools} == tools and not list(home.iterdir()) and not list(tmp.iterdir()), "stock tools and private scratch")
+          need(len(labels) == 29, "closed command count")
+          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=6 mmd=14 link=4 direct=4 complete_parity=YES lsan=NO native=NO")
+          PY
