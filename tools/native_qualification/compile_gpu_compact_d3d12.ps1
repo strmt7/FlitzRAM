@@ -202,15 +202,15 @@ function Signed-Compiler($h,$command){
                 $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
                 $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'exact official Framework catalog chain nodes'
         }elseif($fixedCompatibilityRuntime){
-            # Microsoft PKI audit CA identifying information row 55, and
-            # exact publisher Root 2010 DER. Normal current chain must pass.
+            # Exact publisher CA2013 and Root2011 DER, whose issuer and
+            # signature were independently joined; normal current chain must pass.
             Need ($row.chain.elements.Count -eq 3 -and
                 $row.chain.elements[0].simpleName -ceq 'Microsoft Windows Software Compatibility Publisher' -and
                 $row.chain.elements[0].derSHA256 -ceq '224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4' -and
                 $row.chain.elements[1].simpleName -ceq 'Microsoft Windows Third Party Component CA 2013' -and
                 $row.chain.elements[1].derSHA256 -ceq '8ef01bb5e07987053659e039e5a72580c88c444bc1a31ab412ce81a4ad53044e' -and
-                $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
-                $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'exact official compatibility runtime chain nodes'
+                $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2011' -and
+                $row.chain.elements[2].derSHA256 -ceq '847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61') 'exact official compatibility runtime chain nodes'
         }
     }finally{
         if($null -ne $sig.SignerCertificate){$sig.SignerCertificate.Dispose()}
