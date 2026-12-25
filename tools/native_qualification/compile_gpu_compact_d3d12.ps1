@@ -154,10 +154,39 @@ function Signed-Compiler($h,$command){
     try{
         Need ($row.status -ceq 'Valid' -and $row.kind -cin @('Authenticode','Catalog') -and $sig.SignerCertificate -is [Security.Cryptography.X509Certificates.X509Certificate2]) 'ordinary selected signature valid'
         $row.signer=CertMetadata $sig.SignerCertificate
-        Need ($row.signer.simpleName -ceq 'Microsoft Corporation') 'stock valid exact Microsoft signer name'
+        $fixedFrameworkCatalog=($h.row.role -ceq 'netfx64/tlbref.dll')
+        if($fixedFrameworkCatalog){
+            # This single observed protected OS catalog role is not a
+            # generalized compiler signer identity or a trust override.
+            Need ([string]::Equals($h.file.FullName,'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\tlbref.dll',[StringComparison]::OrdinalIgnoreCase) -and
+                $h.row.bytes -eq 131640 -and $h.row.sha256 -ceq '149939a7580eb7efbf7f5cdf308842d39bd5b3ee048ebea20fed2127c3a323d6' -and
+                $h.row.owner -ceq 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464' -and
+                $h.row.aclSha256 -ceq '7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f' -and
+                $h.row.fileVersion -ceq '4.8.9221.0 built by: NET481REL1LAST_25H2' -and
+                $row.kind -ceq 'Catalog' -and $row.signer.simpleName -ceq 'Microsoft Windows' -and
+                $row.signer.issuerSimpleName -ceq 'Windows Production PCA 2023' -and
+                $row.signer.subject -ceq 'CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
+                $row.signer.issuer -ceq 'CN=Windows Production PCA 2023, O=Microsoft Corporation, C=US' -and
+                $row.signer.derBytes -eq 1508 -and $row.signer.derSHA256 -ceq 'bd4560612d5a7e770b8cfb2d035dde90dafcf8ce13439235ff1b38fc4a3c7390' -and
+                $row.signer.thumbprintSHA1 -ceq 'A28356221F80483A8509067973B88770557C9300') 'exact observed protected Framework catalog signer and held file'
+        }else{
+            Need ($row.signer.simpleName -ceq 'Microsoft Corporation') 'stock valid exact Microsoft signer name'
+        }
         $row.chain=Normal-SignerChain $sig.SignerCertificate
         Need ($row.chain.valid -and $row.chain.elapsedMilliseconds -le 30000 -and $row.chain.flags.Count -eq 0) 'normal current online chain valid'
         foreach($element in $row.chain.elements){Need ($element.flags.Count -eq 0) 'normal current chain element status empty'}
+        if($fixedFrameworkCatalog){
+            # Official Microsoft PKI CA identifying information: Windows
+            # Production PCA 2023 and Microsoft Root CA 2010 (SHA256).
+            # The normal current system chain above must independently pass.
+            Need ($row.chain.elements.Count -eq 3 -and
+                $row.chain.elements[0].simpleName -ceq 'Microsoft Windows' -and
+                $row.chain.elements[0].derSHA256 -ceq 'bd4560612d5a7e770b8cfb2d035dde90dafcf8ce13439235ff1b38fc4a3c7390' -and
+                $row.chain.elements[1].simpleName -ceq 'Windows Production PCA 2023' -and
+                $row.chain.elements[1].derSHA256 -ceq '4f771e28419476af6791f116f65e963812ee85f841a8184e85f592ba3d51a4bf' -and
+                $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
+                $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84bc31eec6f3c163e') 'exact official Framework catalog chain nodes'
+        }
     }finally{
         if($null -ne $sig.SignerCertificate){$sig.SignerCertificate.Dispose()}
         if($null -ne $sig.TimeStamperCertificate -and ![object]::ReferenceEquals($sig.TimeStamperCertificate,$sig.SignerCertificate)){$sig.TimeStamperCertificate.Dispose()}
@@ -443,14 +472,21 @@ try{
             if($name -cmatch '^(?:api|ext)-ms-win-[-a-z0-9.]+\.dll$'){[void]$api.Add($name);Need ($api.Count -le 128) 'bounded virtual API contracts';continue}
             $delayOnly=($meta.delayImports -ccontains $name -and $meta.imports -cnotcontains $name)
             $result.nominalRole=[ordered]@{image=$h.row.role;name=$name;kind=if($delayOnly){'DELAY_ONLY'}else{'NORMAL'};pathKind='UNRESOLVED'}
-            if($null -ne $netfxTlbCandidate -and $name -ceq 'tlbref.dll'){
-                Need ($h.row.role -ceq 'c1xx.dll' -and $delayOnly) 'fixed Framework candidate remains only the selected c1xx delay import'
-                continue
+            $selectedFrameworkEdge=($h.row.role -ceq 'c1xx.dll' -and $name -ceq 'tlbref.dll' -and $delayOnly)
+            if($selectedFrameworkEdge){
+                # The exact observed edge cannot be consumed by an earlier
+                # generic closure role or admitted a second time.
+                Need ($null -eq $netfxTlbCandidate -and !$seenCompiler.Contains($name) -and !$seenSystem.Contains($name)) 'exact unconsumed selected Framework delay edge'
+            }elseif($null -ne $netfxTlbCandidate -and $name -ceq 'tlbref.dll'){
+                Need $false 'fixed Framework candidate remains only the selected c1xx delay import'
             }
             if($seenCompiler.Contains($name) -or $seenSystem.Contains($name)){continue}
             $sibling=[IO.Path]::Combine($bin,$name)
             $exists=$true
             try{[void][IO.File]::GetAttributes($sibling)}catch [IO.FileNotFoundException]{$exists=$false}
+            if($h.row.role -ceq 'c1xx.dll' -and $name -ceq 'tlbref.dll' -and $delayOnly){
+                Need (!$exists) 'exact previously observed TlbRef same-bin absence'
+            }
             if($exists){
                 $result.nominalRole.pathKind='SAME_BIN'
                 Need ($compilerImages.Count -lt 32 -and $seenCompiler.Add($name)) 'bounded new stock same-directory role'
@@ -465,6 +501,7 @@ try{
                     Parents $system
                     $systemExists=$true
                     try{[void][IO.File]::GetAttributes($system)}catch [IO.FileNotFoundException]{$systemExists=$false}
+                    Need (!$systemExists) 'exact previously observed TlbRef System32 absence'
                     if(!$systemExists){
                         $result.nominalRole.pathKind='NETFX64_FIXED_DELAY_CANDIDATE'
                         $result.netfxDelayTlbref=[ordered]@{image='c1xx.dll';name='tlbref.dll';kind='DELAY_ONLY';sameBin='FILE_NOT_FOUND';system32='FILE_NOT_FOUND';candidate='UNASSESSED';candidatePE=$null;rootRepeat=$false;loaded='UNASSESSED';childPathUnchanged=$true}
@@ -472,8 +509,11 @@ try{
                         $netfxTlbPath=[IO.Path]::Combine($netfxTlbRoot.FullName,'tlbref.dll')
                         Parents $netfxTlbPath
                         $netfxTlbRootAccess=Stock-Access $netfxTlbRoot 'netfx64-fixed-delay-root'
-                        $netfxTlbCandidate=Stock-Role $netfxTlbPath 'netfx64/tlbref.dll' 0 '' ''
+                        $netfxTlbCandidate=Stock-Role $netfxTlbPath 'netfx64/tlbref.dll' 131640 '149939a7580eb7efbf7f5cdf308842d39bd5b3ee048ebea20fed2127c3a323d6' '4.8.9221.0 built by: NET481REL1LAST_25H2'
                         $netfxMeta=Read-Pe $netfxTlbCandidate
+                        Need ($netfxMeta.machine -eq 34404 -and $netfxMeta.sections -eq 7 -and
+                            [string]::Join('|',[string[]]$netfxMeta.imports) -ceq 'advapi32.dll|kernel32.dll|ole32.dll|oleaut32.dll' -and
+                            $netfxMeta.delayImports.Count -eq 0 -and $netfxMeta.certificateBytes -eq 10296) 'exact observed Framework catalog PE geometry'
                         $result.netfxDelayTlbref.candidatePE=[ordered]@{machine=$netfxMeta.machine;sections=$netfxMeta.sections;imports=$netfxMeta.imports;delayImports=$netfxMeta.delayImports;certificateBytes=$netfxMeta.certificateBytes}
                         $result.phase='ordinary-framework-delay-candidate-signer'
                         Signed-Compiler $netfxTlbCandidate $getSig
@@ -487,8 +527,12 @@ try{
             }
         }
     }
-    $extraCandidate=if($null -ne $netfxTlbCandidate){1}else{0}
-    Need ($signatureRows.Count -eq $compilerImages.Count+$extraCandidate -and $nominalRows.Count -eq $compilerImages.Count) 'complete finite nominal compiler image receipts'
+    Need ($null -ne $netfxTlbCandidate -and $null -ne $result.netfxDelayTlbref -and
+        $netfxTlbCandidate.row.role -ceq 'netfx64/tlbref.dll' -and
+        $result.netfxDelayTlbref.image -ceq 'c1xx.dll' -and $result.netfxDelayTlbref.kind -ceq 'DELAY_ONLY' -and
+        $result.netfxDelayTlbref.sameBin -ceq 'FILE_NOT_FOUND' -and $result.netfxDelayTlbref.system32 -ceq 'FILE_NOT_FOUND' -and
+        $result.netfxDelayTlbref.candidate -ceq 'HELD_PE_MICROSOFT_VALID_CURRENT_CHAIN') 'exact selected Framework candidate and complete receipt mandatory'
+    Need ($signatureRows.Count -eq $compilerImages.Count+1 -and $nominalRows.Count -eq $compilerImages.Count) 'complete finite nominal compiler image receipts'
     $result.nominalRole=$null
     $result.apiContracts=@($api)
     foreach($h in $stock){Repeat-Stock $h}
