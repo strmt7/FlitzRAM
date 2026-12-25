@@ -311,8 +311,8 @@ $sources=[ordered]@{
   'adaptive_page.hpp'=@(12476,'8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218')
   'adaptive_page_contract.cpp'=@(6146,'c12b30347086667cb6dd4eebdeffba3ebae98a5684bf3c4eb58397ac5831400d')
   'link_peer.cpp'=@(354,'95ca9ee5c83db232ed96448e5bdc13bffd55463e0880a2caa8a2b43e760181c8')
-  'owned_adaptive_page.hpp'=@(104782,'b68c4edd543733c76433d705d88e2e46024c955789d991167c0a5052dfebf967')
-  'owned_adaptive_page_contract.cpp'=@(72872,'98e77a2fa65c589225fff199c9aaae6b893fe2806c0443f26f33c798a8664540')
+  'owned_adaptive_page.hpp'=@(115622,'c3cfb43ebb8a1bf796b610538358749e665da5eb3f05c8a6dbf7713c2f9da344')
+  'owned_adaptive_page_contract.cpp'=@(84918,'3f312d12b06f20730c068dac7c185b3f859bd5c90d76b59e3d19ea114fa84451')
   'tier_fixture.cpp'=@(11531,'e4d192986f9073313f96d9e5294a8eb0aca62c0734b7cabf89ef63a5e1a686d0')
 }
 $cases=@(
@@ -429,15 +429,15 @@ try {
         if ($roster[$name][1] -cne $sources[$name][1]) { Hold 'SOURCE_BYTES' }
     }
     if ($null -eq $ownerCanonical) { Hold 'FIXTURE_OWNER_SOURCE' }
-    $needle="class OwnedAdaptivePage final {"+[char]10+"    // The separate pool checks every live record region before writing any"+[char]10+"    // caller scratch or restore destination. No record view is exposed."+[char]10+"    friend class AdaptivePagePool;"+[char]10+"    friend class AnchoredAdaptivePagePair;"+[char]10+"    std::vector<Octet> record_;"
+    $needle="class OwnedAdaptivePage final {"+[char]10+"    // The separate pool checks every live record region before writing any"+[char]10+"    // caller scratch or restore destination. No record view is exposed."+[char]10+"    friend class AdaptivePagePool;"+[char]10+"    friend class AnchoredAdaptivePagePair;"+[char]10+"    friend class AnchoredAdaptivePagePool;"+[char]10+"    std::vector<Octet> record_;"
     $onlyFriend="    friend struct PrivateTierFixtureAccess; // Only in the separately admitted single-TU witness copy."+[char]10
     $canonical=[Text.UTF8Encoding]::new($false,$true).GetString($ownerCanonical)
     $at=$canonical.IndexOf($needle,[StringComparison]::Ordinal)
     if ($at -lt 0 -or $canonical.LastIndexOf($needle,[StringComparison]::Ordinal) -ne $at) { Hold 'FIXTURE_OWNER_SOURCE' }
     $addAt=$at+"class OwnedAdaptivePage final {".Length+1
     $fixtureBytes=[Text.UTF8Encoding]::new($false,$true).GetBytes($canonical.Insert($addAt,$onlyFriend))
-    $fixtureExtent=104885
-    $fixturePin='8ed045fa6d74b3ca2e140204c371f5ecb772cad455cc7ac339291c3ec2d4cd4b'
+    $fixtureExtent=115725
+    $fixturePin='51dc94b37add95c3314e5675422496f58879970636d751763eac45b05c74f539'
     if ($fixtureBytes.Length -ne $fixtureExtent -or (Sha $fixtureBytes) -cne $fixturePin) { Hold 'FIXTURE_OWNER_SOURCE' }
     $fixtureHeader='tier_fixture_owner.hpp'
     CreateExact (Join-Path $root $fixtureHeader) $fixtureBytes
