@@ -87,6 +87,27 @@ not securely erased. No new decoder tag, envelope or default quality
 change is made. This optional application-owned research choice is not
 an OS, peak/RSS, physical memory, throughput or GPU claim.
 
+A separately frozen held check used 13 complete nonoverlapping 4,096-byte
+pages (53,248 input bytes) from a frozen corpus of all six original C++
+source files under `research/adaptive_page` at historical commit
+`e2bcf78b4a0b6312efdf4ca3b39106875ca5114b64178702a667abc9668f6eeb`.
+Five files contributed complete pages; the sixth was shorter than one
+page. The selection excluded incomplete trailing pages, without padding
+or retuning the fixed weight-two candidate. The strict and ASan/UBSan
+portable runs produced identical complete outputs. Total aligned wire
+was 24,192 bytes for ordinary deep, 23,280 for expanded deep and 22,672
+for the optional surrogate (608 bytes, 2.6117%, below expanded deep).
+All 13 held pages had strictly smaller complete wire and retained
+vector capacity than expanded deep, with zero ties, base skips or
+trial refusals. The observed retained capacities equalled wire sizes
+for this cohort; including the 24-byte named owner per page, the
+separate aggregate retained charges were 24,504, 23,592 and 22,984
+bytes. Independent readback verified all 39 complete records and
+restored pages, 53,248 match-table words and 6,767 selected route
+steps. These results concern only this historical source-page cohort;
+they establish neither a general compression ratio nor throughput,
+allocator peak, OS residency, native Windows or GPU behavior.
+
 For applications that deliberately choose only the ordinary RAW/RLE
 alternatives, `put_base_below(page, exclusive)` makes the same base choice
 without an `EncodeScratch` argument. `copy_base_page_into(out)` restores a
