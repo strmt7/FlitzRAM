@@ -844,3 +844,27 @@ pin is mechanically updated for the private friend declaration only; its
 prior successful residency measurement remains dated, not rerun here.
 Existing FRM1 formats, whole-buffer replacement, readback and default
 product paths remain unchanged.
+
+### Separate native incremental integrity contract
+
+The manual `flitz-adaptive-ingest-native-cng` workflow is a nonshipping
+x64 stock-compiler qualification of the already maintained
+`owned_adaptive_ingest_cng_contract.cpp`. Its default input is build-only.
+Explicit owner selection of `execute_native_ingest=true` permits the one
+newly built held executable, empty arguments, bounded direct capture, and
+only its exact complete authored marker after ordinary stock role, signature,
+include, link, PE and manifest gates. It does not execute the AES-GCM
+known-answer witness or the separate memory-residency experiment.
+
+The selected test uses the fixed stock CNG incremental SHA-256 provider, three
+public known answers, 18 directed ordinary refusals, complete 256-chunk
+(16 MiB) zero and paired-near fixtures, short three-chunk fixture, all reverse
+cold chunks and cross-chunk/canary controls. The exact expected named
+accounting is 446480, 8736784 and 102400 retained bytes respectively under
+the selected x64 layout (arena object 16, chunk object 720); a mismatch
+is a qualification hold, not an observed result until the distinct native
+run passes. The marker's named capacities are not physical allocator peaks.
+No user data, authentication, product/key/nonce policy, native driver,
+GPU, OS-wide compression, throughput, FIPS validation, SAC-on or retail
+distribution claim follows from this route. Existing FRM1 and default
+product paths remain unchanged.

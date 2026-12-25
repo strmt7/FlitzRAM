@@ -286,3 +286,17 @@ Prior grants and third-party notices remain intact. This separate
 nonshipping engineering witness does not authorize user-data encryption,
 a product key or nonce policy, FIPS validation, Store release, Smart App
 Control or commercial distribution.
+
+## Original native fresh-owner integrity qualification
+
+Only copyrightable original expression owned by the licensor in
+`tools/native_qualification/run_adaptive_ingest_native_cng.ps1`,
+`.github/workflows/flitz-adaptive-ingest-native-cng.yml` and the accompanying
+scoped additive documentation and checkout records is covered by the
+existing Flitz Noncommercial Source License. Prior original test expression,
+prior grants, AGPL text and independent third-party material remain intact.
+Stock Windows CNG, SDK, compiler, static/runtime libraries, runner services
+and generated objects/executables are not relicensed, and their commercial
+distribution rights are not established by this witness. No product,
+FIPS validation, security certification, Store release or broader commercial
+authorization is asserted.

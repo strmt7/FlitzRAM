@@ -28,3 +28,5 @@ research/adaptive_page/owned_adaptive_ingest_contract.cpp text eol=lf
 research/adaptive_page/owned_adaptive_ingest_cng_contract.cpp text eol=lf
 research/aead/cng_aes_gcm_known_answer.cpp text eol=lf
 tools/native_qualification/run_cng_aead_known_answer.ps1 text eol=lf
+tools/native_qualification/run_adaptive_ingest_native_cng.ps1 text eol=lf
+.github/workflows/flitz-adaptive-ingest-native-cng.yml text eol=lf
