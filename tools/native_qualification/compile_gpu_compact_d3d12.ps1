@@ -155,6 +155,7 @@ function Signed-Compiler($h,$command){
         Need ($row.status -ceq 'Valid' -and $row.kind -cin @('Authenticode','Catalog') -and $sig.SignerCertificate -is [Security.Cryptography.X509Certificates.X509Certificate2]) 'ordinary selected signature valid'
         $row.signer=CertMetadata $sig.SignerCertificate
         $fixedFrameworkCatalog=($h.row.role -ceq 'netfx64/tlbref.dll')
+        $fixedCompatibilityRuntime=($h.row.role -ceq 'vcruntime140.dll')
         if($fixedFrameworkCatalog){
             # This single observed protected OS catalog role is not a
             # generalized compiler signer identity or a trust override.
@@ -169,6 +170,20 @@ function Signed-Compiler($h,$command){
                 $row.signer.issuer -ceq 'CN=Windows Production PCA 2023, O=Microsoft Corporation, C=US' -and
                 $row.signer.derBytes -eq 1508 -and $row.signer.derSHA256 -ceq 'bd4560612d5a7e770b8cfb2d035dde90dafcf8ce13439235ff1b38fc4a3c7390' -and
                 $row.signer.thumbprintSHA1 -ceq 'A28356221F80483A8509067973B88770557C9300') 'exact observed protected Framework catalog signer and held file'
+        }elseif($fixedCompatibilityRuntime){
+            # Single exact observed stock compiler-bin runtime role. The
+            # publisher string is not a general trust or signer exception.
+            Need ([string]::Equals($h.file.FullName,'C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\vcruntime140.dll',[StringComparison]::OrdinalIgnoreCase) -and
+                $h.row.bytes -eq 176576 -and $h.row.sha256 -ceq '9d12c295fba8685169363c04bc6fccf59b411056a9e7ba4fb0c9925890c949f0' -and
+                $h.row.owner -ceq 'S-1-5-32-544' -and
+                $h.row.aclSha256 -ceq '8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23' -and
+                $h.row.fileVersion -ceq '14.52.37032.0' -and
+                $row.kind -ceq 'Authenticode' -and $row.signer.simpleName -ceq 'Microsoft Windows Software Compatibility Publisher' -and
+                $row.signer.issuerSimpleName -ceq 'Microsoft Windows Third Party Component CA 2013' -and
+                $row.signer.subject -ceq 'CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
+                $row.signer.issuer -ceq 'CN=Microsoft Windows Third Party Component CA 2013, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
+                $row.signer.derBytes -eq 1655 -and $row.signer.derSHA256 -ceq '224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4' -and
+                $row.signer.thumbprintSHA1 -ceq '2650247AC56048BC7928663C02733D25898A1D6E') 'exact observed stock compatibility runtime signer and held file'
         }else{
             Need ($row.signer.simpleName -ceq 'Microsoft Corporation') 'stock valid exact Microsoft signer name'
         }
@@ -186,6 +201,16 @@ function Signed-Compiler($h,$command){
                 $row.chain.elements[1].derSHA256 -ceq '4f771e28419476af6791f116f65e963812ee85f841a8184e85f592ba3d51a4bf' -and
                 $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
                 $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'exact official Framework catalog chain nodes'
+        }elseif($fixedCompatibilityRuntime){
+            # Microsoft PKI audit CA identifying information row 55, and
+            # exact publisher Root 2010 DER. Normal current chain must pass.
+            Need ($row.chain.elements.Count -eq 3 -and
+                $row.chain.elements[0].simpleName -ceq 'Microsoft Windows Software Compatibility Publisher' -and
+                $row.chain.elements[0].derSHA256 -ceq '224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4' -and
+                $row.chain.elements[1].simpleName -ceq 'Microsoft Windows Third Party Component CA 2013' -and
+                $row.chain.elements[1].derSHA256 -ceq '8ef01bb5e07987053659e039e5a72580c88c444bc1a31ab412ce81a4ad53044e' -and
+                $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
+                $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'exact official compatibility runtime chain nodes'
         }
     }finally{
         if($null -ne $sig.SignerCertificate){$sig.SignerCertificate.Dispose()}
