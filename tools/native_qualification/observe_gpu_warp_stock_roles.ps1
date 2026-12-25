@@ -1,5 +1,5 @@
-# Original nonshipping standard public-hosted WARP tool/SDK metadata batch.
-# No compiler, linker, shader, device, driver, runtime, installation or download.
+# Original nonshipping WARP fixed UCRT archive metadata completion only.
+# No module import, signature-provider call, compiler, linker, shader, device or runtime.
 Microsoft.PowerShell.Core\Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 function Need([bool]$ok,[string]$reason){if(!$ok){$script:result.predicate=$reason;throw [InvalidOperationException]::new('fixed admission predicate')}}
@@ -36,7 +36,6 @@ function Repeat($heldRole){
     Need ((Hash $heldRole.stream $heldRole.row.bytes) -ceq $heldRole.row.sha256 -and (Stamp $heldRole.file) -ceq $heldRole.row.stamp) 'same exact held body'
     Parents $heldRole.file.FullName;$heldRole.row.repeat=$true
 }
-function Require([bool]$ok,[string]$reason){Need $ok $reason}
 function Stock-Access([IO.FileSystemInfo]$f,[string]$role){
     $script:result.accessRole=$role
     $acl=[IO.FileSystemAclExtensions]::GetAccessControl($f)
@@ -117,219 +116,23 @@ function Repeat-Stock($h){
     $a=Stock-Access $h.file 'repeat-stock-file'
     Need ($a.owner -ceq $h.row.owner -and $a.sha256 -ceq $h.row.aclSha256 -and [Diagnostics.FileVersionInfo]::GetVersionInfo($h.file.FullName).FileVersion -ceq $h.row.fileVersion) 'same held stock ACL and version'
 }
-function CommandIdentity([string]$qualified,[string]$name,[string]$module,[string]$dll){
-    $found=@(Microsoft.PowerShell.Core\Get-Command -Name $qualified -ErrorAction Stop)
-    Need ($found.Count -eq 1 -and $found[0] -is [System.Management.Automation.CmdletInfo] -and $found[0].Name -ceq $name -and $found[0].ModuleName -ceq $module) 'exact stock cmdlet identity'
-    $c=$found[0]
-    Need ([string]::Equals($c.ImplementingType.Assembly.Location,[IO.Path]::Combine($script:psRoot,$dll),[StringComparison]::OrdinalIgnoreCase)) 'exact stock cmdlet implementation'
-    return $c
-}
-function Read-Pe($h){
-    $b=[byte[]]::new([int]$h.row.bytes);$h.stream.Position=0;$h.stream.ReadExactly($b,0,$b.Length)
-    $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($b)).ToLowerInvariant()
-    Need ($sha -ceq $h.row.sha256) 'exact PE held bytes'
-    return ,(PeGeometry $b)
-}
-function Normal-SignerChain([Security.Cryptography.X509Certificates.X509Certificate2]$cert){
-    $chain=[Security.Cryptography.X509Certificates.X509Chain]::new()
-    try{
-        $policy=$chain.ChainPolicy
-        $policy.RevocationMode=[Security.Cryptography.X509Certificates.X509RevocationMode]::Online
-        $policy.RevocationFlag=[Security.Cryptography.X509Certificates.X509RevocationFlag]::ExcludeRoot
-        $policy.VerificationFlags=[Security.Cryptography.X509Certificates.X509VerificationFlags]::NoFlag
-        $policy.TrustMode=[Security.Cryptography.X509Certificates.X509ChainTrustMode]::System
-        $policy.UrlRetrievalTimeout=[TimeSpan]::FromSeconds(15)
-        [void]$policy.ApplicationPolicy.Add([Security.Cryptography.Oid]::new('1.3.6.1.5.5.7.3.3'))
-        $watch=[Diagnostics.Stopwatch]::StartNew()
-        $valid=$chain.Build($cert)
-        $ms=$watch.ElapsedMilliseconds
-        Require ($chain.ChainElements.Count -gt 0 -and $chain.ChainElements.Count -le 12 -and $chain.ChainStatus.Count -le 24) 'bounded signer chain'
-        $chainRows=[Collections.Generic.List[object]]::new()
-        $flags=[Collections.Generic.List[string]]::new()
-        foreach($statusRow in $chain.ChainStatus){$flags.Add($statusRow.Status.ToString())}
-        foreach($element in $chain.ChainElements){
-            $m=CertMetadata $element.Certificate
-            Require ($element.ChainElementStatus.Count -le 24) 'bounded chain element statuses'
-            $elementFlags=[Collections.Generic.List[string]]::new()
-            foreach($statusRow in $element.ChainElementStatus){$elementFlags.Add($statusRow.Status.ToString())}
-            $chainRows.Add([ordered]@{simpleName=$m.simpleName;derSHA256=$m.derSHA256;flags=$elementFlags.ToArray()})
-        }
-        return ,([ordered]@{valid=$valid;elapsedMilliseconds=$ms;flags=$flags.ToArray();elements=$chainRows.ToArray();policy='ONLINE_EXCLUDE_ROOT_NO_FLAG_SYSTEM_CODE_SIGNING'})
-    }finally{$chain.Dispose()}
-}
-function CertMetadata([Security.Cryptography.X509Certificates.X509Certificate2]$cert){
-    Require ($null -ne $cert) 'selected stock certificate present'
-    $der=$cert.RawData
-    Require ($der -is [byte[]] -and $der.Length -gt 0 -and $der.Length -le 1MB) 'bounded selected certificate extent'
-    $name=$cert.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$false)
-    $issuerName=$cert.GetNameInfo([Security.Cryptography.X509Certificates.X509NameType]::SimpleName,$true)
-    $subject=$cert.Subject;$issuer=$cert.Issuer;$thumb=$cert.Thumbprint
-    foreach($value in @($name,$issuerName,$subject,$issuer)){
-        Require ($value -is [string] -and $value -cmatch '^[\x20-\x7E]{1,512}$') 'bounded printable selected certificate field'
-    }
-    Require ($thumb -is [string] -and $thumb -cmatch '^[0-9A-Fa-f]{40}$') 'bounded selected certificate thumbprint'
-    $from=$cert.NotBefore.ToUniversalTime().Ticks;$until=$cert.NotAfter.ToUniversalTime().Ticks
-    Require ($from -gt 0 -and $until -gt $from) 'selected certificate date geometry'
-    return ,([ordered]@{simpleName=$name;issuerSimpleName=$issuerName;subject=$subject;issuer=$issuer;thumbprintSHA1=$thumb.ToUpperInvariant();derBytes=$der.Length;derSHA256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($der)).ToLowerInvariant();notBeforeUtcTicks=$from;notAfterUtcTicks=$until})
-}
-function PeU16([byte[]]$b,[long]$at){
-    Require ($at -ge 0 -and $at -le $b.LongLength-2) 'bounded PE u16'
-    return [long][BitConverter]::ToUInt16($b,[int]$at)
-}
-function PeU32([byte[]]$b,[long]$at){
-    Require ($at -ge 0 -and $at -le $b.LongLength-4) 'bounded PE u32'
-    return [long][BitConverter]::ToUInt32($b,[int]$at)
-}
-function PeMap([byte[]]$b,$sections,[long]$headers,[long]$rva,[long]$n){
-    Require ($rva -ge 0 -and $n -gt 0 -and $rva+$n -le 4294967296L) 'bounded PE RVA interval'
-    if($rva -lt $headers){
-        Require ($rva+$n -le $headers -and $rva+$n -le $b.LongLength) 'header-backed RVA interval'
-        return $rva
-    }
-    $count=0;$off=-1L
-    foreach($z in $sections){
-        if($rva -ge $z.va -and $rva-$z.va -lt $z.span){
-            $delta=$rva-$z.va
-            Require ($delta+$n -le $z.rawSize -and $z.raw+$delta+$n -le $b.LongLength) 'RVA wholly raw-backed'
-            $off=$z.raw+$delta;$count++
-        }
-    }
-    Require ($count -eq 1) 'exact unique RVA mapping'
-    return $off
-}
-function PeName([byte[]]$b,$sections,[long]$headers,[long]$rva){
-    $nameBytes=[Collections.Generic.List[byte]]::new()
-    for($i=0;$i -le 128;$i++){
-        $v=$b[(PeMap $b $sections $headers ($rva+$i) 1)]
-        if($v -eq 0){
-            $name=[Text.Encoding]::ASCII.GetString($nameBytes.ToArray())
-            Require ($name -match '\A[A-Za-z0-9._-]{1,124}\.dll\z') 'bounded nominal DLL import name'
-            return $name.ToLowerInvariant()
-        }
-        Require ($v -ge 32 -and $v -le 126 -and $i -lt 128) 'bounded ASCII PE name'
-        $nameBytes.Add($v)
-    }
-    Require $false 'PE name termination'
-}
-function PeImports([byte[]]$b,$sections,[long]$headers,[long]$rva,[long]$size,[bool]$delay){
-    Require (($rva -eq 0) -eq ($size -eq 0)) 'consistent import directory extent'
-    $list=[Collections.Generic.List[string]]::new()
-    if($rva -eq 0){return ,$list.ToArray()}
-    $width=if($delay){32}else{20}
-    Require ($size -ge $width -and $size -le 1MB) 'bounded import directory'
-    $null=PeMap $b $sections $headers $rva $size
-    $terminated=$false
-    for($i=0;$i -lt 512 -and ($i+1)*$width -le $size;$i++){
-        $off=PeMap $b $sections $headers ($rva+$i*$width) $width
-        $any=$false
-        for($k=0;$k -lt $width;$k+=4){if((PeU32 $b ($off+$k)) -ne 0){$any=$true}}
-        if(!$any){$terminated=$true;break}
-        if($delay){
-            Require ((PeU32 $b $off) -eq 1) 'delay descriptor RVA form only'
-            $nameRva=PeU32 $b ($off+4)
-        }else{$nameRva=PeU32 $b ($off+12)}
-        Require ($nameRva -gt 0) 'nonzero import name RVA'
-        $list.Add((PeName $b $sections $headers $nameRva))
-    }
-    Require $terminated 'bounded import descriptor terminator'
-    return ,$list.ToArray()
-}
-function PeGeometry([byte[]]$b){
-    Require ([BitConverter]::IsLittleEndian -and $b.LongLength -ge 64 -and $b.LongLength -le 128MB -and (PeU16 $b 0) -eq 23117) 'exact supported DOS extent'
-    $pe=PeU32 $b 60
-    Require ($pe -ge 64 -and $pe+24 -le $b.LongLength -and (PeU32 $b $pe) -eq 17744) 'bounded PE signature'
-    $machine=PeU16 $b ($pe+4);$count=PeU16 $b ($pe+6);$optSize=PeU16 $b ($pe+20)
-    $opt=$pe+24;$table=$opt+$optSize
-    Require ($machine -eq 34404 -and $count -ge 1 -and $count -le 96 -and $optSize -ge 112 -and $table+40*$count -le $b.LongLength -and (PeU16 $b $opt) -eq 523) 'bounded x64 PE32+ section table'
-    $headers=PeU32 $b ($opt+60);$sizeImage=PeU32 $b ($opt+56);$dirs=PeU32 $b ($opt+108)
-    Require ($headers -ge $table+40*$count -and $headers -le $b.LongLength -and $sizeImage -ge $headers -and $dirs -ge 14 -and $dirs -le 16 -and 112+8*$dirs -le $optSize) 'exact PE header and directory extent'
-    $sections=[Collections.Generic.List[object]]::new()
-    for($i=0;$i -lt $count;$i++){
-        $at=$table+40*$i
-        $vs=PeU32 $b ($at+8);$va=PeU32 $b ($at+12);$rs=PeU32 $b ($at+16);$raw=PeU32 $b ($at+20)
-        $span=[Math]::Max($vs,$rs)
-        Require ($span -gt 0 -and $va -ge $headers -and $va+$span -le $sizeImage) 'bounded nonheader virtual section'
-        Require ($rs -eq 0 -or ($raw -ge $headers -and $raw+$rs -le $b.LongLength)) 'bounded raw section'
-        foreach($old in $sections){
-            Require ($va+$span -le $old.va -or $old.va+$old.span -le $va) 'disjoint virtual sections'
-            Require ($rs -eq 0 -or $old.rawSize -eq 0 -or $raw+$rs -le $old.raw -or $old.raw+$old.rawSize -le $raw) 'disjoint raw sections'
-        }
-        $sections.Add(@{va=$va;span=$span;raw=$raw;rawSize=$rs})
-    }
-    $impR=PeU32 $b ($opt+120);$impN=PeU32 $b ($opt+124)
-    $delayR=PeU32 $b ($opt+216);$delayN=PeU32 $b ($opt+220)
-    $imp=PeImports $b $sections $headers $impR $impN $false
-    $delay=PeImports $b $sections $headers $delayR $delayN $true
-    $certAt=PeU32 $b ($opt+144);$certN=PeU32 $b ($opt+148)
-    Require (($certAt -eq 0) -eq ($certN -eq 0)) 'consistent certificate file extent'
-    $certRows=[Collections.Generic.List[object]]::new()
-    if($certN -gt 0){
-        Require ($certAt -ge $headers -and ($certAt % 8) -eq 0 -and $certN -le 8MB -and $certAt+$certN -le $b.LongLength) 'bounded attribute certificate file interval'
-        foreach($z in $sections){Require ($z.rawSize -eq 0 -or $z.raw+$z.rawSize -le $certAt -or $certAt+$certN -le $z.raw) 'certificate file interval disjoint image raw'}
-        $pos=$certAt;$end=$certAt+$certN
-        while($pos -lt $end){
-            Require ($certRows.Count -lt 16 -and $pos+8 -le $end) 'bounded WIN_CERTIFICATE roster'
-            $len=PeU32 $b $pos;$rev=PeU16 $b ($pos+4);$kind=PeU16 $b ($pos+6)
-            $aligned=$len+((8-($len % 8)) % 8)
-            Require ($len -ge 8 -and $pos+$aligned -le $end) 'bounded aligned WIN_CERTIFICATE'
-            $certRows.Add([ordered]@{bytes=$len;revision=$rev;certificateType=$kind})
-            $pos+=$aligned
-        }
-        Require ($pos -eq $end) 'complete certificate geometry'
-    }
-    return ,([ordered]@{machine=$machine;sections=$count;imports=$imp;delayImports=$delay;certificateBytes=$certN;certificates=$certRows.ToArray();signer='UNASSESSED';trust='UNASSESSED';dependencyClosure='UNASSESSED'})
-}
 function Failure-Type($e){
     $name=$e.Exception.GetType().FullName
     return $(if($name -cmatch '^[A-Za-z0-9_.+]{1,160}$'){$name}else{'OTHER'})
-}
-function Observe-Signature($h,$command,$observation){
-    $sig=$null
-    try{
-        $watch=[Diagnostics.Stopwatch]::StartNew()
-        $received=@(& $command -LiteralPath $h.file.FullName -ErrorAction Stop)
-        Need ($received.Count -eq 1 -and $received[0] -is [System.Management.Automation.Signature] -and
-            $watch.ElapsedMilliseconds -le 30000) 'one bounded stock role signature observation'
-        $sig=$received[0]
-        Need ([string]::Equals($sig.Path,$h.file.FullName,[StringComparison]::OrdinalIgnoreCase) -and
-            $sig.Status -is [System.Management.Automation.SignatureStatus] -and
-            $sig.SignatureType -is [System.Management.Automation.SignatureType]) 'exact selected stock signature identity'
-        $observation.signature=[ordered]@{status=$sig.Status.ToString();kind=$sig.SignatureType.ToString();signer=$null;chain=$null}
-        if($sig.SignerCertificate -is [Security.Cryptography.X509Certificates.X509Certificate2]){
-            $observation.signature.signer=CertMetadata $sig.SignerCertificate
-        }
-        Need ($observation.signature.status -ceq 'Valid' -and
-            $observation.signature.kind -cin @('Authenticode','Catalog') -and
-            $null -ne $observation.signature.signer) 'ordinary selected signature valid'
-        $observation.signature.chain=Normal-SignerChain $sig.SignerCertificate
-        $c=$observation.signature.chain
-        Need ($c.valid -and $c.elapsedMilliseconds -le 30000 -and $c.flags.Count -eq 0) 'ordinary current online chain valid'
-        foreach($element in $c.elements){Need ($element.flags.Count -eq 0) 'ordinary chain element statuses empty'}
-        # Observation only: this does not accept a leaf, publisher, chain,
-        # role or loader for a later compiler or runtime.
-    }finally{
-        if($null -ne $sig){
-            if($null -ne $sig.SignerCertificate){$sig.SignerCertificate.Dispose()}
-            if($null -ne $sig.TimeStamperCertificate -and ![object]::ReferenceEquals($sig.TimeStamperCertificate,$sig.SignerCertificate)){$sig.TimeStamperCertificate.Dispose()}
-        }
-    }
 }
 $held=[Collections.Generic.List[object]]::new()
 $sourceRows=[Collections.Generic.List[object]]::new()
 $stock=[Collections.Generic.List[object]]::new()
 $stockRows=[Collections.Generic.List[object]]::new()
 $nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
-$directoryRows=[Collections.Generic.List[object]]::new()
-$observations=[Collections.Generic.List[object]]::new()
 $stockBytes=0L;$reserved=0L
 $psRoot='C:\Program Files\PowerShell\7'
-$oldModulePath=$env:PSModulePath
 $PSModuleAutoLoadingPreference='None'
-$modulePathChanged=$false
-$result=[ordered]@{schema='FLITZ_RAM_WARP_STOCK_METADATA_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;
+$result=[ordered]@{schema='FLITZ_RAM_WARP_UCRT_ARCHIVE_METADATA_R1B';status='HOLD';phase='host';source=$env:GITHUB_SHA;
     image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;sourceRoles=@();stockRoles=@();
-    directories=@();observations=@();nonEffectiveCreatorOwner=@();postFailures=@();reservedBytes=0L;observedBytes=0L;
-    trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';futureRoleAdmission='UNASSESSED';
+    directory=$null;archive=$null;nonEffectiveCreatorOwner=@();postFailures=@();reservedBytes=0L;observedBytes=0L;
+    priorSelectedPlusEngineBytes=109150118L;combinedAggregateBound=192MB;combinedObservedBytes=$null;
+    stockSignatureProvider='NO';futureRoleAdmission='UNASSESSED';
     compiler='NO';link='NO';shader='NO';device='NO';runtime='NO';driver='NO';policy='NO';artifactUpload='NO';
     SDKDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';SACOn='UNASSESSED';physical='NO'}
 $postFailures=[Collections.Generic.List[object]]::new()
@@ -384,139 +187,60 @@ try{
         if($spec[3] -ceq ''){Need ($null -eq $h.row.fileVersion -or $h.row.fileVersion -ceq '') 'exact prior engine metadata version absent'}
     }
     Need ($reserved -eq $stockBytes) 'exact prior engine reserved extent'
-    $result.phase='stock-signature-cmdlet'
-    $env:PSModulePath=[IO.Path]::Combine($psRoot,'Modules');$modulePathChanged=$true
-    $import=CommandIdentity 'Microsoft.PowerShell.Core\Import-Module' 'Import-Module' 'Microsoft.PowerShell.Core' 'System.Management.Automation.dll'
-    $manifest=[IO.Path]::Combine($psRoot,'Modules\Microsoft.PowerShell.Security\Microsoft.PowerShell.Security.psd1')
-    & $import -Name $manifest -Scope Local -ErrorAction Stop
-    $getSig=CommandIdentity 'Microsoft.PowerShell.Security\Get-AuthenticodeSignature' 'Get-AuthenticodeSignature' 'Microsoft.PowerShell.Security' 'Microsoft.PowerShell.Security.dll'
-    Need ($PSModuleAutoLoadingPreference -ceq 'None' -and $env:PSModulePath -ceq [IO.Path]::Combine($psRoot,'Modules')) 'exact selected stock signature command resolution'
-
-    $msvc='C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025'
-    $kits='C:\Program Files (x86)\Windows Kits\10'
-    $roots=[ordered]@{
-        'compiler-bin'=[IO.Path]::Combine($msvc,'bin\Hostx64\x64')
-        'sdk-bin'=[IO.Path]::Combine($kits,'bin\10.0.26100.0\x64')
-        'sdk-shared'=[IO.Path]::Combine($kits,'Include\10.0.26100.0\shared')
-        'sdk-um'=[IO.Path]::Combine($kits,'Include\10.0.26100.0\um')
-        'msvc-lib'=[IO.Path]::Combine($msvc,'lib\x64')
-        'sdk-ucrt-lib'=[IO.Path]::Combine($kits,'Lib\10.0.26100.0\ucrt\x64')
-        'sdk-um-lib'=[IO.Path]::Combine($kits,'Lib\10.0.26100.0\um\x64')
-        'system32'='C:\Windows\System32'
-    }
-    $dirs=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
-    $result.phase='stock-root-metadata'
-    foreach($entry in $roots.GetEnumerator()){
-        $obs=[ordered]@{root=$entry.Key;status='HOLD';owner=$null;aclSha256=$null;repeat=$false;predicate=$null;failureType=$null;hresult=$null;deniedAccess=$null}
-        $directoryRows.Add($obs);$result.predicate=$null;$result.accessRole=$null;$result.deniedAccess=$null
-        try{
-            Parents ([IO.Path]::Combine($entry.Value,'exact-boundary'))
-            $access=Stock-Access ([IO.DirectoryInfo]::new($entry.Value)) $entry.Key
-            $obs.owner=$access.owner;$obs.aclSha256=$access.sha256;$obs.status='OBSERVED'
-            $dirs.Add($entry.Key,$obs)
-        }catch{
-            $obs.predicate=$result.predicate;$obs.failureType=Failure-Type $_;$obs.hresult=[int]$_.Exception.HResult;$obs.deniedAccess=$result.deniedAccess
-        }
-    }
-    $fixed=@(
-        @('compiler-bin','link.exe','PE',$true),
-        @('compiler-bin','cvtres.exe','PE',$false),
-        @('compiler-bin','vctip.exe','PE',$false),
-        @('sdk-bin','fxc.exe','PE',$true),
-        @('sdk-bin','d3dcompiler_47.dll','PE',$true),
-        @('sdk-bin','dxc.exe','PE',$true),
-        @('sdk-bin','dxcompiler.dll','PE',$true),
-        @('sdk-bin','dxil.dll','PE',$true),
-        @('sdk-bin','mt.exe','PE',$false),
-        @('sdk-bin','rc.exe','PE',$false),
-        @('sdk-bin','rcdll.dll','PE',$false),
-        @('sdk-shared','dxgi1_4.h','HEADER',$true),
-        @('sdk-shared','dxgi1_3.h','HEADER',$true),
-        @('sdk-shared','dxgi1_2.h','HEADER',$true),
-        @('sdk-shared','dxgi.h','HEADER',$true),
-        @('sdk-shared','dxgiformat.h','HEADER',$true),
-        @('sdk-shared','dxgitype.h','HEADER',$true),
-        @('sdk-um','d3d12.h','HEADER',$true),
-        @('sdk-um','d3dcommon.h','HEADER',$true),
-        @('msvc-lib','libcmt.lib','COFF_ARCHIVE',$true),
-        @('msvc-lib','libcpmt.lib','COFF_ARCHIVE',$true),
-        @('msvc-lib','libvcruntime.lib','COFF_ARCHIVE',$true),
-        @('msvc-lib','oldnames.lib','COFF_ARCHIVE',$true),
-        @('sdk-ucrt-lib','libucrt.lib','COFF_ARCHIVE',$true),
-        @('sdk-um-lib','d3d12.lib','COFF_ARCHIVE',$true),
-        @('sdk-um-lib','dxgi.lib','COFF_ARCHIVE',$true),
-        @('sdk-um-lib','kernel32.lib','COFF_ARCHIVE',$true),
-        @('sdk-um-lib','advapi32.lib','COFF_ARCHIVE',$false),
-        @('sdk-um-lib','ole32.lib','COFF_ARCHIVE',$false),
-        @('sdk-um-lib','uuid.lib','COFF_ARCHIVE',$false),
-        @('system32','d3d12.dll','PE',$true),
-        @('system32','d3d12core.dll','PE',$true),
-        @('system32','dxgi.dll','PE',$true),
-        @('system32','d3d10warp.dll','PE',$true),
-        @('system32','dxcore.dll','PE',$false),
-        @('system32','d3dcompiler_47.dll','PE',$false)
-    )
-    Need ($fixed.Count -eq 36 -and $roots.Count -eq 8) 'closed exact WARP stock role roster'
-    $unique=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
-    $result.phase='fixed-stock-role-metadata'
-    foreach($spec in $fixed){
-        $role=$spec[0]+'/'+$spec[1]
-        Need ($roots.Contains($spec[0]) -and $unique.Add($role) -and
-            $spec[1] -cmatch '^[A-Za-z0-9_.-]{1,80}$' -and $spec[2] -cin @('PE','HEADER','COFF_ARCHIVE')) 'unique fixed stock role'
-        $row=[ordered]@{role=$role;kind=$spec[2];required=$spec[3];status='HOLD';presence='UNASSESSED';reservedBytes=0L;
-            heldRole=$null;signature=$null;nominalPE=$null;signatureFailure=$null;peFailure=$null;
-            archiveMagic=$null;predicate=$null;failureType=$null;hresult=$null;deniedAccess=$null}
-        $observations.Add($row);$result.predicate=$null;$result.accessRole=$null;$result.deniedAccess=$null
-        try{
-            Need ($dirs.ContainsKey($spec[0])) 'selected stock directory metadata admitted'
-            $path=[IO.Path]::Combine($roots[$spec[0]],$spec[1])
-            Parents $path
-            try{[void][IO.File]::GetAttributes($path)}catch [IO.FileNotFoundException]{
-                $row.presence='FILE_NOT_FOUND';$row.status='ABSENT';continue
-            }
-            $row.presence='PRESENT'
-            $f=[IO.FileInfo]::new($path);[void](Stamp $f);$n=$f.Length
-            Need ($n -gt 0 -and $n -le 32MB -and $reserved -le (192MB-$n)) 'bounded per-role and cumulative reserved selected extent'
-            # Reserve before opening/hashing. Failed roles never return their
-            # reservation; no retry or unbounded attempted reads.
-            $reserved+=$n;$row.reservedBytes=$n
-            $h=Stock-Role $path $role $n '' ''
-            $row.heldRole=$h.row
-            if($spec[2] -ceq 'PE'){
-                try{Observe-Signature $h $getSig $row}catch{
-                    $row.signatureFailure=[ordered]@{predicate=$result.predicate;failureType=Failure-Type $_;hresult=[int]$_.Exception.HResult}
-                }
-                $result.predicate=$null
-                try{$row.nominalPE=Read-Pe $h}catch{
-                    $row.peFailure=[ordered]@{predicate=$result.predicate;failureType=Failure-Type $_;hresult=[int]$_.Exception.HResult}
-                }
-                # The independently bounded inert PE observation is useful even
-                # after a signature HOLD; no compiler or loader may follow.
-                Need ($null -eq $row.signatureFailure -and $null -eq $row.peFailure) 'complete ordinary signature and nominal PE metadata'
-            }elseif($spec[2] -ceq 'COFF_ARCHIVE'){
-                Need ($n -ge 8) 'bounded selected COFF archive magic'
-                $header=[byte[]]::new(8);$h.stream.Position=0;$h.stream.ReadExactly($header,0,8)
-                Need ([Convert]::ToHexString($header) -ceq '213C617263683E0A') 'selected normal COFF archive magic'
-                $row.archiveMagic='NORMAL_ARCHIVE'
-            }
-            Repeat-Stock $h
-            $row.status='OBSERVED'
-        }catch{
-            $row.predicate=$result.predicate;$row.failureType=Failure-Type $_;$row.hresult=[int]$_.Exception.HResult;$row.deniedAccess=$result.deniedAccess
-        }
-    }
-    Need ($observations.Count -eq $fixed.Count -and $unique.Count -eq $fixed.Count) 'complete fixed role observations'
-    $result.phase='complete'
-    $result.predicate=$null;$result.accessRole=$null;$result.deniedAccess=$null
-    $all=$true
-    foreach($row in $observations){if($row.status -cne 'OBSERVED' -and ($row.required -or $row.status -cne 'ABSENT')){$all=$false}}
-    if($all -and $dirs.Count -eq $roots.Count){$result.status='OBSERVED_FIXED_STOCK_METADATA'}
-    else{$result.predicate='one or more selected stock roles held or required absent'}
+    # Prior actual cumulative extent contains 35 observed selected stock roles
+    # plus these five exact engine bodies; no repeat of the 35 selected roles here.
+    $result.phase='fixed-ucrt-root'
+    $root='C:\Program Files (x86)\Windows Kits\10\Lib\10.0.26100.0\ucrt\x64'
+    $path=[IO.Path]::Combine($root,'libucrt.lib')
+    Need ([IO.Path]::IsPathFullyQualified($path) -and [IO.Path]::GetFullPath($path) -ceq $path) 'exact fixed UCRT archive path'
+    Parents $path
+    $access=Stock-Access ([IO.DirectoryInfo]::new($root)) 'sdk-ucrt-lib'
+    Need ($access.owner -ceq 'S-1-5-18' -and
+        $access.sha256 -ceq '52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767') 'exact prior observed UCRT root owner and ACL'
+    $result.directory=[ordered]@{role='sdk-ucrt-lib';owner=$access.owner;aclSha256=$access.sha256;repeat=$false}
+    $result.phase='fixed-ucrt-held-extent'
+    $result.archive=[ordered]@{role='sdk-ucrt-lib/libucrt.lib';presence='UNASSESSED';observedExtent=$null;stamp=$null;
+        owner=$null;aclSha256=$null;bound=$null;reservedBytes=0L;heldRole=$null;archiveMagic=$null}
+    $row=$result.archive
+    $file=[IO.FileInfo]::new($path);$stamp=Stamp $file
+    $row.presence='PRESENT'
+    $access=Stock-Access $file 'sdk-ucrt-lib/libucrt.lib'
+    Need ($access.owner -ceq 'S-1-5-18' -and
+        $access.sha256 -ceq '240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e') 'same protected SDK archive file ACL and owner'
+    $fh=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+    try{
+        $n=$fh.Length
+        Need ((Stamp $file) -ceq $stamp -and $file.Length -eq $n) 'exact current held UCRT archive extent'
+        $row.observedExtent=$n;$row.stamp=$stamp;$row.owner=$access.owner;$row.aclSha256=$access.sha256
+        # The previous cumulative observation already includes the exact five
+        # engine roles. Do not double-charge them in the historical union.
+        # Current invocation accounting separately retains its engine extent.
+        $cap=192MB-$result.priorSelectedPlusEngineBytes
+        $row.bound=$cap
+        Need ($cap -eq 92176474L -and $n -ge 8 -and $n -le $cap -and $reserved -le (192MB-$n)) 'fixed UCRT extent within prior cumulative budget'
+        # No body read before exact held extent, protected ACL and reservation.
+        $reserved+=$n;$row.reservedBytes=$n
+        $result.phase='fixed-ucrt-held-body'
+        $hash=Hash $fh $n
+        $actualVersion=[Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileVersion
+        Need ($null -eq $actualVersion -or $actualVersion -ceq '') 'normal archive version absent'
+        $entry=[ordered]@{role=$row.role;bytes=$n;sha256=$hash;stamp=$stamp;owner=$access.owner;
+            aclSha256=$access.sha256;fileVersion=$actualVersion;repeat=$false}
+        $h=[ordered]@{file=$file;stream=$fh;row=$entry}
+        $stock.Add($h);$stockRows.Add($entry);$stockBytes+=$n;$row.heldRole=$entry
+        $fh=$null
+        $header=[byte[]]::new(8);$h.stream.Position=0;$h.stream.ReadExactly($header,0,8)
+        Need ([Convert]::ToHexString($header) -ceq '213C617263683E0A') 'selected normal COFF archive magic'
+        $row.archiveMagic='NORMAL_ARCHIVE'
+        $result.combinedObservedBytes=$result.priorSelectedPlusEngineBytes+$n
+        Need ($result.combinedObservedBytes -le $result.combinedAggregateBound) 'exact cumulative observed role union extent'
+        $result.status='OBSERVED_FIXED_UCRT_ARCHIVE_METADATA'
+        $result.phase='complete';$result.predicate=$null;$result.accessRole=$null;$result.deniedAccess=$null
+    }finally{if($null -ne $fh){$fh.Dispose()}}
 }catch{
     $result.failureType=Failure-Type $_
     $result.hresult=[int]$_.Exception.HResult
 }finally{
-    if($modulePathChanged){$env:PSModulePath=$oldModulePath}
     $firstPredicate=$result.predicate;$firstPhase=$result.phase;$firstAccess=$result.accessRole;$firstDenied=$result.deniedAccess
     foreach($h in $stock){
         try{Repeat-Stock $h}catch{
@@ -528,27 +252,22 @@ try{
             $result.status='HOLD';$postFailures.Add([ordered]@{role=$h.row.role;hresult=[int]$_.Exception.HResult;predicate=$result.predicate})
         }finally{$h.stream.Dispose()}
     }
-    if($directoryRows.Count -gt 0){
-        foreach($obs in $directoryRows){
-            if($obs.status -ceq 'OBSERVED'){
-                try{
-                    $path=$roots[$obs.root]
-                    Parents ([IO.Path]::Combine($path,'exact-boundary'))
-                    $access=Stock-Access ([IO.DirectoryInfo]::new($path)) $obs.root
-                    Need ($access.owner -ceq $obs.owner -and $access.sha256 -ceq $obs.aclSha256) 'same selected directory owner and ACL'
-                    $obs.repeat=$true
-                }catch{
-                    $result.status='HOLD';$postFailures.Add([ordered]@{role=$obs.root;hresult=[int]$_.Exception.HResult;predicate=$result.predicate})
-                }
-            }
+    if($null -ne $result.directory){
+        try{
+            Parents $path
+            $a=Stock-Access ([IO.DirectoryInfo]::new($root)) 'sdk-ucrt-lib'
+            Need ($a.owner -ceq $result.directory.owner -and $a.sha256 -ceq $result.directory.aclSha256) 'same selected directory owner and ACL'
+            $result.directory.repeat=$true
+        }catch{
+            $result.status='HOLD';$postFailures.Add([ordered]@{role='sdk-ucrt-lib';hresult=[int]$_.Exception.HResult;predicate=$result.predicate})
         }
     }
     $result.phase=$firstPhase;$result.predicate=$firstPredicate;$result.accessRole=$firstAccess;$result.deniedAccess=$firstDenied
-    $result.sourceRoles=$sourceRows.ToArray();$result.stockRoles=$stockRows.ToArray();$result.directories=$directoryRows.ToArray()
-    $result.observations=$observations.ToArray();$result.nonEffectiveCreatorOwner=$nonEffectiveCreatorOwner.ToArray()
+    $result.sourceRoles=$sourceRows.ToArray();$result.stockRoles=$stockRows.ToArray()
+    $result.nonEffectiveCreatorOwner=$nonEffectiveCreatorOwner.ToArray()
     $result.postFailures=$postFailures.ToArray();$result.reservedBytes=$reserved;$result.observedBytes=$stockBytes
 }
 $line=[System.Text.Json.JsonSerializer]::Serialize([object]$result,[Collections.Specialized.OrderedDictionary],[System.Text.Json.JsonSerializerOptions]::new())
-if([Text.Encoding]::UTF8.GetByteCount($line) -gt 1MB){throw [InvalidOperationException]::new('fixed stock typed receipt extent HOLD')}
+if([Text.Encoding]::UTF8.GetByteCount($line) -gt 64KB){throw [InvalidOperationException]::new('fixed stock typed receipt extent HOLD')}
 [Console]::WriteLine($line)
-if($result.status -cne 'OBSERVED_FIXED_STOCK_METADATA'){throw [InvalidOperationException]::new('fixed WARP stock metadata HOLD')}
+if($result.status -cne 'OBSERVED_FIXED_UCRT_ARCHIVE_METADATA'){throw [InvalidOperationException]::new('fixed UCRT archive metadata HOLD')}
