@@ -854,7 +854,11 @@ function Run-Direct([string]$role,[string]$path,[string[]]$arguments,[int]$milli
         $row.stdout=Byte-Receipt $ob;$row.stderr=Byte-Receipt $eb
         if($row.rc -ne 0 -or $eb.Length -ne 0){
             if($role -ceq 'SOFTWARE_WARP'){
-                $lines=[Text.UTF8Encoding]::new($false,$true).GetString($ob) -split '\r?\n'
+                $script:result.softwareProgress=Software-ProgressReceipt $ob (Software-ExpectedRows)
+                $lines=@()
+                if($script:result.softwareProgress.encoding -ceq 'UTF8'){
+                    $lines=[Text.UTF8Encoding]::new($false,$true).GetString($ob) -split '\r?\n'
+                }
                 $holds=[Collections.Generic.List[object]]::new()
                 foreach($line in $lines){
                     $m=[Text.RegularExpressions.Regex]::Match($line,'^FLITZ_RAM_WARP_HOLD role=(host|fxc|dxc) phase=([a-z0-9-]{1,40}) hr=([0-9A-F]{8}) completion=(UNASSESSED|NOT_CLAIMED)$')
@@ -1077,19 +1081,84 @@ function Linked-PE([byte[]]$b){
     Need ($g.imports.Count -gt 0 -and $nominal.Count -le 128) 'bounded complete generated nominal imports'
     return ,([ordered]@{machine='AMD64';sections=$g.sections;subsystem='CONSOLE';dllCharacteristics=$dll;manifest=[ordered]@{resourceType=24;id=1;language=$lang.id;bytes=$dataN;level='asInvoker';uiAccess=$false};unsigned=$true;nominal=$nominal.ToArray();loader='UNASSESSED'})
 }
-function Check-SoftwareOutput([byte[]]$b){
-    $lines=[Collections.Generic.List[string]]::new()
+# Fixed typed lines only. No raw child text is emitted; abnormal exits may
+# contribute a known exact prefix, never a parity or completion claim.
+function Software-ExpectedRows{
+    $all=[Collections.Generic.List[string]]::new()
+    $parity=[Collections.Generic.List[string]]::new()
+    foreach($phase in @('main-entry','shader-vectors-start','fxc-read-start','fxc-read-complete','dxc-read-start','dxc-read-complete','factory-start','factory-complete','warp-adapter-start','warp-adapter-complete','adapter-desc-start','software-adapter-proven','device-start','device-created','device-state-proven')){
+        $all.Add(('FLITZ_RAM_WARP_PROGRESS role=host phase={0}' -f $phase))
+    }
     foreach($role in @('fxc','dxc')){
         foreach($pages in @(1,32)){
-            $lines.Add(('FLITZ_RAM_WARP_CASE role={0} pages={1} output_words={2} status_words={3} compact_bytes={4} fence=1 software=YES parity=YES owner=YES timing=NO' -f $role,$pages,($pages*1544),($pages*520),($pages*6144)))
+            $tag=('{0}-{1}' -f $role,$pages)
+            $all.Add(('FLITZ_RAM_WARP_PROGRESS role={0} phase=case-call' -f $tag))
+            foreach($phase in @('case-entry','shader-model-start','cpu-oracle-start','cpu-oracle-complete','queue-start','queue-complete','allocator-start','allocator-complete','list-start','list-complete','fence-start','fence-complete','event-complete','prepare-start','prepare-complete','record-complete','close-complete','pre-submit-complete','submit-start','submit-returned','signal-accepted','fence-event-accepted','wait-returned','fence-value-returned','device-reason-returned','completion-proven','readback-map-start','readback-mapped','readback-unmapped','readback-retirement-proven','whole-parity-proven','owner-parity-proven')){
+                $all.Add(('FLITZ_RAM_WARP_PROGRESS role={0} phase={1}' -f $tag,$phase))
+            }
+            $case=('FLITZ_RAM_WARP_CASE role={0} pages={1} output_words={2} status_words={3} compact_bytes={4} fence=1 software=YES parity=YES owner=YES timing=NO' -f $role,$pages,($pages*1544),($pages*520),($pages*6144))
+            $all.Add($case);$parity.Add($case)
+            $all.Add(('FLITZ_RAM_WARP_PROGRESS role={0} phase=case-returned' -f $tag))
         }
     }
-    $lines.Add('FLITZ_RAM_WARP_PARITY cases=4 authored_pages=66 software=YES exact_fxc=YES exact_dxc=YES hardware=NO timing=NO native_loader_graph=UNASSESSED')
+    $all.Add('FLITZ_RAM_WARP_PROGRESS role=host phase=cases-complete')
+    $terminal='FLITZ_RAM_WARP_PARITY cases=4 authored_pages=66 software=YES exact_fxc=YES exact_dxc=YES hardware=NO timing=NO native_loader_graph=UNASSESSED'
+    $all.Add($terminal);$parity.Add($terminal)
+    return ,([ordered]@{all=$all.ToArray();parity=$parity.ToArray()})
+}
+function Software-ProgressReceipt([byte[]]$b,$expected){
+    $r=[ordered]@{encoding='UNASSESSED';completeRows=0;prefixRows=0;progressRows=0;caseRows=0;terminalRow=$false;lastProgressRole=$null;lastProgressPhase=$null;lastKnownRow=$null;trailingBytes=$false;unmatchedRows=0;allExpected=$false}
+    if($b.Length -gt 32768){$r.encoding='BOUND';return ,$r}
+    try{$decoded=[Text.UTF8Encoding]::new($false,$true).GetString($b)}
+    catch{$r.encoding='INVALID_UTF8';return ,$r}
+    $r.encoding='UTF8'
     $crlf=[string][char]13+[char]10
-    $expected=[Text.Encoding]::ASCII.GetBytes([string]::Join($crlf,$lines.ToArray())+$crlf)
-    Need ($b.Length -eq $expected.Length -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($b)) -ceq
-        [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($expected))) 'complete exact software WARP parity marker'
-    $script:result.softwareRows=$lines.ToArray()
+    $rows=$decoded.Split([string[]]@($crlf),[StringSplitOptions]::None)
+    $r.completeRows=$rows.Length-1;$r.trailingBytes=$rows[$rows.Length-1].Length -ne 0
+    $cap=[Math]::Min($r.completeRows,$expected.all.Length)
+    for($i=0;$i -lt $cap;$i++){
+        if($rows[$i] -cne $expected.all[$i]){break}
+        $r.prefixRows++
+        $known=$expected.all[$i];$r.lastKnownRow=$i+1
+        if($known -cmatch '^FLITZ_RAM_WARP_PROGRESS role=(host|fxc-1|fxc-32|dxc-1|dxc-32) phase=([a-z0-9-]{1,40})$'){
+            $r.progressRows++;$r.lastProgressRole=$Matches[1];$r.lastProgressPhase=$Matches[2]
+        }elseif($known.StartsWith('FLITZ_RAM_WARP_CASE role=',[StringComparison]::Ordinal)){$r.caseRows++}
+        else{$r.terminalRow=$true}
+    }
+    $r.unmatchedRows=$r.completeRows-$r.prefixRows
+    $r.allExpected=(!$r.trailingBytes -and $r.unmatchedRows -eq 0 -and $r.prefixRows -eq $expected.all.Length)
+    return ,$r
+}
+function Software-ProgressControls{
+    $expected=Software-ExpectedRows
+    $crlf=[string][char]13+[char]10
+    $encode=[Text.Encoding]::ASCII
+    $full=$encode.GetBytes([string]::Join($crlf,$expected.all)+$crlf)
+    Need ($expected.all.Length -eq 157 -and $expected.parity.Length -eq 5 -and $full.Length -eq 9699 -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($full)).ToLowerInvariant() -ceq '7da48dd3e402476a0f19dc2ffd62ddb7c0404880db878f0343923e23ed92bb27') 'fixed exact progress grammar'
+    $a=Software-ProgressReceipt $full $expected
+    Need ($a.allExpected -and $a.prefixRows -eq 157 -and $a.progressRows -eq 152 -and $a.caseRows -eq 4 -and $a.terminalRow -and $a.lastProgressRole -ceq 'host' -and $a.lastProgressPhase -ceq 'cases-complete') 'complete progress parser control'
+    $a=Software-ProgressReceipt ($encode.GetBytes($expected.all[0]+$crlf)) $expected
+    Need (!$a.allExpected -and $a.prefixRows -eq 1 -and $a.progressRows -eq 1 -and $a.lastProgressRole -ceq 'host' -and $a.lastProgressPhase -ceq 'main-entry' -and $a.unmatchedRows -eq 0 -and !$a.trailingBytes) 'known exact prefix parser control'
+    $a=Software-ProgressReceipt ([byte[]]@()) $expected
+    Need (!$a.allExpected -and $a.prefixRows -eq 0 -and $a.lastProgressPhase -eq $null -and !$a.trailingBytes) 'empty progress parser control'
+    $a=Software-ProgressReceipt ($encode.GetBytes($expected.all[0]+$crlf+$expected.all[2]+$crlf+$expected.all[1]+$crlf)) $expected
+    Need (!$a.allExpected -and $a.prefixRows -eq 1 -and $a.unmatchedRows -eq 2 -and $a.lastProgressPhase -ceq 'main-entry') 'out-of-order progress parser control'
+    $a=Software-ProgressReceipt ($encode.GetBytes($expected.all[0]+$crlf+$expected.all[1])) $expected
+    Need (!$a.allExpected -and $a.prefixRows -eq 1 -and $a.trailingBytes -and $a.unmatchedRows -eq 0) 'incomplete progress line parser control'
+    $a=Software-ProgressReceipt ([byte[]]@(255)) $expected
+    Need (!$a.allExpected -and $a.prefixRows -eq 0 -and $a.encoding -ceq 'INVALID_UTF8') 'invalid UTF8 progress parser control'
+    $a=Software-ProgressReceipt ($encode.GetBytes([string]::Join($crlf,$expected.all)+$crlf+'UNKNOWN'+$crlf)) $expected
+    Need (!$a.allExpected -and $a.prefixRows -eq 157 -and $a.unmatchedRows -eq 1) 'extra progress row parser control'
+    return ,([ordered]@{full=1;prefix=1;negative=5;fileIo='NO';child='NO'})
+}
+function Check-SoftwareOutput([byte[]]$b){
+    $expected=Software-ExpectedRows
+    $script:result.softwareProgress=Software-ProgressReceipt $b $expected
+    $crlf=[string][char]13+[char]10
+    $body=[Text.Encoding]::ASCII.GetBytes([string]::Join($crlf,$expected.all)+$crlf)
+    Need ($script:result.softwareProgress.allExpected -and $b.Length -eq $body.Length -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($b)) -ceq
+        [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($body))) 'complete exact software WARP progress and parity marker'
+    $script:result.softwareRows=$expected.parity
 }
 function Exact-Directory([string]$role,[string]$path,[string]$owner,[string]$sha){
     Need ([IO.Path]::IsPathFullyQualified($path) -and [IO.Path]::GetFullPath($path) -ceq $path) 'exact stock directory path'
@@ -1309,7 +1378,7 @@ $systemFileACL='7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f
 $oldModulePath=$env:PSModulePath;$PSModuleAutoLoadingPreference='None';$modulePathChanged=$false
 $doc=$null;$runtimeRequested=$false;$work=$null;$owner=$null;$stageIdentity=$null;$tokenOwner=$null
 $outputOwners=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
-$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_WARP_PARITY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;runtimeRequested=$false;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();stockRoles=@();directories=@();nonEffectiveCreatorOwner=@();nonEffectiveCreatorOwnerRepeated=0;signatures=@();novelSystem32=@();novelSdkLinker=@();linkAuxiliary=$null;nominalImports=@();nominalEdge=$null;nominalEdgeCount=0;apiContracts=@();archives=@();includeNormalizationControls=$null;includePathObservation=$null;includeNormalization=$null;includes=@();direct=@();shaders=@();coff=$null;linkedPE=$null;outputRoles=@();outputOwners=@();outputOwnerObservation=$null;stageIdentity=$null;tokenOwner=$null;ownerControls=$null;softwareRows=@();softwareHold=@();runtime='NO';device='NO';hardware='NO';timing='NO';physical='NO';trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';artifactUpload='NO';SACOn='UNASSESSED'}
+$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_WARP_PARITY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;runtimeRequested=$false;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();stockRoles=@();directories=@();nonEffectiveCreatorOwner=@();nonEffectiveCreatorOwnerRepeated=0;signatures=@();novelSystem32=@();novelSdkLinker=@();linkAuxiliary=$null;nominalImports=@();nominalEdge=$null;nominalEdgeCount=0;apiContracts=@();archives=@();includeNormalizationControls=$null;includePathObservation=$null;includeNormalization=$null;includes=@();direct=@();shaders=@();coff=$null;linkedPE=$null;outputRoles=@();outputOwners=@();outputOwnerObservation=$null;stageIdentity=$null;tokenOwner=$null;ownerControls=$null;softwareRows=@();softwareHold=@();softwareProgress=$null;softwareProgressControls=$null;runtime='NO';device='NO';hardware='NO';timing='NO';physical='NO';trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';artifactUpload='NO';SACOn='UNASSESSED'}
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
     Need ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and $env:GITHUB_RUN_ATTEMPT -ceq '1' -and $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:RUNNER_ENVIRONMENT -ceq 'github-hosted' -and $env:RUNNER_OS -ceq 'Windows' -and $env:RUNNER_ARCH -ceq 'X64' -and $env:GITHUB_SHA -cmatch '^[0-9a-f]{64}$' -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA) 'exact owner manual public stock main'
@@ -1329,7 +1398,7 @@ try{
         @('research\adaptive_page\gpu_compact_predecessor.hlsl',5090,'400112e7e335578e8d859de556053bd81d35783951523a523e7728741ad892ed'),
         @('research\adaptive_page\owned_adaptive_page.hpp',122892,'5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd'),
         @('research\adaptive_page\adaptive_page.hpp',12501,'66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8'),
-        @('research\adaptive_page\gpu_compact_warp_parity.cpp',15818,'15178bec4f6519e0c009d8385024e43958031eeae293fcb0929be6b65cddfc4f'),
+        @('research\adaptive_page\gpu_compact_warp_parity.cpp',19438,'0303d409b4970ff824e9d12bde354d8f8ba3b4182ef55f5f2ce2748667ef59b6'),
         @('tools\native_qualification\warp_stock_role_pins.json',129701,'0b04c0733048e87afe3f824c9bef458e4e9779dac4b1ba1dc4ab8f12e00ccf2e')
     )
     foreach($spec in $specs){
@@ -1360,6 +1429,7 @@ try{
         'netfx64'='C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
     }
     $includeRoots=@([IO.Path]::Combine($msvc,'include'),[IO.Path]::Combine($sdk,'ucrt'),$roots['sdk-shared'],$roots['sdk-um'],[IO.Path]::Combine($sdk,'winrt'))
+    $result.phase='software-progress-controls';$result.softwareProgressControls=Software-ProgressControls
     $result.phase='include-normalizer-controls';$result.includeNormalizationControls=Include-PathControls
     $result.phase='stock-root-metadata'
     $rootPins=$manifest.GetProperty('roots');Need ($rootPins.GetArrayLength() -eq 8) 'eight exact prior stock root pins'
