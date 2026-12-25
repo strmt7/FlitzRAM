@@ -132,9 +132,19 @@ jobs:
                     "san-link-owner", "san-direct-owner", "san-compile-owned-adaptive-page-contract-extra")),
                "fixed selected file-size limit control")
 
-          def limits(file_bytes):
+          def child_cpu_limit(label):
+              # The separately observed SAN A7 maximum-fixture test completed
+              # under the local bounded 300 s direct gate; hosted 90 s terminated
+              # this exact one role before a marker. Keep every other limit.
+              return 300 if label == "san-direct-ingest" else 180
+
+          need(child_cpu_limit("san-direct-ingest") == 300 and all(child_cpu_limit(x) == 180 for x in
+               ("strict-direct-ingest", "san-direct-arena", "san-link-ingest", "san-compile-owned-adaptive-ingest-contract",
+                "san-direct-ingest-extra")), "exact selected A7 direct CPU limit control")
+
+          def limits(file_bytes, cpu_seconds):
               resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-              resource.setrlimit(resource.RLIMIT_CPU, (180, 180))
+              resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
               resource.setrlimit(resource.RLIMIT_FSIZE, (file_bytes, file_bytes))
           
           def typed_compile_stderr(stderr):
@@ -167,6 +177,15 @@ jobs:
               need(label not in labels and re.fullmatch(r"[a-z0-9-]+", label), "unique command")
               labels.add(label)
               file_bytes = compile_file_limit(label)
+              cpu_seconds = child_cpu_limit(label)
+              if cpu_seconds == 300:
+                  need(label == "san-direct-ingest" and seconds == 300 and outcap == 4096 and
+                       cwd == root / "san" and argv == [str(cwd / "ingest")] and
+                       extra == {"ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+                                 "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"},
+                       "exact selected A7 sanitizer direct and limits")
+              else:
+                  need(cpu_seconds == 180 and seconds != 300, "no other extended child deadline")
               if file_bytes > 16 * 1024 * 1024:
                   need(label == "san-compile-owned-adaptive-page-contract" and
                        argv[-6:] == ["-MF", "owned_adaptive_page_contract.d", "-c",
@@ -181,7 +200,7 @@ jobs:
                   try:
                       p = subprocess.Popen(
                           argv, cwd=cwd, env=environment | (extra or {}), stdin=subprocess.DEVNULL,
-                          stdout=out, stderr=err, close_fds=True, start_new_session=True, preexec_fn=lambda: limits(file_bytes))
+                          stdout=out, stderr=err, close_fds=True, start_new_session=True, preexec_fn=lambda: limits(file_bytes, cpu_seconds))
                   except (OSError, subprocess.SubprocessError):
                       why = "launch-unconfirmed"
                   if p is not None:
@@ -240,8 +259,8 @@ jobs:
                                     "stdout": "UNASSESSED", "stderr": "UNASSESSED"}, sort_keys=True))
                   need(False, label + ": capture unconfirmed; streams UNASSESSED")
               row = {"command": label, "rc": rc, "retired": True, "reason": why,
-                     "fileSizeLimitRequestedBytes": file_bytes,
-                     "stdout": identity(body), "stderr": identity(err)}
+                     "fileSizeLimitRequestedBytes": file_bytes, "cpuLimitRequestedSeconds": cpu_seconds,
+                     "directDeadlineRequestedSeconds": seconds, "stdout": identity(body), "stderr": identity(err)}
               if why is None and (rc != 0 or err) and label.startswith(("strict-compile-", "san-compile-")):
                   row["compilerStderrMatches"] = typed_compile_stderr(err)
               print(json.dumps(row, sort_keys=True))
@@ -417,7 +436,8 @@ jobs:
                                     "elf": identity(elf)}, sort_keys=True))
                   direct_environment = {"ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
                                         "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"} if profile == "san" else None
-                  body = observe(profile + "-direct-" + mode, [str(exe)], scope, 4096, 90, direct_environment)
+                  direct_seconds = 300 if profile == "san" and mode == "ingest" else 90
+                  body = observe(profile + "-direct-" + mode, [str(exe)], scope, 4096, direct_seconds, direct_environment)
                   if mode == "arena":
                       arena_charge(body)
                   elif mode == "ingest":
