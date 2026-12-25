@@ -14,8 +14,8 @@ import re
 from collections import defaultdict
 from pathlib import PurePosixPath
 
-SCHEMA = "FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R1"
-MANIFEST = "FLITZ_RAM_CLANG_DIRECT_MATERIAL_R1"
+SCHEMA = "FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R2"
+MANIFEST = "FLITZ_RAM_CLANG_DIRECT_MATERIAL_R2"
 BASIS = ("-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O2")
 MAX_TREE_BYTES = 512 * 1024
 MAX_COMMIT_BYTES = 1024 * 1024
@@ -122,7 +122,7 @@ def enrollment(raw):
     )
     need(type(table["scope"]) is str and 0 < len(table["scope"]) <= 512, "scope-shape")
     rows = table["conventional"]
-    need(type(rows) is list and len(rows) == 32, "conventional-role-count")
+    need(type(rows) is list and len(rows) == 44, "conventional-role-count")
     by_path = {}
     previous = ""
     for row in rows:
@@ -139,13 +139,13 @@ def enrollment(raw):
         )
         by_path[name] = row
     need(
-        sum(row["kind"] == "CXX_TU" for row in rows) == 19
-        and sum(row["kind"] == "CXX_HEADER" for row in rows) == 12
-        and sum(row["kind"] == "HLSL" for row in rows) == 1,
+        sum(row["kind"] == "CXX_TU" for row in rows) == 25
+        and sum(row["kind"] == "CXX_HEADER" for row in rows) == 17
+        and sum(row["kind"] == "HLSL" for row in rows) == 2,
         "enrolled-kind-census",
     )
     selected = {name for name, row in by_path.items() if row["disposition"] == "SELECTED_DIRECT"}
-    need(len(selected) == 12 and len(rows) - len(selected) == 20, "selected-material-count")
+    need(len(selected) == 12 and len(rows) - len(selected) == 32, "selected-material-count")
     direct = table["direct_roles"]
     need(type(direct) is list and len(direct) == 7, "direct-role-count")
     seen = set()
@@ -300,7 +300,7 @@ def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path):
         "source_bytes": total,
         "selected_roles": 12,
         "selected_bytes": selected_bytes,
-        "unassessed_roles": 20,
+        "unassessed_roles": 32,
         "selected_direct_units": 7,
         "direct_profile": profile,
         "cmake": "NO",
@@ -341,14 +341,14 @@ def selected_material(manifest, policy_raw, expected_head, expected_tree):
         and manifest.get("git_object_format") == "sha256"
         and manifest.get("enrollment_sha256") == hashlib.sha256(policy_raw).hexdigest()
         and manifest.get("selected_roles") == 12
-        and manifest.get("unassessed_roles") == 20
+        and manifest.get("unassessed_roles") == 32
         and manifest.get("selected_direct_units") == 7
         and manifest.get("compiler") == "NO"
         and manifest.get("analysis") == "NO",
         "selected-material-state",
     )
     rows = manifest.get("source_roles")
-    need(type(rows) is list and len(rows) == 32, "selected-source-rows")
+    need(type(rows) is list and len(rows) == 44, "selected-source-rows")
     approved = {row["path"]: row for row in policy["conventional"]}
     out = {}
     total = 0

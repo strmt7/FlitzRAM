@@ -45,7 +45,7 @@ GH = (
     15257291,
     "09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e",
 )
-STOCK = (12511, "253b663e77384d94d51a1103f8f599959831df04a9e445183107b1a2ceed8579")
+STOCK = (13102, "cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca")
 REPORT = (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6")
 CASES = (
     ("known.c", b"int flitz_known_null(void) {\n    int *p = 0;\n    return *p;\n}\n", "c17", True),
@@ -210,6 +210,42 @@ HOLD_LABELS = frozenset(
     )
 )
 CURRENT_PHASE = "runtime"
+GH_EXTRACT_PREDICATES = frozenset(
+    (
+        "tar-open",
+        "member-advance",
+        "member-budget",
+        "member-name",
+        "member-role",
+        "member-extent",
+        "member-stream",
+        "member-copy",
+        "member-identity",
+        "tar-close",
+        "role-census",
+        "actor-mode",
+        "actor-read",
+        "actor-elf",
+    )
+)
+GH_STOCK_REASONS = frozenset(
+    (
+        "archive-name-type",
+        "archive-name-extent",
+        "archive-name-leading",
+        "archive-name-forbidden",
+        "archive-name-relative",
+        "archive-name-parent",
+        "copy-extent",
+        "copy-mode",
+        "copy-parent",
+        "copy-read",
+        "copy-write",
+        "copy-tail",
+        "copy-output-extent",
+    )
+)
+CURRENT_GH_PREDICATE = None
 
 
 class CalibrationHold(ValueError):
@@ -236,6 +272,8 @@ def hold_marker(phase, error):
         reason = "contract-hold"
         if len(args) == 1 and type(args[0]) is str and args[0] in HOLD_LABELS:
             reason = args[0].lower().replace(" ", "-").replace("/", "-")
+        elif phase == "gh-extract" and len(args) == 1 and type(args[0]) is str and args[0] in GH_STOCK_REASONS:
+            reason = args[0]
     elif isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
         reason = "timeout"
     elif isinstance(error, PermissionError):
@@ -250,7 +288,10 @@ def hold_marker(phase, error):
         reason = "runtime-or-stock-guard"
     else:
         reason = "unexpected"
-    return "CLANG_CALIBRATION_R6 state=HOLD repository_coverage=UNASSESSED phase=" + phase + " reason=" + reason
+    marker = "CLANG_CALIBRATION_R6 state=HOLD repository_coverage=UNASSESSED phase=" + phase + " reason=" + reason
+    if phase == "gh-extract" and CURRENT_GH_PREDICATE in GH_EXTRACT_PREDICATES:
+        marker += " predicate=" + CURRENT_GH_PREDICATE
+    return marker
 
 
 def field(name, limit=1024):
@@ -419,6 +460,32 @@ def fetch(stock, work, name, pin):
     return path, info
 
 
+def gh_predicate(value):
+    global CURRENT_GH_PREDICATE
+    need(type(value) is str and value in GH_EXTRACT_PREDICATES, "closed label")
+    CURRENT_GH_PREDICATE = value
+
+
+def gh_stock_call(stock, operation, *args):
+    try:
+        if operation == "member-name":
+            return stock.archive_name(*args)
+        need(operation == "member-copy", "closed label")
+        return stock.copy_exact(*args)
+    except stock.PublisherArchiveHold as error:
+        # Only exact authored stock class and closed authored reason may cross
+        # this diagnostic boundary. No exception message or member data.
+        values = error.args
+        if (
+            type(error) is stock.PublisherArchiveHold
+            and len(values) == 1
+            and type(values[0]) is str
+            and values[0] in GH_STOCK_REASONS
+        ):
+            raise CalibrationHold(values[0]) from None
+        raise CalibrationHold("verifier tar role") from None
+
+
 def extract_gh(stock, archive, work):
     """Select only exact published Go CLI executable and its bundled notice."""
     prefix = "gh_2.108.0_linux_amd64"
@@ -427,10 +494,15 @@ def extract_gh(stock, archive, work):
     selected = {}
     total = 0
     deadline = time.monotonic() + 120
+    gh_predicate("tar-open")
     with tarfile.open(archive, "r|gz", stream=True) as tar:
+        gh_predicate("member-advance")
         for member in tar:
+            gh_predicate("member-budget")
             need(time.monotonic() <= deadline and len(seen) < 10000, "verifier tar budget")
-            name = stock.archive_name(member.name)
+            gh_predicate("member-name")
+            name = gh_stock_call(stock, "member-name", member.name)
+            gh_predicate("member-role")
             need(
                 name not in seen
                 and (name == prefix or name.startswith(prefix + "/"))
@@ -438,23 +510,33 @@ def extract_gh(stock, archive, work):
                 "verifier tar role",
             )
             seen.add(name)
+            gh_predicate("member-extent")
             need(0 <= member.size <= 80 * MIB, "verifier member extent")
             total += member.size
             need(total <= 160 * MIB, "verifier archive extent")
             if name in targets:
+                gh_predicate("member-stream")
                 leaf, cap = targets[name]
                 need(member.isfile() and 0 < member.size <= cap, "verifier selected role")
                 source = tar.extractfile(member)
                 need(source is not None, "verifier member stream")
                 dest = work / leaf
+                gh_predicate("member-copy")
                 with source:
-                    stock.copy_exact(source, dest, member.size, member.mode)
+                    gh_stock_call(stock, "member-copy", source, dest, member.size, member.mode)
+                gh_predicate("member-identity")
                 selected[leaf] = exact(dest, cap)
+            gh_predicate("member-advance")
+        gh_predicate("tar-close")
+    gh_predicate("role-census")
     need(set(selected) == {"gh", "gh-LICENSE"}, "verifier role census")
     actor = work / "gh"
+    gh_predicate("actor-mode")
     need(os.access(actor, os.X_OK), "verifier executable bit")
+    gh_predicate("actor-read")
     with actor.open("rb") as f:
         head = f.read(64)
+    gh_predicate("actor-elf")
     need(
         len(head) == 64 and head[:6] == b"\x7fELF\x02\x01" and int.from_bytes(head[18:20], "little") == 62,
         "verifier ELF64 x86",
