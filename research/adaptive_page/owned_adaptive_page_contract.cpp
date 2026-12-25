@@ -118,9 +118,16 @@ bool owner_holds(ap::EncodeScratch& workspace) noexcept {
         !charge(o, 268) || !intact(o, p)) return false;
     ap::OwnedAdaptivePage a{std::move(o)}, b;
     if (o.kind() != ap::RecordKind::empty || !intact(a, p)) return false;
+    // The original live source owns no record and can receive another one.
+    if (o.put_below(n, M::pooled, T::identity, workspace, unlimited) != ap::Retain::stored ||
+        o.kind() != ap::RecordKind::raw || !charge(o, 4096) || !intact(o, n) || !intact(a, p)) return false;
     if (b.put_below(n, M::pooled, T::identity, workspace, unlimited) != ap::Retain::stored) return false;
     b = std::move(a);
-    return a.kind() == ap::RecordKind::empty && b.kind() == ap::RecordKind::adaptive_pooled &&
+    if (a.kind() != ap::RecordKind::empty || b.kind() != ap::RecordKind::adaptive_pooled ||
+        !charge(b, 268) || !intact(b, p)) return false;
+    // Reuse the distinct live source after move assignment as well.
+    return a.put_below(n, M::pooled, T::identity, workspace, unlimited) == ap::Retain::stored &&
+        a.kind() == ap::RecordKind::raw && charge(a, 4096) && intact(a, n) && intact(o, n) &&
         charge(b, 268) && intact(b, p);
 }
 
