@@ -306,6 +306,7 @@ jobs:
               "owner": b"adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624\n",
               "transport": b"gpu_compact_cpu authored_pages=2 transport_refusals=14 materialize_refusals=6 prior_pages=0 owner_byte_parity=YES gpu=NO native=NO timing=NO\n",
               "anchor_pool": b"FLITZ_RAM_ANCHOR_POOL_R1 pairs=8 logical_pages=16 filled=8 erased=8 preflight=7 foreign_stale=YES aba=YES same_address=YES neighbor=YES rollback=YES exact=YES object=520 pair_object=56 neighbor_capacity=4176 relative_capacity=4176 two_pairs=8872 full_capacity=33408 full_retained=33928 stage_request=16592 writer_scratch=47072 restore_scratch=12288 timing=NO physical=NO\n",
+              "anchor_batch": b"FLITZ_RAM_ANCHOR_BATCH_R1 max_pairs=8 preflight=10 late_quota=YES equality_plus_one=YES request_order=YES neighbor=YES stale_aba=YES exact=YES timing=NO physical=NO\n",
           }
           common = ["-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
           san = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
@@ -366,10 +367,16 @@ jobs:
                       need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable owner executable after targeted direct")
                       outcomes[profile, "anchor_pool"] = targeted
                       print(profile + " anchor_pool: " + targeted.decode("ascii").rstrip("\n"))
+                      targeted = observe(profile + "-direct-anchor-batch", [str(exe), "--anchor-batch"],
+                                         scope, 4096, 90, direct_environment)
+                      need(targeted == expected["anchor_batch"], "complete exact A3 targeted marker")
+                      need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable owner executable after batch direct")
+                      outcomes[profile, "anchor_batch"] = targeted
+                      print(profile + " anchor_batch: " + targeted.decode("ascii").rstrip("\n"))
               need({leaf: held(scope / leaf, 2 * 1024 * 1024) for leaf in leaves} == writes, "source closure after profile")
           for mode in expected:
               need(outcomes["strict", mode] == outcomes["san", mode] == expected[mode], "complete cross-profile parity")
           need({name: protected(Path(name)) for name in tools} == tools and not list(home.iterdir()) and not list(tmp.iterdir()), "stock tools and private scratch")
-          need(len(labels) == 45, "closed command count")
-          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=10 mmd=28 link=6 direct=8 complete_parity=YES lsan=NO native=NO")
+          need(len(labels) == 47, "closed command count")
+          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=10 mmd=28 link=6 direct=10 complete_parity=YES lsan=NO native=NO")
           PY

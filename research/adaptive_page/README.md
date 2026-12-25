@@ -638,3 +638,35 @@ first-party test source reduces the size of one compiler input, not a
 claim about observed compiler peak, physical RAM, speed or production
 resource limits. The maintained portable and separately admitted native
 test rosters link both inputs in the fixed order.
+
+The anchored pool also admits a fixed transaction of one to eight complete
+pairs through `put_pair_batch_below`. It validates every opaque slot
+expectation, duplicate, maximum generation, extent and live descriptor/
+input/scratch/old-record overlap before any encoding. Immutable input
+spans may be shared. All unmodified old capacity is charged once; replacement
+candidates use the same existing pair selector and exact restore contract;
+only strict complete pair-charge wins select the relative arm. Every old record
+and ticket stays valid until all new pairs fit the exclusive aggregate
+quota. Publication consists only of nonthrowing owner moves and generation
+updates under the existing caller serialization. Tickets are returned in
+request order; refused transactions return no tickets.
+
+The inclusive staging request counts the eight inline temporary pair
+objects, two worst-case record requests per earlier candidate and the
+complete existing nested pair request. Before each candidate, previously
+retained candidate capacities are charged as actually observed and only
+remaining staging room is supplied to that pair; after each candidate,
+its actual two record capacities are charged before the next. The existing
+pool's retained charge remains live until publication and is not included in
+the new-stage or final-proposal allowance; named writer scratch has its own
+bound. This does not bound allocator metadata, actual nested allocation peaks,
+working set or physical memory. Late refusal may dirty only caller scratch.
+
+The maintained no-argument and `--anchor-batch` tests exercise ten exact
+preflight refusals, deliberately late quota failure after a first pair
+fits, strict equality and plus-one replacement, distinct restored values in
+request order, untouched neighbor and old tickets on refusal, empty-slot ABA
+and reverse-order eight-pair admission with shared immutable sources and
+full capacity census. These are authored app-owned memory controls, not
+Windows whole-system RAM compression, persistence, runtime GPU, timing or
+physical-memory results.
