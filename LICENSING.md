@@ -140,3 +140,18 @@ Only the copyrightable original expression owned by the licensor is
 covered. Prior independent grants, AGPL text and third-party terms
 remain applicable. No title, combined material, tool, runtime,
 commercial distribution or system-memory rights are inferred.
+
+## Original hosted D3D12 software WARP qualification
+
+- `research/adaptive_page/gpu_compact_warp_parity.cpp`
+- `tools/native_qualification/run_gpu_compact_warp.ps1`
+- `.github/workflows/flitz-d3d12-warp-selected-qualification.yml`
+
+Only copyrightable original expression owned by the licensor is covered.
+The stock role pin manifest records factual identities and does not license
+Microsoft files, certificates, SDKs, binaries, tools, generated artifacts,
+software or physical adapters, runner services, combined works, prior
+independent grants or third-party material. This development control does
+not establish commercial distribution eligibility, hardware performance,
+Smart App Control qualification, or rights to redistribute any generated
+shader or executable.

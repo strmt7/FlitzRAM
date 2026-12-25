@@ -1,0 +1,120 @@
+name: flitz-d3d12-warp-selected-qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_main:
+        description: Exact current main commit for this manually authorized stock shader and linked witness
+        required: true
+        type: string
+      software_warp:
+        description: Separately authorize the bounded software WARP byte witness after all current role gates
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flitz-d3d12-warp-selected-qualification
+  cancel-in-progress: false
+
+jobs:
+  qualify-warp-selected:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'strmt7/FlitzRAM' &&
+      github.actor == 'strmt7' &&
+      toJSON(github.event.repository.private) == 'false' &&
+      github.run_attempt == '1' &&
+      github.workflow_sha == github.sha &&
+      inputs.expected_main == github.sha
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 45
+    env:
+      EXPECTED_MAIN: ${{ inputs.expected_main }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+      FLITZ_SOFTWARE_WARP: ${{ toJSON(inputs.software_warp) }}
+    steps:
+      - name: Checkout exact owner-authorized source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - name: Current stock shader and linked witness with optional software-only WARP
+        shell: pwsh -NoLogo -NoProfile -NonInteractive -File {0}
+        run: |
+          Microsoft.PowerShell.Core\Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $PSModuleAutoLoadingPreference = 'None'
+          function Need([bool]$ok,[string]$reason) {
+              if (!$ok) {
+                  [Console]::WriteLine(('FLITZ_D3D12_WARP_BUILD_PREPARSE_HOLD predicate={0}' -f $reason))
+                  throw [InvalidOperationException]::new('fixed current source parser HOLD')
+              }
+          }
+          function Hash-Held([IO.FileStream]$s) {
+              if ($s.Length -ne 94188) {
+                  [Console]::WriteLine(('FLITZ_D3D12_WARP_BUILD_ACTOR_EXTENT observed={0} expected=94188' -f $s.Length))
+              }
+              Need ($s.Length -eq 94188) 'ACTOR_EXTENT'
+              $s.Position = 0
+              $bytes = [byte[]]::new(94188)
+              $s.ReadExactly($bytes, 0, $bytes.Length)
+              Need ($s.ReadByte() -eq -1) 'ACTOR_EOF'
+              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '8a71e56eb07788aa745f5ec3fce0df52650e77c9c25150b66a8a72c89c6abc03') 'ACTOR_SHA256'
+              return ,$bytes
+          }
+          Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11') 'STOCK_ENGINE'
+          Need ($env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'STOCK_IMAGE'
+          Need ($env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main') 'OWNER_EVENT'
+          Need ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:GITHUB_RUN_ATTEMPT -ceq '1') 'REPOSITORY_ATTEMPT'
+          Need ($env:GITHUB_SHA -cmatch '^[0-9a-f]{64}$' -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA) 'EXACT_HEAD'
+          $actor = [IO.Path]::Combine([IO.Path]::GetFullPath($env:GITHUB_WORKSPACE), 'tools\native_qualification\run_gpu_compact_warp.ps1')
+          Need ([IO.Path]::GetFullPath($actor) -ceq $actor) 'ACTOR_PATH'
+          $d = [IO.Directory]::GetParent($actor)
+          while ($null -ne $d) {
+              $d.Refresh()
+              Need ($d.Exists -and (($d.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0)) 'ACTOR_ANCESTOR'
+              $d = $d.Parent
+          }
+          $info = [IO.FileInfo]::new($actor)
+          Need ($info.Exists -and (($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0)) 'ACTOR_REGULAR_FILE'
+          $stamp = '{0}|{1}|{2}|{3}' -f $info.Length,$info.CreationTimeUtc.Ticks,$info.LastWriteTimeUtc.Ticks,[int]$info.Attributes
+          $sourceStream = [IO.File]::Open($actor,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+          try {
+              $raw = Hash-Held $sourceStream
+              $sourceText = [Text.UTF8Encoding]::new($false,$true).GetString($raw)
+              Need (!$sourceText.Contains([char]13)) 'ACTOR_LF'
+              [System.Management.Automation.Language.Token[]]$tokens = $null
+              [System.Management.Automation.Language.ParseError[]]$errors = $null
+              $ast = [System.Management.Automation.Language.Parser]::ParseInput($sourceText,'run_gpu_compact_warp.ps1',[ref]$tokens,[ref]$errors)
+              if ($null -ne $errors -and $errors.Length -gt 0) {
+                  [Console]::WriteLine(('FLITZ_D3D12_WARP_BUILD_AST_HOLD count={0}' -f $errors.Length))
+                  $cap = [Math]::Min(16, $errors.Length)
+                  for ($i = 0; $i -lt $cap; $i++) {
+                      $entry = $errors[$i]
+                      $id = if ($entry.ErrorId -cmatch '^[A-Za-z0-9_.-]{1,120}$') { $entry.ErrorId } else { 'OTHER' }
+                      [Console]::WriteLine(('FLITZ_D3D12_WARP_BUILD_AST_ROW id={0} line={1} column={2}' -f
+                          $id,$entry.Extent.StartLineNumber,$entry.Extent.StartColumnNumber))
+                  }
+              }
+              Need ($ast -is [System.Management.Automation.Language.ScriptBlockAst] -and $null -ne $tokens -and $tokens.Length -gt 0 -and $null -ne $errors -and $errors.Length -eq 0) 'ACTOR_AST'
+              [Console]::WriteLine(('FLITZ_D3D12_WARP_BUILD_SOURCE_PARSE tokens={0} errors=0 exact_bytes={1}' -f $tokens.Length,$raw.Length))
+              & $actor
+          } finally {
+              try {
+                  [void](Hash-Held $sourceStream)
+                  $info.Refresh()
+                  Need (('{0}|{1}|{2}|{3}' -f $info.Length,$info.CreationTimeUtc.Ticks,$info.LastWriteTimeUtc.Ticks,[int]$info.Attributes) -ceq $stamp) 'ACTOR_STAMP_REPEAT'
+              } finally {
+                  $sourceStream.Dispose()
+              }
+          }
+          [Console]::WriteLine('FLITZ_D3D12_WARP_SELECTED_RETURN authenticated_actor=YES')
+          exit 0
