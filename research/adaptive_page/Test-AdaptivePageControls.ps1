@@ -311,15 +311,17 @@ $sources=[ordered]@{
   'adaptive_page.hpp'=@(12476,'8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218')
   'adaptive_page_contract.cpp'=@(6146,'c12b30347086667cb6dd4eebdeffba3ebae98a5684bf3c4eb58397ac5831400d')
   'link_peer.cpp'=@(354,'95ca9ee5c83db232ed96448e5bdc13bffd55463e0880a2caa8a2b43e760181c8')
-  'owned_adaptive_page.hpp'=@(122765,'28f68c87133ee6f4e819e83db71d1bf7ddce2b851e56daaaa7582835af5b3898')
-  'owned_adaptive_page_contract.cpp'=@(73426,'2c4e1ba8e679d14839915771a71e26c5a473a91a9fe0c90f54db577bfe5b6efb')
+  'owned_adaptive_page.hpp'=@(122857,'cec43822ccbc2d85b0e841a3344c54ca2540993cadd2ab4257bb52167b291d03')
+  'owned_adaptive_page_contract.cpp'=@(73677,'213c8076e59fcbd07f765c466dbfc5f3ffec0df27d6cc3a591cefda689bb5c45')
   'owned_adaptive_anchor_pool_contract.cpp'=@(23299,'6a03f2a5dc062558e0257a3d24ae24b484b14a244147d2431f2ecdfb811cb50a')
+  'owned_adaptive_buffer.hpp'=@(12973,'0c99f92a9d0bdad5de88f23a4e0f6b820185acc05b012991855bb9683df33169')
+  'owned_adaptive_buffer_contract.cpp'=@(9029,'daf375eff1d41d7ec796e9a675f2b03a36335aed279d5079cce3f3f01cbbb80d')
   'tier_fixture.cpp'=@(11531,'e4d192986f9073313f96d9e5294a8eb0aca62c0734b7cabf89ef63a5e1a686d0')
 }
 $cases=@(
     @{name='adaptive_page_contract';input=@('adaptive_page_contract','link_peer');
       ownHeaders=@('adaptive_page.hpp');outLength=53;outSha='c124fbe10e26908e36c74bb43de0f3fe014c1fa46e6b5264ed2c7c947c0bb775'},
-    @{name='owned_adaptive_page_contract';input=@('owned_adaptive_page_contract','owned_adaptive_anchor_pool_contract');
+    @{name='owned_adaptive_page_contract';input=@('owned_adaptive_page_contract','owned_adaptive_anchor_pool_contract','owned_adaptive_buffer_contract');
       ownHeaders=@('adaptive_page.hpp','owned_adaptive_page.hpp');outLength=524;
       outSha='35803491f3df4a4b55c7dcb02711995a10fc577ae8796a1246371e88b33deb65'},
     @{name='tier_fixture';input=@('tier_fixture');ownHeaders=@('adaptive_page.hpp','tier_fixture_owner.hpp');outLength=93;
@@ -332,7 +334,7 @@ $holds=[Collections.Generic.List[IDisposable]]::new()
 $roster=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $execution=[pscustomobject]@{possibleActive=$false}
 $plannedRoles=@('adaptive_page_contract-compile','link_peer-compile','adaptive_page_contract-link',
-    'adaptive_page_contract-run','owned_adaptive_page_contract-compile','owned_adaptive_anchor_pool_contract-compile','owned_adaptive_page_contract-link',
+    'adaptive_page_contract-run','owned_adaptive_page_contract-compile','owned_adaptive_anchor_pool_contract-compile','owned_adaptive_buffer_contract-compile','owned_adaptive_page_contract-link',
     'owned_adaptive_page_contract-run','tier_fixture-compile','tier_fixture-link','tier_fixture-run')
 $actorDirs=[Collections.Specialized.OrderedDictionary]::new([StringComparer]::Ordinal)
 $actorNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -437,8 +439,8 @@ try {
     if ($at -lt 0 -or $canonical.LastIndexOf($needle,[StringComparison]::Ordinal) -ne $at) { Hold 'FIXTURE_OWNER_SOURCE' }
     $addAt=$at+"class OwnedAdaptivePage final {".Length+1
     $fixtureBytes=[Text.UTF8Encoding]::new($false,$true).GetBytes($canonical.Insert($addAt,$onlyFriend))
-    $fixtureExtent=115725
-    $fixturePin='51dc94b37add95c3314e5675422496f58879970636d751763eac45b05c74f539'
+    $fixtureExtent=122960
+    $fixturePin='37248d9c7f17af3c876ed5c89b49cc7aff84c3d09030b33d0eae3f40e9e0fa8e'
     if ($fixtureBytes.Length -ne $fixtureExtent -or (Sha $fixtureBytes) -cne $fixturePin) { Hold 'FIXTURE_OWNER_SOURCE' }
     $fixtureHeader='tier_fixture_owner.hpp'
     CreateExact (Join-Path $root $fixtureHeader) $fixtureBytes
@@ -454,6 +456,7 @@ try {
             $trace=[Text.Encoding]::ASCII.GetString($who.stdout)+[Text.Encoding]::ASCII.GetString($who.stderr)
             $seen=@([regex]::Matches($trace,'(?m)^\s*Note: including file:\s*(.+?)[\r\n]*$')|ForEach-Object {$_.Groups[1].Value.Trim()})
             $local=@($c.ownHeaders | ForEach-Object {Join-Path $root $_})
+            if ($stem -ceq 'owned_adaptive_buffer_contract') { $local+=@(Join-Path $root 'owned_adaptive_buffer.hpp') }
             foreach($known in $local){if ($seen -inotcontains $known) { Hold 'PRIVATE_INCLUDE' }}
             foreach($line in $seen) {
                 $path=[IO.Path]::GetFullPath($line)
@@ -499,9 +502,9 @@ if ($nativePassed -and !$execution.possibleActive) {
         $phase='retiring-owned-literal'
         RequireNoActorTemps 'before-any-delete'
         if ($retirement.actorDirsRetired -ne $plannedRoles.Count) { Hold 'CLOSEOUT_ACTOR_TEMP_ROSTER' }
-        $present=@([IO.Directory]::EnumerateFileSystemEntries($root)|Select-Object -First 22)
+        $present=@([IO.Directory]::EnumerateFileSystemEntries($root)|Select-Object -First 27)
         $names=@($roster.Keys)
-        if ($roster.Count -ne 23 -or $present.Count -ne 23 -or
+        if ($roster.Count -ne 26 -or $present.Count -ne 26 -or
             @($present|Where-Object {[IO.Path]::GetFileName($_) -cnotin $names}).Count -ne 0) {
             Hold 'CLOSEOUT_ROSTER'
         }

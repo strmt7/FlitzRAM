@@ -670,3 +670,37 @@ and reverse-order eight-pair admission with shared immutable sources and
 full capacity census. These are authored app-owned memory controls, not
 Windows whole-system RAM compression, persistence, runtime GPU, timing or
 physical-memory results.
+
+## Fixed application-owned 64 KiB buffer
+
+The opt-in `AnchoredAdaptiveBuffer` consumes the existing anchored-pair
+pool as a fixed-size 64 KiB read/write buffer. All eight pairs are
+initialized or replaced atomically. Nonempty byte-range reads restore each
+touched complete page into caller-provided private scratch before the
+first outward byte. Byte-range writes restore both complete pages of
+each touched pair, overlay the requested bytes into writer scratch, and
+publish one existing all-or-nothing pool batch. Neighbor bytes and all
+previous tickets stay live until the replacement succeeds. The wrapper
+owns the tickets; callers never receive raw record views.
+
+The strictly exclusive retained charge counts the entire wrapper object
+(including the embedded pool, tickets and padding) and actual retained
+record vector capacities once. The full caller-named read or writer
+scratch and existing worst-case nested staging request are bounded
+separately. Invalid/overflowing ranges, live overlap, insufficient named
+scratch or staging, uninitialized access, strict quota refusal and
+exhausted or invalid records fail before changing outward data or the
+published buffer. A failed operation may dirty scratch. All calls must be
+serialized by the application; there is no exposed concurrent or
+borrowed-storage API.
+
+The separate maintained `--anchor-buffer` control and the ordinary
+owner contract exercise an authored near-identical sixteen-page image,
+complete byte oracle, range boundary and cross-pair edits, strict
+equal-retained refusal and plus-one success, neighbor preservation,
+tail reads/writes and an atomic whole-buffer replacement. It reports
+complete actual retained-charge arithmetic and named scratch sizes.
+This is an app-owned buffer consumer only. It is not a Windows
+system memory or paging replacement, new stored wire format, persistence,
+device/GPU execution, latency, throughput, allocator/RSS or physical
+memory qualification.

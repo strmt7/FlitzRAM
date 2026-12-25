@@ -108,3 +108,13 @@ in this scope. No rights in SDK headers, compiler, Windows libraries, drivers,
 shader or compiler artifacts, GitHub Actions, runner services, historical or
 independent grants or third-party or combined works are granted. A compile
 receipt does not establish commercial distribution eligibility or title.
+
+## Original application-owned adaptive buffer
+
+- `research/adaptive_page/owned_adaptive_buffer.hpp`
+- `research/adaptive_page/owned_adaptive_buffer_contract.cpp`
+
+Only the copyrightable original expression owned by the licensor is
+covered. Prior independent grants, AGPL text and third-party terms
+remain applicable; no title, combined material, tool or commercial
+distribution rights are inferred.
