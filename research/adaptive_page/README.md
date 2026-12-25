@@ -488,3 +488,29 @@ distributed here. Native dispatch and actual AMD GPU parity require separate
 qualification. No GPU execution, timing,
 physical savings, whole-OS memory operation, Smart App Control-on result,
 public ABI or default activation is claimed.
+
+### D3D12 native recorder compile-only control
+
+The original Windows-only opt-in recorder and compile witness are separate
+from the actual, byte-verified stock FXC SM5.1 and DXC SM6.0 shader builds above.
+The recorder source owns a bounded one-shot resource set and records commands
+on an explicitly caller-owned open command list. It does not create an
+adapter, device, queue or command list, submit, signal, wait, map readback or
+establish fence/lifetime authority. The caller must separately qualify those
+responsibilities and pass admitted shader bytes.
+
+The manual standard public-hosted compile-only workflow checks the exact
+current owner-authorized main, exact prior observed stock Windows image,
+ordinary signed stock compiler and bounded nominal dependency paths, then
+compiles the witness to a single privately held x64 COFF object with warnings
+as errors. No linker, executable, graphics-device action, shader execution or
+artifact upload is requested. An image or tool identity change, trust failure,
+unknown child retirement or unreviewed output is a HOLD, not a fallback. The
+workflow source alone is not evidence that the compile has actually passed.
+The actual selected source record must be inspected separately. Neither
+ordinary stock trust nor this compile-only gate establishes the complete
+loaded graph, redistribution rights, Smart App Control-on compatibility,
+native GPU byte equality, timing or compression improvements.
+Only exact retired compiler stream lengths and hashes, bounded typed diagnostic
+codes and recognized original-source coordinates are reported. Raw compiler
+text, SDK source text and raw compiler stream encodings are not published.

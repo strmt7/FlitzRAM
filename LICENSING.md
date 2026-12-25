@@ -93,3 +93,17 @@ or independent grants, linked or combined works, or any third-party material.
 Existing independently applicable AGPL and other third-party terms remain.
 No title, combined distribution, commercial tool eligibility, scanner coverage
 or right to distribute third-party artifacts is implied by this source receipt.
+
+## Original D3D12 recorder compile-only control
+
+- `.gitattributes`
+- `research/adaptive_page/gpu_compact_d3d12.hpp`
+- `research/adaptive_page/gpu_compact_recording_compile_only.cpp`
+- `tools/native_qualification/compile_gpu_compact_d3d12.ps1`
+- `.github/workflows/flitz-d3d12-recorder-compile-only.yml`
+
+Only the copyrightable original expression owned by the licensor is included
+in this scope. No rights in SDK headers, compiler, Windows libraries, drivers,
+shader or compiler artifacts, GitHub Actions, runner services, historical or
+independent grants or third-party or combined works are granted. A compile
+receipt does not establish commercial distribution eligibility or title.
