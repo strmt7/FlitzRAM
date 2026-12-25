@@ -704,3 +704,46 @@ This is an app-owned buffer consumer only. It is not a Windows
 system memory or paging replacement, new stored wire format, persistence,
 device/GPU execution, latency, throughput, allocator/RSS or physical
 memory qualification.
+
+## Bounded application-owned adaptive arena
+
+`AnchoredAdaptiveArena` extends the existing fixed 64 KiB buffer over a
+closed array of 1 through 256 chunks (at most 16 MiB logical data). It
+borrows no external storage. The application supplies a live immutable
+source, one named writer scratch object, a strictly exclusive retained
+quota and a separate inclusive named staging bound. One operation builds
+an entirely fresh bounded chunk array; the old array remains live until
+every candidate chunk and the complete summed actual charge have passed.
+Publication consists only of nonthrowing serialized ownership and count
+updates. This is whole-arena replacement, not an in-place partial write.
+
+The retained charge includes the arena object, every in-place chunk
+object (including its pool and tickets) and actual retained record
+capacities exactly once. Before each candidate, staging includes the
+old complete retained charge, all new chunk objects, the temporary
+array owner, earlier candidate actual capacities and the established
+nested full-chunk staging request. No prior capacity is lent to a new
+candidate. Separate named read/write scratch is excluded from that
+staging value; allocation metadata, allocator rounding, RSS, system
+commit and physical-page ownership are not measured by this arithmetic.
+
+A nonempty read may span at most 64 KiB and at most two chunks. It
+restores the requested bytes into arena-wide private scratch before
+the first outward copy, including all underlying page/record checks.
+Bounds and live-span/scratch/record overlap are checked without
+borrowing records or exposing tickets. Calls must be serialized;
+failed operations may dirty scratch but must not publish the
+candidate arena or modify caller output.
+
+The maintained standalone control uses three authored near-identical
+chunks, exact reverse-order and cross-chunk byte restoration, strict
+equal-retained refusal and plus-one success, a late staging refusal
+derived from an independently observed first-chunk capacity, full
+maximum 256-chunk (16 MiB) zero-image restoration, and shrink-to-one
+rollback/success. Its separate `--prior-buffer` mode invokes the existing
+maintained 64 KiB control unchanged. It reports actual retained and named
+scratch arithmetic, not physical memory. Existing CPU/FRM1/wire defaults,
+storage formats, native runner control scope and application interfaces
+are unchanged. This is opt-in process-owned memory, not system-wide memory
+compression, paging, persistence, runtime GPU, performance, Windows
+resident-memory or Smart App Control qualification.
