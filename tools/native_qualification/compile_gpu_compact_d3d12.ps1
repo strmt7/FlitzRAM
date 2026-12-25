@@ -155,7 +155,18 @@ function Signed-Compiler($h,$command){
         Need ($row.status -ceq 'Valid' -and $row.kind -cin @('Authenticode','Catalog') -and $sig.SignerCertificate -is [Security.Cryptography.X509Certificates.X509Certificate2]) 'ordinary selected signature valid'
         $row.signer=CertMetadata $sig.SignerCertificate
         $fixedFrameworkCatalog=($h.row.role -ceq 'netfx64/tlbref.dll')
-        $fixedCompatibilityRuntime=($h.row.role -ceq 'vcruntime140.dll')
+        # Closed exact five held compiler-bin runtime roles only. Each is
+        # independently subject to the same exact leaf and normal current chain.
+        $compatibilityRuntimePins=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+        $fixedRows=[ordered]@{
+            'vcruntime140.dll' = @(176576,'9d12c295fba8685169363c04bc6fccf59b411056a9e7ba4fb0c9925890c949f0','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+            'msvcp140.dll' = @(652224,'f4e03fd1479712e9224d7a9ff10bfe03a91718639985cbfaf25dbe374d55c09f','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+            'vcruntime140_1.dll' = @(50544,'89dacbd95c48e636dce8fccb5c67aa47db4fd1af4b83c6c8dcad3539173446e2','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+            'msvcp140_1.dll' = @(35696,'aca2dcb3244aed066f3da13e69976ec9eb5645802d6b8cdf58c562688067c94c','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+            'msvcp140_atomic_wait.dll' = @(58736,'64847efbac073ce862be9ddd129e14c73383f56aafd032e5d8ec0852f8cc3780','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+        }
+        foreach($fixedRow in $fixedRows.GetEnumerator()){$compatibilityRuntimePins.Add($fixedRow.Key,$fixedRow.Value)}
+        $fixedCompatibilityRuntime=$compatibilityRuntimePins.ContainsKey($h.row.role)
         if($fixedFrameworkCatalog){
             # This single observed protected OS catalog role is not a
             # generalized compiler signer identity or a trust override.
@@ -171,13 +182,14 @@ function Signed-Compiler($h,$command){
                 $row.signer.derBytes -eq 1508 -and $row.signer.derSHA256 -ceq 'bd4560612d5a7e770b8cfb2d035dde90dafcf8ce13439235ff1b38fc4a3c7390' -and
                 $row.signer.thumbprintSHA1 -ceq 'A28356221F80483A8509067973B88770557C9300') 'exact observed protected Framework catalog signer and held file'
         }elseif($fixedCompatibilityRuntime){
-            # Single exact observed stock compiler-bin runtime role. The
-            # publisher string is not a general trust or signer exception.
-            Need ([string]::Equals($h.file.FullName,'C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\vcruntime140.dll',[StringComparison]::OrdinalIgnoreCase) -and
-                $h.row.bytes -eq 176576 -and $h.row.sha256 -ceq '9d12c295fba8685169363c04bc6fccf59b411056a9e7ba4fb0c9925890c949f0' -and
-                $h.row.owner -ceq 'S-1-5-32-544' -and
-                $h.row.aclSha256 -ceq '8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23' -and
-                $h.row.fileVersion -ceq '14.52.37032.0' -and
+            # Exact explicit role and previously held body; neither the
+            # publisher string nor the chain is a general signer exception.
+            $fixedPin=$compatibilityRuntimePins[$h.row.role]
+            Need ([string]::Equals($h.file.FullName,('C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\'+$h.row.role),[StringComparison]::OrdinalIgnoreCase) -and
+                $h.row.bytes -eq $fixedPin[0] -and $h.row.sha256 -ceq $fixedPin[1] -and
+                $h.row.owner -ceq $fixedPin[2] -and
+                $h.row.aclSha256 -ceq $fixedPin[3] -and
+                $h.row.fileVersion -ceq $fixedPin[4] -and
                 $row.kind -ceq 'Authenticode' -and $row.signer.simpleName -ceq 'Microsoft Windows Software Compatibility Publisher' -and
                 $row.signer.issuerSimpleName -ceq 'Microsoft Windows Third Party Component CA 2013' -and
                 $row.signer.subject -ceq 'CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
