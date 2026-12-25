@@ -192,3 +192,18 @@ Only copyrightable original expression owned by the licensor is included.
 Windows APIs, SDKs, tools, generated artifacts, runtime and runner services,
 prior independent grants, AGPL text and third-party material remain subject
 to their own terms. No title, distribution or system-memory rights are inferred.
+
+## Original nonshipping software WARP operation ladder
+
+- `research/adaptive_page/gpu_compact_warp_ladder.cpp`
+- `research/adaptive_page/gpu_compact_warp_ladder_canary.hlsl`
+- `tools/native_qualification/run_gpu_compact_warp_ladder.ps1`
+- `.github/workflows/flitz-d3d12-warp-operation-ladder.yml`
+
+Only copyrightable original expression owned by the licensor is covered.
+Prior independent grants and third-party terms remain intact. Exact stock
+role evidence does not grant rights to any Microsoft SDK, compiler, runtime,
+driver, certificate, runner or generated executable/shader, or establish
+title, commercial distribution, hardware performance or Smart App Control
+qualification. This is separate nonshipping software diagnostics, not a
+product GPU backend.

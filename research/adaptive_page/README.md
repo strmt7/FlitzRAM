@@ -747,3 +747,34 @@ storage formats, native runner control scope and application interfaces
 are unchanged. This is opt-in process-owned memory, not system-wide memory
 compression, paging, persistence, runtime GPU, performance, Windows
 resident-memory or Smart App Control qualification.
+
+## Separate software WARP operation ladder
+
+The earlier genuine stock build-and-link-only workflow completed both
+shader compilers, the C++ compile and link. The separate software execution
+at the progress-instrumented revision then exited with Windows
+`0xC0000005` after the first FXC one-page submission, Signal and
+SetEventOnCompletion returned and were observed. Its next wait-return
+marker was absent. The exact failing action and in-flight completion
+remain unassessed; there was no byte readback or software parity result.
+
+This separately authored, nonshipping diagnostic uses a fresh process for
+each fixed operation, in monotone order: queue-only fence signal with no
+command list; an empty closed list; a complete 16-byte upload/default/
+readback copy; an original one-lane typed UAV canary changing exactly word
+one while preserving the other three words; the existing one-page DXC
+control; and the existing one-page FXC control. Each later stage is
+admitted only after complete expected progress and parity, exact natural
+direct exit and both original streams ending, repeated held source/tool/
+output roles and closed private output census for every earlier stage.
+
+Every software process explicitly chooses the WARP software adapter.
+It proves exact fence/event/device results before reading back; unknown
+completion refuses without resource unwinding or successor, and no
+subsequent process is launched after a failure. The actor never publishes
+raw compiler or unknown runtime text, only fixed typed observations.
+The separate owner-manual workflow defaults to build/link only. A source
+or build pass is not a runtime pass. No hardware adapter, GPU speed,
+OS-wide memory, physical residency, complete loader/process tree, Store
+release or Smart App Control outcome is implied. Existing CPU/FRM1
+formats, product paths, and earlier research witnesses are unchanged.
