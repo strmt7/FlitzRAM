@@ -208,4 +208,175 @@ bool anchored_pool_contract(bool report) noexcept {
     }
     return true;
 }
+
+// Transaction test executes the real pair selector for every candidate.
+// Initial and replacement solids have equal complete retained capacities;
+// the late incompressible anchor cannot fit after the first staged pair.
+bool anchored_batch_contract(bool report) noexcept {
+    using Pool = ap::AnchoredAdaptivePagePool;
+    using Pair = Pool::Pair;
+    using S = Pool::Status;
+    constexpr auto writer=Pool::named_writer_scratch_bytes();
+    constexpr auto restore=Pool::named_restore_scratch_bytes();
+    constexpr auto stage=Pool::named_stage_request_bytes();
+    constexpr auto stage1=Pool::named_batch_stage_request_bytes(1U);
+    constexpr auto stage2=Pool::named_batch_stage_request_bytes(2U);
+    constexpr auto stage8=Pool::named_batch_stage_request_bytes(8U);
+    constexpr auto outer=sizeof(std::array<Pair,Pool::pair_count>);
+    constexpr auto max_records=2U*(ap::writer_detail::header+ap::page_bytes);
+    static_assert(stage1 && stage2 && stage8 &&
+                  !Pool::named_batch_stage_request_bytes(0U) &&
+                  !Pool::named_batch_stage_request_bytes(9U));
+    static_assert(*stage1==outer+stage && *stage2==outer+max_records+stage &&
+                  *stage8==outer+7U*max_records+stage);
+    namespace wd = ap::writer_detail;
+    static_assert(wd::can_stage_compact_candidate(*stage2,outer+max_records,stage));
+    static_assert(!wd::can_stage_compact_candidate(*stage2-1U,outer+max_records,stage));
+    static_assert(wd::can_stage_compact_candidate(unlimited,unlimited-stage,stage));
+    static_assert(!wd::can_stage_compact_candidate(unlimited,unlimited-stage+1U,stage));
+
+    Pool pool,foreign;
+    Pool::WriterScratch work{};
+    Pool::RestoreScratch read{};
+    Page solid{},replacement{},neighbor{},raw{};
+    solid.fill(18U);replacement.fill(93U);neighbor.fill(59U);
+    std::uint32_t random_state=0x7f4a7c15U;
+    for(auto& octet : raw) {
+        random_state^=random_state<<13U;random_state^=random_state>>17U;random_state^=random_state<<5U;
+        octet=static_cast<Octet>(random_state&255U);
+    }
+    const auto saved_solid=solid,saved_replacement=replacement,saved_neighbor=neighbor,saved_raw=raw;
+    std::array<Octet,ap::page_bytes+2U> out{};
+    const auto exact=[&](const Pool& p,Pool::Ticket t,const Page& a,const Page& b) noexcept {
+        out.fill(0x39U);
+        const auto dst=ap::Output{out}.subspan(1,ap::page_bytes);
+        if(p.copy_anchor_into(t,read,dst,restore)!=S::restored ||
+            !std::ranges::equal(dst,a) || out.front()!=0x39U || out.back()!=0x39U) return false;
+        out.fill(0x39U);
+        return p.copy_target_into(t,read,dst,restore)==S::restored &&
+            std::ranges::equal(dst,b) && out.front()==0x39U && out.back()==0x39U;
+    };
+    const auto refused=[&](const Pool::BatchResult& r,S reason) noexcept {
+        if(r.status!=reason || r.count!=0U) return false;
+        for(const auto& t : r.tickets) if(pool.charge(t) || foreign.charge(t)) return false;
+        return true;
+    };
+    const auto en=pool.expect_slot(4U),e6=pool.expect_slot(6U),e1=pool.expect_slot(1U),
+        ef=foreign.expect_slot(1U);
+    if(!en || !e6 || !e1 || !ef) return false;
+    const auto n=pool.put_pair_below(*en,raw,neighbor,work,unlimited,writer,stage);
+    if(n.status!=S::stored || !exact(pool,n.ticket,raw,neighbor)) return false;
+    const auto initial=pool.charge();
+    std::array<Pool::BatchEntry,2U> request{{{*e6,solid,solid},{*e1,neighbor,neighbor}}};
+    work.residual.fill(0x6dU);const auto canary=work.residual;
+    auto duplicate=request;duplicate[1].expected=*e6;
+    auto wrong=request;wrong[1].expected=*ef;
+    auto absent=request;absent[1].expected={};
+    auto short_input=request;short_input[1].target=ap::View{solid}.first(ap::page_bytes-1U);
+    auto scratch_alias=request;scratch_alias[1].anchor=work.residual;
+    const std::array<Pool::BatchEntry,9U> too_many{};
+    alignas(Pool::BatchEntry) std::array<Octet,ap::page_bytes> descriptors{};
+    auto* aliased=std::construct_at(reinterpret_cast<Pool::BatchEntry*>(descriptors.data()),
+                                   Pool::BatchEntry{*e6,ap::View{descriptors},solid});
+    const auto alias_result=pool.put_pair_batch_below(
+        std::span<const Pool::BatchEntry>{aliased,1U},work,unlimited,writer,*stage1);
+    std::destroy_at(aliased);
+    if(!refused(alias_result,S::overlap) ||
+        !refused(pool.put_pair_batch_below({},work,unlimited,writer,*stage2),S::extent) ||
+        !refused(pool.put_pair_batch_below(too_many,work,unlimited,writer,*stage2),S::extent) ||
+        !refused(pool.put_pair_batch_below(request,work,unlimited,writer-1U,*stage2),S::scratch_quota) ||
+        !refused(pool.put_pair_batch_below(request,work,unlimited,writer,*stage2-1U),S::staging_quota) ||
+        !refused(pool.put_pair_batch_below(duplicate,work,unlimited,writer,*stage2),S::duplicate) ||
+        !refused(pool.put_pair_batch_below(wrong,work,unlimited,writer,*stage2),S::ticket) ||
+        !refused(pool.put_pair_batch_below(absent,work,unlimited,writer,*stage2),S::ticket) ||
+        !refused(pool.put_pair_batch_below(short_input,work,unlimited,writer,*stage2),S::extent) ||
+        !refused(pool.put_pair_batch_below(scratch_alias,work,unlimited,writer,*stage2),S::overlap) ||
+        work.residual!=canary || pool.charge().retained_bytes!=initial.retained_bytes ||
+        !exact(pool,n.ticket,raw,neighbor)) return false;
+
+    const auto first=pool.put_pair_batch_below(request,work,unlimited,writer,*stage2);
+    if(first.status!=S::stored || first.count!=2U ||
+        !exact(pool,first.tickets[0],solid,solid) || !exact(pool,first.tickets[1],neighbor,neighbor) ||
+        !exact(pool,n.ticket,raw,neighbor)) return false;
+    for(std::size_t i=2U;i<first.tickets.size();++i)
+        if(pool.charge(first.tickets[i]) || foreign.charge(first.tickets[i])) return false;
+    const auto c6=pool.charge(first.tickets[0]),c1=pool.charge(first.tickets[1]);
+    const auto e6a=pool.expect_slot(6U),e1a=pool.expect_slot(1U);
+    if(!c6 || !c1 || !e6a || !e1a ||
+        pool.charge().retained_bytes!=initial.retained_bytes+c6->anchor_capacity+c6->target_capacity+
+            c1->anchor_capacity+c1->target_capacity ||
+        !refused(pool.put_pair_batch_below(request,work,unlimited,writer,*stage2),S::ticket)) return false;
+    request={{{*e6a,replacement,replacement},{*e1a,raw,raw}}};
+    const auto old=pool.charge();
+    const auto live_old=[&]() noexcept {
+        const auto c=pool.charge();
+        return c.valid && c.retained_bytes==old.retained_bytes && c.live_pairs==old.live_pairs &&
+            exact(pool,first.tickets[0],solid,solid) && exact(pool,first.tickets[1],neighbor,neighbor) &&
+            exact(pool,n.ticket,raw,neighbor);
+    };
+    // Prove the first replacement can independently fit and has the
+    // old pair's exact charge, while the second cannot. No loan of old
+    // storage or fallible work after a batch publishes.
+    Pair trial;
+    const auto one_charge=trial.put_below(replacement,replacement,work,unlimited,writer,stage);
+    const auto more_charge=trial.put_below(raw,raw,work,unlimited,writer,stage);
+    if(one_charge.status!=Pair::Status::stored || one_charge.selected_retained!=c6->retained_bytes ||
+        more_charge.status!=Pair::Status::stored || more_charge.selected_retained<=c1->retained_bytes ||
+        !refused(pool.put_pair_batch_below(request,work,old.retained_bytes+1U,writer,*stage2),S::quota) ||
+        !live_old()) return false;
+    request[1].anchor=solid;request[1].target=solid;
+    if(!refused(pool.put_pair_batch_below(request,work,old.retained_bytes,writer,*stage2),S::quota) ||
+        !live_old()) return false;
+    const auto good=pool.put_pair_batch_below(request,work,old.retained_bytes+1U,writer,*stage2);
+    if(good.status!=S::stored || good.count!=2U || pool.charge(first.tickets[0]) ||
+        pool.charge(first.tickets[1]) || pool.charge().retained_bytes!=old.retained_bytes ||
+        !exact(pool,good.tickets[0],replacement,replacement) ||
+        !exact(pool,good.tickets[1],solid,solid) ||
+        !exact(pool,n.ticket,raw,neighbor)) return false;
+
+    const auto empty=pool.expect_slot(2U);
+    if(!empty) return false;
+    const auto transient=pool.put_pair_below(*empty,solid,solid,work,unlimited,writer,stage);
+    if(transient.status!=S::stored || pool.erase(transient.ticket)!=S::erased) return false;
+    std::array<Pool::BatchEntry,1U> one{{{*empty,solid,solid}}};
+    if(!refused(pool.put_pair_batch_below(one,work,unlimited,writer,*stage1),S::ticket)) return false;
+    const auto fresh=pool.expect_slot(2U);
+    if(!fresh) return false;
+    one[0].expected=*fresh;
+    const auto fresh_result=pool.put_pair_batch_below(one,work,unlimited,writer,*stage1);
+    if(fresh_result.status!=S::stored || fresh_result.count!=1U ||
+        !exact(pool,fresh_result.tickets[0],solid,solid)) return false;
+
+    std::array<Pool::BatchEntry,Pool::pair_count> all{};
+    for(std::size_t i=0U;i<all.size();++i) {
+        const auto expectation=foreign.expect_slot(all.size()-1U-i);
+        if(!expectation) return false;
+        all[i]={*expectation,solid,solid};
+    }
+    const auto full=foreign.put_pair_batch_below(all,work,unlimited,writer,*stage8);
+    if(full.status!=S::stored || full.count!=all.size() ||
+        foreign.charge().live_pairs!=all.size()) return false;
+    std::size_t capacity=0U;
+    for(std::size_t i=0U;i<all.size();++i) {
+        const auto charge=foreign.charge(full.tickets[i]);
+        if(!charge || !exact(foreign,full.tickets[i],solid,solid) ||
+            charge->anchor_capacity>unlimited-capacity ||
+            charge->target_capacity>unlimited-capacity-charge->anchor_capacity) return false;
+        capacity+=charge->anchor_capacity+charge->target_capacity;
+    }
+    if(foreign.charge().record_capacity_bytes!=capacity ||
+        foreign.charge().retained_bytes!=sizeof(Pool)+capacity) return false;
+    for(const auto& t : full.tickets)
+        if(foreign.erase(t)!=S::erased || foreign.charge(t)) return false;
+    if(foreign.charge().live_pairs!=0U || foreign.charge().record_capacity_bytes!=0U ||
+        !exact(pool,good.tickets[0],replacement,replacement) ||
+        !exact(pool,good.tickets[1],solid,solid) ||
+        !exact(pool,n.ticket,raw,neighbor) || !exact(pool,fresh_result.tickets[0],solid,solid) ||
+        solid!=saved_solid || replacement!=saved_replacement || neighbor!=saved_neighbor ||
+        raw!=saved_raw) return false;
+    if(report && (std::puts("FLITZ_RAM_ANCHOR_BATCH_R1 max_pairs=8 preflight=10 late_quota=YES equality_plus_one=YES "
+        "request_order=YES neighbor=YES stale_aba=YES exact=YES timing=NO physical=NO")<0 ||
+        std::fflush(stdout)!=0)) return false;
+    return true;
+}
 } // namespace flitzram::experimental::adaptive_page::contract

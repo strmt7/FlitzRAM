@@ -2110,6 +2110,12 @@ public:
         SlotExpectation() = default;
     };
     struct PutResult { Status status; Ticket ticket; };
+    struct BatchEntry { SlotExpectation expected; View anchor, target; };
+    struct BatchResult {
+        Status status;
+        std::size_t count;
+        std::array<Ticket, pair_count> tickets;
+    };
     struct Charge {
         bool valid;
         std::size_t object_bytes, record_capacity_bytes, retained_bytes, live_pairs;
@@ -2129,6 +2135,17 @@ public:
     }
     [[nodiscard]] static constexpr std::size_t named_stage_request_bytes() noexcept {
         return Pair::named_stage_request_bytes();
+    }
+    [[nodiscard]] static constexpr std::optional<std::size_t>
+    named_batch_stage_request_bytes(std::size_t count) noexcept {
+        if (count == 0U || count > pair_count) return std::nullopt;
+        // Eight in-place temporary pair objects, two earlier final record
+        // requests per candidate, plus one complete nested pair request.
+        // Old committed records, actual prior capacities and scratch are
+        // separately accounted; this is not a heap/RSS/physical ceiling.
+        return sizeof(std::array<Pair, pair_count>) +
+            (count - 1U) * 2U * (writer_detail::header + page_bytes) +
+            Pair::named_stage_request_bytes();
     }
 
     [[nodiscard]] std::optional<SlotExpectation> expect_slot(std::size_t index) const noexcept {
@@ -2189,6 +2206,113 @@ public:
         // the ticket update are one serialized operation.
         generations_[index] = next;
         return {Status::stored, Ticket{incarnation_, index, next}};
+    }
+
+    // All-or-nothing replacement of one through eight independent pairs.
+    // Immutable request descriptors and read-only input spans must be live;
+    // callers serialize access. Shared or overlapping inputs are allowed
+    // because no candidate writes them. No old record or generation changes
+    // until the final nonthrowing publication. Scratch may be dirty on a
+    // late refusal. Retained quota is exclusive; named scratch and staging
+    // limits are inclusive and do not claim a physical peak bound.
+    [[nodiscard]] BatchResult put_pair_batch_below(
+        std::span<const BatchEntry> request, WriterScratch& work,
+        std::size_t retained_exclusive, std::size_t named_scratch_limit,
+        std::size_t named_stage_limit) noexcept {
+        const auto refuse = [](Status reason) noexcept { return BatchResult{reason, 0U, {}}; };
+        const auto stage_request = named_batch_stage_request_bytes(request.size());
+        if (!stage_request) return refuse(Status::extent);
+        if (named_scratch_limit < named_writer_scratch_bytes()) return refuse(Status::scratch_quota);
+        if (named_stage_limit < *stage_request) return refuse(Status::staging_quota);
+        const auto* begin = request.data();
+        const auto* end = begin + request.size();
+        if (Pair::intersects(begin, end, this, this+1) ||
+            Pair::intersects(begin, end, &work, &work+1) ||
+            pool_overlap({}, {}, work)) return refuse(Status::overlap);
+        for (const auto& pair : pairs_) {
+            for (const auto* page : {&pair.anchor_, &pair.target_}) {
+                const View record{page->record_};
+                if (!record.empty() && Pair::intersects(begin, end, record.data(),
+                                                        record.data()+record.size()))
+                    return refuse(Status::overlap);
+            }
+        }
+        if (incarnation_ == 0U) return refuse(Status::exhausted);
+        std::array<bool, pair_count> touched{};
+        for (const auto& entry : request) {
+            const auto expectation = entry.expected;
+            const auto index = expectation.index_;
+            if (index >= pair_count || expectation.incarnation_ != incarnation_ ||
+                expectation.generation_ != generations_[index]) return refuse(Status::ticket);
+            if (touched[index]) return refuse(Status::duplicate);
+            if (generations_[index] == max_generation) return refuse(Status::exhausted);
+            if (entry.anchor.size() != page_bytes || entry.target.size() != page_bytes)
+                return refuse(Status::extent);
+            if (pool_overlap(entry.anchor, entry.target, work) ||
+                Pair::intersects(begin, end, entry.anchor.data(),
+                                 entry.anchor.data()+entry.anchor.size()) ||
+                Pair::intersects(begin, end, entry.target.data(),
+                                 entry.target.data()+entry.target.size()))
+                return refuse(Status::overlap);
+            touched[index] = true;
+        }
+
+        // Every pair object is already included in sizeof(*this). Charge
+        // unaffected actual capacity once; old replaced pairs stay owned
+        // until commit but only new candidate capacity is finally retained.
+        std::size_t proposed = sizeof(*this);
+        for (std::size_t i = 0U; i < pair_count; ++i) {
+            const auto charge = pairs_[i].charge();
+            if (touched[i]) {
+                if (!valid_charge(charge)) return refuse(Status::record);
+            } else if (!add_capacity(charge, proposed)) return refuse(Status::record);
+        }
+        if (retained_exclusive <= proposed) return refuse(Status::quota);
+        static_assert(std::is_nothrow_default_constructible_v<Pair>);
+        std::array<Pair, pair_count> candidates{};
+        std::size_t staged = sizeof(candidates);
+        for (std::size_t i = 0U; i < request.size(); ++i) {
+            if (!writer_detail::can_stage_compact_candidate(
+                    named_stage_limit, staged, Pair::named_stage_request_bytes()))
+                return refuse(Status::staging_quota);
+            const auto room = retained_exclusive - proposed;
+            if (room > max_size - sizeof(Pair)) return refuse(Status::record);
+            const auto local_exclusive = room + sizeof(Pair);
+            // The complete existing pair requests the anchor, direct and
+            // residual candidates, reserves its nested work, and chooses
+            // only a strict full-charge relative win. Give it only the
+            // remaining staged allowance; no prior staged record is lent.
+            const auto accepted = candidates[i].put_below(
+                request[i].anchor, request[i].target, work, local_exclusive,
+                named_scratch_limit, named_stage_limit - staged);
+            if (accepted.status != Pair::Status::stored) return refuse(from_pair(accepted.status));
+            const auto charge = candidates[i].charge();
+            if (!valid_charge(charge) || !charge.ready || charge.relative != accepted.relative ||
+                charge.retained_bytes != accepted.selected_retained ||
+                charge.retained_bytes >= local_exclusive)
+                return refuse(Status::record);
+            const auto capacity = charge.retained_bytes - sizeof(Pair);
+            if (capacity >= room) return refuse(Status::record);
+            if (!writer_detail::can_stage_compact_candidate(named_stage_limit, staged, capacity))
+                return refuse(Status::staging_quota);
+            staged += capacity;
+            proposed += capacity;
+        }
+
+        BatchResult result{Status::stored, request.size(), {}};
+        for (std::size_t i = 0U; i < request.size(); ++i) {
+            const auto index = request[i].expected.index_;
+            const auto next = generations_[index] + 1U;
+            auto& dst = pairs_[index];
+            auto& src = candidates[i];
+            dst.anchor_ = std::move(src.anchor_);
+            dst.target_ = std::move(src.target_);
+            dst.relative_ = src.relative_;
+            dst.ready_ = true;
+            generations_[index] = next;
+            result.tickets[i] = Ticket{incarnation_, index, next};
+        }
+        return result;
     }
 
     [[nodiscard]] Status copy_anchor_into(Ticket ticket, RestoreScratch& work, Output out,
