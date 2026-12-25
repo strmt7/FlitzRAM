@@ -277,11 +277,11 @@ inline void inverse(View encoded, Shape tu, Output out) noexcept {
         const auto tag = model[prior * 4U + classify(last)];
         const unsigned act = tag == 24 ? front.take(2)
             : permutations[tag][!front.take(1) ? 0 : !front.take(1) ? 1 : !front.take(1) ? 2 : 3];
-        const unsigned small = len_short[model[20 + act]], width = len_width[act];
-        const bool full = small != 0 && front.take(1) != 0;
-        const auto n = front.take(small != 0 && !full ? small : width);
+        const unsigned short_bits = len_short[model[20 + act]], width = len_width[act];
+        const bool full = short_bits != 0 && front.take(1) != 0;
+        const auto n = front.take(short_bits != 0 && !full ? short_bits : width);
         const auto count = static_cast<std::size_t>(n) + (act == 0 ? 1 : 4);
-        if (!front.good || (full && n < (1U << small)) ||
+        if (!front.good || (full && n < (1U << short_bits)) ||
             count > page_bytes - at) return Result::record;
         if (act == 0) {
             for (std::size_t i = at; i < at + count; ++i) {

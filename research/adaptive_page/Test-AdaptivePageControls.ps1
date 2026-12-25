@@ -308,10 +308,10 @@ function ReadRuntimeEvidence([string]$path) {
 }
 
 $sources=[ordered]@{
-  'adaptive_page.hpp'=@(12476,'8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218')
+  'adaptive_page.hpp'=@(12501,'66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8')
   'adaptive_page_contract.cpp'=@(6146,'c12b30347086667cb6dd4eebdeffba3ebae98a5684bf3c4eb58397ac5831400d')
   'link_peer.cpp'=@(354,'95ca9ee5c83db232ed96448e5bdc13bffd55463e0880a2caa8a2b43e760181c8')
-  'owned_adaptive_page.hpp'=@(122857,'cec43822ccbc2d85b0e841a3344c54ca2540993cadd2ab4257bb52167b291d03')
+  'owned_adaptive_page.hpp'=@(122892,'5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd')
   'owned_adaptive_page_contract.cpp'=@(73677,'213c8076e59fcbd07f765c466dbfc5f3ffec0df27d6cc3a591cefda689bb5c45')
   'owned_adaptive_anchor_pool_contract.cpp'=@(23299,'6a03f2a5dc062558e0257a3d24ae24b484b14a244147d2431f2ecdfb811cb50a')
   'owned_adaptive_buffer.hpp'=@(13051,'5802df0fc9d52a094521f831e35ee3710d2bbee4b9406ce51106fe118ca4586b')
@@ -439,8 +439,8 @@ try {
     if ($at -lt 0 -or $canonical.LastIndexOf($needle,[StringComparison]::Ordinal) -ne $at) { Hold 'FIXTURE_OWNER_SOURCE' }
     $addAt=$at+"class OwnedAdaptivePage final {".Length+1
     $fixtureBytes=[Text.UTF8Encoding]::new($false,$true).GetBytes($canonical.Insert($addAt,$onlyFriend))
-    $fixtureExtent=122960
-    $fixturePin='37248d9c7f17af3c876ed5c89b49cc7aff84c3d09030b33d0eae3f40e9e0fa8e'
+    $fixtureExtent=122995
+    $fixturePin='3f7080adf9eb4f07fb4bad5956df2620e096cc6d9132629276db0a5b6b93756b'
     if ($fixtureBytes.Length -ne $fixtureExtent -or (Sha $fixtureBytes) -cne $fixturePin) { Hold 'FIXTURE_OWNER_SOURCE' }
     $fixtureHeader='tier_fixture_owner.hpp'
     CreateExact (Join-Path $root $fixtureHeader) $fixtureBytes
