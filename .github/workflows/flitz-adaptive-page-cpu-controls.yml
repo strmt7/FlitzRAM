@@ -16,6 +16,10 @@ name: "FlitzRAM adaptive-page CPU controls"
       - "research/adaptive_page/owned_adaptive_buffer_contract.cpp"
       - "research/adaptive_page/owned_adaptive_arena.hpp"
       - "research/adaptive_page/owned_adaptive_arena_contract.cpp"
+      - "research/adaptive_page/owned_adaptive_ingest.hpp"
+      - "research/adaptive_page/arena_ingest_fixture.hpp"
+      - "research/adaptive_page/arena_ingest_contract_tests.hpp"
+      - "research/adaptive_page/owned_adaptive_ingest_contract.cpp"
       - "research/adaptive_page/gpu_compact_predecessor.hpp"
       - "research/adaptive_page/gpu_compact_predecessor_contract.cpp"
 
@@ -80,7 +84,7 @@ jobs:
           import tempfile
           import time
           
-          # Only this public, exact-main, fixed twelve-role CPU cohort (authored-only transport and arena controls).
+          # Only this public, exact-main, fixed sixteen-role CPU cohort (authored-only transport and arena controls).
           # This is not a native Windows, product, GPU, allocator-peak or speed test.
           def need(ok, label):
               if not ok:
@@ -294,7 +298,9 @@ jobs:
           leaves = ("adaptive_page.hpp", "adaptive_page_contract.cpp", "link_peer.cpp",
                     "owned_adaptive_page.hpp", "owned_adaptive_page_contract.cpp",
                     "owned_adaptive_anchor_pool_contract.cpp", "owned_adaptive_buffer.hpp", "owned_adaptive_buffer_contract.cpp",
-                    "owned_adaptive_arena.hpp", "owned_adaptive_arena_contract.cpp", "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp")
+                    "owned_adaptive_arena.hpp", "owned_adaptive_arena_contract.cpp", "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp",
+                    "owned_adaptive_ingest.hpp", "arena_ingest_fixture.hpp", "arena_ingest_contract_tests.hpp",
+                    "owned_adaptive_ingest_contract.cpp")
           source = {}
           for i, leaf in enumerate(leaves):
               role = "research/adaptive_page/" + leaf
@@ -346,6 +352,17 @@ jobs:
                    65536 < read < 2 * 1024 * 1024 and 65536 < writer < 2 * 1024 * 1024,
                    "exact controlled A5 retained and named scratch arithmetic")
 
+          def ingest_charge(raw):
+              match = re.fullmatch(
+                  rb"fresh_arena_ingest portable_fixture=YES native_sha256=NO chunks_each=256 logical_each=16777216 "
+                  rb"arena_object=([0-9]{1,9}) chunk_object=([0-9]{1,9}) zero_retained=([0-9]{1,9}) "
+                  rb"paired_retained=([0-9]{1,9}) short_retained=([0-9]{1,9}) "
+                  rb"ordinary_refusals=18 provider_refusals=6 destructor_retirement=YES cold_reverse_cross=YES\n", raw)
+              need(match is not None, "complete A7 portable fixture marker")
+              obj, chunk_obj, zero, paired, short = map(int, match.groups())
+              need(0 < obj < chunk_obj and obj + 256 * chunk_obj < zero < paired < 16777216 and
+                   obj + 3 * chunk_obj < short < 3 * 65536, "A7 actual controlled retained bounds")
+
           common = ["-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
           san = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
           flags = {"strict": common + ["-O2"],
@@ -359,6 +376,9 @@ jobs:
               "owned_adaptive_buffer_contract.cpp": ("owned_adaptive_buffer_contract.cpp", "owned_adaptive_buffer.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
               "owned_adaptive_arena_contract.cpp": ("owned_adaptive_arena_contract.cpp", "owned_adaptive_arena.hpp", "owned_adaptive_buffer.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
               "gpu_compact_predecessor_contract.cpp": ("gpu_compact_predecessor_contract.cpp", "gpu_compact_predecessor.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
+              "owned_adaptive_ingest_contract.cpp": ("owned_adaptive_ingest_contract.cpp", "arena_ingest_contract_tests.hpp",
+                  "arena_ingest_fixture.hpp", "owned_adaptive_ingest.hpp", "owned_adaptive_arena.hpp",
+                  "owned_adaptive_buffer.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
           }
           outcomes = {}
           for profile in ("strict", "san"):
@@ -384,7 +404,8 @@ jobs:
               for mode, inputs in (("decoder", ["adaptive_page_contract.o", "link_peer.o"]),
                                    ("owner", ["owned_adaptive_page_contract.o", "owned_adaptive_anchor_pool_contract.o", "owned_adaptive_buffer_contract.o"]),
                                    ("transport", ["gpu_compact_predecessor_contract.o"]),
-                                   ("arena", ["owned_adaptive_arena_contract.o", "owned_adaptive_buffer_contract.o"])):
+                                   ("arena", ["owned_adaptive_arena_contract.o", "owned_adaptive_buffer_contract.o"]),
+                                   ("ingest", ["owned_adaptive_ingest_contract.o"])):
                   argv = [gxx, *(san if profile == "san" else []), *inputs, "-o", mode]
                   need(observe(profile + "-link-" + mode, argv, scope, 65536, 60) == b"", "quiet ordered link")
                   exe = scope / mode
@@ -399,6 +420,8 @@ jobs:
                   body = observe(profile + "-direct-" + mode, [str(exe)], scope, 4096, 90, direct_environment)
                   if mode == "arena":
                       arena_charge(body)
+                  elif mode == "ingest":
+                      ingest_charge(body)
                   else:
                       need(body == expected[mode], "complete current fixture marker")
                   need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable executable after direct")
@@ -428,7 +451,8 @@ jobs:
               need(outcomes["strict", mode] == outcomes["san", mode] == expected[mode], "complete cross-profile parity")
           need(outcomes["strict", "anchor_buffer"] == outcomes["san", "anchor_buffer"], "complete A4 cross-profile parity")
           need(outcomes["strict", "arena"] == outcomes["san", "arena"], "complete A5 cross-profile parity")
+          need(outcomes["strict", "ingest"] == outcomes["san", "ingest"], "complete A7 cross-profile parity")
           need({name: protected(Path(name)) for name in tools} == tools and not list(home.iterdir()) and not list(tmp.iterdir()), "stock tools and private scratch")
-          need(len(labels) == 65, "closed command count")
-          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=14 mmd=46 link=8 direct=14 complete_parity=YES lsan=NO native=NO")
+          need(len(labels) == 79, "closed command count")
+          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=16 mmd=62 link=10 direct=16 complete_parity=YES lsan=NO native=NO")
           PY

@@ -67,7 +67,7 @@ jobs:
               $bytes = [byte[]]::new(123618)
               $s.ReadExactly($bytes, 0, $bytes.Length)
               Need ($s.ReadByte() -eq -1) 'ACTOR_EOF'
-              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '1c24c9dd88efe73a0dd017a4421b82a531e1503d04388ec9813cea75a45ff2ad') 'ACTOR_SHA256'
+              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '3271881819ee9932c1fe3c569674f66e5eaa551a0ac72d1274d313f5fb17296a') 'ACTOR_SHA256'
               return ,$bytes
           }
           Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11') 'STOCK_ENGINE'
