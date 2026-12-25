@@ -112,10 +112,22 @@ jobs:
               body, _ = held(resolved, 64 * 1024 * 1024)
               return {"path": str(resolved), **identity(body)}
           
-          def limits():
+          def compile_file_limit(label):
+              # Genuine S1 hosted retired compiler failure matched FILE_SIZE_LIMIT
+              # and INTERNAL_COMPILER_ERROR text on this single fixed SAN owner
+              # compile. The prior exact local split used a 64 MiB ceiling.
+              return (64 if label == "san-compile-owned-adaptive-page-contract" else 16) * 1024 * 1024
+
+          need(compile_file_limit("san-compile-owned-adaptive-page-contract") == 64 * 1024 * 1024 and
+               all(compile_file_limit(x) == 16 * 1024 * 1024 for x in
+                   ("strict-compile-owned-adaptive-page-contract", "san-compile-owned-adaptive-anchor-pool-contract",
+                    "san-link-owner", "san-direct-owner", "san-compile-owned-adaptive-page-contract-extra")),
+               "fixed selected file-size limit control")
+
+          def limits(file_bytes):
               resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
               resource.setrlimit(resource.RLIMIT_CPU, (180, 180))
-              resource.setrlimit(resource.RLIMIT_FSIZE, (16 * 1024 * 1024, 16 * 1024 * 1024))
+              resource.setrlimit(resource.RLIMIT_FSIZE, (file_bytes, file_bytes))
           
           def typed_compile_stderr(stderr):
               # Report only closed phrase categories from already retired bounded stderr.
@@ -146,6 +158,14 @@ jobs:
           def observe(label, argv, cwd, outcap, seconds, extra=None):
               need(label not in labels and re.fullmatch(r"[a-z0-9-]+", label), "unique command")
               labels.add(label)
+              file_bytes = compile_file_limit(label)
+              if file_bytes > 16 * 1024 * 1024:
+                  need(label == "san-compile-owned-adaptive-page-contract" and
+                       argv[-6:] == ["-MF", "owned_adaptive_page_contract.d", "-c",
+                                     "owned_adaptive_page_contract.cpp", "-o", "owned_adaptive_page_contract.o"] and
+                       cwd.resolve(strict=True) == cwd and cwd.is_relative_to(temp) and
+                       os.statvfs(cwd).f_bavail * os.statvfs(cwd).f_frsize >= 512 * 1024 * 1024,
+                       "exact selected compile and fresh scratch capacity")
               op, ep = logs / (label + ".stdout"), logs / (label + ".stderr")
               p, rc, why, retired = None, None, None, False
               start = time.monotonic()
@@ -153,7 +173,7 @@ jobs:
                   try:
                       p = subprocess.Popen(
                           argv, cwd=cwd, env=environment | (extra or {}), stdin=subprocess.DEVNULL,
-                          stdout=out, stderr=err, close_fds=True, start_new_session=True, preexec_fn=limits)
+                          stdout=out, stderr=err, close_fds=True, start_new_session=True, preexec_fn=lambda: limits(file_bytes))
                   except (OSError, subprocess.SubprocessError):
                       why = "launch-unconfirmed"
                   if p is not None:
@@ -212,6 +232,7 @@ jobs:
                                     "stdout": "UNASSESSED", "stderr": "UNASSESSED"}, sort_keys=True))
                   need(False, label + ": capture unconfirmed; streams UNASSESSED")
               row = {"command": label, "rc": rc, "retired": True, "reason": why,
+                     "fileSizeLimitRequestedBytes": file_bytes,
                      "stdout": identity(body), "stderr": identity(err)}
               if why is None and (rc != 0 or err) and label.startswith(("strict-compile-", "san-compile-")):
                   row["compilerStderrMatches"] = typed_compile_stderr(err)
