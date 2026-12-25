@@ -48,6 +48,8 @@ struct ParseScratch {
 
 // Explicit compact alternative, not a change to the original ParseScratch.
 // Every two 12-bit predecessors occupy three complete disposable octets.
+// The rolling tree words are no longer live after the selected plan; an
+// exclusive compact offer may then reuse their prefix as checked-copy escrow.
 struct CompactParseScratch {
     std::array<Octet, page_bytes * 3U / 2U> predecessors{};
     std::array<Octet, page_bytes * 4U> decisions{};
@@ -659,9 +661,9 @@ template<class Parse>
 
 // Check the whole selected route before any real token emission, including
 // full matching source geometry and exact declared cost, not a side bound.
-template<class Parse>
+template<class Parse, class CaptureCopy>
 [[nodiscard]] inline bool check_surrogate_impl(View q, const Parse& parse,
-                                               SurrogatePlan plan) noexcept {
+                                               SurrogatePlan plan, CaptureCopy capture_copy) noexcept {
     if (!plan.good || q.size() != page_bytes) return false;
     unsigned prior = 4;
     std::uint32_t cost = 0;
@@ -689,16 +691,88 @@ template<class Parse>
         if (bits == surrogate_inf || bits > 32U) return false;
         cost += 2U * bits + 2U * proxy;
         if (cost > plan.cost) return false;
+        if (step.act == 1U && !capture_copy(at, prior, step)) return false;
         at += step.len;
         prior = step.act;
     }
     return cost == plan.cost;
+}
+template<class Parse>
+[[nodiscard]] inline bool check_surrogate_impl(View q, const Parse& parse, SurrogatePlan plan) noexcept {
+    return check_surrogate_impl(q, parse, plan,
+        [](std::size_t, unsigned, SurrogateStep) noexcept { return true; });
 }
 [[nodiscard]] inline bool check_surrogate(View q, const ParseScratch& parse, SurrogatePlan plan) noexcept {
     return check_surrogate_impl(q, parse, plan);
 }
 [[nodiscard]] inline bool check_surrogate(View q, const CompactParseScratch& parse, SurrogatePlan plan) noexcept {
     return check_surrogate_impl(q, parse, plan);
+}
+
+// No extra arrays: the four actual rolling trees are dead after planning.
+// A non-overlapping copy needs four bytes and cannot start at zero, so a
+// complete page has at most 1023 copies. Only this verified prefix is written;
+// the remainder stays disposable. These words are internal, never wire bytes.
+inline constexpr std::size_t compact_escrow_limit = page_bytes / 4U - 1U;
+inline constexpr std::size_t compact_escrow_row = 2U * surrogate_ring;
+using CompactEscrowTrees = decltype(CompactParseScratch::trees);
+static_assert(page_bytes == 4096U && match_limit == 67U &&
+              compact_escrow_limit == 1023U && compact_escrow_row == 256U);
+static_assert(std::tuple_size_v<CompactEscrowTrees> == 4U &&
+              std::tuple_size_v<CompactEscrowTrees::value_type> == compact_escrow_row);
+
+[[nodiscard]] constexpr bool compact_escrow_word(std::size_t at, unsigned prior, SurrogateStep step,
+                                                 std::uint32_t& word) noexcept {
+    if (at == 0U || at >= page_bytes || prior >= 4U || step.act != 1U ||
+        step.source >= at || step.len < 4U || step.len > match_limit ||
+        step.len > at - step.source || step.len > page_bytes - at) return false;
+    word = (static_cast<std::uint32_t>(at) << 20U) |
+        (static_cast<std::uint32_t>(step.source) << 8U) |
+        (static_cast<std::uint32_t>(step.len - 4U) << 2U) |
+        static_cast<std::uint32_t>(prior);
+    return true;
+}
+
+[[nodiscard]] inline bool check_compact_surrogate_escrow(View q, CompactParseScratch& parse,
+                                                         SurrogatePlan plan, std::size_t& count) noexcept {
+    count = 0;
+    std::size_t filled = 0;
+    const auto capture_copy = [&](std::size_t at, unsigned prior, SurrogateStep step) noexcept {
+        std::uint32_t word{};
+        if (filled >= compact_escrow_limit || !compact_escrow_word(at, prior, step, word)) return false;
+        parse.trees[filled / compact_escrow_row][filled % compact_escrow_row] = word;
+        ++filled;
+        return true;
+    };
+    // Same whole selected route, match/content checks and exact price as the
+    // old checker. A partial failure never publishes an escrow count. Scratch
+    // content on any refusal is disposable, not secure-erased.
+    if (!check_surrogate_impl(q, parse, plan, capture_copy)) return false;
+    count = filled;
+    return true;
+}
+
+[[nodiscard]] inline bool compact_escrow_step(View q, const CompactParseScratch& parse, std::size_t at,
+                                              unsigned prior, Octet root, std::size_t count,
+                                              std::size_t& used, SurrogateStep& step) noexcept {
+    if (q.size() != page_bytes || at >= page_bytes || prior > 4U ||
+        ((at == 0U) != (prior == 4U)) || count > compact_escrow_limit || used > count) return false;
+    const auto code = static_cast<unsigned>(prior == 4U ? root : parse.decisions[at * 4U + prior]);
+    step = decode_surrogate_decision(q, at, code, 0U);
+    if (step.len == 0U || step.len > page_bytes - at ||
+        (step.act == 0U ? step.len > literal_limit : step.len > match_limit)) return false;
+    if (step.act == 1U) {
+        if (used >= count) return false;
+        const auto word = parse.trees[used / compact_escrow_row][used % compact_escrow_row];
+        step.source = (word >> 8U) & 4095U;
+        std::uint32_t expected{};
+        if (!compact_escrow_word(at, prior, step, expected) || word != expected) return false;
+        ++used;
+    }
+    // The complete checker already verified literal/repeat/copy content and
+    // exact selected source under exclusive scratch, immutable q/decisions.
+    // No second match-chain/prefix walk and no independent authenticity claim.
+    return true;
 }
 
 struct Body { std::size_t used{}, front_bits{}, side_bits{}; };
@@ -825,21 +899,36 @@ template<bool Expanded, bool Surrogate, class Parse>
     if constexpr (Surrogate) {
         if (!surrogate_matches(q, work, *history, *parse)) return {};
         const auto plan = plan_surrogate(q, *parse);
-        if (!check_surrogate(q, *parse, plan)) return {};
         // This receipt distinguishes internal route refusal from the real
         // common sink's expected strict-price refusal.
-        *plan_ok = true;
-        while (at < page_bytes) {
-            SurrogateStep step{};
-            if constexpr (std::is_same_v<Parse, CompactParseScratch>) {
-                SurrogateMatch match{};
-                if (!checked_surrogate_step(q, *parse, at, prior, plan.root, step, match)) {
+        if constexpr (std::is_same_v<Parse, CompactParseScratch>) {
+            std::size_t count = 0, used = 0;
+            if (!check_compact_surrogate_escrow(q, *parse, plan, count)) return {};
+            *plan_ok = true;
+            while (at < page_bytes) {
+                SurrogateStep step{};
+                if (!compact_escrow_step(q, *parse, at, prior, plan.root, count, used, step)) {
                     *plan_ok = false;
                     return {};
                 }
-            } else step = surrogate_step(q, *parse, at, prior, plan.root);
-            if (!token(step.act, at, step.len, step.source)) return {};
-            at += step.len;
+                // A real sink's early strict-price refusal still retains its
+                // checked-plan receipt; no artificial requirement to consume
+                // unused escrow on that path.
+                if (!token(step.act, at, step.len, step.source)) return {};
+                at += step.len;
+            }
+            if (used != count) {
+                *plan_ok = false;
+                return {};
+            }
+        } else {
+            if (!check_surrogate(q, *parse, plan)) return {};
+            *plan_ok = true;
+            while (at < page_bytes) {
+                const auto step = surrogate_step(q, *parse, at, prior, plan.root);
+                if (!token(step.act, at, step.len, step.source)) return {};
+                at += step.len;
+            }
         }
     } else {
     constexpr unsigned slots = Expanded ? 4U : 2U;
