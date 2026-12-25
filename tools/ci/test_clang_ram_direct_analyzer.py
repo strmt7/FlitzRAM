@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import copy
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+from tools.ci import clang_known_calibration as calibration
 from tools.ci import clang_l0_dependency_report as dep
 from tools.ci import clang_ram_direct_analyzer as actor
 from tools.ci import clang_ram_direct_material as material
+from tools.ci import clang_ram_publisher_tools as publisher
 from tools.ci.test_clang_ram_direct_material import git_fixture
 
 
@@ -33,6 +37,33 @@ class DirectRunnerTests(unittest.TestCase):
             self.stage if stage is None else stage,
             self.reports,
         )
+
+    def test_exact_publisher_tuple_roster_and_measured_mismatch(self):
+        expected = {
+            calibration.LLVM[0]: calibration.LLVM[1:],
+            calibration.LLVM_BUNDLE[0]: calibration.LLVM_BUNDLE[1:],
+            calibration.GH[0]: calibration.GH[1:],
+        }
+        self.assertEqual(publisher.EXACT, expected)
+        self.assertEqual(len(expected), 3)
+        self.assertTrue(
+            all(
+                type(size) is int and size > 0 and len(sha) == 64 and all(ch in "0123456789abcdef" for ch in sha)
+                for size, sha in publisher.EXACT.values()
+            )
+        )
+        url, size, sha = calibration.LLVM_BUNDLE
+        self.assertEqual(sha, "ef3e55f5b900357a85d9bc39f62096d9079079573d32b7ae25dbfebbff7dae09")
+        malformed = "ef3e55f5b900357a85d9bc39f62096d9079573d32b7ae25dbfebbff7dae09"
+        with tempfile.TemporaryDirectory() as work:
+            dest = Path(work).resolve(strict=True) / "bundle.jsonl"
+            with (
+                mock.patch.object(publisher.urllib.request, "build_opener") as opener,
+                self.assertRaises(ValueError),
+            ):
+                publisher.download_with_retry(url, dest, size, malformed)
+            opener.assert_not_called()
+            self.assertFalse(dest.exists())
 
     def test_exact_seven_direct_commands_no_object_link_or_execution(self):
         rows = self.plan()
