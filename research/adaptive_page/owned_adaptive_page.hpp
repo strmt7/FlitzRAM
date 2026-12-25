@@ -1535,6 +1535,12 @@ namespace writer_detail {
     }
     return 0U;
 }
+// Named request arithmetic only: do not subtract a staged extent which
+// already exceeds the caller's limit. No allocator capacity/peak inference.
+[[nodiscard]] constexpr bool can_stage_compact_candidate(
+    std::size_t limit, std::size_t staged, std::size_t requirement) noexcept {
+    return staged <= limit && requirement <= limit - staged;
+}
 } // namespace writer_detail
 
 // Separate opt-in application-owned pool. No change to OwnedAdaptivePage,
@@ -1596,13 +1602,22 @@ public:
         std::array<Ticket, slot_count> tickets;
     };
 
-    // Fixed candidate-owner objects plus the worst-case requested vector
-    // bytes, not allocator overhead, all stack locals, RSS or physical peak.
+    // The existing compact path calls expanded deep, which can retain two
+    // overlapping vector requests while its outer surrogate baseline and
+    // both expanded-path temporary owners are live. Count those three owner
+    // objects and two worst-case record requests, in addition to prior staged
+    // outer candidates. This is not all stack locals, allocator overhead,
+    // a capacity limit on the nested allocations, RSS or physical peak.
+    [[nodiscard]] static constexpr std::size_t named_compact_candidate_request_bytes() noexcept {
+        return 3U * sizeof(OwnedAdaptivePage) +
+            2U * (writer_detail::header + page_bytes);
+    }
     [[nodiscard]] static constexpr std::optional<std::size_t>
     named_batch_stage_request_bytes(std::size_t count) noexcept {
         if (count == 0U || count > slot_count) return std::nullopt;
         return sizeof(std::array<OwnedAdaptivePage, slot_count>) +
-            count * (writer_detail::header + page_bytes);
+            (count - 1U) * (writer_detail::header + page_bytes) +
+            named_compact_candidate_request_bytes();
     }
 
     [[nodiscard]] std::optional<SlotExpectation>
@@ -1744,6 +1759,11 @@ public:
         std::array<OwnedAdaptivePage, slot_count> candidates{};
         std::size_t staged = sizeof(candidates);
         for (std::size_t i = 0; i < request.size(); ++i) {
+            // Previous outer record capacities are actual; reserve the
+            // complete next nested named request before starting its codec.
+            if (!writer_detail::can_stage_compact_candidate(
+                    named_stage_limit, staged, named_compact_candidate_request_bytes()))
+                return refuse(Status::staging_quota);
             const auto room = retained_exclusive - proposed;
             if (room > max_size - sizeof(OwnedAdaptivePage)) return refuse(Status::record);
             const auto code = candidates[i].put_compact_surrogate_deep_below(
@@ -1754,7 +1774,8 @@ public:
             if (candidates[i].kind() == RecordKind::empty ||
                 c.object_bytes != sizeof(OwnedAdaptivePage) || c.actual_capacity >= room)
                 return refuse(Status::record);
-            if (c.actual_capacity > named_stage_limit - staged)
+            if (!writer_detail::can_stage_compact_candidate(
+                    named_stage_limit, staged, c.actual_capacity))
                 return refuse(Status::staging_quota);
             staged += c.actual_capacity;
             proposed += c.actual_capacity;
