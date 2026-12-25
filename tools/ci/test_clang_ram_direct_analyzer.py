@@ -312,6 +312,34 @@ class DirectRunnerTests(unittest.TestCase):
                 calibration.gh_stock_call(publisher, "member-name", prefix)
             self.assertNotIn("private synthetic detail", calibration.hold_marker("gh-extract", held.exception))
 
+    def test_analysis_hold_marker_closed_predicate_and_ordinals(self):
+        with (
+            mock.patch.object(actor, "PHASE", "analysis"),
+            mock.patch.object(actor, "ANALYSIS_PREDICATE", "unclassified"),
+            mock.patch.object(actor, "ANALYSIS_UNIT", -1),
+            mock.patch.object(actor, "ANALYSIS_DEPENDENCY", -1),
+        ):
+            self.assertEqual(len(actor.ANALYSIS_POINTS), len(set(actor.ANALYSIS_POINTS)))
+            for point in actor.ANALYSIS_POINTS:
+                actor.analysis_checkpoint(point, 6, 16383)
+                marker = actor.analysis_hold_marker()
+                self.assertTrue(marker.endswith(f"predicate={point} unit=6 dependency=16383"))
+            actor.analysis_checkpoint("private synthetic detail", True, 16384)
+            self.assertTrue(actor.analysis_hold_marker().endswith("predicate=unclassified unit=-1 dependency=-1"))
+            with (
+                mock.patch.object(dep, "parse_dependencies", side_effect=ValueError("private synthetic detail")),
+                self.assertRaises(ValueError),
+            ):
+                actor.compiler_dependency(b"synthetic", "label", {"ordinal": 2}, {}, {}, {}, dep)
+            marker = actor.analysis_hold_marker()
+            self.assertTrue(marker.endswith("predicate=dependency-token-grammar unit=2 dependency=-1"))
+            self.assertNotIn("private synthetic detail", marker)
+            with mock.patch.object(actor, "PHASE", "calibration"):
+                self.assertEqual(
+                    actor.analysis_hold_marker(),
+                    "CLANG_RAM_DIRECT_ANALYSIS state=HOLD phase=calibration repository_coverage=UNASSESSED",
+                )
+
     def test_current_reviewed_module_and_policy_pins_exact(self):
         directory = Path(actor.__file__).resolve().parent
         for name in actor.MODULES:

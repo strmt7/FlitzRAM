@@ -2,7 +2,7 @@
 
 No CMake, compile database, product object, link, execution, GPU analysis,
 raw artifact export or repository-clean inference. The current native SHA256
-Git commit/tree and all 44 enrolled conventional roles are observed; seven
+Git commit/tree and all 45 enrolled conventional roles are observed; seven
 existing direct CPU TUs and their exact 12 local source roles only are selected.
 """
 
@@ -35,14 +35,90 @@ MAX_ANALYSIS_RECEIPTS = 32 * MIB
 GIT = Path("/usr/bin/git")
 GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
-POLICY = (10370, "5322f6e713c1c3ef1e8673502fe8c7fb648bfeedbaa6356f016e3c36ba3caef9")
+POLICY = (10570, "3a3c3f7784544eba7bef8122214dca6525ac7d2a8ae0fdd4a919f990acaf3aba")
 MODULES = {
-    "clang_ram_direct_material": (15131, "9576512a803bf28d03c7d29e51d4e8321f4b92dccbd5f13fab7d46f0ce39c016"),
+    "clang_ram_direct_material": (15131, "979e3a8901634a27cb05821720fd6885751967ac7a767e64e5646bd2fe8d184f"),
     "clang_known_calibration": (47157, "d6b4952137f049e17f7c706684ef8a4f60043fbe46815dea38d89571be4cf9c0"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
 PHASE = "host"
+ANALYSIS_POINTS = (
+    "analysis-initialize",
+    "analyzer-deadline",
+    "analyzer-direct",
+    "analyzer-exit",
+    "analyzer-post-budget",
+    "analyzer-pre-budget",
+    "analyzer-retirement",
+    "analyzer-stdout-empty",
+    "dependency-admit",
+    "dependency-cumulative-budget",
+    "dependency-deadline",
+    "dependency-direct",
+    "dependency-exit",
+    "dependency-file-read",
+    "dependency-held-read",
+    "dependency-held-repeat",
+    "dependency-join",
+    "dependency-llvm-pin",
+    "dependency-local-closure",
+    "dependency-post-budget",
+    "dependency-pre-budget",
+    "dependency-project-pin",
+    "dependency-retirement",
+    "dependency-stderr-empty",
+    "dependency-stdout-empty",
+    "dependency-system-guard",
+    "dependency-token-grammar",
+    "dependency-token-resolution",
+    "diagnostic-aliases",
+    "diagnostic-finding-count",
+    "diagnostic-include-context",
+    "diagnostic-textminimal-join",
+    "final-dependency-file-repeat",
+    "final-dependency-repeat",
+    "final-unit-stage-repeat",
+    "reconcile",
+    "reconcile-counts",
+    "sarif-artifact-uris",
+    "sarif-dependency-join",
+    "sarif-held-read",
+    "sarif-json",
+    "sarif-summary",
+    "unexpected-object",
+    "unit-directory",
+    "unit-directory-create",
+    "unit-private-write",
+    "unit-receipt-budget",
+    "unit-receipt-fields",
+    "unit-receipt-serialize",
+    "unit-receipt-total-deadline",
+    "unit-route-records",
+    "unit-stage-repeat-before-analyzer",
+    "unit-stage-repeat-pre",
+)
+ANALYSIS_PREDICATE = "unclassified"
+ANALYSIS_UNIT = -1
+ANALYSIS_DEPENDENCY = -1
+
+
+def analysis_checkpoint(predicate, unit=-1, item=-1):
+    # Diagnostic state only, never a new admission/exception policy.
+    # All public values are closed constants or bounded internal ordinals.
+    global ANALYSIS_PREDICATE, ANALYSIS_UNIT, ANALYSIS_DEPENDENCY
+    ANALYSIS_PREDICATE = predicate if type(predicate) is str and predicate in ANALYSIS_POINTS else "unclassified"
+    ANALYSIS_UNIT = unit if type(unit) is int and 0 <= unit < 7 else -1
+    ANALYSIS_DEPENDENCY = item if type(item) is int and 0 <= item < 16384 else -1
+
+
+def analysis_hold_marker():
+    marker = f"CLANG_RAM_DIRECT_ANALYSIS state=HOLD phase={PHASE} repository_coverage=UNASSESSED"
+    if PHASE == "analysis":
+        # Revalidate typed exports even if a caller changes diagnostic state.
+        analysis_checkpoint(ANALYSIS_PREDICATE, ANALYSIS_UNIT, ANALYSIS_DEPENDENCY)
+        marker += f" predicate={ANALYSIS_PREDICATE} unit={ANALYSIS_UNIT} dependency={ANALYSIS_DEPENDENCY}"
+    return marker
 
 
 def need(ok):
@@ -232,25 +308,32 @@ def attributes(raw, names):
 
 
 def compiler_dependency(raw, label, unit, roots, project, llvm, dep):
+    ordinal = unit.get("ordinal", -1)
+    analysis_checkpoint("dependency-token-grammar", ordinal)
     tokens = dep.parse_dependencies(raw, label)
     occurrences, roles, bodies = [], {}, {}
     cwd = unit["directory"]
-    for token in tokens:
+    for item_index, token in enumerate(tokens):
+        analysis_checkpoint("dependency-token-resolution", ordinal, item_index)
         requested = token if token.startswith("/") else cwd + "/" + token
         path = Path(requested).resolve(strict=True)
         canonical = str(path)
         if canonical not in roles:
+            analysis_checkpoint("dependency-held-read", ordinal, item_index)
             data, _ = read_role(path, 16 * MIB, single=False)
             pin = identity(data)
             if path.is_relative_to(Path(roots["project"])):
                 relative = path.relative_to(Path(roots["project"])).as_posix()
+                analysis_checkpoint("dependency-project-pin", ordinal, item_index)
                 need(project.get(relative) == pin)
                 kind = "project"
             elif path.is_relative_to(Path(roots["llvm"])):
                 relative = path.relative_to(Path(roots["llvm"])).as_posix()
+                analysis_checkpoint("dependency-llvm-pin", ordinal, item_index)
                 need(llvm.get(relative) == pin)
                 kind = "llvm"
             else:
+                analysis_checkpoint("dependency-system-guard", ordinal, item_index)
                 need(
                     any(path.is_relative_to(folder) for folder in GCC_ROOTS)
                     and path.stat().st_uid == 0
@@ -260,8 +343,10 @@ def compiler_dependency(raw, label, unit, roots, project, llvm, dep):
                 kind = "system"
             roles[canonical] = {"kind": kind, "identity": pin}
             bodies[canonical] = data
+            analysis_checkpoint("dependency-cumulative-budget", ordinal, item_index)
             need(sum(len(body) for body in bodies.values()) <= 128 * MIB)
         occurrences.append({"token": token, "requested": requested, "resolved": canonical})
+    analysis_checkpoint("dependency-join", ordinal)
     receipt = dep.dependency_join(raw, label, unit["source"], cwd, roots, occurrences, roles, project, llvm)
     return receipt, bodies
 
@@ -573,6 +658,7 @@ def calibration_receipt(temporary, run_id, head, material_raw, calibration):
 
 
 def analyze_selected(plan, work, stage, selected, bodies, llvm_root, llvm_files, banner, env, dep, sarif, calibration):
+    analysis_checkpoint("analysis-initialize")
     project = {name: {"bytes": row["bytes"], "sha256": row["sha256"]} for name, row in selected.items()}
     llvm = {
         name: row for name, row in llvm_files.items() if set(row) == {"bytes", "sha256"} and row["bytes"] <= 16 * MIB
@@ -585,43 +671,87 @@ def analyze_selected(plan, work, stage, selected, bodies, llvm_root, llvm_files,
     findings, held, routed_total, receipt_bytes = 0, 0, 0, 0
     routes = []
     for unit in plan:
+        ordinal = unit["ordinal"]
+        analysis_checkpoint("unit-stage-repeat-pre", ordinal)
         check_staged(stage, selected, bodies)
+        analysis_checkpoint("unit-directory", ordinal)
         directory = Path(unit["work"])
         need(directory.parent == reports and not os.path.lexists(directory))
+        analysis_checkpoint("unit-directory-create", ordinal)
         directory.mkdir(mode=0o700)
         depfile = directory / "dependencies.d"
+        analysis_checkpoint("dependency-pre-budget", ordinal)
         analysis_budget(reports, ANALYSIS_COMMAND_RESERVE, temporary)
+        analysis_checkpoint("dependency-deadline", ordinal)
         remaining = deadline - time.monotonic()
         need(remaining > 0)
+        analysis_checkpoint("dependency-direct", ordinal)
         process, out, err = direct(unit["dependency_argv"], stage, env, directory / "dependency", min(90, remaining))
+        analysis_checkpoint("dependency-post-budget", ordinal)
         analysis_budget(reports, 0, temporary)
-        need(process["rc"] == 0 and process["retired"] and not out and not err)
+        analysis_checkpoint("dependency-exit", ordinal)
+        need(process["rc"] == 0)
+        analysis_checkpoint("dependency-retirement", ordinal)
+        need(process["retired"])
+        analysis_checkpoint("dependency-stdout-empty", ordinal)
+        need(not out)
+        analysis_checkpoint("dependency-stderr-empty", ordinal)
+        need(not err)
+        analysis_checkpoint("dependency-file-read", ordinal)
         raw = read_role(depfile, 4 * MIB)[0]
+        analysis_checkpoint("dependency-admit", ordinal)
         dependency, dep_bodies = compiler_dependency(raw, unit["stem"], unit, roots, project, llvm, dep)
+        analysis_checkpoint("dependency-local-closure", ordinal)
         local = exact_local_dependencies(dependency, unit, stage)
+        analysis_checkpoint("dependency-held-repeat", ordinal)
         check_dependencies(dep_bodies)
+        analysis_checkpoint("unit-stage-repeat-before-analyzer", ordinal)
         check_staged(stage, selected, bodies)
+        analysis_checkpoint("analyzer-pre-budget", ordinal)
         analysis_budget(reports, ANALYSIS_COMMAND_RESERVE, temporary)
+        analysis_checkpoint("analyzer-deadline", ordinal)
         remaining = deadline - time.monotonic()
         need(remaining > 0)
+        analysis_checkpoint("analyzer-direct", ordinal)
         process, out, err = direct(unit["analysis_argv"], stage, env, directory / "analyze", min(240, remaining))
+        analysis_checkpoint("analyzer-post-budget", ordinal)
         analysis_budget(reports, 0, temporary)
-        need(process["rc"] == 0 and process["retired"] and not out)
+        analysis_checkpoint("analyzer-exit", ordinal)
+        need(process["rc"] == 0)
+        analysis_checkpoint("analyzer-retirement", ordinal)
+        need(process["retired"])
+        analysis_checkpoint("analyzer-stdout-empty", ordinal)
+        need(not out)
+        analysis_checkpoint("sarif-held-read", ordinal)
         report = read_role(Path(unit["report"]), 16 * MIB)[0]
+        analysis_checkpoint("sarif-summary", ordinal)
         summary = sarif.report(report, banner)
+        analysis_checkpoint("sarif-json", ordinal)
         doc = strict_json(report)
+        analysis_checkpoint("sarif-artifact-uris", ordinal)
         artifact_paths = [dep.file_uri(row["location"]["uri"]) for row in doc["runs"][0]["artifacts"]]
+        analysis_checkpoint("sarif-dependency-join", ordinal)
         joined = dep.report_join(
             report, banner, dependency, {name: dep_bodies[name] for name in artifact_paths}, sarif.report
         )
+        analysis_checkpoint("diagnostic-aliases", ordinal)
         aliases = {name: name for name in dep_bodies}
         project_bodies = {name: body for name, body in dep_bodies.items() if Path(name).is_relative_to(stage)}
+        analysis_checkpoint("diagnostic-include-context", ordinal)
         context = calibration.include_context(unit["source"], project_bodies, set(dep_bodies), [str(stage)])
+        analysis_checkpoint("diagnostic-textminimal-join", ordinal)
         textual = calibration.textminimal_join(report, sarif, banner, out, err, aliases, context)
+        analysis_checkpoint("diagnostic-finding-count", ordinal)
         need(textual["warning_headers"] == summary["findings"])
+        analysis_checkpoint("final-dependency-repeat", ordinal)
         check_dependencies(dep_bodies)
+        analysis_checkpoint("final-unit-stage-repeat", ordinal)
         check_staged(stage, selected, bodies)
-        need(read_role(depfile, 4 * MIB)[0] == raw and not os.path.lexists(unit["object"]))
+        analysis_checkpoint("final-dependency-file-repeat", ordinal)
+        need(read_role(depfile, 4 * MIB)[0] == raw)
+        analysis_checkpoint("unexpected-object", ordinal)
+        need(not os.path.lexists(unit["object"]))
+        analysis_checkpoint("unit-receipt-fields", ordinal)
         role = {k: unit[k] for k in ("source", "target", "object", "report")}
         admitted.append(role)
         terminal.append(
@@ -648,14 +778,19 @@ def analyze_selected(plan, work, stage, selected, bodies, llvm_root, llvm_files,
             "textminimal": textual,
             "diagnostic": identity(err),
         }
+        analysis_checkpoint("unit-receipt-serialize", ordinal)
         detail = json_record(row, 8 * MIB)
+        analysis_checkpoint("unit-receipt-budget", ordinal)
         analysis_budget(reports, len(detail), temporary)
+        analysis_checkpoint("unit-private-write", ordinal)
         write(directory / "private-unit.json", detail)
         completion.append({"ordinal": unit["ordinal"], "receipt": identity(detail), "report": identity(report)})
         receipt_bytes += len(detail)
+        analysis_checkpoint("unit-receipt-total-deadline", ordinal)
         need(receipt_bytes <= MAX_ANALYSIS_RECEIPTS and time.monotonic() < deadline)
         findings += summary["findings"]
         held += int(joined["state"] == "HOLD_INDEX_ORDER_DISAGREEMENT")
+        analysis_checkpoint("unit-route-records", ordinal)
         entries = route_records(doc, joined, unit, stage, selected, dep)
         routed_total += len(entries)
         routes.extend(entries[: max(0, 256 - len(routes))])
@@ -664,12 +799,14 @@ def analyze_selected(plan, work, stage, selected, bodies, llvm_root, llvm_files,
             f"findings={summary['findings']} local_roles={len(local)}",
             flush=True,
         )
+    analysis_checkpoint("reconcile", -1)
     observed = sarif.reconcile(
         {"state": "ADMISSION_CONSISTENCY_ONLY_NO_EXECUTION", "selected_units": 7, "rows": admitted},
         terminal,
         raw_reports,
         banner,
     )
+    analysis_checkpoint("reconcile-counts", -1)
     counts = observed["summary"]
     need(
         counts["selected"] == counts["attempted"] == counts["retired"] == counts["completed_reports"] == 7
@@ -777,7 +914,7 @@ def main():
             pinned_module(module, source_dir, name)
         need(read_role(policy_path, POLICY[0])[0] == policy_raw)
         print(
-            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=44 selected_roles=12 unassessed_roles=32 "
+            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=45 selected_roles=12 unassessed_roles=33 "
             f"selected_tu=7 bytes={manifest['source_bytes']} selected_bytes={manifest['selected_bytes']} "
             "native_sha256=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
             flush=True,
@@ -828,7 +965,7 @@ def main():
             "calibration": identity(calibration_raw),
             "selected_roles": 12,
             "selected_tu": 7,
-            "unassessed_roles": 32,
+            "unassessed_roles": 33,
             "observed": observed,
             "units": completed,
             "findings": findings,
@@ -861,7 +998,7 @@ def main():
     )
     print(
         f"CLANG_RAM_DIRECT_ANALYSIS state={'HOLD' if held else 'OBSERVED'} selected_tu=7 "
-        f"completed={len(completed)} selected_roles=12 unassessed_roles=32 producer_findings={findings} "
+        f"completed={len(completed)} selected_roles=12 unassessed_roles=33 producer_findings={findings} "
         f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
         "upload=NO repository_coverage=UNASSESSED",
         flush=True,
@@ -882,5 +1019,5 @@ if __name__ == "__main__":
         subprocess.SubprocessError,
         MemoryError,
     ):
-        print(f"CLANG_RAM_DIRECT_ANALYSIS state=HOLD phase={PHASE} repository_coverage=UNASSESSED", flush=True)
+        print(analysis_hold_marker(), flush=True)
         raise SystemExit(78) from None
