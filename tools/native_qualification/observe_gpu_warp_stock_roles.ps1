@@ -157,7 +157,7 @@ try{
         @('gpu_compact_d3d12.hpp',17110,'05187a50728ffd597b7c83e46a19f7a4370b9520a6ada7ea85a43fc6f8ab100f'),
         @('gpu_compact_predecessor.hlsl',5090,'400112e7e335578e8d859de556053bd81d35783951523a523e7728741ad892ed'),
         @('gpu_compact_predecessor.hpp',9504,'9994f36bfa8c01718e69e4c0a7e77fbfaef10462861cae6253f770699433d06f'),
-        @('owned_adaptive_page.hpp',122857,'cec43822ccbc2d85b0e841a3344c54ca2540993cadd2ab4257bb52167b291d03')
+        @('owned_adaptive_page.hpp',122892,'5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd')
     )
     foreach($spec in $specs){$sourceRows.Add((Hold ([IO.Path]::Combine($source,$spec[0])) $spec[1] $spec[2] $spec[0]))}
     $result.phase='stock-engine'

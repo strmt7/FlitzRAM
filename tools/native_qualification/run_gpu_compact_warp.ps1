@@ -1182,8 +1182,8 @@ try{
         @('research\adaptive_page\gpu_compact_predecessor.hpp',9504,'9994f36bfa8c01718e69e4c0a7e77fbfaef10462861cae6253f770699433d06f'),
         @('research\adaptive_page\gpu_compact_d3d12.hpp',17110,'05187a50728ffd597b7c83e46a19f7a4370b9520a6ada7ea85a43fc6f8ab100f'),
         @('research\adaptive_page\gpu_compact_predecessor.hlsl',5090,'400112e7e335578e8d859de556053bd81d35783951523a523e7728741ad892ed'),
-        @('research\adaptive_page\owned_adaptive_page.hpp',122857,'cec43822ccbc2d85b0e841a3344c54ca2540993cadd2ab4257bb52167b291d03'),
-        @('research\adaptive_page\adaptive_page.hpp',12476,'8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218'),
+        @('research\adaptive_page\owned_adaptive_page.hpp',122892,'5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd'),
+        @('research\adaptive_page\adaptive_page.hpp',12501,'66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8'),
         @('research\adaptive_page\gpu_compact_warp_parity.cpp',15818,'15178bec4f6519e0c009d8385024e43958031eeae293fcb0929be6b65cddfc4f'),
         @('tools\native_qualification\warp_stock_role_pins.json',104790,'039d9fe98bd0fe1db14840deea19d2160404f1bd113bdedb12dfb960e1356116')
     )

@@ -81,9 +81,9 @@ template<class Front>
 template<class Front>
 constexpr void emit_length(Front& front, unsigned act, std::size_t len) noexcept {
     const auto value = static_cast<unsigned>(len - (act == 0 ? 1U : 4U));
-    const auto small = detail::len_short[detail::model[20 + act]], width = detail::len_width[act];
-    if (small == 0) front.put(value, width);
-    else if (value < (1U << small)) { front.put(0, 1); front.put(value, small); }
+    const auto short_bits = detail::len_short[detail::model[20 + act]], width = detail::len_width[act];
+    if (short_bits == 0) front.put(value, width);
+    else if (value < (1U << short_bits)) { front.put(0, 1); front.put(value, short_bits); }
     else { front.put(1, 1); front.put(value, width); }
 }
 
@@ -619,9 +619,9 @@ template<class Parse>
         const auto add = [&](unsigned act, std::size_t cap) noexcept {
             const std::size_t first = act == 0U ? 1U : 4U;
             if (cap < first) return true;
-            const auto small = detail::len_short[detail::model[20U + act]];
-            if (small == 0U) return append(act, first, cap);
-            const auto short_last = first + (std::size_t{1} << small) - 1U;
+            const auto short_bits = detail::len_short[detail::model[20U + act]];
+            if (short_bits == 0U) return append(act, first, cap);
+            const auto short_last = first + (std::size_t{1} << short_bits) - 1U;
             return append(act, short_last + 1U, cap) &&
                    append(act, first, (std::min)(short_last, cap));
         };
