@@ -47,6 +47,15 @@ not change independent permissions or third-party terms.
 - `research/self_residency/probe.hpp`
 - `research/self_residency/region_tests.cpp`
 
+## Original adaptive-page CPU workflow
+
+- `.github/workflows/flitz-adaptive-page-cpu-controls.yml`
+
+The scope for this workflow is only the copyrightable original expression
+owned by the licensor. Referenced GitHub Actions, runner services, compilers,
+system libraries and other third-party components remain subject to their own
+terms; no rights in them are granted here.
+
 ## Preserved license text
 
 The [GNU Affero General Public License text](LICENSES/AGPL-3.0.txt) is
