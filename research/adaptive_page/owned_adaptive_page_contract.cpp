@@ -641,6 +641,56 @@ bool compact_checked_copy_order(ap::EncodeScratch& workspace) noexcept {
     if(wd::check_compact_surrogate_escrow(longest,parse,{true,plan.root,plan.cost+1U},count)||count!=0U)return false;
     return true;
 }
+// Every later predecessor must still be validated after a nearest full
+// limit match. A shorter nearest match must not screen an older longer one.
+bool compact_copy_screening(ap::EncodeScratch& workspace) noexcept {
+    namespace wd = ap::writer_detail;
+    Page page{}; page.fill(167U);
+    constexpr std::array<std::size_t,5> starts{64U,256U,448U,640U,832U};
+    for (const auto start : starts) {
+        page[start]=33U; page[start+1U]=66U; page[start+2U]=99U;
+        for (std::size_t j=3U;j<wd::match_limit;++j) page[start+j]=214U;
+    }
+    ap::HistoryExtra history{};
+    ap::CompactParseScratch compact{};
+    ap::ParseScratch dense{};
+    const auto at=starts.back();
+    const auto exact=[&](std::size_t selected) noexcept {
+        compact.predecessors.fill(0xa5U);
+        if (!wd::surrogate_matches(page,workspace,history,compact)) return false;
+        auto cursor=at;
+        for (std::size_t i=starts.size()-1U;i!=0U;--i) {
+            cursor=wd::compact_predecessor(compact,cursor);
+            if (cursor!=starts[i-1U] || at-cursor<wd::match_limit) return false;
+        }
+        if (wd::compact_predecessor(compact,cursor)!=wd::compact_no_predecessor ||
+            !wd::surrogate_matches(page,workspace,history,dense)) return false;
+        wd::SurrogateMatch a{},b{};
+        return wd::surrogate_match_at(page,compact,at,a) &&
+            wd::surrogate_match_at(page,dense,at,b) && a.source==selected &&
+            a.copy==wd::match_limit && a.repeat==0U &&
+            a.source==b.source && a.copy==b.copy && a.repeat==b.repeat;
+    };
+    if (!exact(640U)) return false;
+    const auto refused=[&](std::size_t where,std::size_t value) noexcept {
+        // All fixed edited sites are even. Preserve the adjacent odd link.
+        if (where%2U!=0U || value>=ap::page_bytes) return false;
+        auto damaged=compact;
+        const auto i=3U*(where/2U);
+        damaged.predecessors[i]=static_cast<Octet>(value&255U);
+        damaged.predecessors[i+1U]=static_cast<Octet>(
+            (damaged.predecessors[i+1U]&0xf0U)|(value>>8U));
+        wd::SurrogateMatch untouched{5U,6U,7U};
+        return !wd::surrogate_match_at(page,damaged,at,untouched) &&
+            untouched.source==5U && untouched.copy==6U && untouched.repeat==7U;
+    };
+    // These are reached after the nearest full-length candidate, including
+    // both skipped comparison slots and the fourth chronological link.
+    if (!refused(640U,wd::compact_invalid_predecessor) ||
+        !refused(448U,448U) || !refused(256U,255U)) return false;
+    page[645U]=215U; // The nearest candidate now matches exactly five bytes.
+    return exact(448U);
+}
 } // namespace
 
 int main() {
@@ -653,6 +703,7 @@ int main() {
     if (!public_self_alias(workspace)) return 6;
     if (!surrogate_deep(workspace)) return 7;
     if (!compact_surrogate_deep(workspace)||!compact_checked_copy_order(workspace)) return 8;
+    if (!compact_copy_screening(workspace)) return 9;
     std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624");
     return 0;
 }

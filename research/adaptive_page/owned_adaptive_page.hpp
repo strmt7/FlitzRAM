@@ -508,7 +508,10 @@ inline constexpr std::size_t compact_invalid_predecessor = page_bytes - 2U;
             cursor = prev;
             // Each prior link counts, even when too close for a legal copy.
             const auto upper = (std::min)(limit, at - prev);
-            if (upper < 4U) continue;
+            // The nearest candidate already owns equal-length ties. Keep
+            // validating every link, but do not compare bytes that cannot
+            // strictly improve the admitted copy length.
+            if (upper < 4U || upper <= next.copy) continue;
             const auto n = equal_prefix(q, at, prev, upper);
             if (n >= 4U && n > next.copy) { next.copy = n; next.source = prev; }
         }
