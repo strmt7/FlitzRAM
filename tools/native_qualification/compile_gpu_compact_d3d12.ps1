@@ -169,6 +169,7 @@ function Signed-Compiler($h,$command){
         }
         foreach($fixedRow in $fixedRows.GetEnumerator()){$compatibilityRuntimePins.Add($fixedRow.Key,$fixedRow.Value)}
         $fixedCompatibilityRuntime=$compatibilityRuntimePins.ContainsKey($h.row.role)
+        $fixedMathRuntime=($h.row.role -ceq 'math.dll')
         if($fixedFrameworkCatalog){
             # This single observed protected OS catalog role is not a
             # generalized compiler signer identity or a trust override.
@@ -183,6 +184,20 @@ function Signed-Compiler($h,$command){
                 $row.signer.issuer -ceq 'CN=Windows Production PCA 2023, O=Microsoft Corporation, C=US' -and
                 $row.signer.derBytes -eq 1508 -and $row.signer.derSHA256 -ceq 'bd4560612d5a7e770b8cfb2d035dde90dafcf8ce13439235ff1b38fc4a3c7390' -and
                 $row.signer.thumbprintSHA1 -ceq 'A28356221F80483A8509067973B88770557C9300') 'exact observed protected Framework catalog signer and held file'
+        }elseif($fixedMathRuntime){
+            # This single actually observed protected compiler-bin role is
+            # independent of the compatibility-runtime and generic signer gates.
+            Need ([string]::Equals($h.file.FullName,'C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\math.dll',[StringComparison]::OrdinalIgnoreCase) -and
+                $h.row.bytes -eq 282960 -and $h.row.sha256 -ceq '0121d08fd72b44eb1a3d7e24922de6e23de01ac6dd44de04d557bd3717febdcf' -and
+                $h.row.owner -ceq 'S-1-5-32-544' -and
+                $h.row.aclSha256 -ceq '8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23' -and
+                $h.row.fileVersion -ceq '19.52.37032.0' -and
+                $row.kind -ceq 'Authenticode' -and $row.signer.simpleName -ceq 'Microsoft 3rd Party Application Component' -and
+                $row.signer.issuerSimpleName -ceq 'Microsoft Code Signing PCA 2024' -and
+                $row.signer.subject -ceq 'CN=Microsoft 3rd Party Application Component, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
+                $row.signer.issuer -ceq 'CN=Microsoft Code Signing PCA 2024, O=Microsoft Corporation, C=US' -and
+                $row.signer.derBytes -eq 1550 -and $row.signer.derSHA256 -ceq '36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2' -and
+                $row.signer.thumbprintSHA1 -ceq 'C18BBD6EF7A93BF993072A3724004FF0357255D7') 'exact observed stock math runtime signer and held file'
         }elseif($fixedCompatibilityRuntime){
             # Exact explicit role and previously held body; neither the
             # publisher string nor the chain is a general signer exception.
@@ -226,6 +241,17 @@ function Signed-Compiler($h,$command){
                 $row.chain.elements[1].derSHA256 -ceq '4f771e28419476af6791f116f65e963812ee85f841a8184e85f592ba3d51a4bf' -and
                 $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2010' -and
                 $row.chain.elements[2].derSHA256 -ceq 'df545bf919a2439c36983b54cdfc903dfa4f37d3996d8d84b4c31eec6f3c163e') 'exact official Framework catalog chain nodes'
+        }elseif($fixedMathRuntime){
+            # Exact official Microsoft Code Signing PCA 2024 DER verified
+            # against the exact Root 2011 public RSA signature; normal current
+            # system chain above must independently pass, not an alternate root.
+            Need ($row.chain.elements.Count -eq 3 -and
+                $row.chain.elements[0].simpleName -ceq 'Microsoft 3rd Party Application Component' -and
+                $row.chain.elements[0].derSHA256 -ceq '36bdc0df7839b6e3dcbec49031c9edc06dd765fd794a6a2691e4f0ccfd01d3a2' -and
+                $row.chain.elements[1].simpleName -ceq 'Microsoft Code Signing PCA 2024' -and
+                $row.chain.elements[1].derSHA256 -ceq '3dadfaf812dd1bbaef45834ccbd188f3cd97139e2ed1aca69c2dd63082142f8f' -and
+                $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2011' -and
+                $row.chain.elements[2].derSHA256 -ceq '847df6a78497943f27fc72eb93f9a637320a02b561d0a91b09e87a7807ed7c61') 'exact official math runtime chain nodes'
         }elseif($fixedCompatibilityRuntime){
             # Exact publisher CA2013 and Root2011 DER, whose issuer and
             # signature were independently joined; normal current chain must pass.
@@ -240,6 +266,78 @@ function Signed-Compiler($h,$command){
     }finally{
         if($null -ne $sig.SignerCertificate){$sig.SignerCertificate.Dispose()}
         if($null -ne $sig.TimeStamperCertificate -and ![object]::ReferenceEquals($sig.TimeStamperCertificate,$sig.SignerCertificate)){$sig.TimeStamperCertificate.Dispose()}
+    }
+}
+# Monotone metadata-only observation of the exact selected and already-held
+# roles below after the first actual blocked signer, or before any unassessed
+# provisional compiler role could be admitted. No new paths, loader, compiler,
+# generic acceptance, or successor. Existing accepted rows may be reused
+# only from this same attempt after an exact held-role repeat.
+function Observe-FixedRemainingCompilerRoles($images,$command){
+    $fixed=[ordered]@{
+        'math.dll' = @(282960,'0121d08fd72b44eb1a3d7e24922de6e23de01ac6dd44de04d557bd3717febdcf','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','19.52.37032.0')
+        'msvcp140_atomic_wait.dll' = @(58736,'64847efbac073ce862be9ddd129e14c73383f56aafd032e5d8ec0852f8cc3780','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+        'tbbmalloc.dll' = @(107344,'bbda5c342528c6471078cacb525bec9ea419f227783e21d548b77ab7cf82740a','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','2021.4')
+        'msvcdis140.dll' = @(2219320,'47779915ffb29f8f75cf1b76f35847009d6bfac80ec18b6f0fc3bc9b3d8deb3c','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+        'msobj140.dll' = @(182624,'6812a3ad476a908a3f9764205fe2c3c9fa0f18790f07c0507aecd1211d8e9221','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+        'pgodb140.dll' = @(107320,'3f7652db956d6c30a69e16943c85a3260bf2bf204065fd954ad794e5e7615e58','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37029.0')
+        'msvcp140_1.dll' = @(35696,'aca2dcb3244aed066f3da13e69976ec9eb5645802d6b8cdf58c562688067c94c','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+    }
+    $batch=[Collections.Generic.List[object]]::new()
+    $savedPredicate=$script:result.predicate;$savedAccess=$script:result.accessRole;$savedDenied=$script:result.deniedAccess
+    try{
+        foreach($entry in $fixed.GetEnumerator()){
+            $row=[ordered]@{role=$entry.Key;held=$false;status=$null;kind=$null;signer=$null;chain=$null;observation='UNASSESSED';predicate=$null;failureType=$null;hresult=$null}
+            $batch.Add($row);$sig=$null
+            try{
+                $script:result.predicate=$null
+                $matchesHeld=[Collections.Generic.List[object]]::new()
+                foreach($imageRole in $images){if($imageRole.row.role -ceq $entry.Key){$matchesHeld.Add($imageRole)}}
+                Need ($matchesHeld.Count -eq 1) 'exact one already held remaining compiler role'
+                $h=$matchesHeld[0];$p=$entry.Value
+                Need ([string]::Equals($h.file.FullName,('C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64\'+$entry.Key),[StringComparison]::OrdinalIgnoreCase) -and
+                    $h.row.bytes -eq $p[0] -and $h.row.sha256 -ceq $p[1] -and
+                    $h.row.owner -ceq $p[2] -and $h.row.aclSha256 -ceq $p[3] -and $h.row.fileVersion -ceq $p[4]) 'exact remaining compiler role path and held body'
+                Repeat-Stock $h
+                $row.held=$true
+                $previous=[Collections.Generic.List[object]]::new()
+                foreach($signatureRow in $script:signatureRows){if($signatureRow.role -ceq $entry.Key){$previous.Add($signatureRow)}}
+                Need ($previous.Count -le 1) 'bounded prior current signer receipt'
+                if($previous.Count -eq 1 -and $null -ne $previous[0].chain){
+                    $row.status=$previous[0].status;$row.kind=$previous[0].kind
+                    $row.signer=$previous[0].signer;$row.chain=$previous[0].chain
+                    $row.observation='EXISTING_CURRENT_CHAIN'
+                }else{
+                    $watch=[Diagnostics.Stopwatch]::StartNew()
+                    $received=@(& $command -LiteralPath $h.file.FullName -ErrorAction Stop)
+                    Need ($received.Count -eq 1 -and $received[0] -is [System.Management.Automation.Signature] -and $watch.ElapsedMilliseconds -le 30000) 'one bounded remaining stock signature'
+                    $sig=$received[0]
+                    Need ([string]::Equals($sig.Path,$h.file.FullName,[StringComparison]::OrdinalIgnoreCase) -and $sig.Status -is [System.Management.Automation.SignatureStatus] -and $sig.SignatureType -is [System.Management.Automation.SignatureType]) 'exact remaining stock signature identity'
+                    $row.status=$sig.Status.ToString();$row.kind=$sig.SignatureType.ToString()
+                    if($sig.SignerCertificate -is [Security.Cryptography.X509Certificates.X509Certificate2]){
+                        $row.signer=CertMetadata $sig.SignerCertificate
+                    }
+                    Need ($row.status -ceq 'Valid' -and $row.kind -cin @('Authenticode','Catalog') -and $null -ne $row.signer) 'ordinary remaining selected signature valid'
+                    $row.chain=Normal-SignerChain $sig.SignerCertificate
+                    $row.observation='CURRENT_TYPED_CHAIN'
+                }
+                Repeat-Stock $h
+            }catch{
+                $kind=$_.Exception.GetType().FullName
+                $row.failureType=if($kind -cmatch '^[A-Za-z0-9_.+]{1,160}$'){$kind}else{'OTHER'}
+                $row.hresult=[int]$_.Exception.HResult
+                $row.predicate=$script:result.predicate
+                $row.observation='TYPED_HOLD'
+            }finally{
+                if($null -ne $sig){
+                    if($null -ne $sig.SignerCertificate){$sig.SignerCertificate.Dispose()}
+                    if($null -ne $sig.TimeStamperCertificate -and ![object]::ReferenceEquals($sig.TimeStamperCertificate,$sig.SignerCertificate)){$sig.TimeStamperCertificate.Dispose()}
+                }
+            }
+        }
+        $script:result.remainingCompilerSigners=$batch.ToArray()
+    }finally{
+        $script:result.predicate=$savedPredicate;$script:result.accessRole=$savedAccess;$script:result.deniedAccess=$savedDenied
     }
 }
 function Read-Pe($h){
@@ -436,7 +534,7 @@ $oldModulePath=$env:PSModulePath
 $PSModuleAutoLoadingPreference='None'
 $modulePathChanged=$false
 $includeRows=[Collections.Generic.List[object]]::new()
-$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;nonEffectiveCreatorOwner=@();postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();nominalImports=@();nominalRole=$null;netfxDelayTlbref=$null;apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
+$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;nonEffectiveCreatorOwner=@();postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();remainingCompilerSigners=@();nominalImports=@();nominalRole=$null;netfxDelayTlbref=$null;apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
 $child=$null
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
@@ -513,7 +611,20 @@ try{
         $h=$compilerImages[$i]
         $meta=Read-Pe $h
         $result.phase='ordinary-compiler-signer'
-        Signed-Compiler $h $getSig
+        # These four exact already-held roles have no previously observed
+        # signer identity. Obtain every remaining typed role in one attempt,
+        # then hold before compiler independent of the observed result.
+        if($h.row.role -cin @('tbbmalloc.dll','msvcdis140.dll','msobj140.dll','pgodb140.dll')){
+            $result.phase='ordinary-remaining-compiler-signer-batch'
+            Observe-FixedRemainingCompilerRoles $compilerImages $getSig
+            Need $false 'remaining exact compiler signer identities require independent admission'
+        }
+        try{Signed-Compiler $h $getSig}catch{
+            if($h.row.role -cin @('math.dll','msvcp140_1.dll','msvcp140_atomic_wait.dll')){
+                Observe-FixedRemainingCompilerRoles $compilerImages $getSig
+            }
+            throw
+        }
         $result.phase='nominal-compiler-closure'
         $nominalRows.Add([ordered]@{role=$h.row.role;imports=$meta.imports;delayImports=$meta.delayImports;certificateBytes=$meta.certificateBytes})
         foreach($name in (@($meta.imports)+@($meta.delayImports))){
