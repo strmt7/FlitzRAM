@@ -18,3 +18,5 @@ tools/native_qualification/run_adaptive_arena_self_residency.ps1 text eol=lf
 research/adaptive_page/gpu_compact_warp_ladder.cpp text eol=lf
 research/adaptive_page/gpu_compact_warp_ladder_canary.hlsl text eol=lf
 tools/native_qualification/run_gpu_compact_warp_ladder.ps1 text eol=lf
+research/adaptive_page/gpu_compact_warp_dxc_cohort.cpp text eol=lf
+tools/native_qualification/run_gpu_compact_warp_dxc_cohort.ps1 text eol=lf
