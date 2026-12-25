@@ -1,0 +1,236 @@
+"""Pure authored controls for the RAM native-SHA256 direct material gate."""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import unittest
+from collections import defaultdict
+from pathlib import Path
+
+from tools.ci import clang_ram_direct_material as gate
+
+
+def git_fixture(files):
+    """Independent finite native tree serializer for these tiny authored controls."""
+    members = defaultdict(list)
+    directories = {""}
+    rows = {}
+    for name, content in files.items():
+        parent, _, leaf = name.rpartition("/")
+        oid = hashlib.sha256(b"blob " + str(len(content)).encode() + b"\x00" + content).hexdigest()
+        rows[name] = ("100644", "blob", oid)
+        members[parent].append((leaf, "100644", oid))
+        while parent:
+            directories.add(parent)
+            parent = parent.rpartition("/")[0]
+    for directory in sorted(directories, key=lambda x: (x.count("/"), bool(x), x), reverse=True):
+        body = b"".join(
+            (mode + " " + leaf).encode() + b"\x00" + bytes.fromhex(oid)
+            for leaf, mode, oid in sorted(
+                members[directory], key=lambda r: (r[0] + ("/" if r[1] == "40000" else "")).encode()
+            )
+        )
+        oid = hashlib.sha256(b"tree " + str(len(body)).encode() + b"\x00" + body).hexdigest()
+        if directory:
+            rows[directory] = ("040000", "tree", oid)
+            parent, _, leaf = directory.rpartition("/")
+            members[parent].append((leaf, "40000", oid))
+        else:
+            root = oid
+    raw = b"".join(
+        (mode + " " + role + " " + oid + "\t" + name).encode() + b"\x00"
+        for name, (mode, role, oid) in sorted(rows.items())
+    )
+    commit = (
+        "tree " + root + "\nauthor Synthetic <synthetic@example.invalid> 0 +0000\n"
+        "committer Synthetic <synthetic@example.invalid> 0 +0000\n\npure fixture\n"
+    ).encode()
+    head = hashlib.sha256(b"commit " + str(len(commit)).encode() + b"\x00" + commit).hexdigest()
+    return head, root, commit, raw
+
+
+class DirectMaterialTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.policy_raw = Path(__file__).with_name("clang_ram_direct_enrollment.json").read_bytes()
+        cls.policy = gate.enrollment(cls.policy_raw)
+
+    def setUp(self):
+        self.bodies = {
+            row["path"]: ("// authored control " + row["path"] + "\n").encode() for row in self.policy["conventional"]
+        }
+        self.files = {**self.bodies, "README.md": b"synthetic\n", ".github/workflows/test.yml": b"name: pure\n"}
+        self.head, self.root, self.commit, self.rows = git_fixture(self.files)
+
+    def observe(self, policy=None, head=None, commit=None, rows=None, bodies=None):
+        return gate.observe_material(
+            self.policy_raw if policy is None else policy,
+            self.head if head is None else head,
+            self.commit if commit is None else commit,
+            self.rows if rows is None else rows,
+            self.bodies if bodies is None else bodies,
+        )
+
+    def test_exact_native_material_and_direct_selection(self):
+        record = self.observe()
+        self.assertEqual(record["tree"], self.root)
+        self.assertEqual(record["source"], self.head)
+        self.assertEqual(record["git_object_format"], "sha256")
+        self.assertEqual(record["selected_direct_units"], 7)
+        self.assertEqual(record["selected_roles"], 12)
+        self.assertEqual(record["unassessed_roles"], 20)
+        self.assertEqual(record["compile_database"], "NO")
+        self.assertEqual(record["cmake"], "NO")
+        self.assertEqual(record["analysis"], "NO")
+        self.assertEqual(record["repository_coverage"], "UNASSESSED")
+        selected = gate.selected_material(record, self.policy_raw, self.head, self.root)
+        self.assertEqual(
+            set(selected),
+            {row["path"] for row in self.policy["conventional"] if row["disposition"] == "SELECTED_DIRECT"},
+        )
+        self.assertEqual(sum(r["bytes"] for r in selected.values()), record["selected_bytes"])
+        self.assertEqual(len(record["direct_profile"]), 7)
+        self.assertTrue(all(tuple(row["basis"]) == gate.BASIS for row in record["direct_profile"]))
+
+    def test_reobservation_exact_and_stale_refusal(self):
+        record = self.observe()
+        raw = gate.canonical_json(record)
+        self.assertEqual(gate.verify_reobservation(raw, self.observe()), hashlib.sha256(raw).hexdigest())
+        changed = copy.deepcopy(record)
+        changed["source_roles"][0]["sha256"] = "0" * 64
+        with self.assertRaises(gate.MaterialHold):
+            gate.verify_reobservation(raw, changed)
+
+    def test_current_body_change_requires_exact_new_native_commit(self):
+        name = next(iter(self.bodies))
+        bodies = {**self.bodies, name: b"// new authored current bytes\n"}
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(bodies=bodies)
+        head, root, commit, rows = git_fixture({**self.files, **bodies})
+        record = self.observe(head=head, commit=commit, rows=rows, bodies=bodies)
+        self.assertEqual(record["tree"], root)
+        row = next(r for r in record["source_roles"] if r["path"] == name)
+        self.assertEqual(row["sha256"], hashlib.sha256(bodies[name]).hexdigest())
+        self.assertNotEqual(head, self.head)
+
+    def test_commit_native_kind_and_root_refused(self):
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(head="0" * 64)
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(commit=self.commit.replace(b"tree ", b"blob ", 1))
+        duplicated = self.commit.replace(b"\nauthor ", b"\ntree " + self.root.encode() + b"\nauthor ", 1)
+        head = gate.native("commit", duplicated)
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(head=head, commit=duplicated)
+
+    def test_native_tree_row_shape_and_duplicate_refused(self):
+        first = self.rows.split(b"\x00", 1)[0] + b"\x00"
+        for raw in (
+            self.rows[:-1],
+            self.rows + first,
+            self.rows.replace(b"100644 blob", b"120000 blob", 1),
+            self.rows.replace(b"100644 blob", b"100755 blob", 1),
+        ):
+            with self.subTest(raw_len=len(raw)), self.assertRaises(gate.MaterialHold):
+                self.observe(rows=raw)
+
+    def test_wrong_native_tree_leaf_and_missing_parent_refused(self):
+        first = self.rows.split(b"\x00", 1)[0]
+        changed = first[:12] + b"0" * 64 + first[76:]
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(rows=self.rows.replace(first, changed, 1))
+        rows = [r for r in self.rows[:-1].split(b"\x00") if not r.endswith(b"\tresearch")]
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(rows=b"\x00".join(rows) + b"\x00")
+
+    def test_unknown_or_missing_conventional_roles_refused(self):
+        for files in (
+            {**self.files, "research/new.cpp": b"// new\n"},
+            {k: v for k, v in self.files.items() if k != next(iter(self.bodies))},
+            {**self.files, "research/new.HLSLI": b"// new\n"},
+        ):
+            head, _, commit, rows = git_fixture(files)
+            with self.assertRaises(gate.MaterialHold):
+                self.observe(head=head, commit=commit, rows=rows)
+
+    def test_material_body_roster_exact(self):
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(bodies={**self.bodies, "README.md": b"other"})
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(bodies={k: v for k, v in self.bodies.items() if k != next(iter(self.bodies))})
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(bodies={**self.bodies, next(iter(self.bodies)): b""})
+
+    def test_invalid_source_bytes_even_with_native_blob_refused(self):
+        name = next(iter(self.bodies))
+        for value in (b"source\x00", b"\xff", b""):
+            bodies = {**self.bodies, name: value}
+            head, _, commit, rows = git_fixture({**self.files, **bodies})
+            with self.subTest(value=value), self.assertRaises(gate.MaterialHold):
+                self.observe(head=head, commit=commit, rows=rows, bodies=bodies)
+
+    def test_fixed_profile_and_local_dependency_roles_refused(self):
+        for modifier in (
+            lambda p: p["basis"].append("-include"),
+            lambda p: p["direct_roles"][0]["local_dependencies"].append("README.md"),
+            lambda p: p["direct_roles"][0]["local_dependencies"].append(p["direct_roles"][0]["local_dependencies"][0]),
+            lambda p: p["direct_roles"].pop(),
+            lambda p: p["conventional"][0].update(disposition="UNASSESSED"),
+        ):
+            policy = copy.deepcopy(self.policy)
+            modifier(policy)
+            with self.assertRaises(gate.MaterialHold):
+                self.observe(policy=gate.canonical_json(policy))
+
+    def test_policy_duplicate_and_nonfinite_refused(self):
+        duplicate = self.policy_raw.replace(b"{\n", b'{\n  "schema": "duplicate",\n', 1)
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(policy=duplicate)
+        invalid = gate.canonical_json(self.policy).replace(
+            b'"existing_cpu_run":51820030863', b'"existing_cpu_run":NaN', 1
+        )
+        with self.assertRaises(gate.MaterialHold):
+            self.observe(policy=invalid)
+
+    def test_path_and_tree_role_refusals(self):
+        for value in (
+            "../a.cpp",
+            "a//b.cpp",
+            "/a.cpp",
+            "a/./b.cpp",
+            "a\\b.cpp",
+            "a/b.cpp\n",
+            "a/b.cpp\x00",
+            "a/é.cpp",
+            "",
+        ):
+            with self.subTest(value=value), self.assertRaises(gate.MaterialHold):
+                gate.path(value)
+
+    def test_forged_selected_profile_or_disposition_refused(self):
+        record = self.observe()
+        for change in (
+            lambda r: r["direct_profile"][0]["basis"].append("-include"),
+            lambda r: r["source_roles"][0].update(disposition="UNASSESSED"),
+            lambda r: r["source_roles"][0].update(git_sha256="bad"),
+            lambda r: r.update(selected_bytes=r["selected_bytes"] + 1),
+        ):
+            forged = copy.deepcopy(record)
+            change(forged)
+            with self.assertRaises(gate.MaterialHold):
+                gate.selected_material(forged, self.policy_raw, self.head, self.root)
+
+    def test_never_claim_unselected_roles_verified_analysis(self):
+        record = self.observe()
+        unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
+        self.assertEqual(len(unassessed), 20)
+        self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
+        self.assertTrue(any("warp" in row["path"] for row in unassessed))
+        self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
+        self.assertEqual(record["compiler"], "NO")
+        self.assertEqual(record["analysis"], "NO")
+
+
+if __name__ == "__main__":
+    unittest.main()
