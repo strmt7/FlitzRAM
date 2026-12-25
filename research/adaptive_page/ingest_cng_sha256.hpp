@@ -59,11 +59,22 @@ public:
         BCRYPT_HASH_HANDLE fresh{};
         const auto status = ::BCryptCreateHash(BCRYPT_SHA256_ALG_HANDLE,&fresh,
             nullptr,0U,nullptr,0U,0U);
+        if (status != 0 || fresh == nullptr) {
+            // An output on a failed acquisition is not a confirmed own
+            // handle. A malformed successful null output is equally
+            // uncertain. Never attempt destruction of such an output;
+            // block later serialized admissions and report unknown
+            // retirement to the enclosing one-shot transaction.
+            if (fresh != nullptr || status == 0) {
+                retire_attempted_ = true;
+                retired_ = false;
+                retirement_hold_.store(true,std::memory_order_release);
+            }
+            return false;
+        }
         hash_ = fresh;
-        // A non-null handle on an abnormal status still belongs only to
-        // this object and receives one ordinary retirement attempt.
-        ready_ = status == 0 && hash_ != nullptr;
-        return ready_;
+        ready_ = true;
+        return true;
     }
 
     [[nodiscard]] std::size_t named_extra_bytes() const noexcept { return declared_bytes_; }
