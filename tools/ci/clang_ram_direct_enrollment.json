@@ -24,6 +24,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "include/flitz/research/aead_envelope_preflight.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/adaptive_page/adaptive_page.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -282,6 +288,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "tests/aead_envelope_preflight_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "tests/store_entitlement_gate_tests.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
@@ -348,5 +360,5 @@
       ]
     }
   ],
-  "scope": "Seven existing portable direct CPU translation units with their original direct profile, no CMake or compile database; all other conventional tracked roles explicitly unassessed, including the newly enrolled native self-residency and software ladder and separate DXC-only cohort sources and standalone commerce gate header/test and fresh-owner streaming ingest sources and separate stock CNG public-vector witness. Current native immutable Git data bound separately."
+  "scope": "Seven existing portable direct CPU translation units with their original direct profile, no CMake or compile database; all other conventional tracked roles explicitly unassessed, including the newly enrolled native self-residency and software ladder and separate DXC-only cohort sources and standalone commerce gate header/test and fresh-owner streaming ingest sources and separate stock CNG public-vector witness and standalone authenticated-envelope structural preflight header/test. Current native immutable Git data bound separately."
 }

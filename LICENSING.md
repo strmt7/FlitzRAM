@@ -300,3 +300,20 @@ and generated objects/executables are not relicensed, and their commercial
 distribution rights are not established by this witness. No product,
 FIPS validation, security certification, Store release or broader commercial
 authorization is asserted.
+
+## Original optional authenticated-envelope structural preflight
+
+- `include/flitz/research/aead_envelope_preflight.hpp`
+- `tests/aead_envelope_preflight_tests.cpp`
+- `tests/aead/CMakeLists.txt`
+- `tests/aead/README.md`
+
+Only copyrightable original expression owned by the licensor is included.
+The scope is limited to this neutral bounded structural parser, synthetic
+fixture and local test-only registration/documentation. It does not
+designate an authentication or encryption implementation, shipping
+format, product feature, user-data operation, provider, key or nonce
+policy, package, release, commercial authorization or distribution
+entitlement. Prior grants, third-party terms and required notices remain
+intact. No compiler, standard library, Windows API, cryptographic provider
+or other supplier rights are granted.
