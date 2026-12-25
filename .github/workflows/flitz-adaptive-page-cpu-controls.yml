@@ -11,6 +11,7 @@ name: "FlitzRAM adaptive-page CPU controls"
       - "research/adaptive_page/link_peer.cpp"
       - "research/adaptive_page/owned_adaptive_page.hpp"
       - "research/adaptive_page/owned_adaptive_page_contract.cpp"
+      - "research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp"
       - "research/adaptive_page/gpu_compact_predecessor.hpp"
       - "research/adaptive_page/gpu_compact_predecessor_contract.cpp"
 
@@ -75,7 +76,7 @@ jobs:
           import tempfile
           import time
           
-          # Only this public, exact-main, fixed seven-role CPU research cohort (authored-only transport controls).
+          # Only this public, exact-main, fixed eight-role CPU research cohort (authored-only transport controls).
           # This is not a native Windows, product, GPU, allocator-peak or speed test.
           def need(ok, label):
               if not ok:
@@ -116,6 +117,32 @@ jobs:
               resource.setrlimit(resource.RLIMIT_CPU, (180, 180))
               resource.setrlimit(resource.RLIMIT_FSIZE, (16 * 1024 * 1024, 16 * 1024 * 1024))
           
+          def typed_compile_stderr(stderr):
+              # Report only closed phrase categories from already retired bounded stderr.
+              # These are observed text matches, never a diagnosis or raw compiler text.
+              need(len(stderr) <= 65536, "bounded retired compiler diagnostic")
+              if not stderr:
+                  return ["NO_STDERR"]
+              normalized = stderr.lower()
+              phrases = (
+                  ("FILE_SIZE_LIMIT_TEXT", (b"file size limit exceeded", b"file too large")),
+                  ("KILLED_CC1PLUS_TEXT", (b"killed signal terminated program cc1plus",)),
+                  ("MEMORY_LIMIT_TEXT", (b"out of memory", b"cannot allocate memory", b"virtual memory exhausted")),
+                  ("INTERNAL_COMPILER_ERROR_TEXT", (b"internal compiler error",)),
+                  ("COMPILER_ERROR_TEXT", (b": error:", b"fatal error:")),
+              )
+              matches = [label for label, terms in phrases if any(term in normalized for term in terms)]
+              return matches or ["OTHER_RETIRED_STDERR"]
+
+          need(typed_compile_stderr(b"") == ["NO_STDERR"], "empty diagnostic control")
+          need(typed_compile_stderr(b"internal compiler error: File size limit exceeded") ==
+               ["FILE_SIZE_LIMIT_TEXT", "INTERNAL_COMPILER_ERROR_TEXT"], "file-size phrase control")
+          need(typed_compile_stderr(b"fatal error: Killed signal terminated program cc1plus") ==
+               ["KILLED_CC1PLUS_TEXT", "COMPILER_ERROR_TEXT"], "killed phrase control")
+          need(typed_compile_stderr(b"virtual memory exhausted") == ["MEMORY_LIMIT_TEXT"], "memory phrase control")
+          need(typed_compile_stderr(b"unclassified authored fixture") ==
+               ["OTHER_RETIRED_STDERR"], "unknown diagnostic control")
+
           def observe(label, argv, cwd, outcap, seconds, extra=None):
               need(label not in labels and re.fullmatch(r"[a-z0-9-]+", label), "unique command")
               labels.add(label)
@@ -184,8 +211,11 @@ jobs:
                   print(json.dumps({"command": label, "rc": rc, "retired": True, "reason": "capture-unconfirmed",
                                     "stdout": "UNASSESSED", "stderr": "UNASSESSED"}, sort_keys=True))
                   need(False, label + ": capture unconfirmed; streams UNASSESSED")
-              print(json.dumps({"command": label, "rc": rc, "retired": True, "reason": why,
-                                "stdout": identity(body), "stderr": identity(err)}, sort_keys=True))
+              row = {"command": label, "rc": rc, "retired": True, "reason": why,
+                     "stdout": identity(body), "stderr": identity(err)}
+              if why is None and (rc != 0 or err) and label.startswith(("strict-compile-", "san-compile-")):
+                  row["compilerStderrMatches"] = typed_compile_stderr(err)
+              print(json.dumps(row, sort_keys=True))
               need(rc == 0 and why is None and not err, label + ": natural rc/stderr")
               return body
           
@@ -238,7 +268,7 @@ jobs:
                             "tools": tools}, sort_keys=True))
           leaves = ("adaptive_page.hpp", "adaptive_page_contract.cpp", "link_peer.cpp",
                     "owned_adaptive_page.hpp", "owned_adaptive_page_contract.cpp",
-                    "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp")
+                    "owned_adaptive_anchor_pool_contract.cpp", "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp")
           source = {}
           for i, leaf in enumerate(leaves):
               role = "research/adaptive_page/" + leaf
@@ -254,6 +284,7 @@ jobs:
               "decoder": b"adaptive_page_contract cases=10 bytes=40960 holds=8\n",
               "owner": b"adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624\n",
               "transport": b"gpu_compact_cpu authored_pages=2 transport_refusals=14 materialize_refusals=6 prior_pages=0 owner_byte_parity=YES gpu=NO native=NO timing=NO\n",
+              "anchor_pool": b"FLITZ_RAM_ANCHOR_POOL_R1 pairs=8 logical_pages=16 filled=8 erased=8 preflight=7 foreign_stale=YES aba=YES same_address=YES neighbor=YES rollback=YES exact=YES object=520 pair_object=56 neighbor_capacity=4176 relative_capacity=4176 two_pairs=8872 full_capacity=33408 full_retained=33928 stage_request=16592 writer_scratch=47072 restore_scratch=12288 timing=NO physical=NO\n",
           }
           common = ["-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
           san = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
@@ -264,6 +295,7 @@ jobs:
               "adaptive_page_contract.cpp": ("adaptive_page_contract.cpp", "adaptive_page.hpp"),
               "link_peer.cpp": ("link_peer.cpp", "adaptive_page.hpp"),
               "owned_adaptive_page_contract.cpp": ("owned_adaptive_page_contract.cpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
+              "owned_adaptive_anchor_pool_contract.cpp": ("owned_adaptive_anchor_pool_contract.cpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
               "gpu_compact_predecessor_contract.cpp": ("gpu_compact_predecessor_contract.cpp", "gpu_compact_predecessor.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
           }
           outcomes = {}
@@ -288,7 +320,7 @@ jobs:
                   print(json.dumps({"profile": profile, "tu": tu, "orderedMMD": expected_deps,
                                     "object": identity(obj)}, sort_keys=True))
               for mode, inputs in (("decoder", ["adaptive_page_contract.o", "link_peer.o"]),
-                                   ("owner", ["owned_adaptive_page_contract.o"]),
+                                   ("owner", ["owned_adaptive_page_contract.o", "owned_adaptive_anchor_pool_contract.o"]),
                                    ("transport", ["gpu_compact_predecessor_contract.o"])):
                   argv = [gxx, *(san if profile == "san" else []), *inputs, "-o", mode]
                   need(observe(profile + "-link-" + mode, argv, scope, 65536, 60) == b"", "quiet ordered link")
@@ -299,17 +331,24 @@ jobs:
                        os.access(exe, os.X_OK), "fresh x64 executable")
                   print(json.dumps({"profile": profile, "mode": mode, "orderedLinkObjects": inputs,
                                     "elf": identity(elf)}, sort_keys=True))
-                  body = observe(profile + "-direct-" + mode, [str(exe)], scope, 4096, 90,
-                                 {"ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
-                                  "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"} if profile == "san" else None)
+                  direct_environment = {"ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
+                                        "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"} if profile == "san" else None
+                  body = observe(profile + "-direct-" + mode, [str(exe)], scope, 4096, 90, direct_environment)
                   need(body == expected[mode], "complete current fixture marker")
                   need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable executable after direct")
                   outcomes[profile, mode] = body
                   print(profile + " " + mode + ": " + body.decode("ascii").rstrip("\n"))
+                  if mode == "owner":
+                      targeted = observe(profile + "-direct-anchor-pool", [str(exe), "--anchor-pool"],
+                                         scope, 4096, 90, direct_environment)
+                      need(targeted == expected["anchor_pool"], "complete exact A2 targeted marker")
+                      need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable owner executable after targeted direct")
+                      outcomes[profile, "anchor_pool"] = targeted
+                      print(profile + " anchor_pool: " + targeted.decode("ascii").rstrip("\n"))
               need({leaf: held(scope / leaf, 2 * 1024 * 1024) for leaf in leaves} == writes, "source closure after profile")
           for mode in expected:
               need(outcomes["strict", mode] == outcomes["san", mode] == expected[mode], "complete cross-profile parity")
           need({name: protected(Path(name)) for name in tools} == tools and not list(home.iterdir()) and not list(tmp.iterdir()), "stock tools and private scratch")
-          need(len(labels) == 39, "closed command count")
-          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=8 mmd=22 link=6 direct=6 complete_parity=YES lsan=NO native=NO")
+          need(len(labels) == 45, "closed command count")
+          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=10 mmd=28 link=6 direct=8 complete_parity=YES lsan=NO native=NO")
           PY

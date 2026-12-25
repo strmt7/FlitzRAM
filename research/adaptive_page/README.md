@@ -628,3 +628,13 @@ named request/scratch counts for these same fixed authored pages.
 This is application-owned memory only, not a system-wide RAM or
 paging replacement, persistence, crash durability, GPU execution,
 throughput or a universal compression ratio.
+
+The anchored pool's maintained assertions are implemented in a separate
+`owned_adaptive_anchor_pool_contract.cpp` translation unit and linked with
+the existing `owned_adaptive_page_contract.cpp` control. The original
+default and `--anchor-pool` paths execute the same assertions, with the
+same output markers and codec/pool implementation. Splitting the
+first-party test source reduces the size of one compiler input, not a
+claim about observed compiler peak, physical RAM, speed or production
+resource limits. The maintained portable and separately admitted native
+test rosters link both inputs in the fixed order.

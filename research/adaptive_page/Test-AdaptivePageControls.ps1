@@ -312,13 +312,14 @@ $sources=[ordered]@{
   'adaptive_page_contract.cpp'=@(6146,'c12b30347086667cb6dd4eebdeffba3ebae98a5684bf3c4eb58397ac5831400d')
   'link_peer.cpp'=@(354,'95ca9ee5c83db232ed96448e5bdc13bffd55463e0880a2caa8a2b43e760181c8')
   'owned_adaptive_page.hpp'=@(115622,'c3cfb43ebb8a1bf796b610538358749e665da5eb3f05c8a6dbf7713c2f9da344')
-  'owned_adaptive_page_contract.cpp'=@(84918,'3f312d12b06f20730c068dac7c185b3f859bd5c90d76b59e3d19ea114fa84451')
+  'owned_adaptive_page_contract.cpp'=@(73179,'f8e91f59b3b6f5e8bdb213cb20ddc1852ab380a18671ab4def743ba7e7081b81')
+  'owned_adaptive_anchor_pool_contract.cpp'=@(12590,'db74a837c4baa3130a002f5618bb068ee8606ce323160ed90e19783f6393ea8f')
   'tier_fixture.cpp'=@(11531,'e4d192986f9073313f96d9e5294a8eb0aca62c0734b7cabf89ef63a5e1a686d0')
 }
 $cases=@(
     @{name='adaptive_page_contract';input=@('adaptive_page_contract','link_peer');
       ownHeaders=@('adaptive_page.hpp');outLength=53;outSha='c124fbe10e26908e36c74bb43de0f3fe014c1fa46e6b5264ed2c7c947c0bb775'},
-    @{name='owned_adaptive_page_contract';input=@('owned_adaptive_page_contract');
+    @{name='owned_adaptive_page_contract';input=@('owned_adaptive_page_contract','owned_adaptive_anchor_pool_contract');
       ownHeaders=@('adaptive_page.hpp','owned_adaptive_page.hpp');outLength=524;
       outSha='35803491f3df4a4b55c7dcb02711995a10fc577ae8796a1246371e88b33deb65'},
     @{name='tier_fixture';input=@('tier_fixture');ownHeaders=@('adaptive_page.hpp','tier_fixture_owner.hpp');outLength=93;
@@ -331,7 +332,7 @@ $holds=[Collections.Generic.List[IDisposable]]::new()
 $roster=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
 $execution=[pscustomobject]@{possibleActive=$false}
 $plannedRoles=@('adaptive_page_contract-compile','link_peer-compile','adaptive_page_contract-link',
-    'adaptive_page_contract-run','owned_adaptive_page_contract-compile','owned_adaptive_page_contract-link',
+    'adaptive_page_contract-run','owned_adaptive_page_contract-compile','owned_adaptive_anchor_pool_contract-compile','owned_adaptive_page_contract-link',
     'owned_adaptive_page_contract-run','tier_fixture-compile','tier_fixture-link','tier_fixture-run')
 $actorDirs=[Collections.Specialized.OrderedDictionary]::new([StringComparer]::Ordinal)
 $actorNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -500,7 +501,7 @@ if ($nativePassed -and !$execution.possibleActive) {
         if ($retirement.actorDirsRetired -ne $plannedRoles.Count) { Hold 'CLOSEOUT_ACTOR_TEMP_ROSTER' }
         $present=@([IO.Directory]::EnumerateFileSystemEntries($root)|Select-Object -First 22)
         $names=@($roster.Keys)
-        if ($roster.Count -ne 21 -or $present.Count -ne 21 -or
+        if ($roster.Count -ne 23 -or $present.Count -ne 23 -or
             @($present|Where-Object {[IO.Path]::GetFileName($_) -cnotin $names}).Count -ne 0) {
             Hold 'CLOSEOUT_ROSTER'
         }
