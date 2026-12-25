@@ -108,6 +108,26 @@ steps. These results concern only this historical source-page cohort;
 they establish neither a general compression ratio nor throughput,
 allocator peak, OS residency, native Windows or GPU behavior.
 
+The same deterministic surrogate is also available through the explicit
+`put_compact_surrogate_deep_below(page, work, history, compact_parse, exclusive)`
+research API. Supply a distinct disposable `CompactParseScratch`. Its
+predecessor array stores two 12-bit positions in three octets, using a
+distinct missing-position sentinel. The writer recovers at most the same
+four nearest admitted bucket predecessors and recomputes their bounded
+prefix matches as needed. The same transform, integer surrogate, tie
+order, common writer, strict complete record and actual capacity
+comparison, no-rescue baseline, and decoder grammar are preserved.
+
+This alternative names 6,144 predecessor bytes, 16,384 decision bytes
+and 4,096 range-tree bytes (26,624 logical array bytes, 10,240 fewer
+than the dense parse arrays). The original dense API and its caller
+storage are unchanged. These are transient caller-owned array extents,
+not retained page charge or a measurement of peak allocations, physical
+RAM, RSS, OS reclamation, elapsed time, throughput, or GPU performance.
+The caller still budgets all other scratch and concurrent owners. The
+compact arrays are not securely erased; valid disjoint callers are
+required, and the same extent-before-overlap refusal applies.
+
 For applications that deliberately choose only the ordinary RAW/RLE
 alternatives, `put_base_below(page, exclusive)` makes the same base choice
 without an `EncodeScratch` argument. `copy_base_page_into(out)` restores a
@@ -150,8 +170,8 @@ the canonical LF bytes. The real owning header never gains test access.
   with CRLF (53 bytes) and empty stderr.
 - Owning encoder contract: one translation unit, one link, and one no-argument
   run. Expected stdout is
-  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1`
-  with CRLF (388 bytes) and empty stderr. The added base-only controls use
+  `adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624`
+  with CRLF (524 bytes) and empty stderr. The added base-only controls use
   the explicit no-scratch API, check strict logical equality refusal and
   reject an adaptive record through that base-only restore route. The
   expanded profile uses an independently authored target with a genuine
@@ -177,6 +197,16 @@ the canonical LF bytes. The real owning header never gains test access.
   The public fixture does not inspect a private owner or claim wire
   identity from charge alone. Its exact whole-wire controls are
   independently exercised in the separate private known cohort.
+  The separate compact controls use the same authored target, tie,
+  solid and RAW inputs with the explicit compact API. The public checks
+  cover baseline equality refusal, retained-plus-one admission, equal
+  aligned incumbent charge, both untouched base skips and valid
+  compact-decision-array extent/alias refusal, and guarded complete
+  restore. They also check the three logical array extents. They do
+  not inspect a private owner or claim whole-wire equality from charge
+  alone; the independent private whole-record cohort is the appropriate
+  byte-level comparison.
+
 
 - Tier contract: one translation unit with the temporary test header, one link,
   and one no-argument run. The owned fixture compares 32 whole records and

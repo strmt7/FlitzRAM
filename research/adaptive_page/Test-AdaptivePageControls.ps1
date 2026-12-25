@@ -311,16 +311,16 @@ $sources=[ordered]@{
   'adaptive_page.hpp'=@(12476,'8d02556d0cd00b6bb43394550534a43dc2e8e8d671dc27351c2353784ed9c218')
   'adaptive_page_contract.cpp'=@(6146,'c12b30347086667cb6dd4eebdeffba3ebae98a5684bf3c4eb58397ac5831400d')
   'link_peer.cpp'=@(354,'95ca9ee5c83db232ed96448e5bdc13bffd55463e0880a2caa8a2b43e760181c8')
-  'owned_adaptive_page.hpp'=@(61351,'bd1bd425f2a3a7a1df9634926e346909c4ccc37c94c78c583eac8537491582b2')
-  'owned_adaptive_page_contract.cpp'=@(29911,'bfdbb830afbfa3edf832254378a7a42954a5eb1178da2fa08c178e6359cb0249')
+  'owned_adaptive_page.hpp'=@(70044,'701a369041399725e92c73d3aa06ea24eee0be5874705588ba30c19c51a21ec5')
+  'owned_adaptive_page_contract.cpp'=@(36117,'b8a3f3a8395decedbf6f98c51b6938696e5f46976e436ec56eae371a94c93a96')
   'tier_fixture.cpp'=@(11531,'e4d192986f9073313f96d9e5294a8eb0aca62c0734b7cabf89ef63a5e1a686d0')
 }
 $cases=@(
     @{name='adaptive_page_contract';input=@('adaptive_page_contract','link_peer');
       ownHeaders=@('adaptive_page.hpp');outLength=53;outSha='c124fbe10e26908e36c74bb43de0f3fe014c1fa46e6b5264ed2c7c947c0bb775'},
     @{name='owned_adaptive_page_contract';input=@('owned_adaptive_page_contract');
-      ownHeaders=@('adaptive_page.hpp','owned_adaptive_page.hpp');outLength=388;
-      outSha='2e5c1e46ee7a5a9b03fccc68534e454cb9749d6c9f6f259aafd80aceabffeeb3'},
+      ownHeaders=@('adaptive_page.hpp','owned_adaptive_page.hpp');outLength=524;
+      outSha='35803491f3df4a4b55c7dcb02711995a10fc577ae8796a1246371e88b33deb65'},
     @{name='tier_fixture';input=@('tier_fixture');ownHeaders=@('adaptive_page.hpp','tier_fixture_owner.hpp');outLength=93;
       outSha='41561c140b6d33ec5e98400ef2ad79cf2992462265e570d30175722abc04c9a4'}
 )
