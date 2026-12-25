@@ -272,3 +272,74 @@ only give a joint direction when both agree.
 Keep [research records](../../AGENTS.md) private. This experiment does not
 measure mutable updates, sustained pressure, retrieval latency or savings
 across a system. A favorable fixture cannot establish those claims.
+
+## Separate A5 application-owned self-residency witness
+
+The optional `adaptive_arena_self_residency.cpp` uses the maintained
+`AnchoredAdaptiveArena` rather than the immutable FRM1 layout. It compares
+one retained raw 16 MiB private Region with one actual A5 retained compressed
+arena in a fresh ordinary x64 process. The two fixed authored bodies are all
+zero and deterministic adjacent near-identical page pairs. These are not
+external data or claims about all workloads.
+
+Both modes warm the same existing allocator, codec, self-counter and SHA
+paths and retain one common, page-exact scratch mapping. The complete input
+has a fixed independently computed SHA-256. Before releasing the original
+Region, the owned mode verifies every byte of the candidate directly against
+that still-held input and the deterministic oracle. After the retention
+transition both modes independently verify every byte in reverse chunk order,
+all 255 adjacent chunk crossings, the final byte, and output canaries. The
+owned mode must release its raw Region successfully before retention; the raw
+mode retains it until after this check. Neither mode locks, trims, advises or
+adjusts its working set, and neither observes another process.
+
+The five self-only EX2 observations are baseline (B), verified input (I),
+retained representation (R), completed post-retention readback (C), and
+representation retired (D). Private commit, current private working set,
+working set, peaks and shared commit are individually reported; they are
+not added. No assumption is made that releasing heap objects returns all
+allocator pages to the system. The separate named retained charge, which
+includes actual A5 record capacities, is not a process memory counter.
+
+The planned balanced qualification is fresh processes in fixed blocks:
+zero raw/owned/owned/raw; near owned/raw/raw/owned; zero owned/raw/raw/owned;
+near raw/owned/owned/raw. Compile and link once only after the selected
+standard Windows toolchain and exact SDK/runtime inputs are qualified. Every
+process must retire normally with complete matching byte/control rows. A
+blocked toolchain, launch, counter or read is a HOLD, not a result; no fallback
+or policy change. The source does not establish a native result until these
+actuals are completed. No whole-system memory, hardware GPU, throughput,
+commercial distribution or Smart App Control qualification follows.
+
+### Standard public-hosted stock qualification
+
+The manual `flitz-adaptive-arena-self-residency` workflow is owner-only on the
+exact current standard Windows x64 stock image. Its
+`measure_self_residency` Boolean defaults to false. The build-only path holds
+and checks the exact source and stock tool/library roles, compiles one
+ordinary AMD64 object, and links one private unsigned console witness with
+an embedded asInvoker manifest. The seven explicit static library inputs include the fixed, not yet
+observed Windows SDK Bcrypt import archive (bounded to 4 MiB). The embedded
+manifest keeps the ordinary protected SDK resource/manifest helper roles;
+only the LINK child receives the fixed compiler-bin, SDK-bin and System32
+PATH. The six additional linker roles have exact independently retained
+identities from the successful same standard image WARP build-only
+observation, including its distinct SDK-bin servicingcommon body. Each
+must be held and re-admitted with the exact current role, ordinary valid
+signature/normal chain, and nominal PE geometry. The fixed SDK midlrtmd
+placement and same-bin servicingcommon are mandatory. The private A6
+build is not yet observed. This is not a complete loader or implicit
+child-process identity claim. No download, installation, artifact
+publication, policy change or signing is requested.
+
+A subsequent, separately authorized runtime request requires the same
+fresh current build and exact protected kernel32 and bcrypt runtime-role
+identities with ordinary normal signature chains. Every one of the sixteen
+fixed fresh processes must have a known natural zero exit, both complete
+streams, the exact whole source digest, complete readback/canary controls,
+and all five self-only counter rows. The comparison uses four signed paired
+C-minus-B differences per fixture, independently for private commit and
+current private working set. All paired values, extrema and exact medians
+are reported separately; negative values are retained. The default does
+not launch the generated witness. No whole-OS memory reduction, GPU,
+throughput or Smart App Control qualification is inferred.
