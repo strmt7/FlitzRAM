@@ -95,3 +95,4 @@ jobs:
               }
           }
           [Console]::WriteLine('FLITZ_D3D12_RECORDER_COMPILE_ONLY observed_direct_object=YES link=NO device=NO runtime=NO')
+          exit 0

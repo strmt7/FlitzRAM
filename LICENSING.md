@@ -118,3 +118,15 @@ Only the copyrightable original expression owned by the licensor is
 covered. Prior independent grants, AGPL text and third-party terms
 remain applicable; no title, combined material, tool or commercial
 distribution rights are inferred.
+
+## Original hosted WARP stock metadata control
+
+- `tools/native_qualification/observe_gpu_warp_stock_roles.ps1`
+- `.github/workflows/flitz-d3d12-warp-stock-metadata.yml`
+
+This addition covers only copyrightable original expression owned by the
+licensor. It does not grant rights in SDK headers, libraries, tool or system
+binaries, certificates, protocol facts, generated artifacts, GitHub Actions,
+runner services, combined works, prior independent grants or third-party
+material. Stock metadata observation is not compiler, device, distribution
+or Smart App Control qualification.
