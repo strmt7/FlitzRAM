@@ -605,27 +605,121 @@ function Check-SelectedNominal{
     $script:result.nominalEdge=$null
     $script:result.nominalEdgeCount=$edgeCount;$script:result.apiContracts=@($api)
 }
+function Output-OwnerChoice([string]$fileOwner,[string]$user,[string]$tokenOwner,[bool]$adminEnabled,[bool]$inherited,[bool]$protected){
+    if($fileOwner -ceq $user){return 'CURRENT_PRIVATE_USER'}
+    if($fileOwner -ceq 'S-1-5-32-544' -and $tokenOwner -ceq 'S-1-5-32-544' -and
+        $adminEnabled -and $inherited -and !$protected){return 'LIVE_TOKEN_DEFAULT_ADMINISTRATORS'}
+    return 'REFUSED'
+}
+function Owner-Category([string]$value,[string]$user){
+    if($value -ceq $user){return 'CURRENT_PRIVATE_USER'}
+    if($value -ceq 'S-1-5-32-544'){return 'BUILTIN_ADMINISTRATORS'}
+    if($value -ceq 'S-1-5-18'){return 'SYSTEM'}
+    return 'OTHER'
+}
+function Owner-Controls{
+    $u='CONTROL_CURRENT_USER';$a='S-1-5-32-544'
+    Need ((Output-OwnerChoice $u $u $u $false $false $true) -ceq 'CURRENT_PRIVATE_USER' -and
+        (Output-OwnerChoice $a $u $a $true $true $false) -ceq 'LIVE_TOKEN_DEFAULT_ADMINISTRATORS') 'two exact owner admission controls'
+    Need ((Output-OwnerChoice $a $u $u $true $true $false) -ceq 'REFUSED' -and
+        (Output-OwnerChoice $a $u $a $false $true $false) -ceq 'REFUSED' -and
+        (Output-OwnerChoice $a $u $a $true $false $false) -ceq 'REFUSED' -and
+        (Output-OwnerChoice $a $u $a $true $true $true) -ceq 'REFUSED' -and
+        (Output-OwnerChoice 'S-1-5-18' $u $a $true $true $false) -ceq 'REFUSED' -and
+        (Output-OwnerChoice 'OTHER' $u 'OTHER' $true $true $false) -ceq 'REFUSED') 'six exact output owner refusal controls'
+    return ,([ordered]@{positive=2;negative=6;fileIo='NO'})
+}
+function Current-TokenOwner{
+    # Microsoft TOKEN_OWNER and WindowsIdentity.Owner are the default owner
+    # of newly-created objects, not necessarily WindowsIdentity.User.
+    # This is read-only ordinary token observation, never SetTokenInformation,
+    # elevation or ACL modification. Refuse thread impersonation.
+    $thread=[Security.Principal.WindowsIdentity]::GetCurrent($true)
+    if($null -ne $thread){$thread.Dispose();Need $false 'no thread impersonation'}
+    $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
+    try{
+        Need ($null -ne $identity.User -and $null -ne $identity.Owner -and
+            $identity.ImpersonationLevel -eq [Security.Principal.TokenImpersonationLevel]::None) 'ordinary primary token owner observation'
+        $u=$identity.User.Value;$o=$identity.Owner.Value
+        $principal=[Security.Principal.WindowsPrincipal]::new($identity)
+        $enabled=$principal.IsInRole([Security.Principal.SecurityIdentifier]::new('S-1-5-32-544'))
+        Need ($u -cne 'S-1-5-18') 'ordinary current non-SYSTEM user'
+        $category=Owner-Category $o $u
+        $public=[ordered]@{user='CURRENT_PRIVATE_USER';defaultOwner=$category;effectiveAdministrator=[bool]$enabled;impersonation='NO'}
+        $script:result.tokenOwner=$public
+        Need ($category -ceq 'CURRENT_PRIVATE_USER' -or ($category -ceq 'BUILTIN_ADMINISTRATORS' -and $enabled)) 'only ordinary current user or exact enabled token-default builtin administrators'
+        return ,([ordered]@{user=$u;defaultOwner=$o;adminEnabled=[bool]$enabled;public=$public})
+    }finally{$identity.Dispose()}
+}
+function Same-TokenOwner{
+    $now=Current-TokenOwner
+    Need ($now.user -ceq $script:tokenOwner.user -and $now.defaultOwner -ceq $script:tokenOwner.defaultOwner -and
+        $now.adminEnabled -eq $script:tokenOwner.adminEnabled) 'same ordinary live token default owner'
+}
+function Stage-Identity([string]$work,[string]$owner){
+    Need ($work -ceq $script:work -and $owner -ceq $script:owner) 'exact private stage identity path'
+    Parents ([IO.Path]::Combine($work,'boundary'))
+    $dir=[IO.DirectoryInfo]::new($work);$dir.Refresh()
+    Need ($dir.Exists -and (($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0)) 'exact private stage directory'
+    Stage-OwnPrivate $dir $owner
+    $acl=[IO.FileSystemAclExtensions]::GetAccessControl($dir)
+    $sec=[Security.AccessControl.AccessControlSections]::Owner -bor [Security.AccessControl.AccessControlSections]::Group -bor [Security.AccessControl.AccessControlSections]::Access
+    $sddl=$acl.GetSecurityDescriptorSddlForm($sec)
+    Need ($sddl.Length -gt 0 -and $sddl.Length -le 16384) 'bounded exact private stage security descriptor'
+    $row=[ordered]@{creation=$dir.CreationTimeUtc.Ticks.ToString([Globalization.CultureInfo]::InvariantCulture);
+        aclSha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($sddl))).ToLowerInvariant();owner='CURRENT_PRIVATE_USER'}
+    if($null -eq $script:stageIdentity){$script:stageIdentity=$row}
+    else{Need ($row.creation -ceq $script:stageIdentity.creation -and $row.aclSha256 -ceq $script:stageIdentity.aclSha256) 'same private stage creation and ACL'}
+    $script:result.stageIdentity=$row
+}
 function Stage-FileAccess([IO.FileInfo]$f,[string]$owner){
+    Same-TokenOwner
+    Stage-Identity $script:work $owner
     $f.Refresh()
-    Need ($f.Exists -and (($f.Attributes -band ([IO.FileAttributes]::Directory -bor [IO.FileAttributes]::ReparsePoint)) -eq 0)) 'exact private output file'
+    Need ($f.Exists -and (($f.Attributes -band ([IO.FileAttributes]::Directory -bor [IO.FileAttributes]::ReparsePoint)) -eq 0) -and
+        $f.DirectoryName -ceq $script:work -and $f.Name -cin @('gpu_compact_fxc.cso','gpu_compact_fxc.asm','gpu_compact_dxc.cso','gpu_compact_dxc.asm','warp.obj','warp.exe')) 'exact private output file'
     $acl=[IO.FileSystemAclExtensions]::GetAccessControl($f)
-    Need ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ceq $owner) 'private output owner'
+    $fileOwner=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
     $rules=$acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
+    $inherited=($rules.Count -eq 2)
+    if($inherited){foreach($r in $rules){if(!$r.IsInherited){$inherited=$false}}}
+    $kind=Output-OwnerChoice $fileOwner $owner $script:tokenOwner.defaultOwner $script:tokenOwner.adminEnabled $inherited $acl.AreAccessRulesProtected
+    $creation=$f.CreationTimeUtc.Ticks.ToString([Globalization.CultureInfo]::InvariantCulture)
+    $ob=[ordered]@{role=$f.Name;ownerCategory=(Owner-Category $fileOwner $owner);defaultOwnerMatches=($fileOwner -ceq $script:tokenOwner.defaultOwner);
+        ownerAdmission=$kind;ruleCount=$rules.Count;allInherited=$inherited;protected=[bool]$acl.AreAccessRulesProtected;creation=$creation;aclSha256=$null;repeat=$false}
+    $script:result.outputOwnerObservation=$ob
+    Need ($kind -cne 'REFUSED' -and $f.CreationTimeUtc.Ticks -ge [long]::Parse($script:stageIdentity.creation,[Globalization.CultureInfo]::InvariantCulture) -and $f.CreationTimeUtc.Ticks -le [DateTime]::UtcNow.Ticks) 'exact generated file owner and fresh creation geometry'
     Need ($rules.Count -eq 2) 'private output file ACL count'
     $got=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach($r in $rules){
         Need ($r.AccessControlType -eq [Security.AccessControl.AccessControlType]::Allow -and
             $r.FileSystemRights -eq [Security.AccessControl.FileSystemRights]::FullControl -and
+            $r.InheritanceFlags -eq [Security.AccessControl.InheritanceFlags]::None -and
+            $r.PropagationFlags -eq [Security.AccessControl.PropagationFlags]::None -and
             $r.IdentityReference.Value -cin @($owner,'S-1-5-18') -and $got.Add($r.IdentityReference.Value)) 'private output exact allow ACL'
     }
     Need ($got.Count -eq 2) 'private output current owner and SYSTEM only'
+    $sec=[Security.AccessControl.AccessControlSections]::Owner -bor [Security.AccessControl.AccessControlSections]::Group -bor [Security.AccessControl.AccessControlSections]::Access
+    $sddl=$acl.GetSecurityDescriptorSddlForm($sec)
+    Need ($sddl.Length -gt 0 -and $sddl.Length -le 16384) 'bounded generated output security descriptor'
+    $ob.aclSha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($sddl))).ToLowerInvariant()
+    if($script:outputOwners.ContainsKey($f.Name)){
+        $previous=$script:outputOwners[$f.Name]
+        Need ($previous.creation -ceq $ob.creation -and $previous.ownerCategory -ceq $ob.ownerCategory -and
+            $previous.ownerAdmission -ceq $ob.ownerAdmission -and $previous.aclSha256 -ceq $ob.aclSha256) 'same exact generated file creation owner and ACL'
+        $previous.repeat=$true
+    }else{
+        Need ($script:outputOwners.Count -lt 6) 'closed six generated file owner observations'
+        $script:outputOwners.Add($f.Name,$ob)
+    }
+    $script:result.outputOwnerObservation=$null
 }
 function Stage-Census([string]$work,[string]$owner,[string[]]$names){
     Need ($names.Count -le 6) 'bounded exact output roster'
     $d=[IO.DirectoryInfo]::new($work);$d.Refresh()
     Need ($d.Exists -and (($d.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0)) 'exact private output directory'
     Parents ([IO.Path]::Combine($work,'boundary'))
-    Stage-OwnPrivate $d $owner
+    Stage-Identity $work $owner
     $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach($entry in $d.EnumerateFileSystemInfos()){
         Need ($seen.Count -lt $names.Count -and $entry -is [IO.FileInfo] -and
@@ -689,6 +783,8 @@ function Typed-Diagnostics([byte[]]$ob,[byte[]]$eb,$row){
     $row.diagnostics=$diag.ToArray()
 }
 function Repeat-Admission{
+    Same-TokenOwner
+    Stage-Identity $script:work $script:owner
     foreach($h in $script:held){Repeat $h}
     foreach($h in $script:stock){Repeat-Stock $h}
     foreach($d in $script:rootRows){
@@ -1066,8 +1162,9 @@ $psRoot='C:\Program Files\PowerShell\7'
 $ti='S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
 $systemFileACL='7d38fd81335c6ae20e1366a5127456d9b66e3eb34d7385cf9d730508af5a5c9f'
 $oldModulePath=$env:PSModulePath;$PSModuleAutoLoadingPreference='None';$modulePathChanged=$false
-$doc=$null;$runtimeRequested=$false;$work=$null;$owner=$null
-$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_WARP_PARITY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;runtimeRequested=$false;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();stockRoles=@();directories=@();nonEffectiveCreatorOwner=@();nonEffectiveCreatorOwnerRepeated=0;signatures=@();novelSystem32=@();nominalImports=@();nominalEdge=$null;nominalEdgeCount=0;apiContracts=@();archives=@();includeNormalizationControls=$null;includePathObservation=$null;includeNormalization=$null;includes=@();direct=@();shaders=@();coff=$null;linkedPE=$null;outputRoles=@();softwareRows=@();softwareHold=@();runtime='NO';device='NO';hardware='NO';timing='NO';physical='NO';trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';artifactUpload='NO';SACOn='UNASSESSED'}
+$doc=$null;$runtimeRequested=$false;$work=$null;$owner=$null;$stageIdentity=$null;$tokenOwner=$null
+$outputOwners=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_WARP_PARITY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;runtimeRequested=$false;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();stockRoles=@();directories=@();nonEffectiveCreatorOwner=@();nonEffectiveCreatorOwnerRepeated=0;signatures=@();novelSystem32=@();nominalImports=@();nominalEdge=$null;nominalEdgeCount=0;apiContracts=@();archives=@();includeNormalizationControls=$null;includePathObservation=$null;includeNormalization=$null;includes=@();direct=@();shaders=@();coff=$null;linkedPE=$null;outputRoles=@();outputOwners=@();outputOwnerObservation=$null;stageIdentity=$null;tokenOwner=$null;ownerControls=$null;softwareRows=@();softwareHold=@();runtime='NO';device='NO';hardware='NO';timing='NO';physical='NO';trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';artifactUpload='NO';SACOn='UNASSESSED'}
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
     Need ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and $env:GITHUB_RUN_ATTEMPT -ceq '1' -and $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:RUNNER_ENVIRONMENT -ceq 'github-hosted' -and $env:RUNNER_OS -ceq 'Windows' -and $env:RUNNER_ARCH -ceq 'X64' -and $env:GITHUB_SHA -cmatch '^[0-9a-f]{64}$' -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA) 'exact owner manual public stock main'
@@ -1201,8 +1298,9 @@ try{
     Need ([IO.DriveInfo]::new([IO.Path]::GetPathRoot($temp)).AvailableFreeSpace -ge 8GB) 'actual selected private output volume free-space floor'
     $work=[IO.Path]::Combine($temp,'flitzram-warp-selected-'+[guid]::NewGuid().ToString('N'))
     Need (![IO.File]::Exists($work) -and ![IO.Directory]::Exists($work)) 'fresh private selected output stage'
-    $ident=[Security.Principal.WindowsIdentity]::GetCurrent()
-    try{$sid=$ident.User;Need ($null -ne $sid -and $sid.Value -cne 'S-1-5-18') 'ordinary current user';$owner=$sid.Value}finally{$ident.Dispose()}
+    $result.ownerControls=Owner-Controls
+    $tokenOwner=Current-TokenOwner;$owner=$tokenOwner.user
+    $sid=[Security.Principal.SecurityIdentifier]::new($owner)
     $security=[Security.AccessControl.DirectorySecurity]::new()
     $security.SetOwner($sid);$security.SetAccessRuleProtection($true,$false)
     $inherit=[Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit
@@ -1279,7 +1377,7 @@ try{
     $result.errorLine=$_.InvocationInfo.ScriptLineNumber
 }finally{
     if($modulePathChanged){$env:PSModulePath=$oldModulePath}
-    $firstPredicate=$result.predicate;$firstPhase=$result.phase;$firstAccess=$result.accessRole;$firstDenied=$result.deniedAccess
+    $firstPredicate=$result.predicate;$firstPhase=$result.phase;$firstAccess=$result.accessRole;$firstDenied=$result.deniedAccess;$firstOutputOwner=$result.outputOwnerObservation
     foreach($h in $outputs){
         try{Repeat $h;Stage-FileAccess $h.file $owner}catch{$result.status='HOLD';if($null -eq $result.postFailure){$result.postFailure=[ordered]@{role=$h.row.role;hresult=[int]$_.Exception.HResult}}}finally{$h.stream.Dispose()}
     }
@@ -1298,11 +1396,12 @@ try{
         }catch{$result.status='HOLD';$dir.row.repeat=$false;if($null -eq $result.postFailure){$result.postFailure=[ordered]@{role=$dir.role;hresult=[int]$_.Exception.HResult}}}
     }
     if($null -ne $doc){$doc.Dispose()}
-    $result.predicate=$firstPredicate;$result.phase=$firstPhase;$result.accessRole=$firstAccess;$result.deniedAccess=$firstDenied
+    $result.predicate=$firstPredicate;$result.phase=$firstPhase;$result.accessRole=$firstAccess;$result.deniedAccess=$firstDenied;$result.outputOwnerObservation=$firstOutputOwner
     $result.sourceRoles=$rows.ToArray();$result.stockRoles=$stockRows.ToArray();$result.directories=$directoryReceipts.ToArray()
     $result.nonEffectiveCreatorOwner=$nonEffectiveCreatorOwner.ToArray();$result.nonEffectiveCreatorOwnerRepeated=$nonEffectiveCreatorOwnerRepeated
     $result.signatures=$signatureRows.ToArray();$result.novelSystem32=$novelReceipts.ToArray();$result.nominalImports=$nominalRows.ToArray();$result.archives=$archives.ToArray()
     $result.includes=$includeRows.ToArray();$result.direct=$directRows.ToArray();$result.outputRoles=@(foreach($h in $outputs){$h.row})
+    $result.outputOwners=@(foreach($row in $outputOwners.Values){$row})
     $result.reservedBytes=$reservedBytes;$result.observedBytes=$stockBytes
 }
 [Console]::WriteLine([System.Text.Json.JsonSerializer]::Serialize([object]$result,[Collections.Specialized.OrderedDictionary],[System.Text.Json.JsonSerializerOptions]::new()))
