@@ -2,7 +2,7 @@
 
 No CMake, compile database, product object, link, execution, GPU analysis,
 raw artifact export or repository-clean inference. The current native SHA256
-Git commit/tree and all 32 enrolled conventional roles are observed; seven
+Git commit/tree and all 44 enrolled conventional roles are observed; seven
 existing direct CPU TUs and their exact 12 local source roles only are selected.
 """
 
@@ -35,10 +35,10 @@ MAX_ANALYSIS_RECEIPTS = 32 * MIB
 GIT = Path("/usr/bin/git")
 GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
-POLICY = (8153, "625f34af9d60cd9b11278e838209c86ec6fd37f46fc17da9b387963b14dd2014")
+POLICY = (10370, "5322f6e713c1c3ef1e8673502fe8c7fb648bfeedbaa6356f016e3c36ba3caef9")
 MODULES = {
-    "clang_ram_direct_material": (15131, "a4ff503762443be8d1cf8c3b193e7f7c3cc8de1ab52995e8f791a3e50c858a8b"),
-    "clang_known_calibration": (44509, "a9f8afc9426ef4d4e9a1c33cb904fbbf709b8074c75dd39f9ca4c33064634a61"),
+    "clang_ram_direct_material": (15131, "9576512a803bf28d03c7d29e51d4e8321f4b92dccbd5f13fab7d46f0ce39c016"),
+    "clang_known_calibration": (47157, "d6b4952137f049e17f7c706684ef8a4f60043fbe46815dea38d89571be4cf9c0"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -777,7 +777,7 @@ def main():
             pinned_module(module, source_dir, name)
         need(read_role(policy_path, POLICY[0])[0] == policy_raw)
         print(
-            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=32 selected_roles=12 unassessed_roles=20 "
+            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=44 selected_roles=12 unassessed_roles=32 "
             f"selected_tu=7 bytes={manifest['source_bytes']} selected_bytes={manifest['selected_bytes']} "
             "native_sha256=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
             flush=True,
@@ -821,14 +821,14 @@ def main():
     save(
         work / "private-summary.json",
         {
-            "schema": "FLITZ_RAM_CLANG_DIRECT_REPORT_R1",
+            "schema": "FLITZ_RAM_CLANG_DIRECT_REPORT_R2",
             "source": head,
             "tree": manifest["tree"],
             "material": identity(previous),
             "calibration": identity(calibration_raw),
             "selected_roles": 12,
             "selected_tu": 7,
-            "unassessed_roles": 20,
+            "unassessed_roles": 32,
             "observed": observed,
             "units": completed,
             "findings": findings,
@@ -861,7 +861,7 @@ def main():
     )
     print(
         f"CLANG_RAM_DIRECT_ANALYSIS state={'HOLD' if held else 'OBSERVED'} selected_tu=7 "
-        f"completed={len(completed)} selected_roles=12 unassessed_roles=20 producer_findings={findings} "
+        f"completed={len(completed)} selected_roles=12 unassessed_roles=32 producer_findings={findings} "
         f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
         "upload=NO repository_coverage=UNASSESSED",
         flush=True,

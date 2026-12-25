@@ -1,5 +1,5 @@
 {
-  "schema": "FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R1",
+  "schema": "FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R2",
   "git_object_format": "sha256",
   "basis": [
     "-std=c++20",
@@ -18,6 +18,12 @@
   },
   "conventional": [
     {
+      "path": "include/flitz/commerce/store_entitlement_gate.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/adaptive_page/adaptive_page.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -28,6 +34,18 @@
       "mode": "100644",
       "kind": "CXX_TU",
       "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/arena_ingest_contract_tests.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/arena_ingest_fixture.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
     },
     {
       "path": "research/adaptive_page/gpu_compact_d3d12.hpp",
@@ -60,9 +78,33 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/adaptive_page/gpu_compact_warp_dxc_cohort.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/gpu_compact_warp_ladder.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/gpu_compact_warp_ladder_canary.hlsl",
+      "mode": "100644",
+      "kind": "HLSL",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/adaptive_page/gpu_compact_warp_parity.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/ingest_cng_sha256.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
       "disposition": "UNASSESSED"
     },
     {
@@ -100,6 +142,24 @@
       "mode": "100644",
       "kind": "CXX_TU",
       "disposition": "SELECTED_DIRECT"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_ingest.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_ingest_cng_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/owned_adaptive_ingest_contract.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
     },
     {
       "path": "research/adaptive_page/owned_adaptive_page.hpp",
@@ -180,6 +240,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/self_residency/adaptive_arena_self_residency.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/self_residency/arena.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -205,6 +271,12 @@
     },
     {
       "path": "research/self_residency/region_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "tests/store_entitlement_gate_tests.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
       "disposition": "UNASSESSED"
@@ -270,5 +342,5 @@
       ]
     }
   ],
-  "scope": "Seven existing portable direct CPU translation units, no CMake or compile database; all other conventional tracked roles explicitly unassessed; current native immutable Git data bound separately."
+  "scope": "Seven existing portable direct CPU translation units with their original direct profile, no CMake or compile database; all other conventional tracked roles explicitly unassessed, including the newly enrolled native self-residency and software ladder and separate DXC-only cohort sources and standalone commerce gate header/test and fresh-owner streaming ingest sources. Current native immutable Git data bound separately."
 }
