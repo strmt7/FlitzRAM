@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2000" height="640" viewBox="0 0 2000 640" role="img" aria-labelledby="title desc">
   <title id="title">FlitzRAM</title>
   <desc id="desc">A red memory module and the FlitzRAM wordmark.</desc>
-  <rect width="1996" height="640" fill="#11151b"/>
+  <rect width="2000" height="640" fill="#11151b"/>
   <g id="flitzram-logo-mark" fill="none" stroke="#ff303a" stroke-width="26" stroke-linejoin="round" stroke-linecap="round">
     <path id="flitzram-board" d="M112 182 H588 V410 H415 L391 442 H309 L285 410 H112 Z"/>
     <path id="flitzram-chip-banks" d="M185 238 H264 V326 H185 Z M310.5 238 H389.5 V326 H310.5 Z M436 238 H515 V326 H436 Z"/>
