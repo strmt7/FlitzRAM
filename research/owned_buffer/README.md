@@ -190,6 +190,13 @@ witnesses its actual live allocation for the latter tests, not a new public
 borrowed view or measured allocator result. Exact old tickets, complete
 packed snapshots, restored pages, canaries and named charges are checked on
 refusal. Valid source admissions retain ordinary generation semantics.
+A separate live-ticket placement control checks six directed destination
+alias refusals on actual raw/packed keys, six extent-priority and eighteen
+invalid-ticket-priority refusals with live key storage, and four adjacent
+independent restores. The supplied key remains usable (or remains the same
+kind of refused key), all packed bytes and named charges unchanged, and
+only the admitted destination may change; canaries outside the key and
+destination are checked without inspecting the key's representation.
 Use the exact paired guarded header and maintained fixture; do not invoke
 these directed aliases with an unpatched historical owner.
 `candidates` is an alternative byte count, not another retained copy.
@@ -210,12 +217,14 @@ byte allocation remains supported: in-place raw replacement is overlap-safe,
 packed replacement consumes the complete input before changing backing bytes,
 and repack copies from the still-live source before swapping. The independent
 writable destination for `copy_page_into` must intersect neither the owner
-object nor its live byte allocation. These checks occur after the old index
-or ticket and extent validation, before source scan, selected record read,
+object, its live byte allocation, nor the actual supplied live ticket.
+These checks occur after the old index or ticket and extent validation,
+before source scan, selected record read,
 quota selection or output mutation. An overlap is reported as
 `PoolFailure::overlap` (existing enum values are unchanged). The scope is
-valid spans and live serialized owner/ticket lifetimes; it is not a forged
-pointer, arbitrary-memory, secure erase or OS-wide security guarantee.
+valid spans and live serialized owner/ticket lifetimes; only the supplied
+ticket can be checked, not arbitrary unrelated caller objects. It is not a
+forged pointer, arbitrary-memory, secure erase or OS-wide security guarantee.
 
 `put_below(slot, input, exclusive)` requires the **entire proposed pool**
 (owner object plus the resulting vector's actual capacity) to cost strictly
