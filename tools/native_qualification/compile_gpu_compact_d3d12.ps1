@@ -156,14 +156,16 @@ function Signed-Compiler($h,$command){
         $row.signer=CertMetadata $sig.SignerCertificate
         $fixedFrameworkCatalog=($h.row.role -ceq 'netfx64/tlbref.dll')
         # Closed exact five held compiler-bin runtime roles only. Each is
-        # independently subject to the same exact leaf and normal current chain.
+        # independently subject to the exact named publisher and normal current chain.
+        # Three observed leaves are separately pinned; only the two explicitly
+        # unobserved leaves may be identified by the exact verified primary chain.
         $compatibilityRuntimePins=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
         $fixedRows=[ordered]@{
-            'vcruntime140.dll' = @(176576,'9d12c295fba8685169363c04bc6fccf59b411056a9e7ba4fb0c9925890c949f0','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
-            'msvcp140.dll' = @(652224,'f4e03fd1479712e9224d7a9ff10bfe03a91718639985cbfaf25dbe374d55c09f','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
-            'vcruntime140_1.dll' = @(50544,'89dacbd95c48e636dce8fccb5c67aa47db4fd1af4b83c6c8dcad3539173446e2','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
-            'msvcp140_1.dll' = @(35696,'aca2dcb3244aed066f3da13e69976ec9eb5645802d6b8cdf58c562688067c94c','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
-            'msvcp140_atomic_wait.dll' = @(58736,'64847efbac073ce862be9ddd129e14c73383f56aafd032e5d8ec0852f8cc3780','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0')
+            'vcruntime140.dll' = @(176576,'9d12c295fba8685169363c04bc6fccf59b411056a9e7ba4fb0c9925890c949f0','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',1655,'224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4','2650247AC56048BC7928663C02733D25898A1D6E')
+            'msvcp140.dll' = @(652224,'f4e03fd1479712e9224d7a9ff10bfe03a91718639985cbfaf25dbe374d55c09f','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',1655,'224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4','2650247AC56048BC7928663C02733D25898A1D6E')
+            'vcruntime140_1.dll' = @(50544,'89dacbd95c48e636dce8fccb5c67aa47db4fd1af4b83c6c8dcad3539173446e2','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',1640,'20453e514c4f7183a20945ebc7fb2480e6232b524826a95ad7305c7e0c30db45','FD696F80D310D74E24DCE1F5120B8C00C67DE42A')
+            'msvcp140_1.dll' = @(35696,'aca2dcb3244aed066f3da13e69976ec9eb5645802d6b8cdf58c562688067c94c','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',0,'','')
+            'msvcp140_atomic_wait.dll' = @(58736,'64847efbac073ce862be9ddd129e14c73383f56aafd032e5d8ec0852f8cc3780','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0',0,'','')
         }
         foreach($fixedRow in $fixedRows.GetEnumerator()){$compatibilityRuntimePins.Add($fixedRow.Key,$fixedRow.Value)}
         $fixedCompatibilityRuntime=$compatibilityRuntimePins.ContainsKey($h.row.role)
@@ -194,8 +196,19 @@ function Signed-Compiler($h,$command){
                 $row.signer.issuerSimpleName -ceq 'Microsoft Windows Third Party Component CA 2013' -and
                 $row.signer.subject -ceq 'CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
                 $row.signer.issuer -ceq 'CN=Microsoft Windows Third Party Component CA 2013, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and
-                $row.signer.derBytes -eq 1655 -and $row.signer.derSHA256 -ceq '224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4' -and
-                $row.signer.thumbprintSHA1 -ceq '2650247AC56048BC7928663C02733D25898A1D6E') 'exact observed stock compatibility runtime signer and held file'
+                $fixedPin.Count -eq 8) 'exact stock compatibility runtime named publisher and held file'
+            if($fixedPin[5] -gt 0){
+                Need ($row.signer.derBytes -eq $fixedPin[5] -and $row.signer.derSHA256 -ceq $fixedPin[6] -and
+                    $row.signer.thumbprintSHA1 -ceq $fixedPin[7]) 'exact previously observed compatibility runtime leaf'
+            }else{
+                # Only these two exact held, named and byte-pinned roles have
+                # no previously observed leaf. Current normal full primary
+                # chain and the exact actual leaf join below remain mandatory.
+                Need ($h.row.role -cin @('msvcp140_1.dll','msvcp140_atomic_wait.dll') -and
+                    $fixedPin[5] -eq 0 -and $fixedPin[6] -ceq '' -and $fixedPin[7] -ceq '' -and
+                    $row.signer.derBytes -gt 0 -and $row.signer.derSHA256 -cmatch '^[0-9a-f]{64}$' -and
+                    $row.signer.thumbprintSHA1 -cmatch '^[0-9A-F]{40}$') 'exact closed current compatibility runtime leaf observation roles'
+            }
         }else{
             Need ($row.signer.simpleName -ceq 'Microsoft Corporation') 'stock valid exact Microsoft signer name'
         }
@@ -218,7 +231,7 @@ function Signed-Compiler($h,$command){
             # signature were independently joined; normal current chain must pass.
             Need ($row.chain.elements.Count -eq 3 -and
                 $row.chain.elements[0].simpleName -ceq 'Microsoft Windows Software Compatibility Publisher' -and
-                $row.chain.elements[0].derSHA256 -ceq '224d2d27dcf6af3d93044f66a040422cc28498d8c1d26100aab1261c6b2f13c4' -and
+                $row.chain.elements[0].derSHA256 -ceq $row.signer.derSHA256 -and
                 $row.chain.elements[1].simpleName -ceq 'Microsoft Windows Third Party Component CA 2013' -and
                 $row.chain.elements[1].derSHA256 -ceq '8ef01bb5e07987053659e039e5a72580c88c444bc1a31ab412ce81a4ad53044e' -and
                 $row.chain.elements[2].simpleName -ceq 'Microsoft Root Certificate Authority 2011' -and
@@ -570,6 +583,15 @@ try{
         $result.netfxDelayTlbref.sameBin -ceq 'FILE_NOT_FOUND' -and $result.netfxDelayTlbref.system32 -ceq 'FILE_NOT_FOUND' -and
         $result.netfxDelayTlbref.candidate -ceq 'HELD_PE_MICROSOFT_VALID_CURRENT_CHAIN') 'exact selected Framework candidate and complete receipt mandatory'
     Need ($signatureRows.Count -eq $compilerImages.Count+1 -and $nominalRows.Count -eq $compilerImages.Count) 'complete finite nominal compiler image receipts'
+    # All five closed exact runtime roles must be visited, separately signed
+    # and have a complete independently normal current chain before compile.
+    foreach($runtimeRole in @('vcruntime140.dll','msvcp140.dll','vcruntime140_1.dll','msvcp140_1.dll','msvcp140_atomic_wait.dll')){
+        $runtimeReceipts=[Collections.Generic.List[object]]::new()
+        foreach($runtimeReceipt in $signatureRows){if($runtimeReceipt.role -ceq $runtimeRole){$runtimeReceipts.Add($runtimeReceipt)}}
+        Need ($runtimeReceipts.Count -eq 1 -and $runtimeReceipts[0].status -ceq 'Valid' -and
+            $runtimeReceipts[0].kind -ceq 'Authenticode' -and $null -ne $runtimeReceipts[0].chain -and
+            $runtimeReceipts[0].chain.valid -and $runtimeReceipts[0].chain.elements.Count -eq 3) 'complete five fixed compatibility runtime role receipts'
+    }
     $result.nominalRole=$null
     $result.apiContracts=@($api)
     foreach($h in $stock){Repeat-Stock $h}
