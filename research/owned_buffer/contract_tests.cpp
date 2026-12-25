@@ -40,6 +40,28 @@ void controls() {
     check(missing.id.empty() && missing.size == 0 &&
           missing.pattern == Pattern::zero && missing.sha256.empty());
     rejects(Failure::unit, [&] { (void)make_input(missing); });
+    // The scoped Pattern enum has a fixed int underlying type. These are
+    // representable but unconfigured values; a valid unit must not silently
+    // become a zero-filled fixture. Unit extent still has first priority.
+    static_assert(static_cast<int>(Failure::unit) == 0 &&
+                  static_cast<int>(Failure::frame_extent) == 1 &&
+                  static_cast<int>(Failure::restore_extent) == 2 &&
+                  static_cast<int>(Failure::bytes) == 3 &&
+                  static_cast<int>(Failure::input_changed) == 4 &&
+                  static_cast<int>(Failure::frame_changed) == 5 &&
+                  static_cast<int>(Failure::pattern) == 6);
+    for (const int value : {-1, 3, (std::numeric_limits<int>::max)()}) {
+        Fixture invalid{"invalid-pattern", 4096, static_cast<Pattern>(value), ""};
+        for (const std::size_t n : {std::size_t{4096}, std::size_t{65536}}) {
+            invalid.size = n;
+            rejects(Failure::pattern, [&] { (void)make_input(invalid); });
+        }
+        for (const std::size_t n : {std::size_t{0}, std::size_t{4095},
+                                       std::size_t{4097}, std::size_t{65537}}) {
+            invalid.size = n;
+            rejects(Failure::unit, [&] { (void)make_input(invalid); });
+        }
+    }
     for (const auto& fixture : fixtures) {
         const auto source = make_input(fixture);
         const auto result = round_trip(source, copy_bytes, copy_bytes);
