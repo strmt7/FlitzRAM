@@ -11,13 +11,15 @@ name: "FlitzRAM adaptive-page CPU controls"
       - "research/adaptive_page/link_peer.cpp"
       - "research/adaptive_page/owned_adaptive_page.hpp"
       - "research/adaptive_page/owned_adaptive_page_contract.cpp"
+      - "research/adaptive_page/gpu_compact_predecessor.hpp"
+      - "research/adaptive_page/gpu_compact_predecessor_contract.cpp"
 
 permissions:
   contents: read
 
 jobs:
   portable-cpu:
-    name: "Adaptive-page decoder and owned-page CPU controls"
+    name: "Adaptive-page decoder, owned-page and compact transport CPU controls"
     # Standard public hosted runner; private or unknown visibility is not coverage.
     if: ${{ toJSON(github.event.repository.private) == 'false' }}
     runs-on: ubuntu-24.04
@@ -51,7 +53,7 @@ jobs:
           lfs: false
           submodules: false
 
-      - name: Build and verify both maintained CPU controls
+      - name: Build and verify all three maintained CPU controls
         shell: bash
         env:
           REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
@@ -73,7 +75,7 @@ jobs:
           import tempfile
           import time
           
-          # Only this public, exact-main, fixed five-role CPU research cohort.
+          # Only this public, exact-main, fixed seven-role CPU research cohort (authored-only transport controls).
           # This is not a native Windows, product, GPU, allocator-peak or speed test.
           def need(ok, label):
               if not ok:
@@ -235,7 +237,8 @@ jobs:
                             "runnerOS": os.environ["RUNNER_OS"], "runnerArch": os.environ["RUNNER_ARCH"],
                             "tools": tools}, sort_keys=True))
           leaves = ("adaptive_page.hpp", "adaptive_page_contract.cpp", "link_peer.cpp",
-                    "owned_adaptive_page.hpp", "owned_adaptive_page_contract.cpp")
+                    "owned_adaptive_page.hpp", "owned_adaptive_page_contract.cpp",
+                    "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp")
           source = {}
           for i, leaf in enumerate(leaves):
               role = "research/adaptive_page/" + leaf
@@ -250,6 +253,7 @@ jobs:
           expected = {
               "decoder": b"adaptive_page_contract cases=10 bytes=40960 holds=8\n",
               "owner": b"adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624\n",
+              "transport": b"gpu_compact_cpu authored_pages=2 transport_refusals=14 materialize_refusals=6 prior_pages=0 owner_byte_parity=YES gpu=NO native=NO timing=NO\n",
           }
           common = ["-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
           san = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
@@ -260,6 +264,7 @@ jobs:
               "adaptive_page_contract.cpp": ("adaptive_page_contract.cpp", "adaptive_page.hpp"),
               "link_peer.cpp": ("link_peer.cpp", "adaptive_page.hpp"),
               "owned_adaptive_page_contract.cpp": ("owned_adaptive_page_contract.cpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
+              "gpu_compact_predecessor_contract.cpp": ("gpu_compact_predecessor_contract.cpp", "gpu_compact_predecessor.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
           }
           outcomes = {}
           for profile in ("strict", "san"):
@@ -283,7 +288,8 @@ jobs:
                   print(json.dumps({"profile": profile, "tu": tu, "orderedMMD": expected_deps,
                                     "object": identity(obj)}, sort_keys=True))
               for mode, inputs in (("decoder", ["adaptive_page_contract.o", "link_peer.o"]),
-                                   ("owner", ["owned_adaptive_page_contract.o"])):
+                                   ("owner", ["owned_adaptive_page_contract.o"]),
+                                   ("transport", ["gpu_compact_predecessor_contract.o"])):
                   argv = [gxx, *(san if profile == "san" else []), *inputs, "-o", mode]
                   need(observe(profile + "-link-" + mode, argv, scope, 65536, 60) == b"", "quiet ordered link")
                   exe = scope / mode
@@ -304,6 +310,6 @@ jobs:
           for mode in expected:
               need(outcomes["strict", mode] == outcomes["san", mode] == expected[mode], "complete cross-profile parity")
           need({name: protected(Path(name)) for name in tools} == tools and not list(home.iterdir()) and not list(tmp.iterdir()), "stock tools and private scratch")
-          need(len(labels) == 29, "closed command count")
-          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=6 mmd=14 link=4 direct=4 complete_parity=YES lsan=NO native=NO")
+          need(len(labels) == 39, "closed command count")
+          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=8 mmd=22 link=6 direct=6 complete_parity=YES lsan=NO native=NO")
           PY
