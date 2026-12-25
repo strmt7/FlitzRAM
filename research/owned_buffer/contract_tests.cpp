@@ -33,6 +33,13 @@ std::size_t copy_bytes(View input, Buffer output) {
 }
 
 void controls() {
+    // Candidate-only default construction: an unconfigured fixture now
+    // has deterministic invalid extent and zero pattern, without reading
+    // indeterminate scalar members. Never run this on the prior header.
+    Fixture missing;
+    check(missing.id.empty() && missing.size == 0 &&
+          missing.pattern == Pattern::zero && missing.sha256.empty());
+    rejects(Failure::unit, [&] { (void)make_input(missing); });
     for (const auto& fixture : fixtures) {
         const auto source = make_input(fixture);
         const auto result = round_trip(source, copy_bytes, copy_bytes);
