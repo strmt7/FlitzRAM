@@ -868,6 +868,145 @@ bool adaptive_pool_incarnation() noexcept {
     std::destroy_at(b);
     return refused && second_ok;
 }
+
+// Real fixed multi-slot transaction. Deliberately include a late quota
+// failure after a first valid staged candidate; all old tickets and bytes
+// must remain valid. No allocator fault injection or persistent-power claim.
+bool adaptive_pool_batch() noexcept {
+    using Pool = ap::AdaptivePagePool;
+    using S = Pool::Status;
+    constexpr auto named = Pool::named_writer_scratch_bytes();
+    constexpr auto stage2 = Pool::named_batch_stage_request_bytes(2U);
+    constexpr auto stage16 = Pool::named_batch_stage_request_bytes(Pool::slot_count);
+    static_assert(stage2 && stage16 && !Pool::named_batch_stage_request_bytes(0U) &&
+                  !Pool::named_batch_stage_request_bytes(17U));
+    static_assert(*stage2 == sizeof(std::array<ap::OwnedAdaptivePage,16U>) +
+                  2U*(ap::writer_detail::header+ap::page_bytes));
+    Pool pool, foreign;
+    Pool::WriterScratch work{};
+    Page solid{}, replacement{}, neighbor{}, raw{};
+    solid.fill(18U); replacement.fill(93U); neighbor.fill(59U);
+    std::uint32_t random_state=0x7f4a7c15U;
+    for (auto& octet : raw) {
+        random_state^=random_state<<13U;random_state^=random_state>>17U;random_state^=random_state<<5U;
+        octet=static_cast<Octet>(random_state&255U);
+    }
+    const auto exact=[&](const Pool& p,Pool::Ticket ticket,const Page& page) noexcept {
+        std::array<Octet,ap::scratch_bytes+2U> scratch{};
+        std::array<Octet,ap::page_bytes+2U> out{};
+        scratch.fill(0x71U);out.fill(0x29U);
+        return p.copy_page_into(ticket,ap::Output{scratch}.subspan(1,ap::scratch_bytes),
+                                ap::Output{out}.subspan(1,ap::page_bytes))==S::restored &&
+            scratch.front()==0x71U && scratch.back()==0x71U &&
+            out.front()==0x29U && out.back()==0x29U &&
+            std::ranges::equal(ap::View{out}.subspan(1,ap::page_bytes),page);
+    };
+    const auto refused=[&](const Pool::BatchResult& r,S reason) noexcept {
+        if (r.status!=reason || r.count!=0U) return false;
+        for (const auto& t : r.tickets) if (pool.charge(t) || foreign.charge(t)) return false;
+        return true;
+    };
+    const auto n=pool.put_compact_below(7U,neighbor,work,unlimited,named);
+    const auto e0=pool.expect_slot(0U),e15=pool.expect_slot(15U),ef=foreign.expect_slot(0U);
+    if (n.status!=S::stored || !e0 || !e15 || !ef || pool.expect_slot(16U)) return false;
+    const auto initial=pool.charge();
+    std::array<Pool::BatchEntry,2U> request{{{*e0,solid},{*e15,solid}}};
+    work.parse.decisions.fill(0x6dU);const auto canary=work.parse.decisions;
+    const auto unchanged=[&]() noexcept {
+        const auto c=pool.charge();
+        return c.valid && c.retained_bytes==initial.retained_bytes && c.live_slots==initial.live_slots &&
+            exact(pool,n.ticket,neighbor) && work.parse.decisions==canary;
+    };
+    auto duplicate=request;duplicate[1].expected=*e0;
+    auto wrong=request;wrong[1].expected=*ef;
+    auto absent=request;absent[1].expected={};
+    auto short_input=request;short_input[1].source=ap::View{solid}.first(ap::page_bytes-1U);
+    auto scratch_alias=request;scratch_alias[1].source=work.encode.transformed;
+    if (!refused(pool.put_compact_batch_below({},work,unlimited,named,*stage2),S::extent) ||
+        !refused(pool.put_compact_batch_below(request,work,unlimited,named-1U,*stage2),S::scratch_quota) ||
+        !refused(pool.put_compact_batch_below(request,work,unlimited,named,*stage2-1U),S::staging_quota) ||
+        !refused(pool.put_compact_batch_below(duplicate,work,unlimited,named,*stage2),S::duplicate) ||
+        !refused(pool.put_compact_batch_below(wrong,work,unlimited,named,*stage2),S::ticket) ||
+        !refused(pool.put_compact_batch_below(absent,work,unlimited,named,*stage2),S::ticket) ||
+        !refused(pool.put_compact_batch_below(short_input,work,unlimited,named,*stage2),S::extent) ||
+        !refused(pool.put_compact_batch_below(scratch_alias,work,unlimited,named,*stage2),S::overlap) ||
+        !unchanged()) return false;
+    const auto first=pool.put_compact_batch_below(request,work,unlimited,named,*stage2);
+    if (first.status!=S::stored || first.count!=2U ||
+        !exact(pool,first.tickets[0],solid) || !exact(pool,first.tickets[1],solid) ||
+        !exact(pool,n.ticket,neighbor)) return false;
+    for (std::size_t i=2U;i<first.tickets.size();++i)
+        if (pool.charge(first.tickets[i])) return false;
+    const auto c0=pool.charge(first.tickets[0]),c15=pool.charge(first.tickets[1]);
+    const auto e0a=pool.expect_slot(0U),e15a=pool.expect_slot(15U);
+    if (!c0 || !c15 || !e0a || !e15a ||
+        c0->kind!=ap::RecordKind::runs || c15->kind!=ap::RecordKind::runs ||
+        pool.charge().retained_bytes!=initial.retained_bytes+c0->record.actual_capacity+c15->record.actual_capacity ||
+        !refused(pool.put_compact_batch_below(request,work,unlimited,named,*stage2),S::ticket)) return false;
+    request={{{*e0a,replacement},{*e15a,raw}}};
+    const auto old=pool.charge();
+    const auto live_old=[&]() noexcept {
+        const auto c=pool.charge();
+        return c.valid && c.retained_bytes==old.retained_bytes && c.live_slots==old.live_slots &&
+            exact(pool,first.tickets[0],solid) && exact(pool,first.tickets[1],solid) &&
+            exact(pool,n.ticket,neighbor);
+    };
+    // First staged replacement has the same solid-run capacity; the
+    // incompressible second fixture cannot fit within the remaining charge.
+    if (!refused(pool.put_compact_batch_below(request,work,old.retained_bytes+1U,named,*stage2),S::quota) ||
+        !live_old()) return false;
+    request[1].source=replacement;
+    if (!refused(pool.put_compact_batch_below(request,work,old.retained_bytes,named,*stage2),S::quota) ||
+        !live_old()) return false;
+    const auto good=pool.put_compact_batch_below(request,work,old.retained_bytes+1U,named,*stage2);
+    if (good.status!=S::stored || good.count!=2U || pool.charge(first.tickets[0]) ||
+        pool.charge(first.tickets[1]) || pool.charge().retained_bytes!=old.retained_bytes ||
+        !exact(pool,good.tickets[0],replacement) || !exact(pool,good.tickets[1],replacement) ||
+        !exact(pool,n.ticket,neighbor)) return false;
+
+    // Empty expectations also carry generation: put/erase cannot revive an
+    // old empty expectation. Fresh expectations admit a later transaction.
+    const auto empty=pool.expect_slot(2U);
+    const auto transient=pool.put_compact_below(2U,solid,work,unlimited,named);
+    if (!empty || transient.status!=S::stored || pool.erase(transient.ticket)!=S::erased) return false;
+    constexpr auto stage1=Pool::named_batch_stage_request_bytes(1U);
+    static_assert(stage1.has_value());
+    std::array<Pool::BatchEntry,1U> one{{{*empty,solid}}};
+    if (!refused(pool.put_compact_batch_below(one,work,unlimited,named,*stage1),S::ticket) ||
+        !exact(pool,good.tickets[0],replacement) || !exact(pool,good.tickets[1],replacement) ||
+        !exact(pool,n.ticket,neighbor)) return false;
+    const auto fresh=pool.expect_slot(2U);if(!fresh)return false;
+    one[0].expected=*fresh;
+    const auto fresh_result=pool.put_compact_batch_below(one,work,unlimited,named,*stage1);
+    if (fresh_result.status!=S::stored || fresh_result.count!=1U ||
+        !exact(pool,fresh_result.tickets[0],solid)) return false;
+
+    // Maximum admitted transaction, reverse slot order and identical
+    // immutable input spans, with every returned ticket checked.
+    std::array<Pool::BatchEntry,Pool::slot_count> all{};
+    for (std::size_t i=0;i<all.size();++i) {
+        const auto expectation=foreign.expect_slot(all.size()-1U-i);
+        if (!expectation) return false;
+        all[i]={*expectation,solid};
+    }
+    const auto full=foreign.put_compact_batch_below(all,work,unlimited,named,*stage16);
+    if (full.status!=S::stored || full.count!=all.size() ||
+        foreign.charge().live_slots!=all.size()) return false;
+    std::size_t capacity=0U;
+    for (std::size_t i=0;i<all.size();++i) {
+        const auto charge=foreign.charge(full.tickets[i]);
+        if (!charge || !exact(foreign,full.tickets[i],solid) ||
+            charge->record.actual_capacity>unlimited-capacity) return false;
+        capacity+=charge->record.actual_capacity;
+    }
+    if (foreign.charge().record_capacity_bytes!=capacity ||
+        foreign.charge().retained_bytes!=sizeof(Pool)+capacity) return false;
+    for (const auto& t : full.tickets)
+        if (foreign.erase(t)!=S::erased || foreign.charge(t)) return false;
+    return foreign.charge().live_slots==0U && foreign.charge().record_capacity_bytes==0U &&
+        exact(pool,good.tickets[0],replacement) && exact(pool,good.tickets[1],replacement) &&
+        exact(pool,n.ticket,neighbor) && exact(pool,fresh_result.tickets[0],solid);
+}
 } // namespace
 
 int main() {
@@ -883,6 +1022,7 @@ int main() {
     if (!compact_copy_screening(workspace)) return 9;
     if (!adaptive_page_pool()) return 10;
     if (!adaptive_pool_incarnation()) return 11;
+    if (!adaptive_pool_batch()) return 12;
     std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624");
     return 0;
 }

@@ -1557,7 +1557,7 @@ public:
 
     enum class Status {
         stored, restored, erased, index, extent, overlap, scratch_quota,
-        quota, allocation, profile, record, ticket, exhausted
+        quota, allocation, profile, record, ticket, exhausted, duplicate, staging_quota
     };
     class Ticket {
         friend class AdaptivePagePool;
@@ -1575,6 +1575,41 @@ public:
         std::size_t object_bytes, record_capacity_bytes, retained_bytes, live_slots;
     };
     struct SlotCharge { RecordKind kind; OwnedAdaptivePage::Charge record; };
+
+    // A generation expectation may describe an empty live slot; it is not
+    // a restoration ticket. The originating pool and generation are opaque.
+    class SlotExpectation {
+        friend class AdaptivePagePool;
+        std::uint64_t incarnation_{};
+        std::size_t index_{};
+        std::uint64_t generation_{};
+        SlotExpectation(std::uint64_t incarnation, std::size_t index,
+                        std::uint64_t generation) noexcept
+            : incarnation_(incarnation), index_(index), generation_(generation) {}
+    public:
+        SlotExpectation() = default;
+    };
+    struct BatchEntry { SlotExpectation expected; View source; };
+    struct BatchResult {
+        Status status;
+        std::size_t count;
+        std::array<Ticket, slot_count> tickets;
+    };
+
+    // Fixed candidate-owner objects plus the worst-case requested vector
+    // bytes, not allocator overhead, all stack locals, RSS or physical peak.
+    [[nodiscard]] static constexpr std::optional<std::size_t>
+    named_batch_stage_request_bytes(std::size_t count) noexcept {
+        if (count == 0U || count > slot_count) return std::nullopt;
+        return sizeof(std::array<OwnedAdaptivePage, slot_count>) +
+            count * (writer_detail::header + page_bytes);
+    }
+
+    [[nodiscard]] std::optional<SlotExpectation>
+    expect_slot(std::size_t index) const noexcept {
+        if (index >= slot_count || incarnation_ == 0U) return std::nullopt;
+        return SlotExpectation{incarnation_, index, generations_[index]};
+    }
 
     AdaptivePagePool() = default;
     AdaptivePagePool(const AdaptivePagePool&) = delete;
@@ -1646,6 +1681,98 @@ public:
         pages_[index] = std::move(candidate);
         generations_[index] = next;
         return {Status::stored, Ticket{incarnation_, index, next}};
+    }
+
+
+    // Fixed opt-in all-or-nothing transaction under caller serialization.
+    // Every expectation is checked before pricing any candidate. Sources and
+    // descriptors are immutable live caller objects; the same read-only
+    // source may be reused by multiple entries. Scratch is exclusive and may
+    // be overwritten by a late fail; no old owner or generation is changed.
+    // Staging is a conservative named REQUEST bound and a separate check of
+    // observed live candidate capacities, not a physical allocation ceiling.
+    [[nodiscard]] BatchResult put_compact_batch_below(
+        std::span<const BatchEntry> request, WriterScratch& work,
+        std::size_t retained_exclusive, std::size_t named_scratch_limit,
+        std::size_t named_stage_limit) noexcept {
+        const auto refuse = [](Status status) noexcept { return BatchResult{status, 0U, {}}; };
+        const auto stage_request = named_batch_stage_request_bytes(request.size());
+        if (!stage_request) return refuse(Status::extent);
+        if (named_scratch_limit < sizeof(work)) return refuse(Status::scratch_quota);
+        if (named_stage_limit < *stage_request) return refuse(Status::staging_quota);
+        const auto* begin = request.data();
+        const auto* end = begin + request.size();
+        if (intersects(begin, end, this, this+1) ||
+            intersects(begin, end, &work, &work+1) ||
+            intersects(this, this+1, &work, &work+1)) return refuse(Status::overlap);
+        for (const auto& page : pages_) {
+            const View record{page.record_};
+            if (overlaps_object(record, work) ||
+                (!record.empty() && intersects(begin, end, record.data(),
+                                                record.data()+record.size())))
+                return refuse(Status::overlap);
+        }
+        std::array<bool, slot_count> touched{};
+        for (const auto& entry : request) {
+            const auto expectation = entry.expected;
+            const auto index = expectation.index_;
+            if (incarnation_ == 0U) return refuse(Status::exhausted);
+            if (expectation.incarnation_ != incarnation_ || index >= slot_count ||
+                expectation.generation_ != generations_[index]) return refuse(Status::ticket);
+            if (touched[index]) return refuse(Status::duplicate);
+            if (generations_[index] == max_generation) return refuse(Status::exhausted);
+            if (entry.source.size() != page_bytes) return refuse(Status::extent);
+            if (overlaps_object(entry.source, *this) || overlaps_object(entry.source, work) ||
+                intersects(begin, end, entry.source.data(),
+                            entry.source.data()+entry.source.size())) return refuse(Status::overlap);
+            for (const auto& page : pages_)
+                if (detail::overlaps(View{page.record_}, entry.source)) return refuse(Status::overlap);
+            touched[index] = true;
+        }
+
+        // All unaffected old capacity is charged once; replaced old storage
+        // remains live until commit, but is not part of the final proposed
+        // retained state. Stage capacity is tracked separately.
+        std::size_t proposed = sizeof(*this);
+        for (std::size_t i = 0; i < slot_count; ++i) {
+            if (touched[i]) continue;
+            const auto cap = pages_[i].charge().actual_capacity;
+            if (cap > max_size - proposed) return refuse(Status::record);
+            proposed += cap;
+        }
+        if (retained_exclusive <= proposed) return refuse(Status::quota);
+        std::array<OwnedAdaptivePage, slot_count> candidates{};
+        std::size_t staged = sizeof(candidates);
+        for (std::size_t i = 0; i < request.size(); ++i) {
+            const auto room = retained_exclusive - proposed;
+            if (room > max_size - sizeof(OwnedAdaptivePage)) return refuse(Status::record);
+            const auto code = candidates[i].put_compact_surrogate_deep_below(
+                request[i].source, work.encode, work.history, work.parse,
+                room + sizeof(OwnedAdaptivePage));
+            if (code != Retain::stored) return refuse(from_retain(code));
+            const auto c = candidates[i].charge();
+            if (candidates[i].kind() == RecordKind::empty ||
+                c.object_bytes != sizeof(OwnedAdaptivePage) || c.actual_capacity >= room)
+                return refuse(Status::record);
+            if (c.actual_capacity > named_stage_limit - staged)
+                return refuse(Status::staging_quota);
+            staged += c.actual_capacity;
+            proposed += c.actual_capacity;
+        }
+
+        // Each old record and every neighboring ticket remain unchanged
+        // through all prior refusal points. All moves and ticket writes below
+        // are nonthrowing; no operation may observe partial publication under
+        // the required caller serialization.
+        BatchResult result{Status::stored, request.size(), {}};
+        for (std::size_t i = 0; i < request.size(); ++i) {
+            const auto index = request[i].expected.index_;
+            const auto next = generations_[index] + 1U;
+            pages_[index] = std::move(candidates[i]);
+            generations_[index] = next;
+            result.tickets[i] = Ticket{incarnation_, index, next};
+        }
+        return result;
     }
 
     // Scratch and output are exact caller buffers, never pool storage.

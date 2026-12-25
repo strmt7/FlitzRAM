@@ -514,3 +514,31 @@ native GPU byte equality, timing or compression improvements.
 Only exact retired compiler stream lengths and hashes, bounded typed diagnostic
 codes and recognized original-source coordinates are reported. Raw compiler
 text, SDK source text and raw compiler stream encodings are not published.
+
+### Opt-in atomic multi-page replacement (application-owned)
+
+A fixed batch of one to sixteen distinct slots can be updated by
+`put_compact_batch_below` under the caller's existing serialization contract.
+Obtain opaque `expect_slot` generation expectations from the same pool,
+including for empty slots. Any intervening replacement or erase invalidates
+the expectation; other pool incarnations and duplicate slots are refused
+before candidate work. Success returns one new restoration ticket per entry
+in request order. All affected old tickets become stale together and
+unaffected tickets still restore the same bytes. Failure returns no usable
+tickets and preserves every prior owner, generation and retained charge.
+
+The caller supplies the existing single reusable writer scratch, an exclusive
+aggregate retained-storage budget and an independent inclusive named staging
+request limit. `named_batch_stage_request_bytes(count)` is the fixed
+candidate-owner array plus at most one 4112-byte vector request per admitted
+entry; the implementation also checks observed candidate capacities. Old
+storage remains live until successful commit, and late failure may overwrite
+caller scratch. These figures are not a physical peak limit, RSS, allocator
+overhead or a full stack-memory measurement. No persistence, power-loss,
+whole-system RAM replacement, concurrent access or speed claim is made.
+
+The maintained no-argument owner contract now includes preflight refusals,
+late quota rollback after a staged candidate, strict quota equality,
+empty-generation invalidation, neighbor validation and maximum reverse
+sixteen-slot transactions. Its previous complete output marker is preserved,
+and the new assertions execute before that marker.
