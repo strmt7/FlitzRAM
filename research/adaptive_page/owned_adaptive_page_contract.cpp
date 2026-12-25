@@ -548,6 +548,99 @@ bool compact_surrogate_deep(ap::EncodeScratch& workspace) noexcept {
         !untouched())return false;
     return true;
 }
+// Public compact caller storage remains unchanged. Directed legal plans
+// exercise the complete checker and ordered copy witnesses; these are not
+// claims that the deliberately forced routes win the selected optimization.
+bool compact_checked_copy_order(ap::EncodeScratch& workspace) noexcept {
+    namespace wd = ap::writer_detail;
+    Page zeros{};
+    ap::HistoryExtra history{};
+    ap::CompactParseScratch parse{};
+    const auto dirty=[&]() noexcept {
+        workspace.transformed.fill(0x63);workspace.front.fill(0x55);
+        workspace.side.fill(0xaa);workspace.recent.fill(17);history.older.fill(29);
+        parse.predecessors.fill(0xa5U);parse.decisions.fill(0x6dU);
+        for(auto& tree:parse.trees)tree.fill(0x76543210U);
+    };
+    const auto bank=[&]() noexcept {
+        for(auto& tree:parse.trees)tree.fill(0x65a55a65U);
+    };
+    const auto word=[](const ap::CompactParseScratch& v,std::size_t i) noexcept {
+        return v.trees[i/256U][i%256U];
+    };
+    const auto unchanged_tail=[&](const ap::CompactParseScratch& before,std::size_t count) noexcept {
+        if(count>1023U||parse.predecessors!=before.predecessors||parse.decisions!=before.decisions)return false;
+        for(std::size_t i=count;i<1024U;++i)if(word(parse,i)!=word(before,i))return false;
+        return true;
+    };
+    dirty();
+    if(!wd::surrogate_matches(zeros,workspace,history,parse))return false;
+    parse.decisions.fill(0x6dU);
+    for(std::size_t at=4U;at<ap::page_bytes;at+=4U)
+        parse.decisions[4U*at+(at==4U?0U:1U)]=192U;
+    bank();
+    const auto max_before=parse;
+    // Root literal4, then 1023 nonoverlapping copy4 actions.
+    const wd::SurrogatePlan max_plan{true,3U,34816U};
+    std::size_t count=8192U,used=0;
+    unsigned prior=4;
+    if(!wd::check_compact_surrogate_escrow(zeros,parse,max_plan,count)||count!=1023U||
+       !unchanged_tail(max_before,count))return false;
+    for(std::size_t at=0;at<ap::page_bytes;at+=4U) {
+        wd::SurrogateStep step{};
+        if(!wd::compact_escrow_step(zeros,parse,at,prior,max_plan.root,count,used,step)||
+           step.act!=(at==0U?0U:1U)||step.len!=4U||step.source!=(at==0U?0U:at-4U))return false;
+        if(at!=0U) {
+            const auto expected=(static_cast<std::uint32_t>(at)*4096U+
+                static_cast<std::uint32_t>(at-4U))*256U+prior;
+            if(word(parse,at/4U-1U)!=expected)return false;
+        }
+        prior=step.act;
+    }
+    if(used!=count||word(parse,1023U)!=word(max_before,1023U))return false;
+
+    // A selected short copy must retain the source of the longest admitted
+    // match, not a nearer source that happens to cover only that short copy.
+    Page longest{};longest.fill(231U);
+    constexpr std::array<Octet,8> pattern{17U,18U,19U,20U,21U,22U,23U,24U};
+    constexpr std::array<Octet,8> nearer{17U,18U,19U,20U,153U,155U,156U,157U};
+    std::copy(pattern.begin(),pattern.end(),longest.begin());
+    std::copy(nearer.begin(),nearer.end(),longest.begin()+16);
+    std::copy(pattern.begin(),pattern.end(),longest.begin()+32);
+    dirty();
+    if(!wd::surrogate_matches(longest,workspace,history,parse))return false;
+    wd::SurrogateMatch match{};
+    if(!wd::surrogate_match_at(longest,parse,32U,match)||match.source!=0U||match.copy!=16U)return false;
+    parse.decisions.fill(0x6dU);parse.decisions[4U*32U]=192U;
+    for(std::size_t at=36U;at<ap::page_bytes;) {
+        const auto len=(std::min)(std::size_t{128},ap::page_bytes-at);
+        parse.decisions[4U*at+(at==36U?1U:0U)]=static_cast<Octet>(len-1U);
+        at+=len;
+    }
+    bank();
+    const auto before=parse;
+    const wd::SurrogatePlan plan{true,31U,90646U};
+    count=8192U;
+    if(!wd::check_compact_surrogate_escrow(longest,parse,plan,count)||count!=1U||
+       word(parse,0U)!=33554432U||!unchanged_tail(before,count))return false;
+    used=0;prior=4;std::size_t steps=0;
+    for(std::size_t at=0;at<ap::page_bytes;) {
+        wd::SurrogateStep step{};
+        const auto len=at==0U?32U:at==32U?4U:(std::min)(std::size_t{128},ap::page_bytes-at);
+        if(!wd::compact_escrow_step(longest,parse,at,prior,plan.root,count,used,step)||
+           step.act!=(at==32U?1U:0U)||step.len!=len||step.source!=0U)return false;
+        at+=step.len;prior=step.act;++steps;
+    }
+    if(used!=1U||steps!=34U)return false;
+    // A malformed ordered word must not consume the witness cursor.
+    parse.trees[0][0]=33554433U;
+    used=0;wd::SurrogateStep step{};
+    if(wd::compact_escrow_step(longest,parse,32U,0U,plan.root,1U,used,step)||used!=0U)return false;
+    // The full checker cannot publish a partial count on a wrong price.
+    parse=before;count=8192U;
+    if(wd::check_compact_surrogate_escrow(longest,parse,{true,plan.root,plan.cost+1U},count)||count!=0U)return false;
+    return true;
+}
 } // namespace
 
 int main() {
@@ -559,7 +652,7 @@ int main() {
     if (!expanded_deep(workspace)) return 5;
     if (!public_self_alias(workspace)) return 6;
     if (!surrogate_deep(workspace)) return 7;
-    if (!compact_surrogate_deep(workspace)) return 8;
+    if (!compact_surrogate_deep(workspace)||!compact_checked_copy_order(workspace)) return 8;
     std::puts("adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624");
     return 0;
 }

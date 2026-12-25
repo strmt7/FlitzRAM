@@ -118,6 +118,22 @@ prefix matches as needed. The same transform, integer surrogate, tie
 order, common writer, strict complete record and actual capacity
 comparison, no-rescue baseline, and decoder grammar are preserved.
 
+Once the complete compact route passes the existing source-content,
+length and surrogate-cost checks, the compact writer reuses a prefix of
+the now-dead range-tree words for the selected copy witnesses. Each
+32-bit witness records the exact selected position, longest admitted
+source position, selected length and prior action. At most 1,023 such
+copies fit in a page: a copy cannot start at byte zero, and every copy
+covers at least four bytes. Emission walks those ordered witnesses and
+the same decision bytes rather than reconstructing copy matches again.
+The checked full route is still required before emission; an ordinary
+strict-price sink refusal remains an allowed early exit. This is reuse
+of disposable caller-owned words, not scratch authentication, secure
+erasure, a new retained record field or a throughput claim. The maintained
+compact control also checks the maximum copy count, longest-source
+policy for a selected shorter copy, untouched tree suffix and refusal
+without publishing a partial witness count.
+
 This alternative names 6,144 predecessor bytes, 16,384 decision bytes
 and 4,096 range-tree bytes (26,624 logical array bytes, 10,240 fewer
 than the dense parse arrays). The original dense API and its caller
