@@ -207,3 +207,22 @@ driver, certificate, runner or generated executable/shader, or establish
 title, commercial distribution, hardware performance or Smart App Control
 qualification. This is separate nonshipping software diagnostics, not a
 product GPU backend.
+
+## Original Store entitlement state control
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSE),
+Efstratios Mitridis makes available only the newly authored copyrightable
+original expression he owns in these exact files:
+
+- `include/flitz/commerce/store_entitlement_gate.hpp`
+- `tests/store_entitlement_gate_tests.cpp`
+- `tests/commerce/CMakeLists.txt`
+- `tests/commerce/README.md`
+
+The scope is limited to this original standalone state control, its synthetic
+fixture and local test registration/documentation. It does not designate a
+Store package, active premium feature, product SKU or purchase provider. It
+does not grant rights to the compiler, standard library, Windows or Microsoft
+Store services, or change any other current or historical application/source
+grants, third-party terms or required notices. The corresponding source
+control result alone is not product release qualification.
