@@ -79,12 +79,30 @@ function Stock-Access([IO.FileSystemInfo]$f,[string]$role){
                 elseif($sid -ceq 'S-1-1-0'){'EVERYONE'}
                 elseif($sid -ceq 'S-1-15-2-1'){'APPLICATION_PACKAGES'}
                 elseif($sid -ceq 'S-1-15-2-2'){'RESTRICTED_APP_PACKAGES'}
+                elseif($sid -ceq 'S-1-3-0'){'CREATOR_OWNER'}
+                elseif($sid -ceq 'S-1-3-1'){'CREATOR_GROUP'}
                 else{'OTHER_NON_STOCK'}
-                $script:result.deniedAccess=[ordered]@{
+                $inherit=[int]$rule.InheritanceFlags
+                $propagate=[int]$rule.PropagationFlags
+                $directory=$f -is [IO.DirectoryInfo]
+                $observation=[ordered]@{
                     role=$role;ordinal=$ordinal;ruleCount=$rules.Count;
                     category=$category;currentPrincipal=$isCurrent;writeLikeMask=$mask;
-                    inherited=[bool]$rule.IsInherited
+                    inherited=[bool]$rule.IsInherited;directory=$directory;
+                    inheritanceFlags=$inherit;propagationFlags=$propagate
                 }
+                # A CREATOR_OWNER inherit-only placeholder does not control
+                # access to this attached directory (Microsoft ACE_HEADER
+                # and ACE inheritance rules). No exception for files, mapped
+                # creator SIDs, effective ACEs or any other principal. All
+                # selected files retain the original independent check.
+                if($directory -and $sid -ceq 'S-1-3-0' -and !$isCurrent -and
+                    $inherit -cin @(1,2,3) -and $propagate -cin @(2,3)){
+                    Need ($script:nonEffectiveCreatorOwner.Count -lt 64) 'bounded non-effective directory placeholder receipts'
+                    $script:nonEffectiveCreatorOwner.Add($observation)
+                    continue
+                }
+                $script:result.deniedAccess=$observation
                 Need $false 'no untrusted stock write-like allow ACE'
             }
         }
@@ -329,13 +347,14 @@ $stock=[Collections.Generic.List[object]]::new()
 $stockRows=[Collections.Generic.List[object]]::new()
 $signatureRows=[Collections.Generic.List[object]]::new()
 $nominalRows=[Collections.Generic.List[object]]::new()
+$nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $stockBytes=0L
 $psRoot='C:\Program Files\PowerShell\7'
 $oldModulePath=$env:PSModulePath
 $PSModuleAutoLoadingPreference='None'
 $modulePathChanged=$false
 $includeRows=[Collections.Generic.List[object]]::new()
-$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();nominalImports=@();apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
+$result=[ordered]@{schema='FLITZ_RAM_STOCK_D3D12_RECORDER_COMPILE_ONLY_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;nonEffectiveCreatorOwner=@();postFailure=$null;sourceRoles=@();tools=@();stockRoles=@();signatures=@();nominalImports=@();apiContracts=@();includes=@();direct=$null;trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';object=$null;device='NO';link='NO';runtime='NO';artifactUpload='NO';SACOn='UNASSESSED';effectiveHostileLoaderTrust='UNASSESSED'}
 $child=$null
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
@@ -569,7 +588,7 @@ try{
 }finally{
     if($null -ne $child -and $null -ne $result.direct -and $result.direct.directExit -ceq 'OBSERVED' -and $result.direct.dualEOF -ceq 'OBSERVED'){$child.Dispose()}
     if($modulePathChanged){$env:PSModulePath=$oldModulePath}
-    $result.stockRoles=$stockRows.ToArray();$result.signatures=$signatureRows.ToArray();$result.nominalImports=$nominalRows.ToArray()
+    $result.stockRoles=$stockRows.ToArray();$result.signatures=$signatureRows.ToArray();$result.nominalImports=$nominalRows.ToArray();$result.nonEffectiveCreatorOwner=$nonEffectiveCreatorOwner.ToArray()
     $firstPredicate=$result.predicate;$firstPhase=$result.phase
     $firstAccessRole=$result.accessRole;$firstDeniedAccess=$result.deniedAccess
     foreach($h in $stock){
