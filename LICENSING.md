@@ -130,3 +130,13 @@ binaries, certificates, protocol facts, generated artifacts, GitHub Actions,
 runner services, combined works, prior independent grants or third-party
 material. Stock metadata observation is not compiler, device, distribution
 or Smart App Control qualification.
+
+## Original application-owned adaptive arena
+
+- `research/adaptive_page/owned_adaptive_arena.hpp`
+- `research/adaptive_page/owned_adaptive_arena_contract.cpp`
+
+Only the copyrightable original expression owned by the licensor is
+covered. Prior independent grants, AGPL text and third-party terms
+remain applicable. No title, combined material, tool, runtime,
+commercial distribution or system-memory rights are inferred.

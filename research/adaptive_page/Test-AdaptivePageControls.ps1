@@ -314,7 +314,7 @@ $sources=[ordered]@{
   'owned_adaptive_page.hpp'=@(122857,'cec43822ccbc2d85b0e841a3344c54ca2540993cadd2ab4257bb52167b291d03')
   'owned_adaptive_page_contract.cpp'=@(73677,'213c8076e59fcbd07f765c466dbfc5f3ffec0df27d6cc3a591cefda689bb5c45')
   'owned_adaptive_anchor_pool_contract.cpp'=@(23299,'6a03f2a5dc062558e0257a3d24ae24b484b14a244147d2431f2ecdfb811cb50a')
-  'owned_adaptive_buffer.hpp'=@(12973,'0c99f92a9d0bdad5de88f23a4e0f6b820185acc05b012991855bb9683df33169')
+  'owned_adaptive_buffer.hpp'=@(13051,'5802df0fc9d52a094521f831e35ee3710d2bbee4b9406ce51106fe118ca4586b')
   'owned_adaptive_buffer_contract.cpp'=@(9029,'daf375eff1d41d7ec796e9a675f2b03a36335aed279d5079cce3f3f01cbbb80d')
   'tier_fixture.cpp'=@(11531,'e4d192986f9073313f96d9e5294a8eb0aca62c0734b7cabf89ef63a5e1a686d0')
 }

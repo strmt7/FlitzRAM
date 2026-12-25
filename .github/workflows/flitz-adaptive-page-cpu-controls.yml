@@ -14,6 +14,8 @@ name: "FlitzRAM adaptive-page CPU controls"
       - "research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp"
       - "research/adaptive_page/owned_adaptive_buffer.hpp"
       - "research/adaptive_page/owned_adaptive_buffer_contract.cpp"
+      - "research/adaptive_page/owned_adaptive_arena.hpp"
+      - "research/adaptive_page/owned_adaptive_arena_contract.cpp"
       - "research/adaptive_page/gpu_compact_predecessor.hpp"
       - "research/adaptive_page/gpu_compact_predecessor_contract.cpp"
 
@@ -56,7 +58,7 @@ jobs:
           lfs: false
           submodules: false
 
-      - name: Build and verify all three maintained CPU controls
+      - name: Build and verify maintained CPU controls
         shell: bash
         env:
           REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
@@ -78,7 +80,7 @@ jobs:
           import tempfile
           import time
           
-          # Only this public, exact-main, fixed eight-role CPU research cohort (authored-only transport controls).
+          # Only this public, exact-main, fixed twelve-role CPU cohort (authored-only transport and arena controls).
           # This is not a native Windows, product, GPU, allocator-peak or speed test.
           def need(ok, label):
               if not ok:
@@ -292,7 +294,7 @@ jobs:
           leaves = ("adaptive_page.hpp", "adaptive_page_contract.cpp", "link_peer.cpp",
                     "owned_adaptive_page.hpp", "owned_adaptive_page_contract.cpp",
                     "owned_adaptive_anchor_pool_contract.cpp", "owned_adaptive_buffer.hpp", "owned_adaptive_buffer_contract.cpp",
-                    "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp")
+                    "owned_adaptive_arena.hpp", "owned_adaptive_arena_contract.cpp", "gpu_compact_predecessor.hpp", "gpu_compact_predecessor_contract.cpp")
           source = {}
           for i, leaf in enumerate(leaves):
               role = "research/adaptive_page/" + leaf
@@ -326,6 +328,24 @@ jobs:
                    65536 < read < 2 * 1024 * 1024 and 65536 < writer < 2 * 1024 * 1024,
                    "exact controlled A4 retained and named scratch arithmetic")
 
+          def arena_charge(raw):
+              prefix = b"FLITZ_RAM_ADAPTIVE_ARENA_R1 chunks=256 logical_bytes=16777216 cross_chunk=YES late_stage=YES strict_quota=YES resize=YES exact=YES timing=NO physical=NO\n"
+              need(raw.startswith(prefix), "complete A5 status")
+              match = re.fullmatch(
+                  rb"FLITZ_RAM_ADAPTIVE_ARENA_CHARGE_R1 object=([0-9]{1,9}) chunk_object=([0-9]{1,9}) "
+                  rb"initial_capacity=([0-9]{1,9}) initial_retained=([0-9]{1,9}) replaced_retained=([0-9]{1,9}) "
+                  rb"max_capacity=([0-9]{1,9}) max_retained=([0-9]{1,9}) shrunk_retained=([0-9]{1,9}) "
+                  rb"read_scratch=([0-9]{1,9}) writer_scratch=([0-9]{1,9})\n",
+                  raw[len(prefix):])
+              need(match is not None, "complete A5 charge row")
+              obj, chunk_obj, cap, initial, replaced, maximum_cap, maximum, shrunk, read, writer = map(int, match.groups())
+              need(0 < obj < chunk_obj and 0 < cap and initial == obj + 3 * chunk_obj + cap and
+                   initial < 3 * 65536 and obj + 3 * chunk_obj < replaced < 3 * 65536 and
+                   0 < maximum_cap and maximum == obj + 256 * chunk_obj + maximum_cap and maximum < 16777216 and
+                   obj + chunk_obj < shrunk < 65536 and
+                   65536 < read < 2 * 1024 * 1024 and 65536 < writer < 2 * 1024 * 1024,
+                   "exact controlled A5 retained and named scratch arithmetic")
+
           common = ["-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror"]
           san = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
           flags = {"strict": common + ["-O2"],
@@ -337,6 +357,7 @@ jobs:
               "owned_adaptive_page_contract.cpp": ("owned_adaptive_page_contract.cpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
               "owned_adaptive_anchor_pool_contract.cpp": ("owned_adaptive_anchor_pool_contract.cpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
               "owned_adaptive_buffer_contract.cpp": ("owned_adaptive_buffer_contract.cpp", "owned_adaptive_buffer.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
+              "owned_adaptive_arena_contract.cpp": ("owned_adaptive_arena_contract.cpp", "owned_adaptive_arena.hpp", "owned_adaptive_buffer.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
               "gpu_compact_predecessor_contract.cpp": ("gpu_compact_predecessor_contract.cpp", "gpu_compact_predecessor.hpp", "owned_adaptive_page.hpp", "adaptive_page.hpp"),
           }
           outcomes = {}
@@ -362,7 +383,8 @@ jobs:
                                     "object": identity(obj)}, sort_keys=True))
               for mode, inputs in (("decoder", ["adaptive_page_contract.o", "link_peer.o"]),
                                    ("owner", ["owned_adaptive_page_contract.o", "owned_adaptive_anchor_pool_contract.o", "owned_adaptive_buffer_contract.o"]),
-                                   ("transport", ["gpu_compact_predecessor_contract.o"])):
+                                   ("transport", ["gpu_compact_predecessor_contract.o"]),
+                                   ("arena", ["owned_adaptive_arena_contract.o", "owned_adaptive_buffer_contract.o"])):
                   argv = [gxx, *(san if profile == "san" else []), *inputs, "-o", mode]
                   need(observe(profile + "-link-" + mode, argv, scope, 65536, 60) == b"", "quiet ordered link")
                   exe = scope / mode
@@ -375,7 +397,10 @@ jobs:
                   direct_environment = {"ASAN_OPTIONS": "detect_leaks=0:halt_on_error=1",
                                         "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1"} if profile == "san" else None
                   body = observe(profile + "-direct-" + mode, [str(exe)], scope, 4096, 90, direct_environment)
-                  need(body == expected[mode], "complete current fixture marker")
+                  if mode == "arena":
+                      arena_charge(body)
+                  else:
+                      need(body == expected[mode], "complete current fixture marker")
                   need(held(exe, 16 * 1024 * 1024)[0] == elf, "stable executable after direct")
                   outcomes[profile, mode] = body
                   print(profile + " " + mode + ": " + body.decode("ascii").rstrip("\n"))
@@ -402,7 +427,8 @@ jobs:
           for mode in expected:
               need(outcomes["strict", mode] == outcomes["san", mode] == expected[mode], "complete cross-profile parity")
           need(outcomes["strict", "anchor_buffer"] == outcomes["san", "anchor_buffer"], "complete A4 cross-profile parity")
+          need(outcomes["strict", "arena"] == outcomes["san", "arena"], "complete A5 cross-profile parity")
           need({name: protected(Path(name)) for name in tools} == tools and not list(home.iterdir()) and not list(tmp.iterdir()), "stock tools and private scratch")
-          need(len(labels) == 55, "closed command count")
-          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=12 mmd=36 link=6 direct=12 complete_parity=YES lsan=NO native=NO")
+          need(len(labels) == 65, "closed command count")
+          print("ADAPTIVE_PAGE_CPU_CONTROLS PASS profiles=2 compile=14 mmd=46 link=8 direct=14 complete_parity=YES lsan=NO native=NO")
           PY

@@ -145,6 +145,7 @@ public:
     }
 
 private:
+    friend class AnchoredAdaptiveArena; // Closed arena alias admission only.
     Pool pool_{};
     std::array<Pool::Ticket, Pool::pair_count> tickets_{};
     bool ready_{};
