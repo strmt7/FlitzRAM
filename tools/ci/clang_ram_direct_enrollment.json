@@ -192,6 +192,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/aead/cng_aes_gcm_known_answer.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/owned_buffer/contract_tests.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
@@ -342,5 +348,5 @@
       ]
     }
   ],
-  "scope": "Seven existing portable direct CPU translation units with their original direct profile, no CMake or compile database; all other conventional tracked roles explicitly unassessed, including the newly enrolled native self-residency and software ladder and separate DXC-only cohort sources and standalone commerce gate header/test and fresh-owner streaming ingest sources. Current native immutable Git data bound separately."
+  "scope": "Seven existing portable direct CPU translation units with their original direct profile, no CMake or compile database; all other conventional tracked roles explicitly unassessed, including the newly enrolled native self-residency and software ladder and separate DXC-only cohort sources and standalone commerce gate header/test and fresh-owner streaming ingest sources and separate stock CNG public-vector witness. Current native immutable Git data bound separately."
 }

@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 32)
+        self.assertEqual(record["unassessed_roles"], 33)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -221,7 +221,7 @@ class DirectMaterialTests(unittest.TestCase):
             with self.assertRaises(gate.MaterialHold):
                 gate.selected_material(forged, self.policy_raw, self.head, self.root)
 
-    def test_twelve_exact_new_conventional_roles_remain_unassessed(self):
+    def test_thirteen_exact_new_conventional_roles_remain_unassessed(self):
         record = self.observe()
         want = {
             "include/flitz/commerce/store_entitlement_gate.hpp": "CXX_HEADER",
@@ -234,16 +234,23 @@ class DirectMaterialTests(unittest.TestCase):
             "research/adaptive_page/gpu_compact_warp_dxc_cohort.cpp": "CXX_TU",
             "research/adaptive_page/gpu_compact_warp_ladder.cpp": "CXX_TU",
             "research/adaptive_page/gpu_compact_warp_ladder_canary.hlsl": "HLSL",
+            "research/aead/cng_aes_gcm_known_answer.cpp": "CXX_TU",
             "research/self_residency/adaptive_arena_self_residency.cpp": "CXX_TU",
             "tests/store_entitlement_gate_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 44)
+        self.assertEqual(len(observed), 45)
         selected = gate.selected_material(record, self.policy_raw, self.head, self.root)
         for name, kind in want.items():
             row = observed[name]
             self.assertEqual((row["mode"], row["kind"], row["disposition"]), ("100644", kind, "UNASSESSED"))
             self.assertNotIn(name, selected)
+        missing_kat = copy.deepcopy(self.policy)
+        missing_kat["conventional"] = [
+            row for row in missing_kat["conventional"] if row["path"] != "research/aead/cng_aes_gcm_known_answer.cpp"
+        ]
+        with self.assertRaises(gate.MaterialHold):
+            gate.enrollment(gate.canonical_json(missing_kat))
         old = copy.deepcopy(self.policy)
         old["schema"] = "FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R1"
         old["conventional"] = [row for row in old["conventional"] if row["path"] not in want]
@@ -253,7 +260,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 32)
+        self.assertEqual(len(unassessed), 33)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
