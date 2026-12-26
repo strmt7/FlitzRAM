@@ -96,7 +96,20 @@ class PublicPushAdmissionTests(unittest.TestCase):
             self.refused(lambda: pulse.context(value), "context-run")
 
     def test_exact_event(self):
-        self.assertEqual(pulse.event_claim(raw(event()), HEAD, OLD), {"head": HEAD, "before": OLD})
+        value = event()
+        value["before"] = NEW
+        first = raw(value)
+        variant = dict(reversed(list(value.items())))
+        variant["irrelevant"] = {"flag": True}
+        second = json.dumps(variant, indent=2, ensure_ascii=True).replace("\n", "\r\n").encode("ascii")
+        expected = {"head": HEAD, "before": NEW,
+                    "authority": "9db42272d424fe364b0e1e981c7966b995bfa96f6369e9d6412ef0861b52c50b"}
+        self.assertNotEqual(hashlib.sha256(first).digest(), hashlib.sha256(second).digest())
+        self.assertEqual(pulse.event_claim(first, HEAD, NEW), expected)
+        self.assertEqual(pulse.event_claim(second, HEAD, NEW), expected)
+        current = pulse.event_claim(raw(event()), HEAD, OLD)
+        self.assertEqual((current["head"], current["before"]), (HEAD, OLD))
+        self.assertNotEqual(current["authority"], expected["authority"])
 
     def test_event_rejections(self):
         for key in ("full_name", "visibility", "private", "owner"):
@@ -170,42 +183,51 @@ class PublicPushAdmissionTests(unittest.TestCase):
     def test_exact_diff(self):
         value = pulse.diff_rows(diff_fixture())
         self.assertEqual(set(value), set(pulse.PATHS))
-        self.assertEqual(sum(row[2] == "A" for row in value.values()), 3)
-        self.assertEqual(sum(row[2] == "M" for row in value.values()), 4)
+        self.assertEqual(sum(row[2] == "A" for row in value.values()), 0)
+        self.assertEqual(sum(row[2] == "M" for row in value.values()), 5)
+        self.assertEqual(set(pulse.SOURCE_PATHS) - set(value), {".gitattributes", "LICENSING.md"})
 
     def test_diff_refusals(self):
         fixture = diff_fixture()
         self.refused(lambda: pulse.diff_rows(fixture[:-1]), "diff-extent")
         self.refused(lambda: pulse.diff_rows(fixture + b"a\0"), "diff-count")
         self.refused(lambda: pulse.diff_rows(fixture.replace(b"100644 ", b"100755 ", 1)), "diff-row")
-        self.refused(lambda: pulse.diff_rows(fixture.replace(b".gitattributes\0", b"foreign\0", 1)), "diff-path")
-        self.refused(lambda: pulse.diff_rows(fixture.replace(b".gitattributes\0", b"LICENSING.md\0", 1)),
-                     "diff-identity")
+        first, second = sorted(pulse.PATHS)[:2]
+        first_name, second_name = first.encode("ascii") + b"\0", second.encode("ascii") + b"\0"
+        self.refused(lambda: pulse.diff_rows(fixture.replace(first_name, b"foreign\0", 1)), "diff-path")
+        self.refused(lambda: pulse.diff_rows(fixture.replace(first_name, second_name, 1)), "diff-identity")
         rows = fixture[:-1].split(b"\0")
         rows[2:4] = rows[:2]
         self.refused(lambda: pulse.diff_rows(b"\0".join(rows) + b"\0"), "diff-path")
         self.refused(lambda: pulse.diff_rows(fixture.replace(NEW.encode(), pulse.ZERO.encode(), 1)), "diff-identity")
 
     def test_exact_source_digest(self):
-        bodies = {path: (path + "\n").encode("ascii") for path in pulse.PATHS}
+        bodies = {path: (path + "\n").encode("ascii") for path in pulse.SOURCE_PATHS}
         changed = pulse.diff_rows(diff_fixture(bodies))
+        fixed = {path: (len(bodies[path]), hashlib.sha256(bodies[path]).hexdigest(), native(b"blob", bodies[path]))
+                 for path in bodies if path not in pulse.PATHS}
         expected = "".join(f"{path}\t100644\t{len(bodies[path])}\t{hashlib.sha256(bodies[path]).hexdigest()}"
                            f"\t{native(b'blob', bodies[path])}\n" for path in sorted(bodies))
-        self.assertEqual(pulse.source_receipt(bodies, changed, {}),
+        self.assertEqual(pulse.source_receipt(bodies, changed, fixed),
                          hashlib.sha256(expected.encode("ascii")).hexdigest())
 
     def test_source_refusals(self):
-        bodies = {path: (path + "\n").encode("ascii") for path in pulse.PATHS}
+        bodies = {path: (path + "\n").encode("ascii") for path in pulse.SOURCE_PATHS}
         changed = pulse.diff_rows(diff_fixture(bodies))
-        first = sorted(bodies)[0]
+        fixed = {path: (len(bodies[path]), hashlib.sha256(bodies[path]).hexdigest(), native(b"blob", bodies[path]))
+                 for path in bodies if path not in pulse.PATHS}
+        first = sorted(pulse.PATHS)[0]
         short = copy.copy(bodies)
         del short[first]
-        self.refused(lambda: pulse.source_receipt(short, changed, {}), "source-roster")
+        self.refused(lambda: pulse.source_receipt(short, changed, fixed), "source-roster")
         for body in (b"", b"bad\r\n", b"bad\0"):
             modified = bodies | {first: body}
-            self.refused(lambda: pulse.source_receipt(modified, changed, {}), "source-extent")
-        self.refused(lambda: pulse.source_receipt(bodies | {first: b"bad\n"}, changed, {}), "source-native")
-        self.refused(lambda: pulse.source_receipt(bodies, changed, {first: (0, HEAD, HEAD)}), "source-pin")
+            self.refused(lambda: pulse.source_receipt(modified, changed, fixed), "source-extent")
+        self.refused(lambda: pulse.source_receipt(bodies | {first: b"bad\n"}, changed, fixed), "source-native")
+        self.refused(lambda: pulse.source_receipt(bodies, changed, fixed | {first: (0, HEAD, HEAD)}), "source-pin")
+        self.refused(lambda: pulse.source_receipt(bodies, changed, {}), "source-unchanged-pin")
+        self.refused(lambda: pulse.source_receipt(bodies | {".gitattributes": b"bad\n"}, changed, fixed),
+                     "source-native")
 
 
 if __name__ == "__main__":

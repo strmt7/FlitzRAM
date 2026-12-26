@@ -60,15 +60,15 @@ jobs:
               }
           }
           function Hash-Held([IO.FileStream]$s) {
-              if ($s.Length -ne 127042) {
-                  [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_ACTOR_EXTENT observed={0} expected=127042' -f $s.Length))
+              if ($s.Length -ne 132340) {
+                  [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_ACTOR_EXTENT observed={0} expected=132340' -f $s.Length))
               }
-              Need ($s.Length -eq 127042) 'ACTOR_EXTENT'
+              Need ($s.Length -eq 132340) 'ACTOR_EXTENT'
               $s.Position = 0
-              $bytes = [byte[]]::new(127042)
+              $bytes = [byte[]]::new(132340)
               $s.ReadExactly($bytes, 0, $bytes.Length)
               Need ($s.ReadByte() -eq -1) 'ACTOR_EOF'
-              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq 'c2ccf339c9c816902a81d80ce970186fd5b530aba57ebe880d4e7cc97380665f') 'ACTOR_SHA256'
+              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq 'f82fef0069d8ff6f999953165fdbbf66d71ead80ef527f3056532e4a6049311a') 'ACTOR_SHA256'
               return ,$bytes
           }
           Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11') 'STOCK_ENGINE'
