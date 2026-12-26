@@ -34,3 +34,11 @@ include/flitz/research/aead_envelope_preflight.hpp text eol=lf
 tests/aead_envelope_preflight_tests.cpp text eol=lf
 tests/aead/CMakeLists.txt text eol=lf
 tests/aead/README.md text eol=lf
+
+# Optional original immutable duplicate-chunk arena research.
+research/adaptive_page/dedup/deduplicated_adaptive_arena.hpp text eol=lf
+research/adaptive_page/dedup/deduplicated_adaptive_arena_contract.cpp text eol=lf
+research/adaptive_page/dedup/run_fixture.py text eol=lf
+research/adaptive_page/dedup/CMakeLists.txt text eol=lf
+research/adaptive_page/dedup/fixture-prereg.json text eol=lf
+research/adaptive_page/dedup/README.md text eol=lf
