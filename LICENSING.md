@@ -317,3 +317,34 @@ policy, package, release, commercial authorization or distribution
 entitlement. Prior grants, third-party terms and required notices remain
 intact. No compiler, standard library, Windows API, cryptographic provider
 or other supplier rights are granted.
+
+## Original immutable duplicate-chunk arena correctness research
+
+- `research/adaptive_page/dedup/deduplicated_adaptive_arena.hpp`
+- `research/adaptive_page/dedup/deduplicated_adaptive_arena_contract.cpp`
+- `research/adaptive_page/dedup/run_fixture.py`
+- `research/adaptive_page/dedup/CMakeLists.txt`
+- `research/adaptive_page/dedup/fixture-prereg.json`
+- `research/adaptive_page/dedup/README.md`
+
+Only copyrightable original expression owned by the licensor in these
+nonshipping research sources, authored synthetic fixture and standalone
+test support is included under the existing Flitz Noncommercial Source
+License. The scoped original evidence does not establish title or commercial
+rights in compiler, runtime, third-party material, prior expression or
+generated artifacts. The canonical owner, prior grants, AGPL text and required
+notices remain intact. No product default, new shipping format, shared
+mutable record, user-data operation, physical-memory or GPU qualification,
+Store release or additional distribution authorization is asserted.
+
+
+## Original development evidence tools and shared OSV input lineage
+
+Only the copyrightable original expression owned by Efstratios Mitridis in the following exact development source paths is designated under the existing Flitz Noncommercial Source License 1.0:
+
+- `tools/Test-OwnedBufferControls.ps1`
+- `tools/export_source_evidence.py`
+- `tools/test_export_source_evidence.py`
+- `tools/release_osv_inputs.py`
+
+The OSV input-visibility tool has shared FlitzRAM and FlitzFS provenance: the RAM introduction at `f72a5c8df19006db02848b0d050ce15fb4afbf88555a4f15107c1df396c0b224` and the later same authored body in FlitzFS at `1a0314b84bca11af1d2cbf7756731f04c90a373b` are preserved as distinct repository history. The notice does not claim independent creation of the second copy or title based solely on account authorship. It excludes any third-party or derived portions, system APIs, tools, data and dependencies; historical grants and independently applicable rights and notices remain unchanged. No product binary, external tool, OSV coverage, redistribution right or commercial release is qualified by this notice.
