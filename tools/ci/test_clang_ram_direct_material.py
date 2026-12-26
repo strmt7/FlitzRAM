@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 46)
+        self.assertEqual(record["unassessed_roles"], 48)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -244,6 +244,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/adaptive_page/gpu_compact_warp_ladder_canary.hlsl": "HLSL",
             "research/aead/cng_aes_gcm_known_answer.cpp": "CXX_TU",
             "research/self_residency/adaptive_arena_self_residency.cpp": "CXX_TU",
+            "research/tile_rank/authority/tile_native_authority.hpp": "CXX_HEADER",
+            "research/tile_rank/authority/tile_native_authority_tests.cpp": "CXX_TU",
             "research/tile_rank/tile_dispatch_ledger.hpp": "CXX_HEADER",
             "research/tile_rank/tile_dxil_shape.hpp": "CXX_HEADER",
             "research/tile_rank/tile_postcompiler_receipt.hpp": "CXX_HEADER",
@@ -253,12 +255,14 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_entitlement_gate_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 58)
+        self.assertEqual(len(observed), 60)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 30, "CXX_HEADER": 25, "HLSL": 3},
+            {"CXX_TU": 31, "CXX_HEADER": 26, "HLSL": 3},
         )
         for before, after, kind in (
+            ("research/tile_rank/authority/tile_native_authority.hpp", "research/tile_rank/authority/foreign_authority.cpp", "CXX_TU"),
+            ("research/tile_rank/authority/tile_native_authority_tests.cpp", "research/tile_rank/authority/foreign_authority.hpp", "CXX_HEADER"),
             ("research/tile_rank/tile_dxil_shape.hpp", "research/tile_rank/foreign_shape.hlsl", "HLSL"),
             ("research/tile_rank/tile_rank_shader.hlsl", "research/tile_rank/foreign_shader.hpp", "CXX_HEADER"),
             ("research/tile_rank/tile_postcompiler_receipt.hpp", "research/tile_rank/foreign_receipt.cpp", "CXX_TU"),
@@ -285,6 +289,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/adaptive_page/lane_lag_page_controls.hpp",
             "research/adaptive_page/lane_lag_page_samples.hpp",
             "research/adaptive_page/lane_lag_page_fixture.cpp",
+            "research/tile_rank/authority/tile_native_authority.hpp",
+            "research/tile_rank/authority/tile_native_authority_tests.cpp",
             "research/tile_rank/tile_dispatch_ledger.hpp",
             "research/tile_rank/tile_dxil_shape.hpp",
             "research/tile_rank/tile_postcompiler_receipt.hpp",
@@ -304,7 +310,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 46)
+        self.assertEqual(len(unassessed), 48)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

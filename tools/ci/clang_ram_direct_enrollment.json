@@ -324,6 +324,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/tile_rank/authority/tile_native_authority.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/tile_native_authority_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/tile_rank/tile_dispatch_ledger.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -426,5 +438,5 @@
       ]
     }
   ],
-  "scope": "Seven existing portable direct CPU translation units with unchanged direct profile; no CMake or compile database. All other conventional roles explicitly unassessed, including self-residency, software WARP ladder, DXC cohort, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight, A8 dedup header/test, lane/lag standalone research header/test; R7 tile-rank shader/two headers and R9 postcompiler header/test. Exact current native Git data bound separately."
+  "scope": "Seven existing portable direct CPU units; profile unchanged, no CMake/compile database. All other conventional roles explicitly unassessed: self-residency, software WARP ladder, DXC cohort, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight, A8 dedup header/test, lane/lag standalone research header/test; R7 tile-rank shader/two headers and R9 postcompiler header/test and Phase B portable authority header/test. Exact current native Git data bound separately."
 }
