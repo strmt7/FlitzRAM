@@ -18,8 +18,8 @@ from pathlib import Path
 
 REPO = "strmt7/FlitzRAM"
 WORKFLOW = ".github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml"
-BEFORE = "fcc95cfdbf32ae719d14e8e6f43e99ac9e0ee0022bb7811836b9910b35c4cedf"
-BEFORE_TREE = "f34e79f061a1a6446a5c00edc247a0d78e557e244b3b7a6fa862447f0a3df878"
+BEFORE = "d98b89f054a2423e0c729f85b06b46526ff6fc3fae8d6040c27c4b91ffb05935"
+BEFORE_TREE = "bfc116d33a9ba45cc7e2f08a4c9641e50c325aef80c243fd6cbee5f4b9c862ef"
 SCHEMA = "flitz-ram-tile-dxc-pulse/2"
 CAP = 4 * 1024 * 1024
 ZERO = "0" * 64
@@ -29,15 +29,15 @@ GIT = Path("/usr/bin/git")
 GIT_VERSION = b"git version 2.56.1\n"
 PATHS = {
     ".github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml":
-        "d1b84d97744da3fa07d5089115802c1fef6a2a3a25ec55b9dee98748efdc3cd8",
+        "033276d018034299be1c7e7cd94b6d090b12ef77f58b5ca9d38c2a32d948e2a7",
     ".github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml":
-        "dee6829beb2950efc5c28157999a55703c7d9043263960dbdd8573e95e0188df",
+        "a23430249ba64f1dfbffb2e620d96dd940336fb1b719a8d9aa1da1502fc0bd59",
     "tools/ci/test_tile_dxc_public_pulse.py":
-        "d4b57244c09b12d1e67fa2601d752c340cf422b457c0e3789938aec733f78ca5",
+        "7c6ff7d146338aad58c373ecfd6f9347c1234dc6ce0b044fae138727b8eb3f57",
     "tools/ci/tile_dxc_public_pulse.py":
-        "77648a856c83b6a315d05d3543d64104b6176711b852702f81ca189cb1e948e8",
+        "3cda016a87767d52670f080c7f47fad25ebfe468ff6d33f2735af0c023571398",
     "tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1":
-        "ce4b5554046fea94c8329ea9cd4b738c7a04fd43b1711a724343c7c06953ff02",
+        "a1d9da95900d0a6047e2acd4c1d4399d88ef6423a4c76f52afd3a1a1554ee4ec",
 }
 SOURCE_PATHS = set(PATHS) | {".gitattributes", "LICENSING.md"}
 # Four fixed source bodies are pinned once exact current candidate source is frozen.
@@ -47,16 +47,16 @@ FIXED = {
         "45dbc0e058aa9c0741e0caa12e14b7d3e1942375c532015e926249cf90efa9a2",
     ),
     ".github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml": (
-        6853, "e3377ebfe7ff27ea6ad28fee942e453493301504b3d6b9e1ba36cd7e6c5b61d1",
-        "a23430249ba64f1dfbffb2e620d96dd940336fb1b719a8d9aa1da1502fc0bd59",
+        6853, "54ff83034fcc6f2f22067f4ca2b3a623995146e462f6edea2f8fc176133c5b93",
+        "23ce824d9e0d25960b5f7dd867cfe66bb3fc8c89e77b0a4cea3744ea701181bc",
     ),
     "LICENSING.md": (
         21195, "c2572edef33010e235eea9741da7e67a022adeb3548cde7de2388e36e26d1a22",
         "9f3d3f06e19b9d2cc9956ce849a0697038c59f47a6bf019c583e22c592712089",
     ),
     "tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1": (
-        132340, "f82fef0069d8ff6f999953165fdbbf66d71ead80ef527f3056532e4a6049311a",
-        "a1d9da95900d0a6047e2acd4c1d4399d88ef6423a4c76f52afd3a1a1554ee4ec",
+        133075, "44090b99bbab9ee52783900c2e5d87a7201f0e634cc137c7f3db509974f550cb",
+        "c7022680fec2456523f4fb4d3a4f6d3a0fbefde83faef6d70eae4109f0fe5982",
     ),
 }
 
