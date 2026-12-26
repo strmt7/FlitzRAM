@@ -294,6 +294,24 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/decimal_lane/adaptive_context/gpu_shape/adaptive_probability_shader.hlsl",
+      "mode": "100644",
+      "kind": "HLSL",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/decimal_lane/distance_class/distance_class_frame.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -582,5 +600,5 @@
       ]
     }
   ],
-  "scope": "Seven portable direct CPU TUs; same profile, no CMake/DB. Other conventional UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh-owner ingest; stock CNG; standalone AEAD structural; A8 dedup; lane/lag; R9 postcompiler; Phase B portable authority/GUI view-model; R7 tile-rank shader/two headers; private CPU harness h/2 TUs; GUI worker bridge/test, uncompiled Win32 header/UI TU; adaptive-context 4h/3 tests; distance-class 4h/2 tests; GPU-shaped adaptive header/test. Native Git separate."
+  "scope": "7 portable direct CPU TUs; same profile, no CMake/DB. Other conventional UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh-owner ingest; stock CNG; standalone AEAD structural; A8 dedup; lane/lag; R9 postcompiler; Phase B portable authority/GUI view-model; R7 tile-rank shader/2h; private CPU harness h/2 TUs; GUI worker bridge/test, uncompiled Win32 header/UI TU; adaptive-context 4h/3 tests; distance-class 4h/2 tests; GPU-shaped adaptive h/test+HLSL+ledger h/test. Native Git separate."
 }

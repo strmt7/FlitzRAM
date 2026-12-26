@@ -154,3 +154,8 @@ research/decimal_lane/t21_d_distance_class_comparison.md text eol=lf
 
 # Exact original new chronological adaptive comparison report.
 research/decimal_lane/t21_a_new_chronology_comparison.md text eol=lf
+
+# Optional original adaptive shader and portable host ledger research.
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_probability_shader.hlsl text eol=lf
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger.hpp text eol=lf
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger_tests.cpp text eol=lf

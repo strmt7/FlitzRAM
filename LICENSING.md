@@ -556,3 +556,13 @@ Only the newly authored, copyrightable original expression owned by Efstratios M
 ### Original new chronological adaptive-context comparison report
 
 Only the newly authored, copyrightable original expression owned by Efstratios Mitridis in `research/decimal_lane/t21_a_new_chronology_comparison.md` is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent the project owner holds the applicable rights. Existing or derived expression, independently applicable grants, technical standards and interfaces, third-party tools and notices, corpus/source bodies, encoded frames, data and combined-work title remain unaffected. The report records exact bounded chronological research receipts and numerical results; it does not attach raw corpus or frames, activate a codec or workflow, qualify a product or device, establish blind or universal results, confer commercial distribution rights, signing or Store authority, or alter existing license grants.
+
+### Original adaptive shader and portable host dispatch ledger research
+
+Only the newly authored, copyrightable original expression owned by Efstratios Mitridis in the following exact paths and the newly appended adaptive shader and host ledger section of `research/decimal_lane/adaptive_context/gpu_shape/README.md` is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent the project owner holds the applicable rights:
+
+- `research/decimal_lane/adaptive_context/gpu_shape/adaptive_probability_shader.hlsl`
+- `research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger.hpp`
+- `research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger_tests.cpp`
+
+Existing or derived expression, independently applicable grants, technical standards and interfaces, earlier source and notices, third-party tools and runtimes, and combined-work title remain unaffected. The portable ledger is research-only synthetic evidence and the HLSL is separately source-reviewed. No shader compile, reflection, device execution, performance, native resource release, runtime redistribution, commercial authority, product activation, signing or Store readiness follows from these paths.

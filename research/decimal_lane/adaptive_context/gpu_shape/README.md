@@ -55,3 +55,48 @@ No GPU shader, runtime, device, timing, power, Windows, system RAM,
 package or Store readiness result is claimed by this model. Future
 D3D12/SM5.1 legacy and HIP implementations each require separate
 protected tool/driver/resource/dispatch/readback/lifetime proof.
+
+## Original adaptive probability shader and portable host dispatch ledger
+
+The optional five-stage `adaptive_probability_shader.hlsl` implements
+fixed 128/256-thread source profiles for causal slab/key extraction,
+run ownership, ordered recurrence and probability joining. It uses the
+separately preserved four-stage tile-rank radix shader at RAM commit
+`03f154a5ce19b0dcffce463c6bab85d11cca6dc48a7a1d0be27bc595c48adff8`
+(`research/tile_rank/tile_rank_shader.hlsl`, 16628 bytes,
+SHA-256 `54cff934f27854e41280f410a03df72f8eb6c986c5492c0c76e62c0f212c6b99`).
+The existing scalar/adaptive donor path and CPU-shaped predecessor above
+remain unchanged. The new HLSL is source-only: an independent review
+checked ten fixed profiles, eight invalid macro combinations, 36 SRV,
+28 UAV and ten CB declarations, all 16,842,495 bounded split-high16
+inputs and 3,136,518 valid recurrence observations in a neutral model.
+This was not HLSL compilation or shader execution.
+
+`adaptive_shader_dispatch_ledger.hpp` models exact resource roles,
+whole dispatch ordering, resource versions, tickets, fences and
+known/unknown ownership in portable C++20. An unknown preflight identity
+or queue lifetime takes precedence over semantic refusal; unsolicited
+record/retire events quarantine the attempt. The model never authorizes
+native release by itself; integration must independently verify actual
+queue/device/resource identities and terminal outcomes. No forced
+termination or retry after unknown custody is implied.
+
+The independently selected, formatted ledger pair was compiled and
+run in strict GNU g++14 C++20 and separate ASan/UBSan profiles. All four direct compile/link and run commands (two per profile)
+completed naturally with exit 0. Both runs emitted an identical
+272-byte marker; all six other streams were empty, and each had the
+same exact pair-only project dependency closure. All source hashes were repeated.
+The marker was:
+
+```text
+FLITZ_ADAPTIVE_SHADER_LEDGER_R1 geometry=8 empty=2 dispatches=9544 groups=275824 roles=32 geometry_refused=14 allocation_refused=10 proposal_refused=33 known_pre=6 unknown_pre=5 record_unknown=11 retirement_unknown=10 semantic_refused=12 ordering=13 provider=NO device=NO
+```
+
+Marker SHA-256: `5157a5539629af11a1fc8c771d4e4119d188163b73d7615b4aedbf48e78b15b7`.
+The modeled dispatch/group totals span eight geometry cases, not real
+GPU work. The separate HLSL source has not been compiled, reflected,
+loaded or dispatched. Native D3D12/SM5.1 legacy and any HIP route still
+require exact protected toolchain, driver, runtime, capabilities,
+resource identity, barriers, execution, readback and ownership proof.
+No device throughput, hardware compatibility, system RAM compression,
+product/default or Store result is claimed.
