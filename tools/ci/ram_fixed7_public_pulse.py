@@ -18,8 +18,8 @@ from pathlib import Path
 
 REPO = "strmt7/FlitzRAM"
 WORKFLOW = ".github/workflows/flitz-ram-fixed7-configure-pulse.yml"
-BEFORE = "b004d42aac130afe23a9b39cfeacacec49b357daffa2c0419146fcfad90774f2"
-BEFORE_TREE = "95b2d05a7c5c456ee9f024715d0f7eb6545bfd5ea9a53d6dfd51627927aee3ac"
+BEFORE = "14c33a011456bb06451b6c9f1afdf836d8999fe03e4c6cc60423582521214b7c"
+BEFORE_TREE = "9ed94050b736bef1c9981f5c4869cb5f61178d733b1156f4287eb37c0710161b"
 SCHEMA = "flitz-ram-fixed7-pulse/1"
 CAP = 4 * 1024 * 1024
 ZERO = "0" * 64
@@ -28,18 +28,18 @@ PYTHON_SHA = "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
 GIT = Path("/usr/bin/git")
 GIT_VERSION = b"git version 2.56.1\n"
 PATHS = {
-    ".gitattributes": "b3596f2703fcff4df286c468f65342d01fcaa44f5bd1a3234b3ee77e1ff5ffe1",
-    ".github/workflows/flitz-ram-fixed7-configure-pulse.yml": "0000000000000000000000000000000000000000000000000000000000000000",
-    "LICENSING.md": "6d68e52eb9e75861e2dfe338a1017a6d297a2fa3720c3367e33e277fdd819fc4",
-    "tools/ci/fixed7_configure_receipt.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_fixed7_configure/CMakeLists.txt": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_fixed7_configure_actor.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_fixed7_public_pulse.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_fixed7_stock_transport.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/test_fixed7_configure_receipt.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/test_ram_fixed7_public_pulse.py": "0000000000000000000000000000000000000000000000000000000000000000",
+    ".github/workflows/flitz-ram-fixed7-configure-pulse.yml": "67e32bf55bc9d8dbe0944d259426ed1657c4cc57c55d2bf103c148100f3da9d7",
+    "tools/ci/ram_fixed7_configure_actor.py": "602362e9bd652819243fb79d846f6a432e58b0a163b707a9b80064cdac16dd9b",
+    "tools/ci/ram_fixed7_public_pulse.py": "ab50f48852a225d8893ade18600cb14eaef769d76b13e05b4f25c3aed1ab8c48",
+    "tools/ci/test_ram_fixed7_public_pulse.py": "d3c0c203dcbd4037da3886282f2a1a116be52eee9a87386be637e49b2de1d40f",
 }
 SOURCE_PATHS = set(PATHS) | {
+    ".gitattributes",
+    "LICENSING.md",
+    "tools/ci/fixed7_configure_receipt.py",
+    "tools/ci/ram_fixed7_configure/CMakeLists.txt",
+    "tools/ci/ram_fixed7_stock_transport.py",
+    "tools/ci/test_fixed7_configure_receipt.py",
     "research/adaptive_page/adaptive_page.hpp",
     "research/adaptive_page/adaptive_page_contract.cpp",
     "research/adaptive_page/gpu_compact_predecessor.hpp",
@@ -131,8 +131,8 @@ FIXED = {
         "c68c9d96acd34c4ea59c4c394767e7c07ef3fef32911dcac5809cc27b040b8b5",
     ),
     "tools/ci/ram_fixed7_configure_actor.py": (
-        46510, "9e3d383e450042bc7ba414666cda0e86f4a4ce37a207349d125c1123b5fd13e8",
-        "602362e9bd652819243fb79d846f6a432e58b0a163b707a9b80064cdac16dd9b",
+        48088, "5e2d4c8feec90722b8041d4259842c2daa36eb158c230971ad6e4ffc3e222564",
+        "f5603b4f12116e8e3efab76c1c9302eca1904194636ba13e1791a407e8922f4f",
     ),
     "tools/ci/ram_fixed7_stock_transport.py": (
         14004, "fd4fc8096082855b91f94c98ec94e5cb9cbb9a38f32c98814e414a92b67e1565",
@@ -143,8 +143,8 @@ FIXED = {
         "1dc5894b2f74f0262829969202ef62271fc76d36ed6904b152e0860abbac5260",
     ),
     "tools/ci/test_ram_fixed7_public_pulse.py": (
-        13211, "57b8af702d9a589a9713cfb07fd3009a90154cfe8d65ef8781158ede44790ddc",
-        "d3c0c203dcbd4037da3886282f2a1a116be52eee9a87386be637e49b2de1d40f",
+        13492, "61529153824d904550e21092d76dbccd53a7fce6b33c7254a70cb8cab3a54d02",
+        "c7c6de8c17db7103f189632dc0882f2f477b2fc9312612a0a12641d85df1e3b2",
     ),
 }
 
@@ -518,7 +518,7 @@ def main():
                "event_authority": event_authority, "diff": hashlib.sha256(changed_raw).hexdigest(),
                "source": source}
     write_output(Path(os.environ["GITHUB_OUTPUT"]), temporary, receipt)
-    print("FLITZ_RAM_FIXED7_PUBLIC_PULSE_ADMITTED paths=10 source_rows=24 stock_git_reads=32 "
+    print("FLITZ_RAM_FIXED7_PUBLIC_PULSE_ADMITTED paths=4 source_rows=24 stock_git_reads=32 "
           "public=YES attempt=1 publisher=NO compiler=NO", flush=True)
 
 
