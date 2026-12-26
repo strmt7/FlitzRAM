@@ -151,3 +151,6 @@ research/decimal_lane/distance_class/distance_class_reference_tests.cpp text eol
 
 # Exact original distance-class comparison report.
 research/decimal_lane/t21_d_distance_class_comparison.md text eol=lf
+
+# Exact original new chronological adaptive comparison report.
+research/decimal_lane/t21_a_new_chronology_comparison.md text eol=lf
