@@ -138,8 +138,8 @@ function Pulse-AuthorityControls{
     $script:result['pulseAuthorityControls']=[ordered]@{positive=2;refusals=8;authoritySHA256=$expected;rawDifferent=$true}
 }
 function Pulse-Admission{
-    $before='fcc95cfdbf32ae719d14e8e6f43e99ac9e0ee0022bb7811836b9910b35c4cedf'
-    $beforeTree='f34e79f061a1a6446a5c00edc247a0d78e557e244b3b7a6fa862447f0a3df878'
+    $before='d98b89f054a2423e0c729f85b06b46526ff6fc3fae8d6040c27c4b91ffb05935'
+    $beforeTree='bfc116d33a9ba45cc7e2f08a4c9641e50c325aef80c243fd6cbee5f4b9c862ef'
     Need ($env:GITHUB_EVENT_NAME -ceq 'push' -and $env:GITHUB_ACTIONS -ceq 'true' -and
           $env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and
           $env:GITHUB_TRIGGERING_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and
@@ -1327,6 +1327,14 @@ function Tile-Controls{
         @(256,4,656,'f07a406217ab857016baad4bd6a88fecdf23dadf588797485b156c2d92c83158',
           '44584243010101010101010101010101010101010100000090020000070000003c0000004c0000005c0000006c0000002c020000500200006c02000053464930080000000000000000000000495347310800000000000000080000004f53473108000000000000000800000050535630b8010000340000000000000000000000000000000000000000000000ffffffff050000000000000000000000000100000100000001000000010000000f00000018000000020000000000000000000000000000000d00000000000000050000000000000000000000000000000c00000000000000050000000000000001000000010000000c00000000000000050000000000000002000000020000000c00000000000000050000000000000003000000030000000c00000000000000050000000000000004000000040000000c00000000000000050000000000000005000000050000000c00000000000000050000000000000006000000060000000c00000000000000050000000000000007000000070000000c00000000000000050000000000000008000000080000000c00000000000000050000000000000009000000090000000c0000000000000005000000000000000a0000000a0000000c00000000000000080000000000000000000000000000000c00000000000000080000000000000001000000010000000c00000000000000080000000000000002000000020000000c0000000000000008000000006d61696e00000000000000535441541c00000060000500070000004458494c0001000010000000040000004243c0de484153481400000000000000030405060708090a0b0c0d0e0f1011124458494c1c00000060000500070000004458494c0001000010000000040000004243c0de')
     )
+    # Compare authored listing mutations by exact ordinal string values,
+    # never linguistic equivalence (notably a final NUL).
+    $mutationProbe='tile-fixture-mutation-probe'
+    $mutationNul=$mutationProbe+[char]0
+    Need ([string]::Equals($mutationProbe,$mutationProbe,[StringComparison]::Ordinal) -and
+          ![string]::Equals($mutationNul,$mutationProbe,[StringComparison]::Ordinal) -and
+          $mutationNul.Length -eq ($mutationProbe.Length+1) -and $mutationNul[-1] -eq [char]0) 'tile ordinal mutation controls'
+    $legacyCultureNulDifferent=($mutationNul -cne $mutationProbe)
     $profileNegative=0;$containerPositive=0;$listingPositive=0
     $containerNegative=0;$listingNegative=0
     foreach($bad in @(@(64,1),@(128,0),@(256,5))){
@@ -1377,7 +1385,7 @@ function Tile-Controls{
             @($listing.Substring(0,$listing.Length-1),'tile listing encoding')
         )
         foreach($m in $listingMutations){
-            Need ($m[0] -cne $listing) 'tile fixture mutation applied'
+            Need (![string]::Equals([string]($m[0]),$listing,[StringComparison]::Ordinal)) 'tile fixture mutation applied'
             Tile-ExpectRefusal 'listing' ([Text.Encoding]::ASCII.GetBytes($m[0])) $p $shape $m[1]
             $listingNegative++
         }
@@ -1385,7 +1393,8 @@ function Tile-Controls{
     Need ($profileNegative -eq 3 -and $containerPositive -eq 8 -and $listingPositive -eq 8 -and
           $containerNegative -eq 72 -and $listingNegative -eq 80) 'tile fixture census'
     return ,([ordered]@{profiles=8;profileRefusals=3;containerPositive=8;listingPositive=8;
-        containerRefusals=72;listingRefusals=80;syntheticOnly=$true;fileIo='NO';child='NO';device='NO'})
+        containerRefusals=72;listingRefusals=80;ordinalMutationControls=2;
+        legacyCultureNulDifferent=$legacyCultureNulDifferent;syntheticOnly=$true;fileIo='NO';child='NO';device='NO'})
 }
 function Tile-PollOutputExtent($p){
     # Parent metadata check only: does not enforce a continuous disk quota

@@ -18,7 +18,7 @@ jobs:
   admit-tile-dxc-push:
     if: >-
       ${{ github.event_name == 'push' &&
-        github.event.before == 'fcc95cfdbf32ae719d14e8e6f43e99ac9e0ee0022bb7811836b9910b35c4cedf' &&
+        github.event.before == 'd98b89f054a2423e0c729f85b06b46526ff6fc3fae8d6040c27c4b91ffb05935' &&
         github.event.after == github.sha && github.workflow_sha == github.sha &&
         github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
         github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
@@ -78,8 +78,8 @@ jobs:
           
           root = pathlib.Path(os.environ["GITHUB_WORKSPACE"])
           fixed = (
-              ("tile_dxc_public_pulse", "tools/ci/tile_dxc_public_pulse.py", 20988, "e94e91ae351f8584c323e1bccf31ea468cb23ba349f45b9e09013acf05051e24"),
-              ("test_tile_dxc_public_pulse", "tools/ci/test_tile_dxc_public_pulse.py", 12107, "26c9c26ce1cc4b327f66bdec5f17ee394ea01fa7305b67988d6d0c095c01acf3"),
+              ("tile_dxc_public_pulse", "tools/ci/tile_dxc_public_pulse.py", 20988, "162cd533541e47106ff272574beef5788faaf404a8901cbd665234618b8b6795"),
+              ("test_tile_dxc_public_pulse", "tools/ci/test_tile_dxc_public_pulse.py", 12326, "331a26bca499faf7e07c3f8490a2bf272d4a6c1d09e2a89a98858fec71cb801f"),
           )
           
           def need(ok):
@@ -145,7 +145,7 @@ jobs:
     if: >-
       ${{ needs['admit-tile-dxc-push'].result == 'success' &&
         github.event_name == 'push' &&
-        github.event.before == 'fcc95cfdbf32ae719d14e8e6f43e99ac9e0ee0022bb7811836b9910b35c4cedf' &&
+        github.event.before == 'd98b89f054a2423e0c729f85b06b46526ff6fc3fae8d6040c27c4b91ffb05935' &&
         github.event.after == github.sha && github.workflow_sha == github.sha &&
         github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
         github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
@@ -190,15 +190,15 @@ jobs:
               }
           }
           function Hash-Held([IO.FileStream]$s) {
-              if ($s.Length -ne 132340) {
-                  [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_ACTOR_EXTENT observed={0} expected=132340' -f $s.Length))
+              if ($s.Length -ne 133075) {
+                  [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_ACTOR_EXTENT observed={0} expected=133075' -f $s.Length))
               }
-              Need ($s.Length -eq 132340) 'ACTOR_EXTENT'
+              Need ($s.Length -eq 133075) 'ACTOR_EXTENT'
               $s.Position = 0
-              $bytes = [byte[]]::new(132340)
+              $bytes = [byte[]]::new(133075)
               $s.ReadExactly($bytes, 0, $bytes.Length)
               Need ($s.ReadByte() -eq -1) 'ACTOR_EOF'
-              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq 'f82fef0069d8ff6f999953165fdbbf66d71ead80ef527f3056532e4a6049311a') 'ACTOR_SHA256'
+              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq '44090b99bbab9ee52783900c2e5d87a7201f0e634cc137c7f3db509974f550cb') 'ACTOR_SHA256'
               return ,$bytes
           }
           Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11') 'STOCK_ENGINE'

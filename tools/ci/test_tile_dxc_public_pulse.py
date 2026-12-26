@@ -68,6 +68,8 @@ class PublicPushAdmissionTests(unittest.TestCase):
         self.assertEqual(str(captured.exception), reason)
 
     def test_exact_context(self):
+        self.assertEqual(pulse.BEFORE, "d98b89f054a2423e0c729f85b06b46526ff6fc3fae8d6040c27c4b91ffb05935")
+        self.assertEqual(pulse.BEFORE_TREE, "bfc116d33a9ba45cc7e2f08a4c9641e50c325aef80c243fd6cbee5f4b9c862ef")
         self.assertEqual(pulse.context(environment()), (HEAD, "123456789"))
 
     def test_ambient_context_rejections(self):
