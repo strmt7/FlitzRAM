@@ -126,3 +126,13 @@ research/private_app_cpu/ram_private_cpu_gui_win32.cpp text eol=lf
 research/decimal_lane/t21_c_comparison.md text eol=lf
 research/decimal_lane/t21_s_standard_comparison.md text eol=lf
 research/decimal_lane/t21_a_adaptive_context_comparison.md text eol=lf
+
+# Optional original adaptive-context research reference.
+research/decimal_lane/adaptive_context/adaptive_context_reference.hpp text eol=lf
+research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp text eol=lf
+research/decimal_lane/adaptive_context/adaptive_context_frame.hpp text eol=lf
+research/decimal_lane/adaptive_context/adaptive_context_frame_tests.cpp text eol=lf
+research/decimal_lane/adaptive_context/adaptive_context_oracle.hpp text eol=lf
+research/decimal_lane/adaptive_context/adaptive_context_frame_oracle.hpp text eol=lf
+research/decimal_lane/adaptive_context/adaptive_context_oracle_tests.cpp text eol=lf
+research/decimal_lane/adaptive_context/README.md text eol=lf

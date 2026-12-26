@@ -512,3 +512,18 @@ Only the newly authored, copyrightable original expression owned by Efstratios M
 ### T21-A adaptive-context research report (26 December 2026)
 
 Only newly authored, copyrightable original expression owned by Efstratios Mitridis in the exact separate path `research/decimal_lane/t21_a_adaptive_context_comparison.md` is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent the project owner holds the applicable rights. This conditional designation covers original report prose and presentation, not facts, standards, interfaces, external tools or code, existing or derived material, third-party notices/grants or independently applicable terms. The report records an exploratory fixed-cohort CPU measurement only; it does not distribute source corpus bodies or native frames, establish commercial title or redistribution rights, activate a product/default, assert universal or device performance, or prove system RAM, Windows or Store readiness. Existing notices and grants remain unchanged.
+
+### Original adaptive-context standalone research reference (26 December 2026)
+
+Only newly authored, copyrightable original expression owned by Efstratios Mitridis in the exact separate paths below is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent the project owner holds the applicable rights:
+
+- `research/decimal_lane/adaptive_context/adaptive_context_reference.hpp`
+- `research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp`
+- `research/decimal_lane/adaptive_context/adaptive_context_frame.hpp`
+- `research/decimal_lane/adaptive_context/adaptive_context_frame_tests.cpp`
+- `research/decimal_lane/adaptive_context/adaptive_context_oracle.hpp`
+- `research/decimal_lane/adaptive_context/adaptive_context_frame_oracle.hpp`
+- `research/decimal_lane/adaptive_context/adaptive_context_oracle_tests.cpp`
+- `research/decimal_lane/adaptive_context/README.md`
+
+This conditional designation is limited to the specified original expression. It does not assert exclusive title or alter prior AGPL or other grants, separately applicable FlitzZip source and provenance, existing or derived expression, standards, interfaces, third-party notices, or compiler/runtime terms. The original additive research model and its synthetic tests do not activate a product/default or enroll a compiler/device path. The historical references and measured fixed-cohort report remain distinct; no corpus or encoded frames are redistributed, and no commercial distribution title, hardware performance, Windows/system RAM or Store readiness follows from these paths.

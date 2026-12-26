@@ -240,6 +240,48 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/decimal_lane/adaptive_context/adaptive_context_frame.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/adaptive_context_frame_oracle.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/adaptive_context_frame_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/adaptive_context_oracle.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/adaptive_context_oracle_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/adaptive_context_reference.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/owned_buffer/contract_tests.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
@@ -492,5 +534,5 @@
       ]
     }
   ],
-  "scope": "Seven portable direct CPU units, unchanged profile, no CMake or compile DB. Other conventional roles unassessed: self-residency, software WARP ladder, DXC cohort, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight, A8 dedup, lane/lag, R9 postcompiler, Phase B portable authority and GUI view-model headers/tests; R7 tile-rank shader/two headers; private CPU harness header/two TUs; GUI worker bridge/test, uncompiled Win32 header/UI TU. Exact native Git data separate."
+  "scope": "Seven portable direct CPU units, unchanged profile, no CMake/compile DB. Other conventional roles unassessed: self-residency, software WARP ladder, DXC, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight, A8 dedup, lane/lag, R9 postcompiler, Phase B portable authority/GUI view-model; R7 tile-rank shader/two headers; private CPU harness header/two TUs; GUI worker bridge/test, uncompiled Win32 header/UI TU; adaptive-context 4 headers/3 tests. Exact native Git data separate."
 }
