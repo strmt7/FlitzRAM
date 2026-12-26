@@ -369,3 +369,7 @@ No compiler, standard library, CMake, sanitizer, runner or other supplier
 rights are granted or qualified for commercial distribution. No shipping
 format, default compression, memory residency, hardware or timing guarantee,
 Store release or broader commercial authorization is asserted.
+
+### Optional original tile-rank compile/listing research
+
+Only the newly authored copyrightable original expression owned by Efstratios Mitridis in the separate tile-rank research shader, inert reference headers, compile/listing observer and its workflow is designated under the existing Flitz Noncommercial License 1.0 in `LICENSES/Flitz-Noncommercial-1.0.txt`. Previous and independently applicable grants, source interfaces, third-party notices, compiler and SDK rights remain unchanged. The bounded research route is not a product backend, approved hardware or compiler redistribution, and does not authorize loading or executing generated shader bytes on a device.
