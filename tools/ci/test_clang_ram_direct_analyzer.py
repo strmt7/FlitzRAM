@@ -158,9 +158,11 @@ class DirectRunnerTests(unittest.TestCase):
         for index, row in enumerate(rows):
             prefix = [str(self.clang), *material.BASIS]
             self.assertEqual(row["ordinal"], index)
+            self.assertEqual(row["stem"], f"flitz_ram_unit_{index:04d}")
+            self.assertEqual(row["dependency_target"], f"flitz_clang_unit_{index:04d}")
             self.assertEqual(
                 row["dependency_argv"],
-                [*prefix, "-M", "-MF", row["work"] + "/dependencies.d", "-MT", row["stem"], row["source"]],
+                [*prefix, "-M", "-MF", row["work"] + "/dependencies.d", "-MT", row["dependency_target"], row["source"]],
             )
             self.assertEqual(
                 row["analysis_argv"],
@@ -177,6 +179,18 @@ class DirectRunnerTests(unittest.TestCase):
             )
             self.assertNotIn(row["object"], row["analysis_argv"])
             self.assertNotIn(row["object"], row["dependency_argv"])
+
+    def test_dependency_target_joins_exact_shared_parser(self):
+        for row in self.plan():
+            target = row["dependency_target"]
+            source = row["source"]
+            fixture = (target + ": " + source + " research/adaptive_page/synthetic.hpp\n").encode("ascii")
+            self.assertEqual(dep.parse_dependencies(fixture, target),
+                             [source, "research/adaptive_page/synthetic.hpp"])
+            with self.assertRaises(ValueError):
+                dep.parse_dependencies(fixture, row["stem"])
+            with self.assertRaises(ValueError):
+                dep.parse_dependencies(fixture.replace(target.encode(), row["stem"].encode(), 1), target)
 
     def test_extra_flag_and_bad_stage_refused(self):
         for basis in (material.BASIS + ("-I/synthetic/other",), material.BASIS[:-1], material.BASIS[::-1]):

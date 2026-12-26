@@ -38,7 +38,7 @@ ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
 POLICY = (11859, "9a0148eee24accaa43f995491367f9f88ca0a89d229da297a2a609a9e9d025b2")
 MODULES = {
     "clang_ram_direct_material": (15131, "240f39f889eec730b2291a474b0fb3e6d4e99a7de3950b4d633cd77f5127c479"),
-    "clang_known_calibration": (58410, "a3324bfe8b1190f327f6c7aac1ef0eb22c717bd21a12e42441dc831d839a67a0"),
+    "clang_known_calibration": (58410, "698f26098ac97ae267196b50def353f3206c2e31b940944d2c25da87c6860373"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -537,6 +537,7 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports):
         )
         used.update(local)
         stem = f"flitz_ram_unit_{ordinal:04d}"
+        dependency_target = f"flitz_clang_unit_{ordinal:04d}"
         work = reports / stem
         report = work / "report.sarif"
         depfile = work / "dependencies.d"
@@ -553,8 +554,9 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports):
                 "report": str(report),
                 "work": str(work),
                 "stem": stem,
+                "dependency_target": dependency_target,
                 "local": local,
-                "dependency_argv": [*prefix, "-M", "-MF", str(depfile), "-MT", stem, str(unit_path)],
+                "dependency_argv": [*prefix, "-M", "-MF", str(depfile), "-MT", dependency_target, str(unit_path)],
                 "analysis_argv": [
                     *prefix,
                     "-fno-caret-diagnostics",
@@ -700,7 +702,7 @@ def analyze_selected(plan, work, stage, selected, bodies, llvm_root, llvm_files,
         analysis_checkpoint("dependency-file-read", ordinal)
         raw = read_role(depfile, 4 * MIB)[0]
         analysis_checkpoint("dependency-admit", ordinal)
-        dependency, dep_bodies = compiler_dependency(raw, unit["stem"], unit, roots, project, llvm, dep)
+        dependency, dep_bodies = compiler_dependency(raw, unit["dependency_target"], unit, roots, project, llvm, dep)
         analysis_checkpoint("dependency-local-closure", ordinal)
         local = exact_local_dependencies(dependency, unit, stage)
         analysis_checkpoint("dependency-held-repeat", ordinal)
