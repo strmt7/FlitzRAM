@@ -51,3 +51,10 @@ research/adaptive_page/lane_lag/README.md text eol=lf
 research/adaptive_page/lane_lag/fixture-prereg.json text eol=lf
 research/adaptive_page/lane_lag/neutral-expected-transform-digests.json text eol=lf
 research/adaptive_page/word_page.hpp text eol=lf
+
+# Optional original tile-rank compile/listing research; exact held source bytes.
+research/tile_rank/tile_rank_shader.hlsl text eol=lf
+research/tile_rank/tile_dxil_shape.hpp text eol=lf
+research/tile_rank/tile_dispatch_ledger.hpp text eol=lf
+tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1 text eol=lf
+.github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml text eol=lf
