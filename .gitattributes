@@ -80,3 +80,9 @@ research/decimal_lane/decimal_digit_lane.py text eol=lf
 research/decimal_lane/test_decimal_digit_lane.py text eol=lf
 research/decimal_lane/run_fixture.py text eol=lf
 research/decimal_lane/README.md text eol=lf
+
+# Optional original tile native authority sequence model.
+research/tile_rank/authority/tile_native_authority.hpp text eol=lf
+research/tile_rank/authority/tile_native_authority_tests.cpp text eol=lf
+research/tile_rank/authority/CMakeLists.txt text eol=lf
+research/tile_rank/authority/README.md text eol=lf
