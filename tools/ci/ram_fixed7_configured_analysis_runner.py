@@ -496,7 +496,7 @@ def synthetic_controls():
 
 
 def run_selected(plan, aliases, env, project, llvm_root, llvm_files, repeat_current,
-                 calibration, dep, sarif, direct_ref):
+                 calibration, dep, sarif, direct_ref, absolute_deadline):
     """Separate exact current analysis route; plan alone never grants execution."""
     checkpoint("runner-context")
     source_root = Path(plan.context.source)
@@ -514,7 +514,10 @@ def run_selected(plan, aliases, env, project, llvm_root, llvm_files, repeat_curr
     directory(build)
     directory(reports, empty=True)
     fresh_absent(plan)
-    deadline = time.monotonic() + 40 * 60
+    now = time.monotonic()
+    need(type(absolute_deadline) is float and now < absolute_deadline <= now + 3600,
+         "runner-deadline")
+    deadline = min(absolute_deadline, now + 40 * 60)
     budget = direct_ref.analysis_budget
     banner, producer, calibration_retained = calibrate(reports, aliases, env, repeat_current,
                                                         deadline, budget, calibration, sarif)

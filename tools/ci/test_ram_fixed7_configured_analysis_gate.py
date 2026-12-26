@@ -68,8 +68,8 @@ class PublicPushAdmissionTests(unittest.TestCase):
         self.assertEqual(str(captured.exception), reason)
 
     def test_exact_context(self):
-        self.assertEqual(pulse.BEFORE, "5c769db9132ec1c71c9d5841e0aa80bde306412a2d8b58df25cf3ee1ea65bbe0")
-        self.assertEqual(pulse.BEFORE_TREE, "4748675df90279ba1449d7c24a5ef927c1c441b130b90c62ddfc955e03d046f4")
+        self.assertEqual(pulse.BEFORE, "0a1c93240a5c6c0b9af358e70381fd6f258204600653496cfb48342f69ee393d")
+        self.assertEqual(pulse.BEFORE_TREE, "ca3184e20cb6f818288a0b213debeea6673551626043eb8322ea8d5609094b05")
         self.assertEqual(pulse.context(environment()), (HEAD, "123456789"))
 
     def test_ambient_context_rejections(self):
@@ -185,10 +185,12 @@ class PublicPushAdmissionTests(unittest.TestCase):
     def test_exact_diff(self):
         value = pulse.diff_rows(diff_fixture())
         self.assertEqual(set(value), set(pulse.PATHS))
-        self.assertEqual(sum(row[2] == "A" for row in value.values()), 7)
-        self.assertEqual(sum(row[2] == "M" for row in value.values()), 2)
+        self.assertEqual(sum(row[2] == "A" for row in value.values()), 0)
+        self.assertEqual(sum(row[2] == "M" for row in value.values()), 5)
         self.assertEqual(set(pulse.SOURCE_PATHS) - set(value), {
+            ".gitattributes",
             ".github/workflows/flitz-ram-fixed7-configure-pulse.yml",
+            "LICENSING.md",
             "research/adaptive_page/adaptive_page.hpp",
             "research/adaptive_page/adaptive_page_contract.cpp",
             "research/adaptive_page/gpu_compact_predecessor.hpp",
@@ -211,9 +213,11 @@ class PublicPushAdmissionTests(unittest.TestCase):
             "tools/ci/fixed7_configure_receipt.py",
             "tools/ci/ram_fixed7_configure/CMakeLists.txt",
             "tools/ci/ram_fixed7_configure_actor.py",
+            "tools/ci/ram_fixed7_configured_analysis_plan.py",
             "tools/ci/ram_fixed7_public_pulse.py",
             "tools/ci/ram_fixed7_stock_transport.py",
             "tools/ci/test_fixed7_configure_receipt.py",
+            "tools/ci/test_ram_fixed7_configured_analysis_plan.py",
             "tools/ci/test_ram_fixed7_public_pulse.py",
         })
         self.assertEqual(len(pulse.SOURCE_PATHS), 36)

@@ -18,8 +18,8 @@ from pathlib import Path
 
 REPO = "strmt7/FlitzRAM"
 WORKFLOW = ".github/workflows/flitz-ram-fixed7-configured-analysis-pulse.yml"
-BEFORE = "5c769db9132ec1c71c9d5841e0aa80bde306412a2d8b58df25cf3ee1ea65bbe0"
-BEFORE_TREE = "4748675df90279ba1449d7c24a5ef927c1c441b130b90c62ddfc955e03d046f4"
+BEFORE = "0a1c93240a5c6c0b9af358e70381fd6f258204600653496cfb48342f69ee393d"
+BEFORE_TREE = "ca3184e20cb6f818288a0b213debeea6673551626043eb8322ea8d5609094b05"
 SCHEMA = "flitz-ram-fixed7-configured-analysis-pulse/1"
 CAP = 4 * 1024 * 1024
 ZERO = "0" * 64
@@ -28,18 +28,16 @@ PYTHON_SHA = "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
 GIT = Path("/usr/bin/git")
 GIT_VERSION = b"git version 2.56.1\n"
 PATHS = {
-    ".gitattributes": "713c64ebd6877e60c0678bfac3f33b3255060270ef312659c664a1482b85bbe4",
-    ".github/workflows/flitz-ram-fixed7-configured-analysis-pulse.yml": "0000000000000000000000000000000000000000000000000000000000000000",
-    "LICENSING.md": "2f373cffc17545d7f197886d182a878420f442b51d7e247f60cadcc2a442e689",
-    "tools/ci/ram_fixed7_configured_analysis_actor.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_fixed7_configured_analysis_gate.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_fixed7_configured_analysis_plan.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_fixed7_configured_analysis_runner.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/test_ram_fixed7_configured_analysis_gate.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/test_ram_fixed7_configured_analysis_plan.py": "0000000000000000000000000000000000000000000000000000000000000000",
+    ".github/workflows/flitz-ram-fixed7-configured-analysis-pulse.yml": "e9673be7bb3599b648c6cff18f567434000cb5404fd4859bdc154659f71e4633",
+    "tools/ci/ram_fixed7_configured_analysis_actor.py": "529e7ec603fe913111d0b0bd25e0a853f9d86935ced7c16aa5a897197519a67c",
+    "tools/ci/ram_fixed7_configured_analysis_gate.py": "6edc9d22ee91b156d7f134f096d7204108e1b16d5c7bb982142e0c468b2b6ad2",
+    "tools/ci/ram_fixed7_configured_analysis_runner.py": "45abfc07d476a9a98a4c42c85f2c641a7b6f56c29ea328ab766aa6e67da07f28",
+    "tools/ci/test_ram_fixed7_configured_analysis_gate.py": "a68dc83c340c19e66c28188b053211c990078e33bf79da60c64af76f94b86a94",
 }
 SOURCE_PATHS = set(PATHS) | {
+    ".gitattributes",
     ".github/workflows/flitz-ram-fixed7-configure-pulse.yml",
+    "LICENSING.md",
     "research/adaptive_page/adaptive_page.hpp",
     "research/adaptive_page/adaptive_page_contract.cpp",
     "research/adaptive_page/gpu_compact_predecessor.hpp",
@@ -62,9 +60,11 @@ SOURCE_PATHS = set(PATHS) | {
     "tools/ci/fixed7_configure_receipt.py",
     "tools/ci/ram_fixed7_configure/CMakeLists.txt",
     "tools/ci/ram_fixed7_configure_actor.py",
+    "tools/ci/ram_fixed7_configured_analysis_plan.py",
     "tools/ci/ram_fixed7_public_pulse.py",
     "tools/ci/ram_fixed7_stock_transport.py",
     "tools/ci/test_fixed7_configure_receipt.py",
+    "tools/ci/test_ram_fixed7_configured_analysis_plan.py",
     "tools/ci/test_ram_fixed7_public_pulse.py",
 }
 # Exact 34 fixed source bodies. Gate/workflow native identities bind the
@@ -171,16 +171,16 @@ FIXED = {
         "54a03984d0b07613b2bc0e5550c110f8e1371c7d61d378f2964ac7daf0459056",
     ),
     "tools/ci/ram_fixed7_configured_analysis_actor.py": (
-        63095, "dd72f95fe89e32b6a932b67df07b760d94ed0d38e7efa23fdf5b9cdf97e84f92",
-        "529e7ec603fe913111d0b0bd25e0a853f9d86935ced7c16aa5a897197519a67c",
+        64095, "b8dfc7a4595336f34be74c6d7e3111f0b3ebe6fc4a41cf31b28ebc6cc0d1641c",
+        "288db6db83771531634ea63c5f709413696fa22ef1d54fbdf8bee8b5dab4892c",
     ),
     "tools/ci/ram_fixed7_configured_analysis_plan.py": (
         7816, "1487f9f88fe7b881f55d666a8b94aad892d7e05a5a2479d91a343380de3b0bd9",
         "8a8f1fcffb41732f64ec2b049c65e22d146cb61d39ac5e35e339bb3a8f84dbb3",
     ),
     "tools/ci/ram_fixed7_configured_analysis_runner.py": (
-        33744, "f25160a54dde50765a753aa5f8309c58ca9b8cca15580f33a0b3a60eadc0910b",
-        "45abfc07d476a9a98a4c42c85f2c641a7b6f56c29ea328ab766aa6e67da07f28",
+        33914, "56522a8f0941ad7ff71186da2f4355af5a51b9395bfcaeba91616034f7f094f8",
+        "412db490e14178c4c25dc8f724101d227a30ce7e834481d8655dc21aa64e700e",
     ),
     "tools/ci/ram_fixed7_public_pulse.py": (
         25861, "d9965b0ec89fe7e4ed6950b876bfe97064a86c328bcae2887ae7bdae2f029136",
@@ -195,8 +195,8 @@ FIXED = {
         "1dc5894b2f74f0262829969202ef62271fc76d36ed6904b152e0860abbac5260",
     ),
     "tools/ci/test_ram_fixed7_configured_analysis_gate.py": (
-        14160, "8d9f5f4ea5a5f2701487bd2390c4eb69d7269af50674e8ea8ea001c2bba662a6",
-        "a68dc83c340c19e66c28188b053211c990078e33bf79da60c64af76f94b86a94",
+        14349, "8301d795fa9c4334ee63843e331321e55e230d46921dfa2edcc99e703d989919",
+        "3f562b0e9feb8bda1dafcea2beef73a557e15c723db4b03b408a513611d3932f",
     ),
     "tools/ci/test_ram_fixed7_configured_analysis_plan.py": (
         10789, "8e7c2c4e41a403032818486420c394618cb4f0ac0eb4dd6c27598aed81346582",
@@ -580,7 +580,7 @@ def main():
                "event_authority": event_authority, "diff": hashlib.sha256(changed_raw).hexdigest(),
                "source": source}
     write_output(Path(os.environ["GITHUB_OUTPUT"]), temporary, receipt)
-    print("FLITZ_RAM_CONFIGURED_ANALYSIS_PUBLIC_PULSE_ADMITTED paths=9 source_rows=36 stock_git_reads=44 "
+    print("FLITZ_RAM_CONFIGURED_ANALYSIS_PUBLIC_PULSE_ADMITTED paths=5 source_rows=36 stock_git_reads=44 "
           "public=YES attempt=1 publisher=NO compiler=NO", flush=True)
 
 

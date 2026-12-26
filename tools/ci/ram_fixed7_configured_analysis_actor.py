@@ -21,12 +21,12 @@ import types
 import unittest
 from pathlib import Path
 
-AUTHORITY = "UNADMITTED_SOURCE_ONLY"
+AUTHORITY = "EXACT_PRIOR_STOCK_CONFIGURED_ANALYSIS_ADMITTED"
 ADMITTED = "EXACT_PRIOR_STOCK_CONFIGURED_ANALYSIS_ADMITTED"
 MIB = 1024**2
 GIB = 1024**3
-HEAD = "5c769db9132ec1c71c9d5841e0aa80bde306412a2d8b58df25cf3ee1ea65bbe0"
-TREE = "4748675df90279ba1449d7c24a5ef927c1c441b130b90c62ddfc955e03d046f4"
+HEAD = "0a1c93240a5c6c0b9af358e70381fd6f258204600653496cfb48342f69ee393d"
+TREE = "ca3184e20cb6f818288a0b213debeea6673551626043eb8322ea8d5609094b05"
 SOURCE_CAP = 512 * 1024
 ROLE_CAP = 1024 * 1024
 GATE = "tools/ci/ram_fixed7_configured_analysis_gate.py"
@@ -1191,7 +1191,7 @@ def configured_analysis(token):
     analysis_env = {**env, "NO_COLOR": "1", "RUNNER_TRACKING_ID": tracking}
     try:
         analysis = runner.run_selected(plan, aliases, analysis_env, project, llvm_root, llvm_files,
-                                       repeat_current, calibration, dep, sarif, direct_ref)
+                                       repeat_current, calibration, dep, sarif, direct_ref, deadline)
     except (runner.RunHold, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError,
             RecursionError, RuntimeError) as error:
         reason = error.args[0] if type(error) is runner.RunHold and len(error.args) == 1 else None
@@ -1244,12 +1244,22 @@ def configured_analysis(token):
 
 def run_pure(raw, stock, runner):
     # Stock modules and selected source modules are already held/loaded. The
-    # authored pure phase cannot perform file, process or network operations.
+    # Authored pure sources perform no file, process or network operations;
+    # this positive/deny audit is observation, not an adversarial sandbox.
     active = True
     denied = []
+    probe_count = 0
 
     def audit(event_name, _arguments):
+        nonlocal probe_count
         global PURE_AUDIT_CLASS
+        if active and event_name == "flitz.ram.configured.pure/1":
+            need(type(_arguments) is tuple and len(_arguments) == 2
+                 and type(_arguments[0]) is str and _arguments[0] == "fixed29"
+                 and type(_arguments[1]) is int and _arguments[1] == 29
+                 and probe_count == 0, "pure-audit")
+            probe_count += 1
+            return
         if active and (event_name == "open" or event_name.startswith((
                 "socket.", "subprocess.", "ctypes.", "os.exec", "os.spawn", "os.fork",
                 "os.posix_spawn"))
@@ -1271,6 +1281,13 @@ def run_pure(raw, stock, runner):
 
     sys.addaudithook(audit)
     try:
+        # Python may suppress an existing RuntimeError veto of addaudithook.
+        # Require this exact hook to actually observe one fixed benign event.
+        try:
+            sys.audit("flitz.ram.configured.pure/1", "fixed29", 29)
+        except (RuntimeError, ValueError):
+            raise Hold("pure-audit") from None
+        need(probe_count == 1 and not denied, "pure-audit")
         # Keep the stock copy module live for the three exact test sources.
         need(copy.__name__ == "copy", "pure-module")
         gate_tests = load_source("test_ram_fixed7_configured_analysis_gate", raw[GATE_TEST])
@@ -1291,8 +1308,9 @@ def run_pure(raw, stock, runner):
              and not result.failures and not result.errors and not denied, "pure-tests")
         controls = pure_controls(stock)
         controls["configured_runner"] = runner.synthetic_controls()
-        need(not denied, "pure-audit")
-        print("FLITZ_RAM_CONFIGURED_ANALYSIS_PURE methods=29 success=29 failures=0 errors=0 skipped=0 audit_denied=0",
+        need(probe_count == 1 and not denied, "pure-audit")
+        controls["audit_probe"] = 1
+        print("FLITZ_RAM_CONFIGURED_ANALYSIS_PURE methods=29 success=29 failures=0 errors=0 skipped=0 audit_denied=0 audit_probe=1",
               flush=True)
         return controls
     finally:
