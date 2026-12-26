@@ -1,0 +1,151 @@
+cmake_minimum_required(VERSION 3.25)
+
+# Require the exact standalone source and a fresh canonical external build
+# before project initialization. This experiment is never a subdirectory.
+file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" standalone_source)
+file(REAL_PATH "${standalone_source}/.." source_dir)
+file(REAL_PATH "${standalone_source}/../../.." repo_root)
+file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
+string(FIND "${binary_dir}/" "${repo_root}/" inside_repo)
+if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR
+   OR NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL standalone_source
+   OR NOT CMAKE_CURRENT_BINARY_DIR STREQUAL binary_dir
+   OR inside_repo EQUAL 0)
+    message(FATAL_ERROR
+        "Select this standalone source and a fresh canonical external build.")
+endif()
+
+project(FlitzRamLaneLagResearch LANGUAGES CXX)
+
+# Standalone correctness research only. Never include this directory from a
+# default product build or ship the private generated fixture header.
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
+   OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
+   OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8
+   OR NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
+    message(FATAL_ERROR "Select a separate x64 GNU/Linux research build.")
+endif()
+
+option(FLITZ_RAM_LANE_LAG_SANITIZERS
+       "Enable the separate ASan/UBSan correctness witness" OFF)
+
+function(require_exact_role path extent digest)
+    file(REAL_PATH "${path}" canonical)
+    if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
+       OR NOT EXISTS "${path}" OR IS_DIRECTORY "${path}")
+        message(FATAL_ERROR "Exact ordinary research donor required.")
+    endif()
+    file(SIZE "${path}" observed_extent)
+    file(SHA256 "${path}" observed_digest)
+    if(NOT observed_extent EQUAL extent OR NOT observed_digest STREQUAL digest)
+        message(FATAL_ERROR "Research donor changed; requalification is required.")
+    endif()
+endfunction()
+
+set(owner "${source_dir}/owned_adaptive_page.hpp")
+require_exact_role(
+    "${owner}" 122892
+    "5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd")
+require_exact_role(
+    "${source_dir}/adaptive_page.hpp" 12501
+    "66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8")
+require_exact_role(
+    "${source_dir}/word_page.hpp" 14438
+    "2a372eb1f365e1d7cc5abf5b552fafdd53a4c049384a8beb50654be5e64e512c")
+require_exact_role(
+    "${source_dir}/lane_lag_page.hpp" 15224
+    "8251317203e72cafa2b3ce94bd60c12e1cf450fb56c0aaccdaed594007452181")
+require_exact_role(
+    "${source_dir}/lane_lag_page_controls.hpp" 21084
+    "51415bd08d92ee355e62c940d41ba4f5e9766958e725c442ffa472f60c125448")
+require_exact_role(
+    "${source_dir}/lane_lag_page_samples.hpp" 4114
+    "c2029ed98bb7524c8c7e14d67b52cfd22e9bd24352604f0b925d6a12d890c120")
+require_exact_role(
+    "${source_dir}/lane_lag_page_fixture.cpp" 24007
+    "b46f1ceb018446c07bddc5aa67ac3d892c4dd6b985e04fb36cdfdbde49a7e162")
+
+set(fixture_directory "${binary_dir}/private-fixture")
+set(generated "${fixture_directory}/lane_lag_fixture_owner.hpp")
+set(temporary "${fixture_directory}/owner.pending")
+if(EXISTS "${fixture_directory}" OR IS_SYMLINK "${fixture_directory}"
+   OR EXISTS "${source_dir}/lane_lag_fixture_owner.hpp"
+   OR IS_SYMLINK "${source_dir}/lane_lag_fixture_owner.hpp")
+    message(FATAL_ERROR
+        "Fresh fixture directory required; no source clone permitted.")
+endif()
+
+file(READ "${owner}" owner_text)
+set(anchor "class OwnedAdaptivePage final {\n")
+set(friend
+    "    friend struct PrivateLaneLagFixtureAccess; // Read-only private benchmark witness only.\n")
+string(FIND "${owner_text}" "${anchor}" anchor_at)
+string(FIND "${owner_text}" "${friend}" existing_friend)
+if(anchor_at LESS 0 OR NOT existing_friend EQUAL -1)
+    message(FATAL_ERROR "Exact private fixture insertion point required.")
+endif()
+string(REPLACE "${anchor}" "${anchor}${friend}" derived "${owner_text}")
+string(LENGTH "${owner_text}" owner_length)
+string(LENGTH "${derived}" derived_length)
+string(SHA256 derived_digest "${derived}")
+if(NOT owner_length EQUAL 122892 OR NOT derived_length EQUAL 122984
+   OR NOT derived_digest STREQUAL
+       "3bc6641da538497788138c551a920ce6b0817c247c9457dac70e583c873605d7")
+    message(FATAL_ERROR "Private fixture derivative mismatch.")
+endif()
+string(REPLACE "${friend}" "" inverse "${derived}")
+if(NOT inverse STREQUAL owner_text)
+    message(FATAL_ERROR "Private fixture inverse mismatch.")
+endif()
+
+file(MAKE_DIRECTORY "${fixture_directory}")
+file(WRITE "${temporary}" "${derived}")
+require_exact_role(
+    "${temporary}" 122984
+    "3bc6641da538497788138c551a920ce6b0817c247c9457dac70e583c873605d7")
+file(RENAME "${temporary}" "${generated}" RESULT rename_result NO_REPLACE)
+if(NOT rename_result STREQUAL "0")
+    message(FATAL_ERROR "Private fixture was not published.")
+endif()
+require_exact_role(
+    "${generated}" 122984
+    "3bc6641da538497788138c551a920ce6b0817c247c9457dac70e583c873605d7")
+require_exact_role(
+    "${owner}" 122892
+    "5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd")
+unset(owner_text)
+unset(derived)
+unset(inverse)
+
+add_executable(
+    flitz_ram_lane_lag_research
+    "${source_dir}/lane_lag_page_fixture.cpp")
+target_include_directories(flitz_ram_lane_lag_research PRIVATE
+    "${source_dir}" "${fixture_directory}")
+target_compile_features(flitz_ram_lane_lag_research PRIVATE cxx_std_20)
+set_target_properties(flitz_ram_lane_lag_research PROPERTIES
+    CXX_EXTENSIONS OFF)
+target_compile_options(flitz_ram_lane_lag_research PRIVATE
+    -Wall -Wextra -Wpedantic -Werror)
+if(FLITZ_RAM_LANE_LAG_SANITIZERS)
+    target_compile_options(flitz_ram_lane_lag_research PRIVATE
+        -O1 -g -fsanitize=address,undefined
+        -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    target_link_options(flitz_ram_lane_lag_research PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all)
+else()
+    target_compile_options(flitz_ram_lane_lag_research PRIVATE -O2)
+endif()
+
+enable_testing()
+add_test(NAME flitz_ram_lane_lag_research
+         COMMAND flitz_ram_lane_lag_research)
+set_tests_properties(flitz_ram_lane_lag_research PROPERTIES
+    TIMEOUT 300 LABELS correctness)
+if(FLITZ_RAM_LANE_LAG_SANITIZERS)
+    set(sanitizer_environment
+        "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1"
+        "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
+    set_tests_properties(flitz_ram_lane_lag_research PROPERTIES
+        ENVIRONMENT "${sanitizer_environment}")
+endif()

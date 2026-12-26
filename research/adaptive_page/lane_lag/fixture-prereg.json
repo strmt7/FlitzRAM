@@ -1,0 +1,112 @@
+{
+  "schema": "flitz-ram-lane-lag-synthetic-prereg-r0a",
+  "scope": "Frozen authored input rules and independent geometry/digest observations before original candidate execution. No external corpus, user data, model, heldout training or result-dependent fixture selection.",
+  "priorContractSHA256": "73439c9e0f9e3a96b70e20c9cb27704c95cd311b2f3b386afd8cce921c4a267a",
+  "narrowAddendumSHA256": "6db1553d4df9a1d8129e5e7650e50fea63268acc1c9d327c75d938c4278b25f9",
+  "transformOrder": {
+    "width": [
+      2,
+      4,
+      8
+    ],
+    "lag": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "operation": [
+      "byte-subtract-mod256",
+      "byte-xor"
+    ],
+    "wrapperBytes": 16,
+    "logicalPageBytes": 4096,
+    "strictEarlierTie": true
+  },
+  "exactFixtureRules": {
+    "3": "32-bit unsigned xorshift, s ^= s<<13; s ^= s>>17; s ^= s<<5; seed 0x6e624eb7U; advance once then retain low byte for each of 4096.",
+    "8": "First four rows seed all lanes as specified. For r>=4 even lane j: prior row r-2 XOR byte(r mod 3); odd lane j: prior row r-4 plus byte(r mod 3) modulo 256. No ambiguously chosen operation.",
+    "9": "First eight rows seeded; for subsequent r divisible by32 use reset byte(r+j), otherwise prior row r-8 plus lane j modulo256.",
+    "12": "Separate unsigned xorshift32 same 13/17/5, seed 0xa8c93f27U. For first384 bytes of each 512 block, 0 for even block,255 for odd, do not advance generator. Advance once then retain low byte only for each of final128 noise bytes, one continuous seed across all noise regions."
+  },
+  "quotaScope": "W evaluator's exclusive wire room tested separately via checked complete wrapper cost and exact translated room. C owner exclusive is retained object+actual capacity and nested original path cannot rescue quota; never infer its early quota status from pure complete wire cut. All C+ full owner attempts under same fixed bounded fixture exclusive as C0; complete winner replay/strict cutoff equivalence on already captured independently cold-verified full C frames, not a C owner wire quota claim. Optional future C owner retained exact-bound/+1 checks typed separately; +1 may HOLD because intermediate original baseline cannot fit, no assumption or silent waiver. Private fixed wrapper capture is not retained memory saving.",
+  "neutralFixture": {
+    "pages": [
+      {
+        "ordinal": 1,
+        "sha256": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+        "first16": "00000000000000000000000000000000",
+        "last16": "00000000000000000000000000000000"
+      },
+      {
+        "ordinal": 2,
+        "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6",
+        "first16": "ffffffffffffffffffffffffffffffff",
+        "last16": "ffffffffffffffffffffffffffffffff"
+      },
+      {
+        "ordinal": 3,
+        "sha256": "12d3c6122b2419030c34accfe434fce8582a90692d3d5309ee142211813a6012",
+        "first16": "cd5096344cfa827975ddd08f209f66c5",
+        "last16": "62247c117c48b928efba1b8393343dc6"
+      },
+      {
+        "ordinal": 4,
+        "sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193",
+        "first16": "000102030405060708090a0b0c0d0e0f",
+        "last16": "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+      },
+      {
+        "ordinal": 5,
+        "sha256": "ea3df408604fadba879254dfde8c46a72aa58d223d9ab397132952b4d3cc7e08",
+        "first16": "ff000002010302040305040605070608",
+        "last16": "f700f801f902fa03fb04fc05fd06fe07"
+      },
+      {
+        "ordinal": 6,
+        "sha256": "c5157512509fe1d8a3338033ad97dc157d54fc483ef2086323afff1819f94e5a",
+        "first16": "80ffa4ff02009a006c017802be033e05",
+        "last16": "88bedc8c6a5b322a34f970c8e6979667"
+      },
+      {
+        "ordinal": 7,
+        "sha256": "536d701e9fbdff0d4916104ecb8c4987ae1d5b6312b3b8fe49b73a7c58ebb39d",
+        "first16": "0000ff5a0100fe5a0200fd5a0300fc5a",
+        "last16": "fcff035afdff025afeff015affff005a"
+      },
+      {
+        "ordinal": 8,
+        "sha256": "205d7e7f1b91b412073f804e686551e176f8c64bb1088ccdf0479fae320198dd",
+        "first16": "35465768425364754f6071825c6d7e8f",
+        "last16": "4d4573675c527e744f5f71815c6c7e8e"
+      },
+      {
+        "ordinal": 9,
+        "sha256": "5cc3b6df624e00ea3e98163960fd29b48e533b97d0e2e50a794c57e822f0689d",
+        "first16": "000b16212c37424d131e29343f4a5560",
+        "last16": "72bc06509ae42e7885cf1963adf7418b"
+      },
+      {
+        "ordinal": 10,
+        "sha256": "a0ca231ee3d5957715ab1278df526c16cd9abe61321bde809c1bef5b262282d0",
+        "first16": "00172e455c738aa100183048607890a8",
+        "last16": "3f54697e93a8bdd23f556b8197adc3d9"
+      },
+      {
+        "ordinal": 11,
+        "sha256": "e5c016fa10cb379ff5e41233cff07fbc8dc60e50195642b945bfe5b7b565d5d2",
+        "first16": "05182b3e5164778a9db0c3d6e9fc0f22",
+        "last16": "05182b3e5164778a9db0c3d6e9fc0f22"
+      },
+      {
+        "ordinal": 12,
+        "sha256": "3f9468c49251cd63843f59fb97e4542446da1b9a632dcc1b4d03ea6447907716",
+        "first16": "00000000000000000000000000000000",
+        "last16": "f456bdd29607ad4a4cf10a3e22c765fc"
+      }
+    ],
+    "concatenatedSHA256": "3449943a7f23e0d2205c7caf94d149187fc0f7d5ffdd04c8ac493129f8d2aa38",
+    "bytes": 49152
+  },
+  "completeNeutralTransformDigestRole": "neutral-expected-transform-digests.json"
+}

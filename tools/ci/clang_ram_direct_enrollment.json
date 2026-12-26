@@ -126,6 +126,30 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/adaptive_page/lane_lag_page.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/lane_lag_page_controls.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/lane_lag_page_fixture.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/lane_lag_page_samples.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/adaptive_page/link_peer.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
@@ -372,5 +396,5 @@
       ]
     }
   ],
-  "scope": "Seven existing portable direct CPU translation units with unchanged direct profile; no CMake or compile database. All other conventional roles explicitly unassessed, including self-residency, software WARP ladder, DXC cohort, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight and A8 dedup header/test. Exact current native Git data bound separately."
+  "scope": "Seven existing portable direct CPU translation units with unchanged direct profile; no CMake or compile database. All other conventional roles explicitly unassessed, including self-residency, software WARP ladder, DXC cohort, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight, A8 dedup header/test and lane/lag standalone research header/test. Exact current native Git data bound separately."
 }
