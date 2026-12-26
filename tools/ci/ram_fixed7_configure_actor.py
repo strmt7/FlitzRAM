@@ -21,8 +21,8 @@ AUTHORITY = "EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED"
 ADMITTED = "EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED"
 MIB = 1024**2
 GIB = 1024**3
-HEAD = "14c33a011456bb06451b6c9f1afdf836d8999fe03e4c6cc60423582521214b7c"
-TREE = "9ed94050b736bef1c9981f5c4869cb5f61178d733b1156f4287eb37c0710161b"
+HEAD = "fc40f6ae46970659c16f1ccdd2cfe5d78e700151290a08d9adf29408898346d1"
+TREE = "495f4a50a3d9191ed5408d403d637858214e304ab1a50755a8fde54c8373ed70"
 SOURCE_CAP = 512 * 1024
 ROLE_CAP = 1024 * 1024
 GATE = "tools/ci/ram_fixed7_public_pulse.py"
@@ -278,6 +278,7 @@ ACTOR_REASONS = frozenset((
     "pure-reply-refusal",
     "pure-stock",
     "pure-stock-refusal",
+    "pure-stderr",
     "pure-tests",
     "pure-token",
     "query-roster",
@@ -746,6 +747,108 @@ def direct(argv, cwd, environment, deadline, cap_out, cap_err):
             file.close()
 
 
+# CMake v4.5.2 cmake::RunCheckForUnusedVariables and cmMessenger produce
+# this one non-author diagnostic with sorted explicit CLI keys. This observer
+# recognizes only its complete plain C-locale shape, never permits stderr.
+UNUSED_CLI_HEADER = (
+    b"CMake Warning (unused-cli):\n"
+    b"  Manually-specified variables were not used by the project:\n\n"
+)
+
+
+def configure_stderr_class(error):
+    # The direct observer has already bounded both complete streams. This is
+    # a closed diagnostic classification, not a recovery or admission rule.
+    names = tuple(sorted(CONFIGURE_TOOLS + tuple(key for key, _ in CONFIGURE_FLAGS)))
+    prefix = UNUSED_CLI_HEADER
+    suffix = b"\n\n\n"
+    unknown = ("UNRECOGNIZED", 0, 0)
+    if type(error) is not bytes or len(error) > 256 * 1024:
+        return unknown
+    if not error:
+        return ("EMPTY", 0, 0)
+    if not error.startswith(prefix) or not error.endswith(suffix):
+        return unknown
+    middle = error[len(prefix):-len(suffix)]
+    if not middle:
+        return unknown
+    index = {b"    " + key.encode("ascii"): pos for pos, key in enumerate(names)}
+    rows = middle.split(b"\n")
+    if len(rows) > len(names):
+        return unknown
+    previous = -1
+    mask = 0
+    for row in rows:
+        number = index.get(row, -1)
+        if number <= previous:
+            return unknown
+        mask |= 1 << number
+        previous = number
+    return ("UNUSED_EXPLICIT_CACHE_VARIABLES", len(rows), mask)
+
+
+def configure_stderr_receipt(output, error):
+    category, count, mask = configure_stderr_class(error)
+    return {
+        "marker": "FLITZ_RAM_FIXED7_CONFIGURE_STDERR_DIAGNOSTIC_R4",
+        "state": "HOLD", "class": category, "explicit_variable_count": count,
+        "explicit_variable_mask": mask, "stdout_bytes": len(output),
+        "stdout_sha256": sha(output), "stderr_bytes": len(error),
+        "stderr_sha256": sha(error), "direct_natural": True, "dual_eof": True,
+        "descendants": "UNASSESSED", "final_repeat": False,
+        "configure_metadata": False, "selected_target_build": False,
+        "analysis_authority": False, "successor": False,
+    }
+
+
+def pure_stderr_controls():
+    # Fixed independent literals for actual producer formatting; controls do
+    # not reconstruct a provider warning from any acquired user/platform data.
+    names = tuple(sorted(CONFIGURE_TOOLS + tuple(key for key, _ in CONFIGURE_FLAGS)))
+    lead = (
+        b"CMake Warning (unused-cli):\n"
+        b"  Manually-specified variables were not used by the project:\n\n"
+    )
+    tail = b"\n\n\n"
+    one = lead + b"    CMAKE_ADDR2LINE" + tail
+    two = lead + b"    CMAKE_ADDR2LINE\n    CMAKE_AR" + tail
+    all_rows = lead + b"\n".join(b"    " + key.encode("ascii") for key in names) + tail
+    need(len(names) == 26 and names[:2] == ("CMAKE_ADDR2LINE", "CMAKE_AR")
+         and configure_stderr_class(b"") == ("EMPTY", 0, 0)
+         and configure_stderr_class(one) == ("UNUSED_EXPLICIT_CACHE_VARIABLES", 1, 1)
+         and configure_stderr_class(two) == ("UNUSED_EXPLICIT_CACHE_VARIABLES", 2, 3)
+         and configure_stderr_class(all_rows) == ("UNUSED_EXPLICIT_CACHE_VARIABLES", 26, (1 << 26) - 1),
+         "pure-stderr")
+    malformed = (
+        b"unclassified stderr\n",
+        one.replace(b"(unused-cli)", b"(author)"),
+        one.replace(b"\n", b"\r\n"),
+        one[:-1],
+        one + b"\n",
+        lead + tail,
+        lead + b"    CMAKE_UNKNOWN" + tail,
+        lead + b"    CMAKE_ADDR2LINE\n    CMAKE_ADDR2LINE" + tail,
+        lead + b"    CMAKE_AR\n    CMAKE_ADDR2LINE" + tail,
+        one.replace(b"    CMAKE_ADDR2LINE", b"   CMAKE_ADDR2LINE"),
+        one.replace(b"CMAKE_ADDR2LINE", b"CMAKE_ADDR2LINE=/private"),
+        one + b"unexpected follow-up\n",
+        one.replace(b"CMAKE_ADDR2LINE", b"CMAKE_ADDR2LINE\x00"),
+        b"x" * (256 * 1024 + 1),
+    )
+    for item in malformed:
+        need(configure_stderr_class(item) == ("UNRECOGNIZED", 0, 0), "pure-stderr")
+    receipt = configure_stderr_receipt(b"synthetic\n", two)
+    need(receipt["state"] == "HOLD" and receipt["class"] == "UNUSED_EXPLICIT_CACHE_VARIABLES"
+         and receipt["explicit_variable_count"] == 2 and receipt["explicit_variable_mask"] == 3
+         and receipt["stdout_bytes"] == 10 and receipt["stdout_sha256"] == sha(b"synthetic\n")
+         and receipt["stderr_bytes"] == len(two) and receipt["stderr_sha256"] == sha(two)
+         and receipt["direct_natural"] and receipt["dual_eof"]
+         and not any(receipt[key] for key in (
+             "final_repeat", "configure_metadata", "selected_target_build",
+             "analysis_authority", "successor")), "pure-stderr")
+    return {"stderr_positive": 4, "stderr_unrecognized": len(malformed), "stderr_receipt": 1}
+
+
 def pure_controls(stock):
     rows = {
         "prefix/bin/clang++": ("file", 3, 0o755, ""),
@@ -821,7 +924,8 @@ def pure_controls(stock):
         else:
             raise Hold("pure-reply-refusal")
     return {"stock_positive": 2, "stock_refused": len(bad), "argv_positive": 1,
-            "cache_positive": 1, "cache_refused": 5, "reply_positive": 1, "reply_refused": 4}
+            "cache_positive": 1, "cache_refused": 5, "reply_positive": 1, "reply_refused": 4,
+            **pure_stderr_controls()}
 
 
 def private_environment(home, work, path):
@@ -949,6 +1053,9 @@ def configured(token):
     rc, output, error = direct(configure, cwd, env, min(deadline, time.monotonic() + 180),
                                256 * 1024, 256 * 1024)
     need(rc == 0, "configure-terminal")
+    if error:
+        print(json.dumps(configure_stderr_receipt(output, error), sort_keys=True,
+                         separators=(",", ":"), ensure_ascii=True), flush=True)
     need(not error, "configure-stderr")
     PHASE = "configure-receipt"
     observed = observe_config(build, source, tools["CMAKE_CXX_COMPILER"], cmake,

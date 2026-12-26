@@ -18,8 +18,8 @@ from pathlib import Path
 
 REPO = "strmt7/FlitzRAM"
 WORKFLOW = ".github/workflows/flitz-ram-fixed7-configure-pulse.yml"
-BEFORE = "14c33a011456bb06451b6c9f1afdf836d8999fe03e4c6cc60423582521214b7c"
-BEFORE_TREE = "9ed94050b736bef1c9981f5c4869cb5f61178d733b1156f4287eb37c0710161b"
+BEFORE = "fc40f6ae46970659c16f1ccdd2cfe5d78e700151290a08d9adf29408898346d1"
+BEFORE_TREE = "495f4a50a3d9191ed5408d403d637858214e304ab1a50755a8fde54c8373ed70"
 SCHEMA = "flitz-ram-fixed7-pulse/1"
 CAP = 4 * 1024 * 1024
 ZERO = "0" * 64
@@ -28,10 +28,10 @@ PYTHON_SHA = "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
 GIT = Path("/usr/bin/git")
 GIT_VERSION = b"git version 2.56.1\n"
 PATHS = {
-    ".github/workflows/flitz-ram-fixed7-configure-pulse.yml": "67e32bf55bc9d8dbe0944d259426ed1657c4cc57c55d2bf103c148100f3da9d7",
-    "tools/ci/ram_fixed7_configure_actor.py": "602362e9bd652819243fb79d846f6a432e58b0a163b707a9b80064cdac16dd9b",
-    "tools/ci/ram_fixed7_public_pulse.py": "ab50f48852a225d8893ade18600cb14eaef769d76b13e05b4f25c3aed1ab8c48",
-    "tools/ci/test_ram_fixed7_public_pulse.py": "d3c0c203dcbd4037da3886282f2a1a116be52eee9a87386be637e49b2de1d40f",
+    ".github/workflows/flitz-ram-fixed7-configure-pulse.yml": "776dfc01c781a02d09cba4f3e26be24c8cb022bc4c98d889f7622064d4436e55",
+    "tools/ci/ram_fixed7_configure_actor.py": "f5603b4f12116e8e3efab76c1c9302eca1904194636ba13e1791a407e8922f4f",
+    "tools/ci/ram_fixed7_public_pulse.py": "4ee9293ef490a3ba4e36d6f1f4a2839b7f6b66a471e992195e122f6269407b32",
+    "tools/ci/test_ram_fixed7_public_pulse.py": "c7c6de8c17db7103f189632dc0882f2f477b2fc9312612a0a12641d85df1e3b2",
 }
 SOURCE_PATHS = set(PATHS) | {
     ".gitattributes",
@@ -131,8 +131,8 @@ FIXED = {
         "c68c9d96acd34c4ea59c4c394767e7c07ef3fef32911dcac5809cc27b040b8b5",
     ),
     "tools/ci/ram_fixed7_configure_actor.py": (
-        48088, "5e2d4c8feec90722b8041d4259842c2daa36eb158c230971ad6e4ffc3e222564",
-        "f5603b4f12116e8e3efab76c1c9302eca1904194636ba13e1791a407e8922f4f",
+        53066, "e52e4f7d8b4a9da8bd8bd53b3586131780fcfac8046d71f78a08acf782c8f57b",
+        "e0725350a12b81df941bbf6deca8cccc4179a1a8b61b04d5a70ef26eb9a1d66c",
     ),
     "tools/ci/ram_fixed7_stock_transport.py": (
         14004, "fd4fc8096082855b91f94c98ec94e5cb9cbb9a38f32c98814e414a92b67e1565",
@@ -143,8 +143,8 @@ FIXED = {
         "1dc5894b2f74f0262829969202ef62271fc76d36ed6904b152e0860abbac5260",
     ),
     "tools/ci/test_ram_fixed7_public_pulse.py": (
-        13492, "61529153824d904550e21092d76dbccd53a7fce6b33c7254a70cb8cab3a54d02",
-        "c7c6de8c17db7103f189632dc0882f2f477b2fc9312612a0a12641d85df1e3b2",
+        13492, "0a964922522a3c7640773c332e3449fd3966d53651c0727d6a403b48e633d10f",
+        "7286fc4ea20724bc834ca3a7404f888c50905a89e2660c04cb3a820cb0a7b6ae",
     ),
 }
 
