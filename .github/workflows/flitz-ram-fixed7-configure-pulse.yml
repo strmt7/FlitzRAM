@@ -25,7 +25,7 @@ jobs:
     if: >-
       ${{ 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' == 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' &&
           github.event_name == 'push' &&
-          github.event.before == '14c33a011456bb06451b6c9f1afdf836d8999fe03e4c6cc60423582521214b7c' &&
+          github.event.before == 'fc40f6ae46970659c16f1ccdd2cfe5d78e700151290a08d9adf29408898346d1' &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
           github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
