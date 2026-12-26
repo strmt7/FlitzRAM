@@ -389,3 +389,16 @@ Only the newly authored copyrightable original expression owned by Efstratios Mi
 ### Optional original tile native authority sequence research
 
 Only the newly authored copyrightable original expression owned by Efstratios Mitridis in the exact `research/tile_rank/authority/tile_native_authority.hpp`, `research/tile_rank/authority/tile_native_authority_tests.cpp`, `research/tile_rank/authority/CMakeLists.txt` and `research/tile_rank/authority/README.md` paths is designated under the existing Flitz Noncommercial License 1.0 in `LICENSES/Flitz-Noncommercial-1.0.txt`. Existing tile shader, PhaseA receipt and shape, compile/listing tools, historical and independently applicable grants, third-party notices and stock compiler/SDK rights remain unchanged. The synthetic authority model establishes no title in vendor material, compiler outputs, algorithms or external dependencies, and authorizes no native provider/device execution, commercial distribution, product defaults or Store release.
+
+### Optional original fixed-seven configured source research qualification
+
+Only the newly authored copyrightable original expression owned by Efstratios Mitridis in the exact fixed-seven opt-in workflow, authority gate, gate controls, stock transport, configure observer/actor/controls and private CMake paths listed below in this exact fixed source roster is designated under the existing Flitz Noncommercial License 1.0 in `LICENSES/Flitz-Noncommercial-1.0.txt`. This engineering qualification preserves every existing grant, historical tool and source term, third-party notice, and independently applicable publisher/compiler/SDK license. It grants no title in vendor material, binaries, attestation, algorithms or external dependencies, and authorizes no redistribution, target build, scanner upload, device execution, default product behavior or Store release. The exact original source paths of this clause are:
+
+- `.github/workflows/flitz-ram-fixed7-configure-pulse.yml`
+- `tools/ci/ram_fixed7_public_pulse.py`
+- `tools/ci/test_ram_fixed7_public_pulse.py`
+- `tools/ci/ram_fixed7_stock_transport.py`
+- `tools/ci/ram_fixed7_configure_actor.py`
+- `tools/ci/fixed7_configure_receipt.py`
+- `tools/ci/test_fixed7_configure_receipt.py`
+- `tools/ci/ram_fixed7_configure/CMakeLists.txt`
