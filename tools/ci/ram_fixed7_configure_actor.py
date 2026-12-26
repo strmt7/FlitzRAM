@@ -21,8 +21,8 @@ AUTHORITY = "EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED"
 ADMITTED = "EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED"
 MIB = 1024**2
 GIB = 1024**3
-HEAD = "b004d42aac130afe23a9b39cfeacacec49b357daffa2c0419146fcfad90774f2"
-TREE = "95b2d05a7c5c456ee9f024715d0f7eb6545bfd5ea9a53d6dfd51627927aee3ac"
+HEAD = "14c33a011456bb06451b6c9f1afdf836d8999fe03e4c6cc60423582521214b7c"
+TREE = "9ed94050b736bef1c9981f5c4869cb5f61178d733b1156f4287eb37c0710161b"
 SOURCE_CAP = 512 * 1024
 ROLE_CAP = 1024 * 1024
 GATE = "tools/ci/ram_fixed7_public_pulse.py"
@@ -110,6 +110,7 @@ REPLY_NAME = re.compile(r"[A-Za-z0-9_.-]{1,256}\.json\Z", re.ASCII)
 CACHE_LINE = re.compile(r"([A-Za-z0-9_.+-]+):([A-Z_]+)=(.*)\Z", re.ASCII)
 PHASE = "start"
 DIRECT_STATE = "NOT_OBSERVED"
+PURE_AUDIT_CLASS = "NONE"
 OBSERVER_REASONS = frozenset((
     "backtrace-file",
     "backtrace-index",
@@ -295,6 +296,7 @@ ACTOR_REASONS = frozenset((
     "root-authority",
     "root-custody",
     "root-path",
+    "runtime-bundled-wheel",
     "runtime-custody",
     "runtime-path",
     "runtime-repeat",
@@ -427,7 +429,13 @@ def runtime_pin():
     link = alias.lstat()
     need(link.st_uid in (0, os.geteuid()) and link.st_gid in (0, os.getegid())
          and (stat.S_ISLNK(link.st_mode) or stat.S_ISREG(link.st_mode)), "runtime-custody")
-    return len(body), sha(body), mark, stamp(link)
+    wheel = root / "lib/python3.15/ensurepip/_bundled/pip-26.3-py3-none-any.whl"
+    wheel_body, wheel_mark = held(wheel, 1950951)
+    need(len(wheel_body) == 1950951
+         and wheel_mark[4] in (0, os.geteuid()) and wheel_mark[5] in (0, os.getegid())
+         and hashlib.sha1(b"blob 1950951\0" + wheel_body).hexdigest()
+             == "9b9b4291019bbfad2a4df2d632613d4bddad2d24", "runtime-bundled-wheel")
+    return len(body), sha(body), mark, stamp(link), len(wheel_body), sha(wheel_body), wheel_mark
 
 
 def source_read(workspace):
@@ -853,6 +861,8 @@ def configured(token):
          "attestation-token")
     PHASE = "stock-host"
     py_runtime = runtime_pin()
+    print(f"FLITZ_RAM_FIXED7_BUNDLED_WHEEL bytes={py_runtime[4]} sha256={py_runtime[5]} "
+          "native_sha1=9b9b4291019bbfad2a4df2d632613d4bddad2d24 repeat=YES", flush=True)
     PHASE = "source-admission"
     (workspace, temporary, raw, marks, event, event_body, event_mark,
      gate, stock, calibration, observer) = source_and_event()
@@ -982,6 +992,7 @@ def run_pure(raw, stock):
     denied = []
 
     def audit(event_name, _arguments):
+        global PURE_AUDIT_CLASS
         if active and (event_name == "open" or event_name.startswith((
                 "socket.", "subprocess.", "ctypes.", "os.exec", "os.spawn", "os.fork",
                 "os.posix_spawn"))
@@ -992,6 +1003,13 @@ def run_pure(raw, stock):
                     "os.utime", "os.setxattr", "os.removexattr", "os.fchmod", "os.fchown",
                 }):
             denied.append(event_name)
+            if PURE_AUDIT_CLASS == "NONE":
+                PURE_AUDIT_CLASS = (
+                    "FILE_OPEN" if event_name == "open" else
+                    "SOCKET" if event_name.startswith("socket.") else
+                    "SUBPROCESS" if event_name.startswith(("subprocess.", "os.exec", "os.spawn", "os.fork", "os.posix_spawn")) else
+                    "CTYPES" if event_name.startswith("ctypes.") else "FILESYSTEM_OR_ENVIRONMENT"
+                )
             raise Hold("pure-audit")
 
     sys.addaudithook(audit)
@@ -1005,12 +1023,17 @@ def run_pure(raw, stock):
         suite.addTests(loader.loadTestsFromModule(gate_tests))
         suite.addTests(loader.loadTestsFromModule(observer_tests))
         need(suite.countTestCases() == 21, "pure-method-count")
-        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        # TextTestRunner lazily initializes optional terminal color machinery on
+        # CP315; the pure test authority requires no terminal presentation.
+        result = unittest.TestResult()
+        suite.run(result)
         need(result.wasSuccessful() and result.testsRun == 21 and not result.skipped
              and not result.expectedFailures and not result.unexpectedSuccesses
-             and not denied, "pure-tests")
+             and not result.failures and not result.errors and not denied, "pure-tests")
         controls = pure_controls(stock)
         need(not denied, "pure-audit")
+        print("FLITZ_RAM_FIXED7_PURE_CONTROLS methods=21 success=21 failures=0 errors=0 skipped=0 audit_denied=0",
+              flush=True)
         return controls
     finally:
         active = False
@@ -1049,6 +1072,7 @@ if __name__ == "__main__":
         # Own fixed reasons only. Provider exceptions and input values are not exported.
         candidate = error.args[0] if type(error) is Hold and len(error.args) == 1 else None
         reason = candidate if type(candidate) is str and candidate in ACTOR_REASONS else "fixed-runtime"
-        print(f"FLITZ_RAM_FIXED7_R2_HOLD phase={PHASE} predicate={reason} direct={DIRECT_STATE} successor=NO",
+        print(f"FLITZ_RAM_FIXED7_R2_HOLD phase={PHASE} predicate={reason} direct={DIRECT_STATE} "
+              f"pure_audit_class={PURE_AUDIT_CLASS} successor=NO",
               flush=True)
         raise SystemExit(78) from None

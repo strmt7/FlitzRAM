@@ -68,8 +68,8 @@ class PublicPushAdmissionTests(unittest.TestCase):
         self.assertEqual(str(captured.exception), reason)
 
     def test_exact_context(self):
-        self.assertEqual(pulse.BEFORE, "b004d42aac130afe23a9b39cfeacacec49b357daffa2c0419146fcfad90774f2")
-        self.assertEqual(pulse.BEFORE_TREE, "95b2d05a7c5c456ee9f024715d0f7eb6545bfd5ea9a53d6dfd51627927aee3ac")
+        self.assertEqual(pulse.BEFORE, "14c33a011456bb06451b6c9f1afdf836d8999fe03e4c6cc60423582521214b7c")
+        self.assertEqual(pulse.BEFORE_TREE, "9ed94050b736bef1c9981f5c4869cb5f61178d733b1156f4287eb37c0710161b")
         self.assertEqual(pulse.context(environment()), (HEAD, "123456789"))
 
     def test_ambient_context_rejections(self):
@@ -185,9 +185,15 @@ class PublicPushAdmissionTests(unittest.TestCase):
     def test_exact_diff(self):
         value = pulse.diff_rows(diff_fixture())
         self.assertEqual(set(value), set(pulse.PATHS))
-        self.assertEqual(sum(row[2] == "A" for row in value.values()), 8)
-        self.assertEqual(sum(row[2] == "M" for row in value.values()), 2)
+        self.assertEqual(sum(row[2] == "A" for row in value.values()), 0)
+        self.assertEqual(sum(row[2] == "M" for row in value.values()), 4)
         self.assertEqual(set(pulse.SOURCE_PATHS) - set(value), {
+            ".gitattributes",
+            "LICENSING.md",
+            "tools/ci/fixed7_configure_receipt.py",
+            "tools/ci/ram_fixed7_configure/CMakeLists.txt",
+            "tools/ci/ram_fixed7_stock_transport.py",
+            "tools/ci/test_fixed7_configure_receipt.py",
             "research/adaptive_page/adaptive_page.hpp",
             "research/adaptive_page/adaptive_page_contract.cpp",
             "research/adaptive_page/gpu_compact_predecessor.hpp",

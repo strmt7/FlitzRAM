@@ -7,15 +7,9 @@ on:
     branches:
       - main
     paths:
-      - '.gitattributes'
       - '.github/workflows/flitz-ram-fixed7-configure-pulse.yml'
-      - 'LICENSING.md'
-      - 'tools/ci/fixed7_configure_receipt.py'
-      - 'tools/ci/ram_fixed7_configure/CMakeLists.txt'
       - 'tools/ci/ram_fixed7_configure_actor.py'
       - 'tools/ci/ram_fixed7_public_pulse.py'
-      - 'tools/ci/ram_fixed7_stock_transport.py'
-      - 'tools/ci/test_fixed7_configure_receipt.py'
       - 'tools/ci/test_ram_fixed7_public_pulse.py'
 
 permissions:
@@ -31,7 +25,7 @@ jobs:
     if: >-
       ${{ 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' == 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' &&
           github.event_name == 'push' &&
-          github.event.before == 'b004d42aac130afe23a9b39cfeacacec49b357daffa2c0419146fcfad90774f2' &&
+          github.event.before == '14c33a011456bb06451b6c9f1afdf836d8999fe03e4c6cc60423582521214b7c' &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
           github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
@@ -74,11 +68,76 @@ jobs:
           umask 077
           [[ ! -v GH_TOKEN && ! -v GITHUB_TOKEN ]]
           /usr/bin/python3.12 -I -S -B tools/ci/ram_fixed7_public_pulse.py
-      - name: Select existing pinned Python stock route
+      - name: Select existing pinned Python stock route without package indexes
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        env:
+          PIP_NO_INDEX: '1'
+          PIP_NO_CACHE_DIR: '1'
+          PIP_CONFIG_FILE: /dev/null
+          PIP_FIND_LINKS: /opt/hostedtoolcache/Python/3.15.3/x64/lib/python3.15/ensurepip/_bundled/pip-26.3-py3-none-any.whl
+          PIP_DISABLE_PIP_VERSION_CHECK: '1'
         with:
           python-version: '3.15.3'
           architecture: x64
+      - name: Re-observe exact local bundled pip wheel before configure actor
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ ! -v GH_TOKEN && ! -v GITHUB_TOKEN ]]
+          /usr/bin/python3.12 -I -S -B - <<'PY'
+          import hashlib, os, stat, sys
+          from pathlib import Path
+          def require(value):
+              if not value:
+                  raise SystemExit("FLITZ_RAM_FIXED7_BUNDLED_WHEEL_HOLD successor=NO")
+          def mark(st):
+              return (st.st_dev, st.st_ino, st.st_mode, st.st_uid, st.st_gid,
+                      st.st_nlink, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+          def body(fd, n):
+              result = bytearray()
+              while len(result) < n:
+                  part = os.read(fd, min(65536, n - len(result)))
+                  require(bool(part))
+                  result.extend(part)
+              require(os.read(fd, 1) == b"")
+              return bytes(result)
+          def held(path, cap, exact=None, protected=False):
+              require(path.resolve(strict=True) == path)
+              st = path.lstat()
+              require(stat.S_ISREG(st.st_mode) and not st.st_mode & 0o7022
+                      and 0 < st.st_size <= cap)
+              if protected:
+                  require(st.st_uid == st.st_gid == 0 and bool(st.st_mode & 0o111)
+                          and not os.access(path, os.W_OK))
+              else:
+                  require(st.st_nlink == 1 and st.st_uid in (0, os.geteuid())
+                          and st.st_gid in (0, os.getegid()) and st.st_size == exact)
+              fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+              try:
+                  require(mark(os.fstat(fd)) == mark(st))
+                  first = body(fd, st.st_size)
+                  os.lseek(fd, 0, os.SEEK_SET)
+                  require(body(fd, st.st_size) == first and mark(os.fstat(fd)) == mark(st)
+                          and mark(path.lstat()) == mark(st))
+              finally:
+                  os.close(fd)
+              return first
+          try:
+              python = Path("/usr/bin/python3.12")
+              require(sys.version_info[:3] == (3, 12, 3) and Path(sys.executable).resolve(strict=True)
+                      == python and sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode)
+              require(hashlib.sha256(held(python, 33554432, protected=True)).hexdigest()
+                      == "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f")
+              path = Path("/opt/hostedtoolcache/Python/3.15.3/x64/lib/python3.15/ensurepip/_bundled/pip-26.3-py3-none-any.whl")
+              first = held(path, 1950951, 1950951)
+              require(hashlib.sha1(b"blob 1950951\0" + first).hexdigest()
+                      == "9b9b4291019bbfad2a4df2d632613d4bddad2d24")
+          except (OSError, RuntimeError, ValueError):
+              raise SystemExit("FLITZ_RAM_FIXED7_BUNDLED_WHEEL_HOLD successor=NO") from None
+          print("FLITZ_RAM_FIXED7_LOCAL_WHEEL bytes=1950951 sha256=" + hashlib.sha256(first).hexdigest()
+                + " native_sha1=9b9b4291019bbfad2a4df2d632613d4bddad2d24 repeat=YES")
+          PY
       - name: Exact pure gates then known stock configure metadata only
         shell: bash
         env:
@@ -98,4 +157,4 @@ jobs:
           set -euo pipefail
           umask 077
           [[ ! -v GITHUB_TOKEN ]]
-          python -I -S -B tools/ci/ram_fixed7_configure_actor.py --configure
+          /opt/hostedtoolcache/Python/3.15.3/x64/bin/python3.15 -I -S -B tools/ci/ram_fixed7_configure_actor.py --configure
