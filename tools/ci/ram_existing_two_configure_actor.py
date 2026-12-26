@@ -1,7 +1,7 @@
 """Distinct one-shot configure-only receipt for two existing RAM projects.
 
 No selected target build/test/link, compilation DB execution, scanner, upload,
-device or product. Dormant source does not authorize stock acquisition.
+device or product. Exact prior stock only under this distinct owner-push admission.
 """
 
 from __future__ import annotations
@@ -21,10 +21,10 @@ import types
 import unittest
 from pathlib import Path
 
-AUTHORITY = "UNADMITTED_SOURCE_ONLY"
+AUTHORITY = "EXACT_PRIOR_STOCK_EXISTING_TWO_CONFIGURE_ADMITTED"
 ADMITTED = "EXACT_PRIOR_STOCK_EXISTING_TWO_CONFIGURE_ADMITTED"
-HEAD = "ca126bd82176182b4dddf636163a88756b9e3720bf4c6c38c22811194aa9ae59"
-TREE = "fbf5bfb816d2680c8345d3ac22a2b4d993422ae15ac9b6b32e67794b476f1d4f"
+HEAD = "0f46825a22bc5cb23a963da631291037e6b15a1be974c8b4a5c20c5274de8697"
+TREE = "e9b9b02945aae6369264c3de1a71f438f25e5c136b98eee019978c1b9481c543"
 MIB = 1024 * 1024
 CAP = 512 * 1024
 GATE = "tools/ci/ram_existing_two_configure_gate.py"

@@ -35,6 +35,7 @@ def environment():
         "GITHUB_WORKFLOW_REF": pulse.REPO + "/" + pulse.WORKFLOW + "@refs/heads/main",
         "GITHUB_WORKFLOW_SHA": HEAD, "EXPECTED_HEAD": HEAD, "REPOSITORY_PRIVATE": "false",
         "GITHUB_SHA": HEAD, "GITHUB_RUN_ID": "123456789",
+        "ImageOS": pulse.IMAGE_OS, "ImageVersion": pulse.IMAGE_VERSION,
     }
 
 
@@ -68,15 +69,16 @@ class PublicPushAdmissionTests(unittest.TestCase):
         self.assertEqual(str(captured.exception), reason)
 
     def test_exact_context(self):
-        self.assertEqual(pulse.BEFORE, "ca126bd82176182b4dddf636163a88756b9e3720bf4c6c38c22811194aa9ae59")
-        self.assertEqual(pulse.BEFORE_TREE, "fbf5bfb816d2680c8345d3ac22a2b4d993422ae15ac9b6b32e67794b476f1d4f")
+        self.assertEqual(pulse.BEFORE, "0f46825a22bc5cb23a963da631291037e6b15a1be974c8b4a5c20c5274de8697")
+        self.assertEqual(pulse.BEFORE_TREE, "e9b9b02945aae6369264c3de1a71f438f25e5c136b98eee019978c1b9481c543")
+        self.assertEqual((pulse.IMAGE_OS, pulse.IMAGE_VERSION), ("ubuntu24", "20261129.29.1"))
         self.assertEqual(pulse.context(environment()), (HEAD, "123456789"))
 
     def test_ambient_context_rejections(self):
         for key in ("GITHUB_EVENT_NAME", "GITHUB_ACTIONS", "RUNNER_ENVIRONMENT", "RUNNER_OS", "RUNNER_ARCH",
                     "GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_ACTOR", "GITHUB_TRIGGERING_ACTOR",
                     "GITHUB_JOB", "GITHUB_RUN_ATTEMPT", "GITHUB_WORKFLOW_REF", "GITHUB_WORKFLOW_SHA",
-                    "EXPECTED_HEAD", "REPOSITORY_PRIVATE"):
+                    "EXPECTED_HEAD", "REPOSITORY_PRIVATE", "ImageOS", "ImageVersion"):
             with self.subTest(key=key):
                 value = environment()
                 value[key] = "foreign"
@@ -185,9 +187,12 @@ class PublicPushAdmissionTests(unittest.TestCase):
     def test_exact_diff(self):
         value = pulse.diff_rows(diff_fixture())
         self.assertEqual(set(value), set(pulse.PATHS))
-        self.assertEqual(sum(row[2] == "A" for row in value.values()), 6)
-        self.assertEqual(sum(row[2] == "M" for row in value.values()), 2)
+        self.assertEqual(sum(row[2] == "A" for row in value.values()), 0)
+        self.assertEqual(sum(row[2] == "M" for row in value.values()), 4)
         self.assertEqual(set(pulse.SOURCE_PATHS) - set(value), {
+            ".gitattributes", "LICENSING.md",
+            "tools/ci/ram_existing_two_configure_receipt.py",
+            "tools/ci/test_ram_existing_two_configure_receipt.py",
             "include/flitz/commerce/store_entitlement_gate.hpp",
             "include/flitz/research/aead_envelope_preflight.hpp",
             "research/adaptive_page/dedup/CMakeLists.txt",

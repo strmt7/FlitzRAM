@@ -18,8 +18,8 @@ from pathlib import Path
 
 REPO = "strmt7/FlitzRAM"
 WORKFLOW = ".github/workflows/flitz-ram-existing-two-configure-pulse.yml"
-BEFORE = "ca126bd82176182b4dddf636163a88756b9e3720bf4c6c38c22811194aa9ae59"
-BEFORE_TREE = "fbf5bfb816d2680c8345d3ac22a2b4d993422ae15ac9b6b32e67794b476f1d4f"
+BEFORE = "0f46825a22bc5cb23a963da631291037e6b15a1be974c8b4a5c20c5274de8697"
+BEFORE_TREE = "e9b9b02945aae6369264c3de1a71f438f25e5c136b98eee019978c1b9481c543"
 SCHEMA = "flitz-ram-existing-two-configure-pulse/1"
 CAP = 4 * 1024 * 1024
 ZERO = "0" * 64
@@ -27,17 +27,19 @@ PYTHON = Path("/usr/bin/python3.12")
 PYTHON_SHA = "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
 GIT = Path("/usr/bin/git")
 GIT_VERSION = b"git version 2.56.1\n"
+IMAGE_OS = "ubuntu24"
+IMAGE_VERSION = "20261129.29.1"
 PATHS = {
-    ".gitattributes": "f04a7d951bcf4beea631fa2ee698609c7880cf46985a8b048404105faf998de1",
-    ".github/workflows/flitz-ram-existing-two-configure-pulse.yml": "0000000000000000000000000000000000000000000000000000000000000000",
-    "LICENSING.md": "3dcaf21db35739f8e6a977ca6bf1395d7691f42158efa93d1f8accf9b0ef7fd4",
-    "tools/ci/ram_existing_two_configure_actor.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_existing_two_configure_gate.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/ram_existing_two_configure_receipt.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/test_ram_existing_two_configure_gate.py": "0000000000000000000000000000000000000000000000000000000000000000",
-    "tools/ci/test_ram_existing_two_configure_receipt.py": "0000000000000000000000000000000000000000000000000000000000000000",
+    ".github/workflows/flitz-ram-existing-two-configure-pulse.yml": "72190ff5b0584c9baabb9bdc0ca0e822bd75999453db8fed304bd43189dff145",
+    "tools/ci/ram_existing_two_configure_actor.py": "48bb28c9cdac8730afdb2a7051320f1538b86a2941b4a9bff6a74c5de09cfd2f",
+    "tools/ci/ram_existing_two_configure_gate.py": "43bf52ecbf6ece4bb6b37148d00dd3117f8217849d258490083a3bc326a7c6d1",
+    "tools/ci/test_ram_existing_two_configure_gate.py": "ccfc2deff757f019a3e0177d0238e3d8fdfaf6adfc0e86cfff778015ba0718bc",
 }
 SOURCE_PATHS = set(PATHS) | {
+    ".gitattributes",
+    "LICENSING.md",
+    "tools/ci/ram_existing_two_configure_receipt.py",
+    "tools/ci/test_ram_existing_two_configure_receipt.py",
     "include/flitz/commerce/store_entitlement_gate.hpp",
     "include/flitz/research/aead_envelope_preflight.hpp",
     "research/adaptive_page/dedup/CMakeLists.txt",
@@ -55,15 +57,15 @@ SOURCE_PATHS = set(PATHS) | {
     "tools/ci/ram_fixed7_stock_transport.py",
 }
 # Exact 21 fixed sources. Gate and workflow identities bind the reviewed
-# current additions without cyclic self-pins.
+# current changes without cyclic self-pins.
 FIXED = {
     ".gitattributes": (
-        6378, "19a4608ee953c3a1f7894023ceaf8407508844b157cedb0fccb37277fc71e600",
-        "ede41d4806ee5469b6d8443c3a0aa1674e6fe7bc1446f5ca32b2fa26149aac33",
+        6623, "92cba23b7cc2e66111c9cba2535642c4ab93bf0f06280af1a25d0d9094f138b9",
+        "0e414871a6ae2ed5799237ffe5db65bb1da46becdc1027d3f49888f123fc8433",
     ),
     "LICENSING.md": (
-        27994, "8e7a44274f1bc70325a9d7b4f99a84920ee198ea53f3942c51ea2f794329a70f",
-        "b6f04533ac2376bf678014918a7e081ce65fe427aef43c2b2ba15796574b8b6e",
+        29799, "e26a77bc291ed7092e5301ccca56e8275cb43d744a1b162fddc789977e93ce2e",
+        "d5624a4c5da82b06cb145fc4acf47bdfe52be075ce8dda475fecdc429ab2b298",
     ),
     "include/flitz/commerce/store_entitlement_gate.hpp": (
         6173, "161a2888969ef4161ba24d7944cfd01ae95143a56b5c6f26e4d88a43c502f168",
@@ -118,8 +120,8 @@ FIXED = {
         "aa13dd514533f2534b59021cebe4e54806fb3adf4fcf6e6cbd2e1ca287ef63cd",
     ),
     "tools/ci/ram_existing_two_configure_actor.py": (
-        28719, "9b1f942417c1ea763cfaff34ea58d97c2285c34a1c585eec257383226a505dd4",
-        "48bb28c9cdac8730afdb2a7051320f1538b86a2941b4a9bff6a74c5de09cfd2f",
+        28758, "56b7cef2b7bef4a4c03e6763f9516bd59cc1bf34e92fcf66edb9725f914d10a0",
+        "6bae5f1107791f86c2482f2933e611911f1075f53ab4c96d162508842e423f4b",
     ),
     "tools/ci/ram_existing_two_configure_receipt.py": (
         19085, "8ae1ca7404a0973e516652354c28f078316788ac8001368651d6229dbca7e6c2",
@@ -134,8 +136,8 @@ FIXED = {
         "68b224348f7a618d9ff93af11adb5068b1de6f59bb96869563901208c162acf9",
     ),
     "tools/ci/test_ram_existing_two_configure_gate.py": (
-        13344, "e2b5dccdeaa47360eb4ff1b6aefc6231809a7e7d304e99db502f28e3b4d02f06",
-        "ccfc2deff757f019a3e0177d0238e3d8fdfaf6adfc0e86cfff778015ba0718bc",
+        13713, "ff22321d56866a6dfcb355e3e1cb15916871d2cd8308bcf630b2f136eac097d5",
+        "3c59bb74c9bd0e8f88b59bcdf81ac1ec9c1140770473370a9524027152b2bad9",
     ),
     "tools/ci/test_ram_existing_two_configure_receipt.py": (
         17376, "e8c3ea902da670268368fd336c113dba091fcc89a69bc7865286ba5395b1d02a",
@@ -251,6 +253,7 @@ def context(environment):
         "GITHUB_ACTOR": "strmt7", "GITHUB_TRIGGERING_ACTOR": "strmt7", "GITHUB_JOB": "qualify-existing-two-configure",
         "GITHUB_RUN_ATTEMPT": "1", "GITHUB_WORKFLOW_REF": REPO + "/" + WORKFLOW + "@refs/heads/main",
         "GITHUB_WORKFLOW_SHA": head, "EXPECTED_HEAD": head, "REPOSITORY_PRIVATE": "false",
+        "ImageOS": IMAGE_OS, "ImageVersion": IMAGE_VERSION,
     }
     need(all(environment.get(key) == value for key, value in expected.items()), "context-fixed")
     need("GH_TOKEN" not in environment and "GITHUB_TOKEN" not in environment, "context-token")
@@ -370,7 +373,7 @@ def root_path(path):
     return item
 
 
-def held_read(path, cap, single=True):
+def held_read(path, cap, single=True, repeat=False):
     info = path.lstat()
     need(path.is_absolute() and path.resolve(strict=True) == path and stat.S_ISREG(info.st_mode)
          and (not single or info.st_nlink == 1) and 0 <= info.st_size <= cap, "file-custody")
@@ -378,18 +381,40 @@ def held_read(path, cap, single=True):
         need(stamp(os.fstat(stream.fileno())) == stamp(info), "file-custody")
         raw = stream.read(info.st_size + 1)
         need(stamp(os.fstat(stream.fileno())) == stamp(info), "file-custody")
+        if repeat:
+            stream.seek(0)
+            need(stream.read(info.st_size + 1) == raw and stamp(os.fstat(stream.fileno())) == stamp(info),
+                 "file-custody")
     need(len(raw) == info.st_size and stamp(path.lstat()) == stamp(info), "file-custody")
     return raw, stamp(info)
 
 
-def stock(path, expected=None):
+def stock_protection(path):
+    need(path in (PYTHON, GIT) and path.resolve(strict=True) == path, "stock-protected")
+    parents = []
+    for parent in path.parents:
+        row = parent.lstat()
+        need(stat.S_ISDIR(row.st_mode) and row.st_uid == row.st_gid == 0
+             and not row.st_mode & 0o022 and not os.access(parent, os.W_OK), "stock-protected")
+        parents.append((row.st_dev, row.st_ino, row.st_mode, row.st_uid, row.st_gid))
     info = path.lstat()
-    need(info.st_uid == info.st_gid == 0 and not info.st_mode & 0o022 and bool(info.st_mode & 0o111)
+    need(stat.S_ISREG(info.st_mode) and info.st_uid == info.st_gid == 0
+         and not info.st_mode & 0o022 and bool(info.st_mode & 0o111)
          and not os.access(path, os.W_OK), "stock-protected")
-    raw, mark = held_read(path, 32 * 1024 * 1024, False)
+    return stamp(info), tuple(parents)
+
+
+def stock(path, expected=None):
+    before = stock_protection(path)
+    raw, mark = held_read(path, 32 * 1024 * 1024, False, repeat=True)
     digest = hashlib.sha256(raw).hexdigest()
-    need(mark == stamp(info) and (expected is None or digest == expected), "stock-pin")
-    return {"bytes": len(raw), "sha256": digest, "stamp": mark}
+    need(len(raw) > 0 and mark == before[0] and stock_protection(path) == before
+         and (expected is None or digest == expected), "stock-pin")
+    return {"bytes": len(raw), "sha256": digest, "stamp": mark, "parents": before[1]}
+
+
+def stock_current(path, pin):
+    need(stock_protection(path) == (pin["stamp"], pin["parents"]), "stock-repeat")
 
 
 def retired(pid):
@@ -417,6 +442,10 @@ def git_read(args, workspace, home, work, label):
     out, err = work / (label + ".stdout"), work / (label + ".stderr")
     rc = None
     normal = True
+    with os.scandir(Path("/proc/self/task")) as tasks:
+        first = next(tasks, None)
+        need(first is not None and first.name == str(os.getpid()) and next(tasks, None) is None,
+             "git-single-thread")
     with out.open("xb") as stdout, err.open("xb") as stderr:
         proc = subprocess.Popen(argv, cwd=workspace, env=env, stdin=subprocess.DEVNULL,
                                 stdout=stdout, stderr=stderr, close_fds=True, start_new_session=True,
@@ -428,7 +457,10 @@ def git_read(args, workspace, home, work, label):
             if proc.poll() is None:
                 with contextlib.suppress(ProcessLookupError):
                     os.killpg(proc.pid, signal.SIGKILL)
-            rc = proc.wait(timeout=10)
+            try:
+                rc = proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                raise Hold("git-unknown-retirement") from None
         need(type(rc) is int and retired(proc.pid), "git-retirement")
     need(normal and rc == 0, "git-terminal")
     raw, _mark = held_read(out, CAP)
@@ -477,13 +509,20 @@ def main():
     need(event_mark[4] == os.geteuid() and not event_mark[3] & 0o022, "event-custody")
     event_authority = event_claim(event_raw, head, BEFORE)["authority"]
     py, git = stock(PYTHON, PYTHON_SHA), stock(GIT)
+    print(f"FLITZ_RAM_EXISTING_TWO_STOCK_GIT bytes={git['bytes']} sha256={git['sha256']} "
+          f"image_os={IMAGE_OS} image_version={IMAGE_VERSION} "
+          "prior_binary_comparison=UNPINNED observed_pre_child=YES", flush=True)
     work = Path(tempfile.mkdtemp(prefix="flitz-ram-existing-two-configure-pulse-", dir=temporary))
     home = work / "home"
     home.mkdir(mode=0o700)
     receipts = []
 
     def one(label, args):
+        stock_current(PYTHON, py)
+        stock_current(GIT, git)
         value, row = git_read(args, workspace, home, work, label)
+        stock_current(PYTHON, py)
+        stock_current(GIT, git)
         receipts.append(row)
         return value
 
@@ -515,7 +554,8 @@ def main():
                "event_authority": event_authority, "diff": hashlib.sha256(changed_raw).hexdigest(),
                "source": source}
     write_output(Path(os.environ["GITHUB_OUTPUT"]), temporary, receipt)
-    print("FLITZ_RAM_EXISTING_TWO_CONFIGURE_PUBLIC_PULSE_ADMITTED paths=8 source_rows=23 stock_git_reads=31 "
+    print("FLITZ_RAM_EXISTING_TWO_CONFIGURE_PUBLIC_PULSE_ADMITTED paths=4 source_rows=23 stock_git_reads=31 "
+          "git_version=2.56.1 git_body_repeat=YES prior_binary_comparison=UNPINNED "
           "public=YES attempt=1 publisher=NO compiler=NO", flush=True)
 
 
