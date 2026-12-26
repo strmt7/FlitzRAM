@@ -59,9 +59,9 @@ jobs:
           verify_sources() {
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_material.py')" == 15131 ]] || return 78
             printf '%s  %s\n' '240f39f889eec730b2291a474b0fb3e6d4e99a7de3950b4d633cd77f5127c479' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 10960 ]] || return 78
+            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 11859 ]] || return 78
             printf '%s  %s\n' '9a0148eee24accaa43f995491367f9f88ca0a89d229da297a2a609a9e9d025b2' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 13699 ]] || return 78
+            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 14647 ]] || return 78
             printf '%s  %s\n' '1a23dfc3bfd0db313116fa149e539657f2e4c0f6b2c62c4b3cfbdf72dc23239c' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_publisher_tools.py')" == 13102 ]] || return 78
             printf '%s  %s\n' 'cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca' 'tools/ci/clang_ram_publisher_tools.py' | sha256sum --check --status || return 78
@@ -100,9 +100,9 @@ jobs:
           verify_sources() {
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_material.py')" == 15131 ]] || return 78
             printf '%s  %s\n' '240f39f889eec730b2291a474b0fb3e6d4e99a7de3950b4d633cd77f5127c479' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 10960 ]] || return 78
+            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 11859 ]] || return 78
             printf '%s  %s\n' '9a0148eee24accaa43f995491367f9f88ca0a89d229da297a2a609a9e9d025b2' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 13699 ]] || return 78
+            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 14647 ]] || return 78
             printf '%s  %s\n' '1a23dfc3bfd0db313116fa149e539657f2e4c0f6b2c62c4b3cfbdf72dc23239c' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_publisher_tools.py')" == 13102 ]] || return 78
             printf '%s  %s\n' 'cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca' 'tools/ci/clang_ram_publisher_tools.py' | sha256sum --check --status || return 78
@@ -132,9 +132,9 @@ jobs:
           verify_sources() {
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_material.py')" == 15131 ]] || return 78
             printf '%s  %s\n' '240f39f889eec730b2291a474b0fb3e6d4e99a7de3950b4d633cd77f5127c479' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 10960 ]] || return 78
+            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 11859 ]] || return 78
             printf '%s  %s\n' '9a0148eee24accaa43f995491367f9f88ca0a89d229da297a2a609a9e9d025b2' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 13699 ]] || return 78
+            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 14647 ]] || return 78
             printf '%s  %s\n' '1a23dfc3bfd0db313116fa149e539657f2e4c0f6b2c62c4b3cfbdf72dc23239c' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_publisher_tools.py')" == 13102 ]] || return 78
             printf '%s  %s\n' 'cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca' 'tools/ci/clang_ram_publisher_tools.py' | sha256sum --check --status || return 78
@@ -163,9 +163,9 @@ jobs:
           verify_sources() {
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_material.py')" == 15131 ]] || return 78
             printf '%s  %s\n' '240f39f889eec730b2291a474b0fb3e6d4e99a7de3950b4d633cd77f5127c479' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 10960 ]] || return 78
+            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 11859 ]] || return 78
             printf '%s  %s\n' '9a0148eee24accaa43f995491367f9f88ca0a89d229da297a2a609a9e9d025b2' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 13699 ]] || return 78
+            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 14647 ]] || return 78
             printf '%s  %s\n' '1a23dfc3bfd0db313116fa149e539657f2e4c0f6b2c62c4b3cfbdf72dc23239c' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_publisher_tools.py')" == 13102 ]] || return 78
             printf '%s  %s\n' 'cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca' 'tools/ci/clang_ram_publisher_tools.py' | sha256sum --check --status || return 78
