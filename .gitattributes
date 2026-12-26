@@ -125,3 +125,4 @@ research/private_app_cpu/ram_private_cpu_worker_win32.hpp text eol=lf
 research/private_app_cpu/ram_private_cpu_gui_win32.cpp text eol=lf
 research/decimal_lane/t21_c_comparison.md text eol=lf
 research/decimal_lane/t21_s_standard_comparison.md text eol=lf
+research/decimal_lane/t21_a_adaptive_context_comparison.md text eol=lf
