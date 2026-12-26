@@ -1,0 +1,250 @@
+name: flitz-d3d12-tile-dxc-compile-listing-pulse
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flitz-d3d12-tile-dxc-compile-listing
+  cancel-in-progress: false
+
+jobs:
+  admit-tile-dxc-push:
+    if: >-
+      ${{ github.event_name == 'push' &&
+        github.event.before == 'acbc1c9fcd6a32f8a36586d63ce80169d9ab2feb98ff90cb3101d1159dfa2f9d' &&
+        github.event.after == github.sha && github.workflow_sha == github.sha &&
+        github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
+        github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
+        github.run_attempt == '1' && github.event.repository.visibility == 'public' &&
+        toJSON(github.event.repository.private) == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      schema: ${{ steps.admit.outputs.schema }}
+      run: ${{ steps.admit.outputs.run }}
+      attempt: ${{ steps.admit.outputs.attempt }}
+      head: ${{ steps.admit.outputs.head }}
+      before: ${{ steps.admit.outputs.before }}
+      tree: ${{ steps.admit.outputs.tree }}
+      before_tree: ${{ steps.admit.outputs.before_tree }}
+      event: ${{ steps.admit.outputs.event }}
+      diff: ${{ steps.admit.outputs.diff }}
+      source: ${{ steps.admit.outputs.source }}
+    env:
+      EXPECTED_HEAD: ${{ github.sha }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Checkout exact singleton public main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+          lfs: false
+          submodules: false
+      - name: Fixed authored source controls and exact native push receipt
+        id: admit
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
+          [[ "${RUNNER_OS:-}" == Linux && "${RUNNER_ARCH:-}" == X64 ]]
+          [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_JOB:-}" == admit-tile-dxc-push ]]
+          [[ "${GITHUB_SHA:-}" == "$EXPECTED_HEAD" && "$REPOSITORY_PRIVATE" == false ]]
+          [[ "$(/usr/bin/realpath /usr/bin/python3.12)" == /usr/bin/python3.12 ]]
+          [[ "$(/usr/bin/stat -c '%u %g %a' /usr/bin/python3.12)" == '0 0 755' ]]
+          [[ ! -w /usr/bin/python3.12 ]]
+          printf '%s  %s\n' 'e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f' /usr/bin/python3.12 | /usr/bin/sha256sum --check --status
+          /usr/bin/python3.12 -I -S -B - <<'PY'
+          import ast
+          import contextlib
+          import hashlib
+          import os
+          import pathlib
+          import stat
+          import sys
+          import types
+          import unittest
+          
+          root = pathlib.Path(os.environ["GITHUB_WORKSPACE"])
+          fixed = (
+              ("tile_dxc_public_pulse", "tools/ci/tile_dxc_public_pulse.py", 19386, "7d656cec01e5dd43c0a2001e42b3f16ea88736fb609669b289a519aef014256e"),
+              ("test_tile_dxc_public_pulse", "tools/ci/test_tile_dxc_public_pulse.py", 10486, "de205ecebd001e7dabf6c0117660c5871fd4776a6a386808942f6aff951ca049"),
+          )
+          
+          def need(ok):
+              if not ok:
+                  raise ValueError("fixed source guard")
+          
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_uid, info.st_gid,
+                      info.st_nlink, info.st_mtime_ns, info.st_ctime_ns)
+          
+          try:
+              need(root.is_absolute() and root.resolve(strict=True) == root and root.is_dir())
+              need(sys.version_info[:3] == (3, 12, 3) and sys.flags.isolated and sys.flags.no_site
+                   and sys.flags.dont_write_bytecode and sys.flags.optimize == 0)
+              with contextlib.ExitStack() as stack:
+                  held = []
+                  modules = []
+                  for name, relative, size, digest in fixed:
+                      path = root / relative
+                      mark = path.lstat()
+                      need(path.resolve(strict=True) == path and stat.S_ISREG(mark.st_mode)
+                           and mark.st_nlink == 1 and mark.st_uid == os.geteuid()
+                           and not mark.st_mode & 0o022 and mark.st_size == size)
+                      stream = stack.enter_context(os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb"))
+                      need(stamp(os.fstat(stream.fileno())) == stamp(mark))
+                      body = stream.read(size + 1)
+                      need(len(body) == size and hashlib.sha256(body).hexdigest() == digest
+                           and stamp(os.fstat(stream.fileno())) == stamp(mark))
+                      ast.parse(body.decode("utf-8", "strict"))
+                      module = types.ModuleType(name)
+                      module.__file__ = str(path)
+                      sys.modules[name] = module
+                      exec(compile(body, str(path), "exec"), module.__dict__)
+                      modules.append(module)
+                      held.append((path, stream, mark, body))
+                  guard, controls = modules
+                  guard.context(os.environ)
+                  guard.stock(guard.PYTHON, guard.PYTHON_SHA)
+                  suite = unittest.defaultTestLoader.loadTestsFromModule(controls)
+                  need(suite.countTestCases() == 14)
+                  result = unittest.TextTestRunner(verbosity=2).run(suite)
+                  need(result.wasSuccessful())
+                  for path, stream, mark, body in held:
+                      stream.seek(0)
+                      need(stream.read(len(body) + 1) == body and stamp(os.fstat(stream.fileno())) == stamp(mark)
+                           and stamp(path.lstat()) == stamp(mark))
+                  try:
+                      guard.main()
+                  except guard.Hold as error:
+                      print("FLITZ_TILE_DXC_PUBLIC_PULSE_HOLD predicate=" + error.args[0], flush=True)
+                      raise SystemExit(78) from None
+                  for path, stream, mark, body in held:
+                      stream.seek(0)
+                      need(stream.read(len(body) + 1) == body and stamp(os.fstat(stream.fileno())) == stamp(mark)
+                           and stamp(path.lstat()) == stamp(mark))
+          except (OSError, KeyError, ValueError, RuntimeError, SyntaxError):
+              print("FLITZ_TILE_DXC_PUBLIC_PULSE_HOLD predicate=fixed-source-or-runtime", flush=True)
+              raise SystemExit(78) from None
+          PY
+
+  qualify-tile-dxc-push:
+    needs: admit-tile-dxc-push
+    if: >-
+      ${{ needs['admit-tile-dxc-push'].result == 'success' &&
+        github.event_name == 'push' &&
+        github.event.before == 'acbc1c9fcd6a32f8a36586d63ce80169d9ab2feb98ff90cb3101d1159dfa2f9d' &&
+        github.event.after == github.sha && github.workflow_sha == github.sha &&
+        github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
+        github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
+        github.run_attempt == '1' && github.event.repository.visibility == 'public' &&
+        toJSON(github.event.repository.private) == 'false' }}
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 55
+    env:
+      EXPECTED_MAIN: ${{ github.sha }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+      FLITZ_TILE_DXC_COMPILE: 'true'
+      FLITZ_TILE_PULSE_SCHEMA: ${{ needs['admit-tile-dxc-push'].outputs.schema }}
+      FLITZ_TILE_PULSE_RUN: ${{ needs['admit-tile-dxc-push'].outputs.run }}
+      FLITZ_TILE_PULSE_ATTEMPT: ${{ needs['admit-tile-dxc-push'].outputs.attempt }}
+      FLITZ_TILE_PULSE_HEAD: ${{ needs['admit-tile-dxc-push'].outputs.head }}
+      FLITZ_TILE_PULSE_BEFORE: ${{ needs['admit-tile-dxc-push'].outputs.before }}
+      FLITZ_TILE_PULSE_TREE: ${{ needs['admit-tile-dxc-push'].outputs.tree }}
+      FLITZ_TILE_PULSE_BEFORE_TREE: ${{ needs['admit-tile-dxc-push'].outputs.before_tree }}
+      FLITZ_TILE_PULSE_EVENT: ${{ needs['admit-tile-dxc-push'].outputs.event }}
+      FLITZ_TILE_PULSE_DIFF: ${{ needs['admit-tile-dxc-push'].outputs.diff }}
+      FLITZ_TILE_PULSE_SOURCE: ${{ needs['admit-tile-dxc-push'].outputs.source }}
+    steps:
+      - name: Checkout same exact owner public push source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - name: Eight exact stock DXC compiler profiles and inert container/listing checks only
+        shell: pwsh -NoLogo -NoProfile -NonInteractive -File {0}
+        run: |
+          Microsoft.PowerShell.Core\Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $PSModuleAutoLoadingPreference = 'None'
+          function Need([bool]$ok,[string]$reason) {
+              if (!$ok) {
+                  [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_PREPARSE_HOLD predicate={0}' -f $reason))
+                  throw [InvalidOperationException]::new('fixed current source parser HOLD')
+              }
+          }
+          function Hash-Held([IO.FileStream]$s) {
+              if ($s.Length -ne 127042) {
+                  [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_ACTOR_EXTENT observed={0} expected=127042' -f $s.Length))
+              }
+              Need ($s.Length -eq 127042) 'ACTOR_EXTENT'
+              $s.Position = 0
+              $bytes = [byte[]]::new(127042)
+              $s.ReadExactly($bytes, 0, $bytes.Length)
+              Need ($s.ReadByte() -eq -1) 'ACTOR_EOF'
+              Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant() -ceq 'c2ccf339c9c816902a81d80ce970186fd5b530aba57ebe880d4e7cc97380665f') 'ACTOR_SHA256'
+              return ,$bytes
+          }
+          Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11') 'STOCK_ENGINE'
+          Need ($env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'STOCK_IMAGE'
+          Need ($env:GITHUB_EVENT_NAME -ceq 'push' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main') 'OWNER_EVENT'
+          Need ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:GITHUB_RUN_ATTEMPT -ceq '1') 'REPOSITORY_ATTEMPT'
+          Need ($env:GITHUB_SHA -cmatch '^[0-9a-f]{64}$' -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA) 'EXACT_HEAD'
+          Need ($env:FLITZ_TILE_DXC_COMPILE -ceq 'true' -and [string]::IsNullOrEmpty($env:FLITZ_SOFTWARE_WARP)) 'COMPILE_ONLY'
+          $actor = [IO.Path]::Combine([IO.Path]::GetFullPath($env:GITHUB_WORKSPACE), 'tools\native_qualification\run_tile_rank_dxc_compile_listing.ps1')
+          Need ([IO.Path]::GetFullPath($actor) -ceq $actor) 'ACTOR_PATH'
+          $d = [IO.Directory]::GetParent($actor)
+          while ($null -ne $d) {
+              $d.Refresh()
+              Need ($d.Exists -and (($d.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0)) 'ACTOR_ANCESTOR'
+              $d = $d.Parent
+          }
+          $info = [IO.FileInfo]::new($actor)
+          Need ($info.Exists -and (($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0)) 'ACTOR_REGULAR_FILE'
+          $stamp = '{0}|{1}|{2}|{3}' -f $info.Length,$info.CreationTimeUtc.Ticks,$info.LastWriteTimeUtc.Ticks,[int]$info.Attributes
+          $sourceStream = [IO.File]::Open($actor,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+          try {
+              $raw = Hash-Held $sourceStream
+              $sourceText = [Text.UTF8Encoding]::new($false,$true).GetString($raw)
+              Need (!$sourceText.Contains([char]13) -and !$sourceText.Contains([char]0)) 'ACTOR_LF'
+              [System.Management.Automation.Language.Token[]]$tokens = $null
+              [System.Management.Automation.Language.ParseError[]]$errors = $null
+              $ast = [System.Management.Automation.Language.Parser]::ParseInput($sourceText,'run_tile_rank_dxc_compile_listing.ps1',[ref]$tokens,[ref]$errors)
+              if ($null -ne $errors -and $errors.Length -gt 0) {
+                  [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_AST_HOLD count={0}' -f $errors.Length))
+                  $cap = [Math]::Min(16, $errors.Length)
+                  for ($i = 0; $i -lt $cap; $i++) {
+                      $entry = $errors[$i]
+                      $id = if ($entry.ErrorId -cmatch '^[A-Za-z0-9_.-]{1,120}$') { $entry.ErrorId } else { 'OTHER' }
+                      [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_AST_ROW id={0} line={1} column={2}' -f
+                          $id,$entry.Extent.StartLineNumber,$entry.Extent.StartColumnNumber))
+                  }
+              }
+              Need ($ast -is [System.Management.Automation.Language.ScriptBlockAst] -and $null -ne $tokens -and $tokens.Length -gt 0 -and $tokens.Length -le 40000 -and $null -ne $errors -and $errors.Length -eq 0) 'ACTOR_AST'
+              [Console]::WriteLine(('FLITZ_TILE_DXC_COMPILE_R7_SOURCE_PARSE tokens={0} errors=0 exact_bytes={1}' -f $tokens.Length,$raw.Length))
+              & $actor
+          } finally {
+              try {
+                  [void](Hash-Held $sourceStream)
+                  $info.Refresh()
+                  Need (('{0}|{1}|{2}|{3}' -f $info.Length,$info.CreationTimeUtc.Ticks,$info.LastWriteTimeUtc.Ticks,[int]$info.Attributes) -ceq $stamp) 'ACTOR_STAMP_REPEAT'
+              } finally {
+                  $sourceStream.Dispose()
+              }
+          }
+          [Console]::WriteLine('FLITZ_TILE_DXC_COMPILE_R7_STOCK_RETURN authenticated_actor=YES')
+          exit 0
