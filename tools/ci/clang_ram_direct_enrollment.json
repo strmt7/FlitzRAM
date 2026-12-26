@@ -288,6 +288,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/ram_private_cpu_gui_win32.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/ram_private_cpu_harness.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -486,5 +492,5 @@
       ]
     }
   ],
-  "scope": "Seven portable direct CPU units, unchanged profile, no CMake or compile DB. Other conventional roles unassessed: self-residency, software WARP ladder, DXC cohort, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight, A8 dedup, lane/lag, R9 postcompiler, Phase B portable authority and GUI view-model headers/tests; R7 tile-rank shader/two headers; private CPU harness header/two TUs; GUI worker bridge/test and uncompiled Win32 header. Exact native Git data separate."
+  "scope": "Seven portable direct CPU units, unchanged profile, no CMake or compile DB. Other conventional roles unassessed: self-residency, software WARP ladder, DXC cohort, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight, A8 dedup, lane/lag, R9 postcompiler, Phase B portable authority and GUI view-model headers/tests; R7 tile-rank shader/two headers; private CPU harness header/two TUs; GUI worker bridge/test, uncompiled Win32 header/UI TU. Exact native Git data separate."
 }
