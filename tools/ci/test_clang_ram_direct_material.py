@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 37)
+        self.assertEqual(record["unassessed_roles"], 41)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -222,7 +222,7 @@ class DirectMaterialTests(unittest.TestCase):
             with self.assertRaises(gate.MaterialHold):
                 gate.selected_material(forged, self.policy_raw, self.head, self.root)
 
-    def test_seventeen_exact_new_conventional_roles_remain_unassessed(self):
+    def test_twenty_one_exact_new_conventional_roles_remain_unassessed(self):
         record = self.observe()
         want = {
             "include/flitz/commerce/store_entitlement_gate.hpp": "CXX_HEADER",
@@ -232,6 +232,10 @@ class DirectMaterialTests(unittest.TestCase):
             "research/adaptive_page/dedup/deduplicated_adaptive_arena.hpp": "CXX_HEADER",
             "research/adaptive_page/dedup/deduplicated_adaptive_arena_contract.cpp": "CXX_TU",
             "research/adaptive_page/ingest_cng_sha256.hpp": "CXX_HEADER",
+            "research/adaptive_page/lane_lag_page.hpp": "CXX_HEADER",
+            "research/adaptive_page/lane_lag_page_controls.hpp": "CXX_HEADER",
+            "research/adaptive_page/lane_lag_page_samples.hpp": "CXX_HEADER",
+            "research/adaptive_page/lane_lag_page_fixture.cpp": "CXX_TU",
             "research/adaptive_page/owned_adaptive_ingest.hpp": "CXX_HEADER",
             "research/adaptive_page/owned_adaptive_ingest_cng_contract.cpp": "CXX_TU",
             "research/adaptive_page/owned_adaptive_ingest_contract.cpp": "CXX_TU",
@@ -244,7 +248,7 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_entitlement_gate_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 49)
+        self.assertEqual(len(observed), 53)
         selected = gate.selected_material(record, self.policy_raw, self.head, self.root)
         for name, kind in want.items():
             row = observed[name]
@@ -256,6 +260,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/aead_envelope_preflight_tests.cpp",
             "research/adaptive_page/dedup/deduplicated_adaptive_arena.hpp",
             "research/adaptive_page/dedup/deduplicated_adaptive_arena_contract.cpp",
+            "research/adaptive_page/lane_lag_page.hpp",
+            "research/adaptive_page/lane_lag_page_controls.hpp",
+            "research/adaptive_page/lane_lag_page_samples.hpp",
+            "research/adaptive_page/lane_lag_page_fixture.cpp",
         ):
             missing = copy.deepcopy(self.policy)
             missing["conventional"] = [row for row in missing["conventional"] if row["path"] != name]
@@ -270,7 +278,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 37)
+        self.assertEqual(len(unassessed), 41)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
