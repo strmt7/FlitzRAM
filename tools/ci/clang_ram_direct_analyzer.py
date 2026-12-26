@@ -38,7 +38,7 @@ ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
 POLICY = (11859, "9a0148eee24accaa43f995491367f9f88ca0a89d229da297a2a609a9e9d025b2")
 MODULES = {
     "clang_ram_direct_material": (15131, "240f39f889eec730b2291a474b0fb3e6d4e99a7de3950b4d633cd77f5127c479"),
-    "clang_known_calibration": (47157, "d6b4952137f049e17f7c706684ef8a4f60043fbe46815dea38d89571be4cf9c0"),
+    "clang_known_calibration": (58410, "a3324bfe8b1190f327f6c7aac1ef0eb22c717bd21a12e42441dc831d839a67a0"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -624,7 +624,7 @@ def route_records(doc, joined, unit, stage, selected, dep):
     return out
 
 
-def calibration_receipt(temporary, run_id, head, material_raw, calibration):
+def calibration_receipt(temporary, run_id, head, material_raw, calibration, push_receipt):
     directory = temporary / ("flitz-clang-calibration-" + run_id)
     closed_dir(directory)
     raw, _ = read_role(directory / "private-receipt.json", 16 * MIB)
@@ -635,7 +635,7 @@ def calibration_receipt(temporary, run_id, head, material_raw, calibration):
         and receipt["run"] == run_id
         and receipt["attempt"] == 1
         and receipt["coverage"] == "UNASSESSED"
-        and receipt["push_admission"] is None
+        and receipt["push_admission"] == push_receipt
         and receipt["direct_material"] == identity(material_raw)
     )
     summary = receipt["reports"]["summary"]
@@ -836,7 +836,7 @@ def main():
         and env0.get("RUNNER_ARCH") == "X64"
         and env0.get("GITHUB_REPOSITORY") == "strmt7/FlitzRAM"
         and env0.get("GITHUB_REF") == "refs/heads/main"
-        and env0.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+        and env0.get("GITHUB_EVENT_NAME") in ("workflow_dispatch", "push")
         and env0.get("GITHUB_RUN_ATTEMPT") == "1"
         and env0.get("GITHUB_ACTOR") == "strmt7"
         and env0.get("GITHUB_TRIGGERING_ACTOR") == "strmt7"
@@ -874,6 +874,7 @@ def main():
     modules = dict(zip(MODULES, (material, calibration, dep, sarif), strict=True))
     for name, module in modules.items():
         pinned_module(module, source_dir, name)
+    push_receipt = calibration.pulse_admission(env0, source, temporary, head)
     policy_path = source_dir / "clang_ram_direct_enrollment.json"
     policy_raw = read_role(policy_path, POLICY[0])[0]
     need((len(policy_raw), hashlib.sha256(policy_raw).hexdigest()) == POLICY)
@@ -924,7 +925,7 @@ def main():
     material.verify_reobservation(previous, manifest)
     PHASE = "calibration"
     calibration_raw, calibration_data, llvm_root, llvm_files, clang = calibration_receipt(
-        temporary, run_id, head, previous, calibration
+        temporary, run_id, head, previous, calibration, push_receipt
     )
     analysis_budget(work / "reports", ANALYSIS_COMMAND_RESERVE, work / "tmp")
     row, out, err = direct([clang, "--version"], work, env, work / "reports" / "clang-version", 20)
@@ -950,9 +951,10 @@ def main():
         pinned_module(module, source_dir, name)
     check_staged(stage, selected, bodies)
     need(
-        calibration_receipt(temporary, run_id, head, previous, calibration)[:4]
+        calibration_receipt(temporary, run_id, head, previous, calibration, push_receipt)[:4]
         == (calibration_raw, calibration_data, llvm_root, llvm_files)
     )
+    need(calibration.pulse_admission(env0, source, temporary, head) == push_receipt)
     need(all(not os.path.lexists(row["object"]) for row in plan))
     analysis_budget(work / "reports", 0, work / "tmp")
     save(
