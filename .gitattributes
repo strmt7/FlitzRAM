@@ -86,3 +86,13 @@ research/tile_rank/authority/tile_native_authority.hpp text eol=lf
 research/tile_rank/authority/tile_native_authority_tests.cpp text eol=lf
 research/tile_rank/authority/CMakeLists.txt text eol=lf
 research/tile_rank/authority/README.md text eol=lf
+
+# Optional original fixed-seven configure-only research authority.
+.github/workflows/flitz-ram-fixed7-configure-pulse.yml text eol=lf
+tools/ci/ram_fixed7_public_pulse.py text eol=lf
+tools/ci/test_ram_fixed7_public_pulse.py text eol=lf
+tools/ci/ram_fixed7_stock_transport.py text eol=lf
+tools/ci/ram_fixed7_configure_actor.py text eol=lf
+tools/ci/fixed7_configure_receipt.py text eol=lf
+tools/ci/test_fixed7_configure_receipt.py text eol=lf
+tools/ci/ram_fixed7_configure/CMakeLists.txt text eol=lf
