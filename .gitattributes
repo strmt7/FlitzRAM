@@ -58,3 +58,10 @@ research/tile_rank/tile_dxil_shape.hpp text eol=lf
 research/tile_rank/tile_dispatch_ledger.hpp text eol=lf
 tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1 text eol=lf
 .github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml text eol=lf
+
+# Original one-shot tile DXC public push gate; exact cross-job LF bytes.
+.gitattributes text eol=lf
+LICENSING.md text eol=lf
+.github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml text eol=lf
+tools/ci/tile_dxc_public_pulse.py text eol=lf
+tools/ci/test_tile_dxc_public_pulse.py text eol=lf

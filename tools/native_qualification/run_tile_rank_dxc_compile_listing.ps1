@@ -3,6 +3,126 @@
 Microsoft.PowerShell.Core\Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 function Need([bool]$ok,[string]$reason){if(!$ok){$script:result.predicate=$reason;throw [InvalidOperationException]::new('fixed admission predicate')}}
+# Original fixed public push bridge. The existing manual route remains explicit.
+function Pulse-HoldBytes([string]$path,[string]$role,[int]$cap){
+    Need ([IO.Path]::GetFullPath($path) -ceq $path) 'pulse canonical path'
+    Parents $path
+    $f=[IO.FileInfo]::new($path);$stamp=Stamp $f
+    Need ($f.Length -gt 0 -and $f.Length -le $cap) 'pulse bounded extent'
+    $s=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+    try{
+        Need ($s.Length -eq $f.Length) 'pulse held extent'
+        $body=[byte[]]::new([int]$s.Length);$s.ReadExactly($body,0,$body.Length)
+        Need ($s.ReadByte() -eq -1 -and (Stamp $f) -ceq $stamp) 'pulse held EOF and stamp'
+        $sha=(Byte-Receipt $body).sha256
+        $row=[ordered]@{role=$role;bytes=$body.Length;sha256=$sha;stamp=$stamp;repeat=$false}
+        $script:held.Add([ordered]@{file=$f;stream=$s;row=$row})
+        return ,([ordered]@{body=$body;row=$row})
+    }catch{$s.Dispose();throw}
+}
+function Pulse-JsonClosed($value,[int]$depth){
+    $script:pulseNodes++
+    Need ($depth -le 32 -and $script:pulseNodes -le 200000) 'pulse bounded event tree'
+    switch($value.ValueKind){
+        ([System.Text.Json.JsonValueKind]::Object){
+            $names=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+            foreach($property in $value.EnumerateObject()){
+                Need ($property.Name.Length -le 1024 -and $names.Add($property.Name)) 'pulse unique JSON member'
+                Pulse-JsonClosed $property.Value ($depth+1)
+            }
+        }
+        ([System.Text.Json.JsonValueKind]::Array){
+            foreach($item in $value.EnumerateArray()){Pulse-JsonClosed $item ($depth+1)}
+        }
+        ([System.Text.Json.JsonValueKind]::String){}
+        ([System.Text.Json.JsonValueKind]::Number){}
+        ([System.Text.Json.JsonValueKind]::True){}
+        ([System.Text.Json.JsonValueKind]::False){}
+        ([System.Text.Json.JsonValueKind]::Null){}
+        default{Need $false 'pulse fixed JSON kind'}
+    }
+}
+function Pulse-Event($value,[string]$head,[string]$before){
+    Need ($value.ValueKind -eq [System.Text.Json.JsonValueKind]::Object) 'pulse JSON event object'
+    $repo=$value.GetProperty('repository')
+    Need ($repo.ValueKind -eq [System.Text.Json.JsonValueKind]::Object -and
+          (JText $repo 'full_name') -ceq 'strmt7/FlitzRAM' -and
+          (JText $repo 'visibility') -ceq 'public' -and
+          $repo.GetProperty('private').ValueKind -eq [System.Text.Json.JsonValueKind]::False -and
+          (JText ($repo.GetProperty('owner')) 'login') -ceq 'strmt7') 'pulse exact public repository'
+    Need ((JText $value 'ref') -ceq 'refs/heads/main' -and
+          (JText $value 'before') -ceq $before -and (JText $value 'after') -ceq $head) 'pulse exact event transition'
+    foreach($name in @('created','deleted','forced')){
+        Need ($value.GetProperty($name).ValueKind -eq [System.Text.Json.JsonValueKind]::False) 'pulse ordinary push flags'
+    }
+    $commits=$value.GetProperty('commits');$last=$value.GetProperty('head_commit')
+    Need ($commits.ValueKind -eq [System.Text.Json.JsonValueKind]::Array -and $commits.GetArrayLength() -eq 1 -and
+          $last.ValueKind -eq [System.Text.Json.JsonValueKind]::Object) 'pulse singleton event'
+    $first=$commits[0]
+    Need ((JText $first 'id') -ceq $head -and (JText $last 'id') -ceq $head -and
+          $first.GetProperty('distinct').ValueKind -eq [System.Text.Json.JsonValueKind]::True -and
+          $last.GetProperty('distinct').ValueKind -eq [System.Text.Json.JsonValueKind]::True) 'pulse singleton identity'
+}
+function Pulse-Admission{
+    $before='acbc1c9fcd6a32f8a36586d63ce80169d9ab2feb98ff90cb3101d1159dfa2f9d'
+    $beforeTree='f7ed4d9a38dcc46c80fe305d65adffccb667b01281ad57bc9231eb7f21d9b77b'
+    Need ($env:GITHUB_EVENT_NAME -ceq 'push' -and $env:GITHUB_ACTIONS -ceq 'true' -and
+          $env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and
+          $env:GITHUB_TRIGGERING_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and
+          $env:GITHUB_RUN_ATTEMPT -ceq '1' -and $env:REPOSITORY_PRIVATE -ceq 'false' -and
+          $env:RUNNER_ENVIRONMENT -ceq 'github-hosted' -and $env:RUNNER_OS -ceq 'Windows' -and
+          $env:RUNNER_ARCH -ceq 'X64' -and $env:GITHUB_JOB -ceq 'qualify-tile-dxc-push' -and
+          $env:GITHUB_WORKFLOW_REF -ceq 'strmt7/FlitzRAM/.github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml@refs/heads/main' -and
+          $env:GITHUB_SHA -cmatch '^[0-9a-f]{64}$' -and $env:GITHUB_SHA -cne $before -and
+          $env:GITHUB_SHA -cne ('0'*64) -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and
+          $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA -and $env:GITHUB_RUN_ID -cmatch '^[1-9][0-9]{0,19}$' -and
+          [string]::IsNullOrEmpty($env:GH_TOKEN) -and [string]::IsNullOrEmpty($env:GITHUB_TOKEN)) 'pulse exact owner public Windows job'
+    Need ($env:FLITZ_TILE_PULSE_SCHEMA -ceq 'flitz-ram-tile-dxc-pulse/1' -and
+          $env:FLITZ_TILE_PULSE_RUN -ceq $env:GITHUB_RUN_ID -and $env:FLITZ_TILE_PULSE_ATTEMPT -ceq '1' -and
+          $env:FLITZ_TILE_PULSE_HEAD -ceq $env:GITHUB_SHA -and $env:FLITZ_TILE_PULSE_BEFORE -ceq $before -and
+          $env:FLITZ_TILE_PULSE_BEFORE_TREE -ceq $beforeTree -and
+          $env:FLITZ_TILE_PULSE_TREE -cmatch '^[0-9a-f]{64}$' -and $env:FLITZ_TILE_PULSE_TREE -cne ('0'*64) -and
+          $env:FLITZ_TILE_PULSE_EVENT -cmatch '^[0-9a-f]{64}$' -and
+          $env:FLITZ_TILE_PULSE_DIFF -cmatch '^[0-9a-f]{64}$' -and
+          $env:FLITZ_TILE_PULSE_SOURCE -cmatch '^[0-9a-f]{64}$') 'pulse closed same-run Linux receipt'
+    $temp=[IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')
+    $eventPath=[IO.Path]::GetFullPath($env:GITHUB_EVENT_PATH)
+    Need ($eventPath.StartsWith($temp+'\',[StringComparison]::OrdinalIgnoreCase)) 'pulse event strictly within runner temp'
+    $event=Pulse-HoldBytes $eventPath 'pulse/event' 4MB
+    Need ($event.row.sha256 -ceq $env:FLITZ_TILE_PULSE_EVENT) 'pulse same raw event across jobs'
+    $options=[System.Text.Json.JsonDocumentOptions]::new();$options.MaxDepth=32
+    $eventDoc=[System.Text.Json.JsonDocument]::Parse([Text.UTF8Encoding]::new($false,$true).GetString($event.body),$options)
+    try{
+        $script:pulseNodes=0
+        Pulse-JsonClosed $eventDoc.RootElement 0
+        Pulse-Event $eventDoc.RootElement $env:GITHUB_SHA $before
+    }finally{$eventDoc.Dispose()}
+    $repo=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE).TrimEnd('\')
+    $sourcePaths=@(
+        '.gitattributes',
+        '.github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml',
+        '.github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml',
+        'LICENSING.md',
+        'tools/ci/test_tile_dxc_public_pulse.py',
+        'tools/ci/tile_dxc_public_pulse.py',
+        'tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1'
+    )
+    $digestRows=[Text.StringBuilder]::new()
+    foreach($relative in $sourcePaths){
+        $path=[IO.Path]::Combine($repo,$relative.Replace('/','\'))
+        $source=Pulse-HoldBytes $path ('pulse/source/'+$relative) 512KB
+        Need ([Array]::IndexOf($source.body,[byte]0) -lt 0 -and [Array]::IndexOf($source.body,[byte]13) -lt 0) 'pulse exact LF source'
+        $native=Tile-BlobHash $source.body
+        $size=$source.body.Length.ToString([Globalization.CultureInfo]::InvariantCulture)
+        [void]$digestRows.Append($relative+"`t100644`t"+$size+"`t"+$source.row.sha256+"`t"+$native+"`n")
+    }
+    $sourceDigest=(Byte-Receipt ([Text.Encoding]::ASCII.GetBytes($digestRows.ToString()))).sha256
+    Need ($sourcePaths.Count -eq 7 -and $sourceDigest -ceq $env:FLITZ_TILE_PULSE_SOURCE) 'pulse exact seven same checkout source rows'
+    $script:result['pulse']=[ordered]@{schema='flitz-ram-tile-dxc-pulse/1';run=$env:GITHUB_RUN_ID;attempt=1;head=$env:GITHUB_SHA;before=$before;
+        tree=$env:FLITZ_TILE_PULSE_TREE;beforeTree=$beforeTree;eventSHA256=$event.row.sha256;diffSHA256=$env:FLITZ_TILE_PULSE_DIFF;
+        sourceSHA256=$sourceDigest;sourceRows=7;eventAndSourceHeld=$true;sourceScope='SAME_RUN_IMMUTABLE_HEAD'}
+}
+
 function Stamp([IO.FileInfo]$f){
     $f.Refresh()
     Need ($f.Exists -and (($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0)) 'regular stable file'
@@ -1426,7 +1546,11 @@ $outputOwners=[Collections.Generic.Dictionary[string,object]]::new([StringCompar
 $result=[ordered]@{schema='FLITZ_RAM_STOCK_TILE_DXC_COMPILE_LISTING_R7_R1';status='HOLD';phase='host';source=$env:GITHUB_SHA;image=$env:ImageVersion;predicate=$null;accessRole=$null;deniedAccess=$null;postFailure=$null;sourceRoles=@();stockRoles=@();directories=@();nonEffectiveCreatorOwner=@();nonEffectiveCreatorOwnerRepeated=0;signatures=@();novelSystem32=@();novelSdkLinker=@();linkAuxiliary=$null;nominalImports=@();nominalEdge=$null;nominalEdgeCount=0;apiContracts=@();archives=@();tileControls=$null;childEnvironmentControls=$null;direct=@();shaders=@();outputRoles=@();outputOwners=@();outputOwnerObservation=$null;stageIdentity=$null;tokenOwner=$null;ownerControls=$null;runtime='NO';device='NO';hardware='NO';shaderCOM='NO';CL='NO';LINK='NO';FXC='NO';timing='NO';physical='NO';otherStockTools='METADATA_ONLY';outputFileCap='POLL_AND_POST_RETIREMENT_NOT_CONTINUOUS_QUOTA';trustScope='ORDINARY_STOCK_PROVIDER_AND_CURRENT_ONLINE_CHAIN';SDKAndCompilerDistributionRights='UNASSESSED';completeLoaderGraph='UNASSESSED';processTreeRetirement='UNASSESSED';artifactUpload='NO';SACOn='UNASSESSED'}
 try{
     Need ($IsWindows -and [Environment]::Is64BitProcess -and $PSVersionTable.PSVersion.ToString() -ceq '7.6.11' -and [Environment]::OSVersion.Version.Build -eq 26100 -and $env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1') 'exact prior genuine standard hosted image'
-    Need ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and $env:GITHUB_RUN_ATTEMPT -ceq '1' -and $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:RUNNER_ENVIRONMENT -ceq 'github-hosted' -and $env:RUNNER_OS -ceq 'Windows' -and $env:RUNNER_ARCH -ceq 'X64' -and $env:GITHUB_SHA -cmatch '^[0-9a-f]{64}$' -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA) 'exact owner manual public stock main'
+    if($env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch'){
+        Need ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and $env:GITHUB_RUN_ATTEMPT -ceq '1' -and $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:RUNNER_ENVIRONMENT -ceq 'github-hosted' -and $env:RUNNER_OS -ceq 'Windows' -and $env:RUNNER_ARCH -ceq 'X64' -and $env:GITHUB_SHA -cmatch '^[0-9a-f]{64}$' -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA) 'exact owner manual public stock main'
+    }else{
+        Pulse-Admission
+    }
     Need ($env:FLITZ_TILE_DXC_COMPILE -ceq 'true' -and [string]::IsNullOrEmpty($env:FLITZ_SOFTWARE_WARP)) 'explicit fixed compile-only authorization'
     foreach($n in @('CL','_CL_','LINK','_LINK_','DOTNET_STARTUP_HOOKS','DOTNET_ADDITIONAL_DEPS','DOTNET_SHARED_STORE','CORECLR_ENABLE_PROFILING','CORECLR_PROFILER','CORECLR_PROFILER_PATH','CORECLR_PROFILER_PATH_32','CORECLR_PROFILER_PATH_64','COR_ENABLE_PROFILING','COR_PROFILER','COR_PROFILER_PATH','COR_PROFILER_PATH_32','COR_PROFILER_PATH_64','DEVPATH','__COMPAT_LAYER')){Need ([string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($n,'Process'))) 'no named ambient options or startup injection selectors'}
     Need ([string]::Equals($env:SystemRoot,'C:\Windows',[StringComparison]::OrdinalIgnoreCase) -and [string]::Equals($env:windir,'C:\Windows',[StringComparison]::OrdinalIgnoreCase)) 'exact current Windows roots'
