@@ -67,6 +67,11 @@ can report configuration, not the store's actual algorithm. A standalone
 codec result is not proof of system-wide savings. The scope and evidence
 rules are in [AGENTS.md](AGENTS.md).
 
+The optional [decimal-lane reference](research/decimal_lane/README.md) records
+original synthetic byte-exact controls and a separate whole-frame decimal-only
+comparison. This is a standalone research lane, not a production codec or a
+claim about Windows memory compression or system-wide savings.
+
 ## Licensing
 
 The original material identified in [LICENSING.md](LICENSING.md) is available
