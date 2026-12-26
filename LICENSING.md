@@ -402,3 +402,15 @@ Only the newly authored copyrightable original expression owned by Efstratios Mi
 - `tools/ci/fixed7_configure_receipt.py`
 - `tools/ci/test_fixed7_configure_receipt.py`
 - `tools/ci/ram_fixed7_configure/CMakeLists.txt`
+
+### Optional original fixed-seven configured analysis qualification
+
+Only the newly authored copyrightable original expression owned by Efstratios Mitridis in the exact separate opt-in configured analysis paths below is designated under the existing Flitz Noncommercial License 1.0 in `LICENSES/Flitz-Noncommercial-1.0.txt`. Existing source and tool grants, historical configure-only and direct-source authority, independent publisher/compiler rights and third-party notices remain unchanged; this clause grants no title in vendor material, binaries, attestation, algorithms, external dependencies or generated reports. Qualification is bounded to the seven exact configured original translation units and their twelve local roles, with forty-eight other conventional roles unassessed. No selected target build, redistribution, scanner upload, device execution, default product behavior or Store release is authorized. The exact original source paths of this clause are:
+
+- `.github/workflows/flitz-ram-fixed7-configured-analysis-pulse.yml`
+- `tools/ci/ram_fixed7_configured_analysis_gate.py`
+- `tools/ci/test_ram_fixed7_configured_analysis_gate.py`
+- `tools/ci/ram_fixed7_configured_analysis_actor.py`
+- `tools/ci/ram_fixed7_configured_analysis_plan.py`
+- `tools/ci/test_ram_fixed7_configured_analysis_plan.py`
+- `tools/ci/ram_fixed7_configured_analysis_runner.py`

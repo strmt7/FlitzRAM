@@ -96,3 +96,12 @@ tools/ci/ram_fixed7_configure_actor.py text eol=lf
 tools/ci/fixed7_configure_receipt.py text eol=lf
 tools/ci/test_fixed7_configure_receipt.py text eol=lf
 tools/ci/ram_fixed7_configure/CMakeLists.txt text eol=lf
+
+# Optional original fixed-seven configured analysis qualification.
+.github/workflows/flitz-ram-fixed7-configured-analysis-pulse.yml text eol=lf
+tools/ci/ram_fixed7_configured_analysis_gate.py text eol=lf
+tools/ci/test_ram_fixed7_configured_analysis_gate.py text eol=lf
+tools/ci/ram_fixed7_configured_analysis_actor.py text eol=lf
+tools/ci/ram_fixed7_configured_analysis_plan.py text eol=lf
+tools/ci/test_ram_fixed7_configured_analysis_plan.py text eol=lf
+tools/ci/ram_fixed7_configured_analysis_runner.py text eol=lf
