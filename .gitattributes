@@ -148,3 +148,6 @@ research/decimal_lane/distance_class/distance_class_frame_tests.cpp text eol=lf
 research/decimal_lane/distance_class/distance_class_oracle.hpp text eol=lf
 research/decimal_lane/distance_class/distance_class_reference.hpp text eol=lf
 research/decimal_lane/distance_class/distance_class_reference_tests.cpp text eol=lf
+
+# Exact original distance-class comparison report.
+research/decimal_lane/t21_d_distance_class_comparison.md text eol=lf
