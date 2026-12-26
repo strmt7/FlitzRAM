@@ -72,6 +72,12 @@ original synthetic byte-exact controls and a separate whole-frame decimal-only
 comparison. This is a standalone research lane, not a production codec or a
 claim about Windows memory compression or system-wide savings.
 
+The optional [private CPU application ingredient](research/private_app_cpu/README.md)
+checks exact synthetic owned-buffer restoration, bounded retained-byte accounting,
+replacement, refusal and cooperative cancellation. Its separate fixed-argument
+console is a private research ingredient, not a Windows app, package, system memory
+manager or device backend.
+
 ## Licensing
 
 The original material identified in [LICENSING.md](LICENSING.md) is available

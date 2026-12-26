@@ -113,3 +113,7 @@ tools/ci/ram_existing_two_configure_gate.py text eol=lf
 tools/ci/test_ram_existing_two_configure_gate.py text eol=lf
 tools/ci/ram_existing_two_configure_receipt.py text eol=lf
 tools/ci/test_ram_existing_two_configure_receipt.py text eol=lf
+research/private_app_cpu/ram_private_cpu_harness.hpp text eol=lf
+research/private_app_cpu/ram_private_cpu_harness_tests.cpp text eol=lf
+research/private_app_cpu/ram_private_cpu_main.cpp text eol=lf
+research/private_app_cpu/README.md text eol=lf

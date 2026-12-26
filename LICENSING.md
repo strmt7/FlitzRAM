@@ -425,3 +425,7 @@ Only the newly authored copyrightable original expression owned by Efstratios Mi
 - `tools/ci/test_ram_existing_two_configure_gate.py`
 - `tools/ci/ram_existing_two_configure_receipt.py`
 - `tools/ci/test_ram_existing_two_configure_receipt.py`
+
+### Original private CPU application research ingredient
+
+Only the newly authored copyrightable original expression owned by Efstratios Mitridis in the exact separate `research/private_app_cpu/ram_private_cpu_harness.hpp`, `research/private_app_cpu/ram_private_cpu_harness_tests.cpp`, `research/private_app_cpu/ram_private_cpu_main.cpp` and `research/private_app_cpu/README.md` paths is designated under the existing Flitz Noncommercial License 1.0 in `LICENSES/Flitz-Noncommercial-1.0.txt`. Existing adaptive-page implementation, prior and independently applicable grants, third-party notices, technical standards and interfaces, and stock compiler/SDK/runtime terms remain unchanged. The bounded synthetic CPU harness and fixed-argument console establish no title in algorithms, vendor material or external dependencies, and authorize no system-memory replacement, driver, product default, Windows app, device execution, retail/commercial distribution, package signing or Store submission.

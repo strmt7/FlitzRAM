@@ -1,0 +1,20 @@
+# Private CPU application ingredient (research only)
+
+This original opt-in harness operates on bounded synthetic process-owned data using the existing anchored adaptive arena. It does not manage system memory, install a driver, access files or user data, activate a default product route, or provide a Windows Store package. No GPU runtime is invoked. The separate fixed-argument console exposes the same sealed result only on complete success; it accepts exactly `--self-test`. Any other arguments or no arguments refuse before work with exit 64. No path argument is accepted.
+
+The harness exercises three independent initial fixtures (one, two and three 64 KiB chunks), then a replacement of the third fixture. Every accepted cold read is byte-compared with an independent fixture rule, with an outward canary and exact retained charge. Refusal controls preserve the previously selected private state. Cancellation is cooperative at safe checkpoints, and no partial metrics are returned after cancellation or refusal. Neither process memory commit nor working set is measured.
+
+## Selected portable regression
+
+The exact initial R1a source passed separate C++20 strict and ASan/UBSan fixture and console controls on a protected cloud CPU compiler. Both fixture profiles produced the same 165-byte complete marker (SHA256 `437da0e3939fb147d0442cdd3df5f59dcad8b57b1bff8ccf58db2cc705963cb0`); both console profiles produced the same 815-byte complete receipt (SHA256 `fdc3458ccc7b38536096a4478e0cf8ed0e8b80d427c6eef7106c8634b2223b8b`). Each translation unit listed six exact local source/dependency roles. The strict and sanitizer console also refused the fixed no-argument and wrong-argument cases independently; the four invocations exited 64 with the exact same refusal. No leak-sanitizer, Windows, device or timing qualification is claimed.
+
+| Fixed fixture | Logical bytes | Object bytes | Record capacity bytes | Retained bytes | Saved bytes |
+|---|---:|---:|---:|---:|---:|
+| Solid, one chunk | 65,536 | 736 | 1,024 | 1,760 | 63,776 |
+| Paired pages, two chunks | 131,072 | 1,456 | 66,816 | 68,272 | 62,800 |
+| Mixed, three chunks | 196,608 | 2,176 | 103,808 | 105,984 | 90,624 |
+| Replaced mixed, three chunks | 196,608 | 2,176 | 103,808 | 105,984 | 90,624 |
+
+These are measured, compiler-ABI-specific named logical accounting values for four ordered synthetic rows, not process RSS or general compression ratios. Replacement rows are sequential, not simultaneously retained. The successful run checked 589,824 cumulative logical bytes, 42 successful cold reads spanning 2,228,232 cumulative bytes, eight directed operation refusals and a named input/stage/scratch/result ceiling of 12,910,594 bytes; measured write/read scratch 125,344/143,360 bytes. The separate fixture checked five cancellation controls. No benchmark or allocation superiority is claimed from this selected cohort.
+
+The harness and two standalone direct entry points have no default build target. GUI, Windows stock/ABI/runtime rights, actual private package identity/signing/SAC, and any future Store entitlement provider are separate, unqualified paths. Existing adaptive-page implementation and independent licenses are preserved. See the [licensing scope](../../LICENSING.md).
