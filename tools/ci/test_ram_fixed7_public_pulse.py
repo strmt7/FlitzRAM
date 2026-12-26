@@ -68,8 +68,8 @@ class PublicPushAdmissionTests(unittest.TestCase):
         self.assertEqual(str(captured.exception), reason)
 
     def test_exact_context(self):
-        self.assertEqual(pulse.BEFORE, "fc40f6ae46970659c16f1ccdd2cfe5d78e700151290a08d9adf29408898346d1")
-        self.assertEqual(pulse.BEFORE_TREE, "495f4a50a3d9191ed5408d403d637858214e304ab1a50755a8fde54c8373ed70")
+        self.assertEqual(pulse.BEFORE, "56f0964bae7e31cb1f3bfba8a50158f9065a20d8a749670c6741c3610e0dcc5b")
+        self.assertEqual(pulse.BEFORE_TREE, "1452f020bbcc1442ff1ec43b9354607cb94135976b1b68db0e24c221a85935a4")
         self.assertEqual(pulse.context(environment()), (HEAD, "123456789"))
 
     def test_ambient_context_rejections(self):
@@ -186,12 +186,11 @@ class PublicPushAdmissionTests(unittest.TestCase):
         value = pulse.diff_rows(diff_fixture())
         self.assertEqual(set(value), set(pulse.PATHS))
         self.assertEqual(sum(row[2] == "A" for row in value.values()), 0)
-        self.assertEqual(sum(row[2] == "M" for row in value.values()), 4)
+        self.assertEqual(sum(row[2] == "M" for row in value.values()), 5)
         self.assertEqual(set(pulse.SOURCE_PATHS) - set(value), {
             ".gitattributes",
             "LICENSING.md",
             "tools/ci/fixed7_configure_receipt.py",
-            "tools/ci/ram_fixed7_configure/CMakeLists.txt",
             "tools/ci/ram_fixed7_stock_transport.py",
             "tools/ci/test_fixed7_configure_receipt.py",
             "research/adaptive_page/adaptive_page.hpp",

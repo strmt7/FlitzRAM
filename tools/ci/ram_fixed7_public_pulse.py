@@ -18,8 +18,8 @@ from pathlib import Path
 
 REPO = "strmt7/FlitzRAM"
 WORKFLOW = ".github/workflows/flitz-ram-fixed7-configure-pulse.yml"
-BEFORE = "fc40f6ae46970659c16f1ccdd2cfe5d78e700151290a08d9adf29408898346d1"
-BEFORE_TREE = "495f4a50a3d9191ed5408d403d637858214e304ab1a50755a8fde54c8373ed70"
+BEFORE = "56f0964bae7e31cb1f3bfba8a50158f9065a20d8a749670c6741c3610e0dcc5b"
+BEFORE_TREE = "1452f020bbcc1442ff1ec43b9354607cb94135976b1b68db0e24c221a85935a4"
 SCHEMA = "flitz-ram-fixed7-pulse/1"
 CAP = 4 * 1024 * 1024
 ZERO = "0" * 64
@@ -28,16 +28,16 @@ PYTHON_SHA = "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
 GIT = Path("/usr/bin/git")
 GIT_VERSION = b"git version 2.56.1\n"
 PATHS = {
-    ".github/workflows/flitz-ram-fixed7-configure-pulse.yml": "776dfc01c781a02d09cba4f3e26be24c8cb022bc4c98d889f7622064d4436e55",
-    "tools/ci/ram_fixed7_configure_actor.py": "f5603b4f12116e8e3efab76c1c9302eca1904194636ba13e1791a407e8922f4f",
-    "tools/ci/ram_fixed7_public_pulse.py": "4ee9293ef490a3ba4e36d6f1f4a2839b7f6b66a471e992195e122f6269407b32",
-    "tools/ci/test_ram_fixed7_public_pulse.py": "c7c6de8c17db7103f189632dc0882f2f477b2fc9312612a0a12641d85df1e3b2",
+    ".github/workflows/flitz-ram-fixed7-configure-pulse.yml": "28cc6a29538354d1f5fd49b3eef7c3ffd8e8e440c8f0f9d210b93d06cbcf2dec",
+    "tools/ci/ram_fixed7_configure/CMakeLists.txt": "c68c9d96acd34c4ea59c4c394767e7c07ef3fef32911dcac5809cc27b040b8b5",
+    "tools/ci/ram_fixed7_configure_actor.py": "e0725350a12b81df941bbf6deca8cccc4179a1a8b61b04d5a70ef26eb9a1d66c",
+    "tools/ci/ram_fixed7_public_pulse.py": "0690399e45960f8acb911720413025f0fe5fcb97e2e245d1fd2998daf1fcb9e4",
+    "tools/ci/test_ram_fixed7_public_pulse.py": "7286fc4ea20724bc834ca3a7404f888c50905a89e2660c04cb3a820cb0a7b6ae",
 }
 SOURCE_PATHS = set(PATHS) | {
     ".gitattributes",
     "LICENSING.md",
     "tools/ci/fixed7_configure_receipt.py",
-    "tools/ci/ram_fixed7_configure/CMakeLists.txt",
     "tools/ci/ram_fixed7_stock_transport.py",
     "tools/ci/test_fixed7_configure_receipt.py",
     "research/adaptive_page/adaptive_page.hpp",
@@ -127,12 +127,12 @@ FIXED = {
         "aa13dd514533f2534b59021cebe4e54806fb3adf4fcf6e6cbd2e1ca287ef63cd",
     ),
     "tools/ci/ram_fixed7_configure/CMakeLists.txt": (
-        6364, "b3eceecd083bf1c033d82f5ef97025e34bbeababd8a337a69cc737b1de22508a",
-        "c68c9d96acd34c4ea59c4c394767e7c07ef3fef32911dcac5809cc27b040b8b5",
+        6969, "4eaeee1a5e3e4be225886dcd9d65692ffa19e8bb518834db6d0186a36945a2e8",
+        "16cd9fac71c5c86e80d02cbf105b585c67b6e181990d963843a258a58a7b2b75",
     ),
     "tools/ci/ram_fixed7_configure_actor.py": (
-        53066, "e52e4f7d8b4a9da8bd8bd53b3586131780fcfac8046d71f78a08acf782c8f57b",
-        "e0725350a12b81df941bbf6deca8cccc4179a1a8b61b04d5a70ef26eb9a1d66c",
+        53066, "2bfe1af2f19446ec91df9ed2e63980f745264ce5215f95ed4075894b6f773066",
+        "54a03984d0b07613b2bc0e5550c110f8e1371c7d61d378f2964ac7daf0459056",
     ),
     "tools/ci/ram_fixed7_stock_transport.py": (
         14004, "fd4fc8096082855b91f94c98ec94e5cb9cbb9a38f32c98814e414a92b67e1565",
@@ -143,8 +143,8 @@ FIXED = {
         "1dc5894b2f74f0262829969202ef62271fc76d36ed6904b152e0860abbac5260",
     ),
     "tools/ci/test_ram_fixed7_public_pulse.py": (
-        13492, "0a964922522a3c7640773c332e3449fd3966d53651c0727d6a403b48e633d10f",
-        "7286fc4ea20724bc834ca3a7404f888c50905a89e2660c04cb3a820cb0a7b6ae",
+        13432, "fefe37280d687016cdd02bed5e7fdeb8c97154a127888d7ae4122ff521a24a7c",
+        "38123e9f0e02559245f7fbb5d7deae4b121a84128255dcae81db8dfd99d30164",
     ),
 }
 
@@ -518,7 +518,7 @@ def main():
                "event_authority": event_authority, "diff": hashlib.sha256(changed_raw).hexdigest(),
                "source": source}
     write_output(Path(os.environ["GITHUB_OUTPUT"]), temporary, receipt)
-    print("FLITZ_RAM_FIXED7_PUBLIC_PULSE_ADMITTED paths=4 source_rows=24 stock_git_reads=32 "
+    print("FLITZ_RAM_FIXED7_PUBLIC_PULSE_ADMITTED paths=5 source_rows=24 stock_git_reads=32 "
           "public=YES attempt=1 publisher=NO compiler=NO", flush=True)
 
 

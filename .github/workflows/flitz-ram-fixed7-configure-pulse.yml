@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - '.github/workflows/flitz-ram-fixed7-configure-pulse.yml'
+      - 'tools/ci/ram_fixed7_configure/CMakeLists.txt'
       - 'tools/ci/ram_fixed7_configure_actor.py'
       - 'tools/ci/ram_fixed7_public_pulse.py'
       - 'tools/ci/test_ram_fixed7_public_pulse.py'
@@ -25,7 +26,7 @@ jobs:
     if: >-
       ${{ 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' == 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' &&
           github.event_name == 'push' &&
-          github.event.before == 'fc40f6ae46970659c16f1ccdd2cfe5d78e700151290a08d9adf29408898346d1' &&
+          github.event.before == '56f0964bae7e31cb1f3bfba8a50158f9065a20d8a749670c6741c3610e0dcc5b' &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
           github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
