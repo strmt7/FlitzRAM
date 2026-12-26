@@ -71,3 +71,12 @@ research/tile_rank/tile_postcompiler_receipt.hpp text eol=lf
 research/tile_rank/tile_postcompiler_receipt_tests.cpp text eol=lf
 research/tile_rank/CMakeLists.txt text eol=lf
 research/tile_rank/README.md text eol=lf
+
+# Optional original decimal-lane reference research.
+README.md text eol=lf
+research/decimal_lane/mixed_decimal_run.py text eol=lf
+research/decimal_lane/test_mixed_decimal_run.py text eol=lf
+research/decimal_lane/decimal_digit_lane.py text eol=lf
+research/decimal_lane/test_decimal_digit_lane.py text eol=lf
+research/decimal_lane/run_fixture.py text eol=lf
+research/decimal_lane/README.md text eol=lf
