@@ -119,3 +119,6 @@ research/private_app_cpu/ram_private_cpu_main.cpp text eol=lf
 research/private_app_cpu/README.md text eol=lf
 research/private_app_cpu/ram_private_cpu_view_model.hpp text eol=lf
 research/private_app_cpu/ram_private_cpu_view_model_tests.cpp text eol=lf
+research/private_app_cpu/ram_private_cpu_worker_bridge.hpp text eol=lf
+research/private_app_cpu/ram_private_cpu_worker_bridge_tests.cpp text eol=lf
+research/private_app_cpu/ram_private_cpu_worker_win32.hpp text eol=lf
