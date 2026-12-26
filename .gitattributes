@@ -105,3 +105,11 @@ tools/ci/ram_fixed7_configured_analysis_actor.py text eol=lf
 tools/ci/ram_fixed7_configured_analysis_plan.py text eol=lf
 tools/ci/test_ram_fixed7_configured_analysis_plan.py text eol=lf
 tools/ci/ram_fixed7_configured_analysis_runner.py text eol=lf
+
+# Optional original two existing standalone configure-only qualification.
+.github/workflows/flitz-ram-existing-two-configure-pulse.yml text eol=lf
+tools/ci/ram_existing_two_configure_actor.py text eol=lf
+tools/ci/ram_existing_two_configure_gate.py text eol=lf
+tools/ci/test_ram_existing_two_configure_gate.py text eol=lf
+tools/ci/ram_existing_two_configure_receipt.py text eol=lf
+tools/ci/test_ram_existing_two_configure_receipt.py text eol=lf

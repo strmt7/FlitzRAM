@@ -414,3 +414,14 @@ Only the newly authored copyrightable original expression owned by Efstratios Mi
 - `tools/ci/ram_fixed7_configured_analysis_plan.py`
 - `tools/ci/test_ram_fixed7_configured_analysis_plan.py`
 - `tools/ci/ram_fixed7_configured_analysis_runner.py`
+
+### Optional original two existing standalone configure-only qualification
+
+Only the newly authored copyrightable original expression owned by Efstratios Mitridis in the exact separate opt-in two-project source paths below is designated under the existing Flitz Noncommercial License 1.0 in `LICENSES/Flitz-Noncommercial-1.0.txt`. Existing source and tool grants, the two maintained standalone projects and four deliberately excluded GNU-only or generated-fixture projects, historical fixed-seven configure and analysis paths, independent publisher/compiler rights and third-party notices remain unchanged. No title in vendor material, binaries, attestation, algorithms, other dependencies or generated metadata; no selected target build, scanner upload, device execution, redistribution, default product behavior or Store release. This is configure metadata only, not analysis authority. The exact original source paths of this clause are:
+
+- `.github/workflows/flitz-ram-existing-two-configure-pulse.yml`
+- `tools/ci/ram_existing_two_configure_actor.py`
+- `tools/ci/ram_existing_two_configure_gate.py`
+- `tools/ci/test_ram_existing_two_configure_gate.py`
+- `tools/ci/ram_existing_two_configure_receipt.py`
+- `tools/ci/test_ram_existing_two_configure_receipt.py`
