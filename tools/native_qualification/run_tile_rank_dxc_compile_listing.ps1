@@ -35,7 +35,10 @@ function Pulse-JsonClosed($value,[int]$depth){
             foreach($item in $value.EnumerateArray()){Pulse-JsonClosed $item ($depth+1)}
         }
         ([System.Text.Json.JsonValueKind]::String){}
-        ([System.Text.Json.JsonValueKind]::Number){}
+        ([System.Text.Json.JsonValueKind]::Number){
+            $numeric=0.0
+            Need ($value.TryGetDouble([ref]$numeric) -and [double]::IsFinite($numeric)) 'pulse finite JSON number'
+        }
         ([System.Text.Json.JsonValueKind]::True){}
         ([System.Text.Json.JsonValueKind]::False){}
         ([System.Text.Json.JsonValueKind]::Null){}
@@ -62,10 +65,81 @@ function Pulse-Event($value,[string]$head,[string]$before){
     Need ((JText $first 'id') -ceq $head -and (JText $last 'id') -ceq $head -and
           $first.GetProperty('distinct').ValueKind -eq [System.Text.Json.JsonValueKind]::True -and
           $last.GetProperty('distinct').ValueKind -eq [System.Text.Json.JsonValueKind]::True) 'pulse singleton identity'
+    # All authority values are independently type-checked and exact above.
+    # This closed ASCII projection compares semantic authority, not unrelated
+    # payload members or cross-host JSON formatting; both local raw bodies
+    # retain independent exact held receipts.
+    $authority=@(
+        'flitz-ram-tile-dxc-event-authority/2',
+        ('repository='+(JText $repo 'full_name')),
+        ('visibility='+(JText $repo 'visibility')),
+        ('private='+$repo.GetProperty('private').GetBoolean().ToString().ToLowerInvariant()),
+        ('owner='+(JText ($repo.GetProperty('owner')) 'login')),
+        ('ref='+(JText $value 'ref')),
+        ('before='+(JText $value 'before')),
+        ('after='+(JText $value 'after')),
+        ('created='+$value.GetProperty('created').GetBoolean().ToString().ToLowerInvariant()),
+        ('deleted='+$value.GetProperty('deleted').GetBoolean().ToString().ToLowerInvariant()),
+        ('forced='+$value.GetProperty('forced').GetBoolean().ToString().ToLowerInvariant()),
+        ('commit_count='+$commits.GetArrayLength().ToString([Globalization.CultureInfo]::InvariantCulture)),
+        ('commit_id='+(JText $first 'id')),
+        ('commit_distinct='+$first.GetProperty('distinct').GetBoolean().ToString().ToLowerInvariant()),
+        ('head_commit_id='+(JText $last 'id')),
+        ('head_commit_distinct='+$last.GetProperty('distinct').GetBoolean().ToString().ToLowerInvariant())
+    )
+    $body=[Text.Encoding]::ASCII.GetBytes(([string]::Join("`n",[string[]]$authority)+"`n"))
+    Need ($body.Length -gt 0 -and $body.Length -le 1024) 'pulse canonical authority extent'
+    return (Byte-Receipt $body).sha256
+}
+function Pulse-AuthorityBytes([byte[]]$body,[string]$head,[string]$before){
+    Need ($body.Length -gt 0 -and $body.Length -le 4MB) 'pulse bounded event bytes'
+    $options=[System.Text.Json.JsonDocumentOptions]::new();$options.MaxDepth=32
+    $doc=[System.Text.Json.JsonDocument]::Parse([Text.UTF8Encoding]::new($false,$true).GetString($body),$options)
+    try{
+        $script:pulseNodes=0
+        Pulse-JsonClosed $doc.RootElement 0
+        return (Pulse-Event $doc.RootElement $head $before)
+    }finally{$doc.Dispose()}
+}
+function Pulse-AuthorityControls{
+    $head='1111111111111111111111111111111111111111111111111111111111111111';$before='2222222222222222222222222222222222222222222222222222222222222222'
+    $row='{"id":"HEAD","distinct":true}'.Replace('HEAD',$head)
+    $compact='{"repository":{"full_name":"strmt7/FlitzRAM","visibility":"public","private":false,"owner":{"login":"strmt7"}},"ref":"refs/heads/main","before":"BEFORE","after":"HEAD","created":false,"deleted":false,"forced":false,"commits":[ROW],"head_commit":ROW}'.Replace('BEFORE',$before).Replace('HEAD',$head).Replace('ROW',$row)
+    $other='{"irrelevant":{"flag":true},"head_commit":ROW,"commits":[ROW],"forced":false,"deleted":false,"created":false,"after":"HEAD","before":"BEFORE","ref":"refs/heads/main","repository":{"owner":{"login":"strmt7"},"private":false,"visibility":"public","full_name":"strmt7/FlitzRAM"}}'.Replace('BEFORE',$before).Replace('HEAD',$head).Replace('ROW',$row).Replace(',',",`r`n ")
+    $expected='9db42272d424fe364b0e1e981c7966b995bfa96f6369e9d6412ef0861b52c50b'
+    $first=[Text.Encoding]::UTF8.GetBytes($compact);$second=[Text.Encoding]::UTF8.GetBytes($other)
+    Need ((Byte-Receipt $first).sha256 -cne (Byte-Receipt $second).sha256 -and
+          (Pulse-AuthorityBytes $first $head $before) -ceq $expected -and
+          (Pulse-AuthorityBytes $second $head $before) -ceq $expected) 'pulse canonical positive controls'
+    $cases=@(
+        @($compact.Replace('"login":"strmt7"','"login":"other"'),'pulse exact public repository'),
+        @($compact.Replace('"private":false','"private":true'),'pulse exact public repository'),
+        @($compact.Replace('"ref":"refs/heads/main"','"ref":"refs/heads/other"'),'pulse exact event transition'),
+        @($compact.Replace('"forced":false','"forced":true'),'pulse ordinary push flags'),
+        @($compact.Replace('"distinct":true','"distinct":false'),'pulse singleton identity'),
+        @($compact.Replace('"commits":['+$row+']','"commits":['+$row+','+$row+']'),'pulse singleton event'),
+        @($compact.Replace('"forced":false','"forced":false,"forced":false'),'pulse unique JSON member'),
+        @($compact.Insert(1,'"irrelevant":1e9999,'),'pulse finite JSON number')
+    )
+    $refusals=0
+    foreach($case in $cases){
+        $saved=$script:result.predicate;$refused=$false
+        Need ($case[0] -cne $compact) 'pulse authority control changed body'
+        try{[void](Pulse-AuthorityBytes ([Text.Encoding]::UTF8.GetBytes($case[0])) $head $before)}
+        catch{
+            $observed=$script:result.predicate;$script:result.predicate=$saved
+            Need ($observed -ceq $case[1]) 'pulse authority control exact predicate'
+            $refused=$true
+        }
+        Need $refused 'pulse authority control refusal'
+        $refusals++
+    }
+    Need ($refusals -eq 8) 'pulse authority controls exact count'
+    $script:result['pulseAuthorityControls']=[ordered]@{positive=2;refusals=8;authoritySHA256=$expected;rawDifferent=$true}
 }
 function Pulse-Admission{
-    $before='acbc1c9fcd6a32f8a36586d63ce80169d9ab2feb98ff90cb3101d1159dfa2f9d'
-    $beforeTree='f7ed4d9a38dcc46c80fe305d65adffccb667b01281ad57bc9231eb7f21d9b77b'
+    $before='fcc95cfdbf32ae719d14e8e6f43e99ac9e0ee0022bb7811836b9910b35c4cedf'
+    $beforeTree='f34e79f061a1a6446a5c00edc247a0d78e557e244b3b7a6fa862447f0a3df878'
     Need ($env:GITHUB_EVENT_NAME -ceq 'push' -and $env:GITHUB_ACTIONS -ceq 'true' -and
           $env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_ACTOR -ceq 'strmt7' -and
           $env:GITHUB_TRIGGERING_ACTOR -ceq 'strmt7' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and
@@ -77,26 +151,22 @@ function Pulse-Admission{
           $env:GITHUB_SHA -cne ('0'*64) -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and
           $env:EXPECTED_MAIN -ceq $env:GITHUB_SHA -and $env:GITHUB_RUN_ID -cmatch '^[1-9][0-9]{0,19}$' -and
           [string]::IsNullOrEmpty($env:GH_TOKEN) -and [string]::IsNullOrEmpty($env:GITHUB_TOKEN)) 'pulse exact owner public Windows job'
-    Need ($env:FLITZ_TILE_PULSE_SCHEMA -ceq 'flitz-ram-tile-dxc-pulse/1' -and
+    Need ($env:FLITZ_TILE_PULSE_SCHEMA -ceq 'flitz-ram-tile-dxc-pulse/2' -and
           $env:FLITZ_TILE_PULSE_RUN -ceq $env:GITHUB_RUN_ID -and $env:FLITZ_TILE_PULSE_ATTEMPT -ceq '1' -and
           $env:FLITZ_TILE_PULSE_HEAD -ceq $env:GITHUB_SHA -and $env:FLITZ_TILE_PULSE_BEFORE -ceq $before -and
           $env:FLITZ_TILE_PULSE_BEFORE_TREE -ceq $beforeTree -and
           $env:FLITZ_TILE_PULSE_TREE -cmatch '^[0-9a-f]{64}$' -and $env:FLITZ_TILE_PULSE_TREE -cne ('0'*64) -and
-          $env:FLITZ_TILE_PULSE_EVENT -cmatch '^[0-9a-f]{64}$' -and
+          $env:FLITZ_TILE_PULSE_EVENT_RAW -cmatch '^[0-9a-f]{64}$' -and
+          $env:FLITZ_TILE_PULSE_EVENT_AUTHORITY -cmatch '^[0-9a-f]{64}$' -and
           $env:FLITZ_TILE_PULSE_DIFF -cmatch '^[0-9a-f]{64}$' -and
           $env:FLITZ_TILE_PULSE_SOURCE -cmatch '^[0-9a-f]{64}$') 'pulse closed same-run Linux receipt'
     $temp=[IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')
     $eventPath=[IO.Path]::GetFullPath($env:GITHUB_EVENT_PATH)
     Need ($eventPath.StartsWith($temp+'\',[StringComparison]::OrdinalIgnoreCase)) 'pulse event strictly within runner temp'
     $event=Pulse-HoldBytes $eventPath 'pulse/event' 4MB
-    Need ($event.row.sha256 -ceq $env:FLITZ_TILE_PULSE_EVENT) 'pulse same raw event across jobs'
-    $options=[System.Text.Json.JsonDocumentOptions]::new();$options.MaxDepth=32
-    $eventDoc=[System.Text.Json.JsonDocument]::Parse([Text.UTF8Encoding]::new($false,$true).GetString($event.body),$options)
-    try{
-        $script:pulseNodes=0
-        Pulse-JsonClosed $eventDoc.RootElement 0
-        Pulse-Event $eventDoc.RootElement $env:GITHUB_SHA $before
-    }finally{$eventDoc.Dispose()}
+    Pulse-AuthorityControls
+    $eventAuthority=Pulse-AuthorityBytes $event.body $env:GITHUB_SHA $before
+    Need ($eventAuthority -ceq $env:FLITZ_TILE_PULSE_EVENT_AUTHORITY) 'pulse same canonical event authority'
     $repo=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE).TrimEnd('\')
     $sourcePaths=@(
         '.gitattributes',
@@ -118,8 +188,10 @@ function Pulse-Admission{
     }
     $sourceDigest=(Byte-Receipt ([Text.Encoding]::ASCII.GetBytes($digestRows.ToString()))).sha256
     Need ($sourcePaths.Count -eq 7 -and $sourceDigest -ceq $env:FLITZ_TILE_PULSE_SOURCE) 'pulse exact seven same checkout source rows'
-    $script:result['pulse']=[ordered]@{schema='flitz-ram-tile-dxc-pulse/1';run=$env:GITHUB_RUN_ID;attempt=1;head=$env:GITHUB_SHA;before=$before;
-        tree=$env:FLITZ_TILE_PULSE_TREE;beforeTree=$beforeTree;eventSHA256=$event.row.sha256;diffSHA256=$env:FLITZ_TILE_PULSE_DIFF;
+    $script:result['pulse']=[ordered]@{schema='flitz-ram-tile-dxc-pulse/2';run=$env:GITHUB_RUN_ID;attempt=1;head=$env:GITHUB_SHA;before=$before;
+        tree=$env:FLITZ_TILE_PULSE_TREE;beforeTree=$beforeTree;linuxEventSHA256=$env:FLITZ_TILE_PULSE_EVENT_RAW;
+        windowsEventSHA256=$event.row.sha256;eventAuthoritySHA256=$eventAuthority;
+        rawEventEqual=($event.row.sha256 -ceq $env:FLITZ_TILE_PULSE_EVENT_RAW);diffSHA256=$env:FLITZ_TILE_PULSE_DIFF;
         sourceSHA256=$sourceDigest;sourceRows=7;eventAndSourceHeld=$true;sourceScope='SAME_RUN_IMMUTABLE_HEAD'}
 }
 

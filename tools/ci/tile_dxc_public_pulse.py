@@ -18,9 +18,9 @@ from pathlib import Path
 
 REPO = "strmt7/FlitzRAM"
 WORKFLOW = ".github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml"
-BEFORE = "acbc1c9fcd6a32f8a36586d63ce80169d9ab2feb98ff90cb3101d1159dfa2f9d"
-BEFORE_TREE = "f7ed4d9a38dcc46c80fe305d65adffccb667b01281ad57bc9231eb7f21d9b77b"
-SCHEMA = "flitz-ram-tile-dxc-pulse/1"
+BEFORE = "fcc95cfdbf32ae719d14e8e6f43e99ac9e0ee0022bb7811836b9910b35c4cedf"
+BEFORE_TREE = "f34e79f061a1a6446a5c00edc247a0d78e557e244b3b7a6fa862447f0a3df878"
+SCHEMA = "flitz-ram-tile-dxc-pulse/2"
 CAP = 4 * 1024 * 1024
 ZERO = "0" * 64
 PYTHON = Path("/usr/bin/python3.12")
@@ -28,16 +28,18 @@ PYTHON_SHA = "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
 GIT = Path("/usr/bin/git")
 GIT_VERSION = b"git version 2.56.1\n"
 PATHS = {
-    ".gitattributes": "a181c0d9c6be5245cdad8b6887b08cb5ad72c29a79393a7f4228dde1693fc7a4",
-    ".github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml": ZERO,
+    ".github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml":
+        "d1b84d97744da3fa07d5089115802c1fef6a2a3a25ec55b9dee98748efdc3cd8",
     ".github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml":
-        "fc758cd2807f7370abd638321c7f8c306c734a78af305a674011b13659272973",
-    "LICENSING.md": "22fd2605a719f01cf11baeb52b10ac0a06ab97fb07d4b87e6ee0e9558be8d91b",
-    "tools/ci/test_tile_dxc_public_pulse.py": ZERO,
-    "tools/ci/tile_dxc_public_pulse.py": ZERO,
+        "dee6829beb2950efc5c28157999a55703c7d9043263960dbdd8573e95e0188df",
+    "tools/ci/test_tile_dxc_public_pulse.py":
+        "d4b57244c09b12d1e67fa2601d752c340cf422b457c0e3789938aec733f78ca5",
+    "tools/ci/tile_dxc_public_pulse.py":
+        "77648a856c83b6a315d05d3543d64104b6176711b852702f81ca189cb1e948e8",
     "tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1":
-        "30876c4877a009acdebbbf001e6e7983e57a39be1bb961610af3788006407779",
+        "ce4b5554046fea94c8329ea9cd4b738c7a04fd43b1711a724343c7c06953ff02",
 }
+SOURCE_PATHS = set(PATHS) | {".gitattributes", "LICENSING.md"}
 # Four fixed source bodies are pinned once exact current candidate source is frozen.
 FIXED = {
     ".gitattributes": (
@@ -45,16 +47,16 @@ FIXED = {
         "45dbc0e058aa9c0741e0caa12e14b7d3e1942375c532015e926249cf90efa9a2",
     ),
     ".github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml": (
-        6853, "a26c5a7302495238b5744bc737ae8c1796a6190a5a324624c3f8c31b8e06225f",
-        "dee6829beb2950efc5c28157999a55703c7d9043263960dbdd8573e95e0188df",
+        6853, "e3377ebfe7ff27ea6ad28fee942e453493301504b3d6b9e1ba36cd7e6c5b61d1",
+        "a23430249ba64f1dfbffb2e620d96dd940336fb1b719a8d9aa1da1502fc0bd59",
     ),
     "LICENSING.md": (
         21195, "c2572edef33010e235eea9741da7e67a022adeb3548cde7de2388e36e26d1a22",
         "9f3d3f06e19b9d2cc9956ce849a0697038c59f47a6bf019c583e22c592712089",
     ),
     "tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1": (
-        127042, "c2ccf339c9c816902a81d80ce970186fd5b530aba57ebe880d4e7cc97380665f",
-        "ce4b5554046fea94c8329ea9cd4b738c7a04fd43b1711a724343c7c06953ff02",
+        132340, "f82fef0069d8ff6f999953165fdbbf66d71ead80ef527f3056532e4a6049311a",
+        "a1d9da95900d0a6047e2acd4c1d4399d88ef6423a4c76f52afd3a1a1554ee4ec",
     ),
 }
 
@@ -133,7 +135,29 @@ def event_claim(raw, head, before):
     need(type(commits) is list and len(commits) == 1 and type(commits[0]) is dict
          and type(last) is dict, "event-singleton")
     need(all(row.get("id") == head and row.get("distinct") is True for row in (commits[0], last)), "event-identity")
-    return {"head": head, "before": before}
+    # Independently validated local fields only; unrelated event members and
+    # JSON serialization are out of scope. Raw local evidence is retained separately.
+    fields = (
+        "flitz-ram-tile-dxc-event-authority/2",
+        "repository=" + repo["full_name"],
+        "visibility=" + repo["visibility"],
+        "private=" + str(repo["private"]).lower(),
+        "owner=" + repo["owner"]["login"],
+        "ref=" + value["ref"],
+        "before=" + value["before"],
+        "after=" + value["after"],
+        "created=" + str(value["created"]).lower(),
+        "deleted=" + str(value["deleted"]).lower(),
+        "forced=" + str(value["forced"]).lower(),
+        "commit_count=" + str(len(commits)),
+        "commit_id=" + commits[0]["id"],
+        "commit_distinct=" + str(commits[0]["distinct"]).lower(),
+        "head_commit_id=" + last["id"],
+        "head_commit_distinct=" + str(last["distinct"]).lower(),
+    )
+    body = ("\n".join(fields) + "\n").encode("ascii")
+    need(0 < len(body) <= 1024, "event-authority-extent")
+    return {"head": head, "before": before, "authority": hashlib.sha256(body).hexdigest()}
 
 
 def context(environment):
@@ -226,16 +250,23 @@ def diff_rows(raw, expected=PATHS):
     return result
 
 
+def source_native_for(path, changed, fixed):
+    if path in PATHS:
+        return changed[path][1]
+    need(path in SOURCE_PATHS and path in fixed, "source-unchanged-pin")
+    return fixed[path][2]
+
+
 def source_receipt(bodies, changed, fixed=FIXED):
-    need(set(bodies) == set(changed) == set(PATHS), "source-roster")
+    need(set(bodies) == SOURCE_PATHS and set(changed) == set(PATHS), "source-roster")
     rows = []
-    for path in sorted(PATHS):
+    for path in sorted(SOURCE_PATHS):
         raw = bodies[path]
         need(type(raw) is bytes and 0 < len(raw) <= 512 * 1024
              and b"\0" not in raw and b"\r" not in raw, "source-extent")
         digest = hashlib.sha256(raw).hexdigest()
         identifier = native(b"blob", raw)
-        need(identifier == changed[path][1], "source-native")
+        need(identifier == source_native_for(path, changed, fixed), "source-native")
         if path in fixed:
             need((len(raw), digest, identifier) == fixed[path], "source-pin")
         rows.append(f"{path}\t100644\t{len(raw)}\t{digest}\t{identifier}\n")
@@ -323,7 +354,8 @@ def git_read(args, workspace, home, work, label):
 
 def write_output(path, temporary, receipt):
     need(path.is_absolute() and path.is_relative_to(temporary) and path.resolve(strict=True) == path, "output-path")
-    fields = ("schema", "run", "attempt", "head", "before", "tree", "before_tree", "event", "diff", "source")
+    fields = ("schema", "run", "attempt", "head", "before", "tree", "before_tree",
+              "event_raw", "event_authority", "diff", "source")
     need(set(receipt) == set(fields), "output-fields")
     need(receipt["schema"] == SCHEMA and receipt["attempt"] == "1"
          and re.fullmatch(r"[1-9][0-9]{0,19}", receipt["run"]) is not None
@@ -358,7 +390,7 @@ def main():
     need(event.is_absolute() and event.is_relative_to(temporary), "event-path")
     event_raw, event_mark = held_read(event, CAP)
     need(event_mark[4] == os.geteuid() and not event_mark[3] & 0o022, "event-custody")
-    event_claim(event_raw, head, BEFORE)
+    event_authority = event_claim(event_raw, head, BEFORE)["authority"]
     py, git = stock(PYTHON, PYTHON_SHA), stock(GIT)
     work = Path(tempfile.mkdtemp(prefix="flitz-tile-dxc-pulse-", dir=temporary))
     home = work / "home"
@@ -383,21 +415,22 @@ def main():
                                   "--no-ext-diff", "--no-textconv", "--no-abbrev", BEFORE, head])
     changed = diff_rows(changed_raw)
     bodies, marks = {}, {}
-    for ordinal, path in enumerate(sorted(PATHS)):
-        body = one(f"source-{ordinal}", ["cat-file", "blob", changed[path][1]])
+    for ordinal, path in enumerate(sorted(SOURCE_PATHS)):
+        body = one(f"source-{ordinal}", ["cat-file", "blob", source_native_for(path, changed, FIXED)])
         held, mark = held_read(workspace / path, 512 * 1024)
         need(body == held and mark[4] == os.geteuid() and not mark[3] & 0o022, "source-custody")
         bodies[path], marks[path] = body, mark
     source = source_receipt(bodies, changed)
     need(len(FIXED) == 4 and len(receipts) == 15 and held_read(event, CAP) == (event_raw, event_mark)
          and stock(PYTHON, PYTHON_SHA) == py and stock(GIT) == git, "repeat-stock")
-    for path in PATHS:
+    for path in SOURCE_PATHS:
         need(held_read(workspace / path, 512 * 1024) == (bodies[path], marks[path]), "repeat-source")
     receipt = {"schema": SCHEMA, "run": run, "attempt": "1", "head": head, "before": BEFORE, "tree": tree,
-               "before_tree": BEFORE_TREE, "event": hashlib.sha256(event_raw).hexdigest(),
-               "diff": hashlib.sha256(changed_raw).hexdigest(), "source": source}
+               "before_tree": BEFORE_TREE, "event_raw": hashlib.sha256(event_raw).hexdigest(),
+               "event_authority": event_authority, "diff": hashlib.sha256(changed_raw).hexdigest(),
+               "source": source}
     write_output(Path(os.environ["GITHUB_OUTPUT"]), temporary, receipt)
-    print("FLITZ_TILE_DXC_PUBLIC_PULSE_ADMITTED paths=7 stock_git_reads=15 "
+    print("FLITZ_TILE_DXC_PUBLIC_PULSE_ADMITTED paths=5 source_rows=7 stock_git_reads=15 "
           "public=YES attempt=1 compiler=NO", flush=True)
 
 
