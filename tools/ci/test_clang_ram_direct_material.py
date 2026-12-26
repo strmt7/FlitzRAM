@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 64)
+        self.assertEqual(record["unassessed_roles"], 72)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -250,6 +250,14 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/adaptive_context/adaptive_context_oracle_tests.cpp": "CXX_TU",
             "research/decimal_lane/adaptive_context/adaptive_context_reference.hpp": "CXX_HEADER",
             "research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp": "CXX_TU",
+            "research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape.hpp": "CXX_HEADER",
+            "research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape_tests.cpp": "CXX_TU",
+            "research/decimal_lane/distance_class/distance_class_frame.hpp": "CXX_HEADER",
+            "research/decimal_lane/distance_class/distance_class_frame_oracle.hpp": "CXX_HEADER",
+            "research/decimal_lane/distance_class/distance_class_frame_tests.cpp": "CXX_TU",
+            "research/decimal_lane/distance_class/distance_class_oracle.hpp": "CXX_HEADER",
+            "research/decimal_lane/distance_class/distance_class_reference.hpp": "CXX_HEADER",
+            "research/decimal_lane/distance_class/distance_class_reference_tests.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_gui_win32.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_harness.hpp": "CXX_HEADER",
             "research/private_app_cpu/ram_private_cpu_harness_tests.cpp": "CXX_TU",
@@ -271,10 +279,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_entitlement_gate_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 76)
+        self.assertEqual(len(observed), 84)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 39, "CXX_HEADER": 34, "HLSL": 3},
+            {"CXX_TU": 42, "CXX_HEADER": 39, "HLSL": 3},
         )
         for before, after, kind in (
             ("research/decimal_lane/adaptive_context/adaptive_context_frame.hpp", "research/decimal_lane/adaptive_context/foreign_role_0.cpp", "CXX_TU"),
@@ -284,6 +292,14 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/decimal_lane/adaptive_context/adaptive_context_oracle_tests.cpp", "research/decimal_lane/adaptive_context/foreign_role_4.hpp", "CXX_HEADER"),
             ("research/decimal_lane/adaptive_context/adaptive_context_reference.hpp", "research/decimal_lane/adaptive_context/foreign_role_5.cpp", "CXX_TU"),
             ("research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp", "research/decimal_lane/adaptive_context/foreign_role_6.hpp", "CXX_HEADER"),
+            ("research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape.hpp", "research/decimal_lane/adaptive_context/gpu_shape/foreign_bplus8_role_0.cpp", "CXX_TU"),
+            ("research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape_tests.cpp", "research/decimal_lane/adaptive_context/gpu_shape/foreign_bplus8_role_1.hpp", "CXX_HEADER"),
+            ("research/decimal_lane/distance_class/distance_class_frame.hpp", "research/decimal_lane/distance_class/foreign_bplus8_role_2.cpp", "CXX_TU"),
+            ("research/decimal_lane/distance_class/distance_class_frame_oracle.hpp", "research/decimal_lane/distance_class/foreign_bplus8_role_3.cpp", "CXX_TU"),
+            ("research/decimal_lane/distance_class/distance_class_frame_tests.cpp", "research/decimal_lane/distance_class/foreign_bplus8_role_4.hpp", "CXX_HEADER"),
+            ("research/decimal_lane/distance_class/distance_class_oracle.hpp", "research/decimal_lane/distance_class/foreign_bplus8_role_5.cpp", "CXX_TU"),
+            ("research/decimal_lane/distance_class/distance_class_reference.hpp", "research/decimal_lane/distance_class/foreign_bplus8_role_6.cpp", "CXX_TU"),
+            ("research/decimal_lane/distance_class/distance_class_reference_tests.cpp", "research/decimal_lane/distance_class/foreign_bplus8_role_7.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/ram_private_cpu_gui_win32.cpp", "research/private_app_cpu/foreign_gui_win32.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/ram_private_cpu_harness.hpp", "research/private_app_cpu/foreign_harness.cpp", "CXX_TU"),
             ("research/private_app_cpu/ram_private_cpu_harness_tests.cpp", "research/private_app_cpu/foreign_harness_tests.hpp", "CXX_HEADER"),
@@ -328,6 +344,14 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/adaptive_context/adaptive_context_oracle_tests.cpp",
             "research/decimal_lane/adaptive_context/adaptive_context_reference.hpp",
             "research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp",
+            "research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape.hpp",
+            "research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape_tests.cpp",
+            "research/decimal_lane/distance_class/distance_class_frame.hpp",
+            "research/decimal_lane/distance_class/distance_class_frame_oracle.hpp",
+            "research/decimal_lane/distance_class/distance_class_frame_tests.cpp",
+            "research/decimal_lane/distance_class/distance_class_oracle.hpp",
+            "research/decimal_lane/distance_class/distance_class_reference.hpp",
+            "research/decimal_lane/distance_class/distance_class_reference_tests.cpp",
             "research/private_app_cpu/ram_private_cpu_gui_win32.cpp",
             "research/private_app_cpu/ram_private_cpu_harness.hpp",
             "research/private_app_cpu/ram_private_cpu_harness_tests.cpp",
@@ -358,7 +382,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 64)
+        self.assertEqual(len(unassessed), 72)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

@@ -282,6 +282,54 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/distance_class/distance_class_frame.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/distance_class/distance_class_frame_oracle.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/distance_class/distance_class_frame_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/distance_class/distance_class_oracle.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/distance_class/distance_class_reference.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/distance_class/distance_class_reference_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/owned_buffer/contract_tests.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
@@ -534,5 +582,5 @@
       ]
     }
   ],
-  "scope": "Seven portable direct CPU units, unchanged profile, no CMake/compile DB. Other conventional roles unassessed: self-residency, software WARP ladder, DXC, Store entitlement, fresh-owner ingest, stock CNG, standalone AEAD structural preflight, A8 dedup, lane/lag, R9 postcompiler, Phase B portable authority/GUI view-model; R7 tile-rank shader/two headers; private CPU harness header/two TUs; GUI worker bridge/test, uncompiled Win32 header/UI TU; adaptive-context 4 headers/3 tests. Exact native Git data separate."
+  "scope": "Seven portable direct CPU TUs; same profile, no CMake/DB. Other conventional UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh-owner ingest; stock CNG; standalone AEAD structural; A8 dedup; lane/lag; R9 postcompiler; Phase B portable authority/GUI view-model; R7 tile-rank shader/two headers; private CPU harness h/2 TUs; GUI worker bridge/test, uncompiled Win32 header/UI TU; adaptive-context 4h/3 tests; distance-class 4h/2 tests; GPU-shaped adaptive header/test. Native Git separate."
 }

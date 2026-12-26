@@ -531,3 +531,20 @@ This conditional designation is limited to the specified original expression. It
 ### Original shared canonical source policy V2 shadow relation
 
 Only the newly authored, copyrightable original expression owned by Efstratios Mitridis in `tools/ci/flitz_source_policy_v2.py` and `tools/ci/test_flitz_source_policy_v2.py` is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent the project owner holds the applicable rights. Existing or derived expression, independently applicable grants, Git object format and interfaces, technical standards, external tools and notices remain unchanged. The bounded source policy and append-only enrollment shadow do not activate or replace any existing gate, authorize scanning, change coverage or skipping, create rights or combined-work title, authorize distribution, qualify a product or confer Store or publishing authority.
+
+### Original recent-distance/class and GPU-shaped adaptive research references (26 December 2026)
+
+Only newly authored, copyrightable original expression owned by Efstratios Mitridis in the exact separate paths below is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent the project owner holds the applicable rights:
+
+- `research/decimal_lane/adaptive_context/gpu_shape/README.md`
+- `research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape.hpp`
+- `research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape_tests.cpp`
+- `research/decimal_lane/distance_class/README.md`
+- `research/decimal_lane/distance_class/distance_class_frame.hpp`
+- `research/decimal_lane/distance_class/distance_class_frame_oracle.hpp`
+- `research/decimal_lane/distance_class/distance_class_frame_tests.cpp`
+- `research/decimal_lane/distance_class/distance_class_oracle.hpp`
+- `research/decimal_lane/distance_class/distance_class_reference.hpp`
+- `research/decimal_lane/distance_class/distance_class_reference_tests.cpp`
+
+This conditional designation covers only the specified original expression. It does not assert title to or alter prior AGPL or other grants, separately applicable FlitzZip source and provenance, existing or derived expression, standards, interfaces, third-party notices, or compiler/runtime terms. These additive private research references and synthetic controls do not activate a product/default or enroll a compiler/device path. The earlier adaptive comparator remains separate; no corpus or encoded frame is distributed, no comparative speed or hardware result is asserted, and no commercial distribution title, Windows/system RAM, package or Store readiness follows from these paths.

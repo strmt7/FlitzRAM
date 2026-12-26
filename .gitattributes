@@ -136,3 +136,15 @@ research/decimal_lane/adaptive_context/adaptive_context_oracle.hpp text eol=lf
 research/decimal_lane/adaptive_context/adaptive_context_frame_oracle.hpp text eol=lf
 research/decimal_lane/adaptive_context/adaptive_context_oracle_tests.cpp text eol=lf
 research/decimal_lane/adaptive_context/README.md text eol=lf
+
+# Optional original distance-class and GPU-shaped adaptive research.
+research/decimal_lane/adaptive_context/gpu_shape/README.md text eol=lf
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape.hpp text eol=lf
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape_tests.cpp text eol=lf
+research/decimal_lane/distance_class/README.md text eol=lf
+research/decimal_lane/distance_class/distance_class_frame.hpp text eol=lf
+research/decimal_lane/distance_class/distance_class_frame_oracle.hpp text eol=lf
+research/decimal_lane/distance_class/distance_class_frame_tests.cpp text eol=lf
+research/decimal_lane/distance_class/distance_class_oracle.hpp text eol=lf
+research/decimal_lane/distance_class/distance_class_reference.hpp text eol=lf
+research/decimal_lane/distance_class/distance_class_reference_tests.cpp text eol=lf
