@@ -246,5 +246,5 @@ research/private_app_cpu/build_graph/ram_private_cpu_graph.py text eol=lf
 research/private_app_cpu/build_graph/ram_private_cpu_macro_probe.cpp.in text eol=lf
 research/private_app_cpu/build_graph/test_ram_private_cpu_graph.py text eol=lf
 
-# Manual-only original private CPU stock metadata observation.
+# Finite owner-selected original private CPU stock metadata observation.
 .github/workflows/p0-private-cpu-stock-metadata.yml text eol=lf

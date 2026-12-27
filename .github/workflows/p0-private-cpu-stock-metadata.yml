@@ -1,12 +1,10 @@
 name: RAM private CPU MSVC stock observation
 
-on:
-  workflow_dispatch:
-    inputs:
-      expected_head:
-        description: Exact current main commit selected by the owner
-        required: true
-        type: string
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/p0-private-cpu-stock-metadata.yml'
 
 permissions: {}
 
@@ -16,14 +14,21 @@ concurrency:
 
 jobs:
   stock:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'af353f7db44a457b0d12fd93239161af5b787381e70eedb6c0cf91d3dac20d97' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 5
     env:
-      # Publication base is source provenance only; actual workflow head is checked below.
-      FLITZ_EXPECTED_PARENT: ecf7c32d723c9f2111735641d366153bf40d808542ca793a3c77f9e0b79961cd
-      FLITZ_EXPECTED_HEAD: ${{ inputs.expected_head }}
-      REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+      # One owner-authorized direct parent; all other pushes fail before stock.
+      FLITZ_EXPECTED_PARENT: af353f7db44a457b0d12fd93239161af5b787381e70eedb6c0cf91d3dac20d97
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
     steps:
       - name: Observe fixed stock compiler metadata only
         shell: pwsh
@@ -37,6 +42,7 @@ jobs:
             $script:utf8=[Text.UTF8Encoding]::new($false,$true)
             $script:authority='ADMITTED_STOCK_ONLY'
             $script:graphHead='c5fffb0da75a23c76f5811ce8c8474c7cee2e04266f86558552a48f92953f0db'
+            $script:expectedParent='af353f7db44a457b0d12fd93239161af5b787381e70eedb6c0cf91d3dac20d97'
             function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
             function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
             function Path-Mark([string]$path,[bool]$directory){
@@ -136,12 +142,17 @@ jobs:
                 Require ($script:authority -ceq 'ADMITTED_STOCK_ONLY') 'AUTHORITY_UNADMITTED'
                 $script:phase='EVENT'
                 Require ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and
-                    $env:GITHUB_ACTIONS -ceq 'true' -and $env:GITHUB_EVENT_NAME -ceq 'workflow_dispatch' -and
+                    $env:GITHUB_ACTIONS -ceq 'true' -and $env:GITHUB_EVENT_NAME -ceq 'push' -and
                     $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR -ceq 'strmt7' -and
                     $env:GITHUB_RUN_ATTEMPT -ceq '1' -and $env:GITHUB_RUN_ID -cmatch '\A[1-9][0-9]{0,19}\z' -and
                     $env:RUNNER_ENVIRONMENT -ceq 'github-hosted' -and $env:RUNNER_OS -ceq 'Windows' -and $env:RUNNER_ARCH -ceq 'X64' -and
-                    $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:FLITZ_EXPECTED_HEAD -cmatch '\A[a-f0-9]{64}\z' -and
-                    $env:GITHUB_SHA -ceq $env:FLITZ_EXPECTED_HEAD -and $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and
+                    $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:FLITZ_EXPECTED_PARENT -ceq $script:expectedParent -and
+                    $env:FLITZ_EVENT_BEFORE -ceq $script:expectedParent -and $env:FLITZ_EVENT_CREATED -ceq 'false' -and
+                    $env:FLITZ_EVENT_DELETED -ceq 'false' -and $env:FLITZ_EVENT_FORCED -ceq 'false' -and
+                    $env:FLITZ_EVENT_HEAD_COMMIT -ceq $env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST -ceq $env:GITHUB_SHA -and
+                    $env:FLITZ_EVENT_SECOND_NULL -ceq 'true' -and $env:FLITZ_EXPECTED_HEAD -cmatch '\A[a-f0-9]{64}\z' -and
+                    $env:GITHUB_SHA -cne $script:expectedParent -and $env:GITHUB_SHA -ceq $env:FLITZ_EXPECTED_HEAD -and
+                    $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and
                     $env:GITHUB_WORKFLOW_REF -ceq 'strmt7/FlitzRAM/.github/workflows/p0-private-cpu-stock-metadata.yml@refs/heads/main') 'EVENT_GATE'
                 Require ($env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1' -and
                     [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
@@ -219,9 +230,9 @@ jobs:
           }
           $bytes = $utf8.GetBytes($body)
           $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
-          if ($bytes.Length -eq 11227 -and $sha -ceq '677eca28a7aee9cd64f7b28b126e9d8b64f734e432b689deaddcf4b128acadc4') {
+          if ($bytes.Length -eq 11788 -and $sha -ceq '3b97efb07b95262e9e77fc039defe086cbd8034c125e19658835a1b961677221') {
             $canonical = $body
-          } elseif ($bytes.Length -eq 11406 -and $sha -ceq '3007b3e78a390b97e59ee42ec3a89a22e6d691ce018ece2e1922e6b17dc72692') {
+          } elseif ($bytes.Length -eq 11973 -and $sha -ceq '0f6e8a61dfe83c3c13f42890887c0997d56e58444570d9e0f524c0930504cb77') {
             $canonical = $body.Replace(([string][char]13+[string][char]10),[string][char]10)
           } else {
             Write-Host 'FLITZ_RAM_MACRO_STOCK_TRANSPORT HOLD pin'
@@ -234,7 +245,7 @@ jobs:
             Write-Host 'FLITZ_RAM_MACRO_STOCK_TRANSPORT HOLD syntax'
             exit 78
           }
-          Write-Host ("FLITZ_RAM_MACRO_STOCK_TRANSPORT source_bytes={0} tokens={1} compiler=0 target=0" -f 11227,$tokens.Count)
+          Write-Host ("FLITZ_RAM_MACRO_STOCK_TRANSPORT source_bytes={0} tokens={1} compiler=0 target=0" -f 11788,$tokens.Count)
           $result = & ([ScriptBlock]::Create($canonical))
           if ($result -isnot [int] -or $result -notin @(0,78)) {
             Write-Host 'FLITZ_RAM_MACRO_STOCK_TRANSPORT HOLD result'

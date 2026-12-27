@@ -986,3 +986,9 @@ make a build, invoke a compiler or loader, confer a toolchain entitlement,
 determine redistribution rights, qualify Store installation or authorize
 release. The actual workflow head and original graph lineage are separate
 bindings, not evidence that the identified build stock can be distributed.
+
+The subsequent single-parent push derivative of this workflow retains that
+same original-expression scope and prior grants. It is not a general push
+compiler or build gate: only the exact owner-authorized direct parent may
+admit one read-only stock metadata attempt. No additional commercial,
+runtime or distribution authority follows from that observation.
