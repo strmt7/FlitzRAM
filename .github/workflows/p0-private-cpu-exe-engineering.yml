@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   engineering:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '1181248d3e3ec6262678e910c117a7ecee10caefe0c9f48cc597377e5fde6242' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     env:
-      FLITZ_EXPECTED_PARENT: e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e
+      FLITZ_EXPECTED_PARENT: 1181248d3e3ec6262678e910c117a7ecee10caefe0c9f48cc597377e5fde6242
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -45,7 +45,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e'
+          $transportExpected='1181248d3e3ec6262678e910c117a7ecee10caefe0c9f48cc597377e5fde6242'
           $transportKnown=$false;$transportCode=78;$transportHeld=$null
           function Transport-Need([bool]$ok,[string]$why){if(-not$ok){throw $why}}
           function Transport-Mark([string]$path,[bool]$directory){
@@ -357,7 +357,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e'
+          $transportExpected='1181248d3e3ec6262678e910c117a7ecee10caefe0c9f48cc597377e5fde6242'
           $transportKnown=$false;$transportCode=78;$transportHeld=$null
           function Transport-Need([bool]$ok,[string]$why){if(-not$ok){throw $why}}
           function Transport-Mark([string]$path,[bool]$directory){
@@ -389,14 +389,14 @@ jobs:
             $held.Position=0;$held.ReadExactly($bytes,0,$bytes.Length)
             Transport-Need ($held.ReadByte()-eq -1 -and $held.Length-eq$bytes.Length) 'TRANSPORT_EOF'
             $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
-            Transport-Need ($sha-ceq'008a17f7b47f062038bcd08315b03a4fdee76e8ed4470095a9d89d2c121ac057') 'TRANSPORT_PIN'
+            Transport-Need ($sha-ceq'c04aac29727a0b9146de5f17466b837ef79093ea58846e63e0e27e7c2410fabf') 'TRANSPORT_PIN'
             $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
             try{
               $header=$transportUtf8.GetBytes('blob '+$bytes.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[char]0)
               $hash.AppendData($header);$hash.AppendData($bytes)
               $native=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
             }finally{$hash.Dispose()}
-            Transport-Need ($native-ceq'eb0ff0c592c38131030ed79792db0b6af0035184531150a3448f8fdd6de92dce') 'TRANSPORT_NATIVE'
+            Transport-Need ($native-ceq'd5da838897a3ffa2fde8dace24e4029da6dad75c8d8d79c973b5831139701c9b') 'TRANSPORT_NATIVE'
             $source=$transportUtf8.GetString($bytes)
             Write-Host ("RAM_EXE_TRANSPORT_TEXT_SHAPE bytes={0} first_bom={1} cr={2} count_match={3} old_default_bom={4}" -f
               $bytes.Length,[int]($source.Length-gt0 -and $source[0]-eq[char]0xfeff),
@@ -442,7 +442,7 @@ jobs:
             Transport-Need ($errors.Count-eq0 -and $tokens.Count-gt0 -and $tokens.Count-le65536 -and
                 $ast.Extent.Text-ceq$canonical) 'TRANSPORT_AST'
             Transport-Need (Transport-Same $mark (Transport-Mark $transportPath $false)) 'TRANSPORT_MARK'
-            Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT bytes={0} tokens={1} native_sha256=eb0ff0c592c38131030ed79792db0b6af0035184531150a3448f8fdd6de92dce target=0' -f 76732,$tokens.Count)
+            Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT bytes={0} tokens={1} native_sha256=d5da838897a3ffa2fde8dace24e4029da6dad75c8d8d79c973b5831139701c9b target=0' -f 76732,$tokens.Count)
             $result=& ([ScriptBlock]::Create($canonical))
             Transport-Need ($result-is[int] -and $result-in@(0,78)) 'TRANSPORT_RESULT'
             $transportCode=$result

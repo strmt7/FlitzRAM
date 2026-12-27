@@ -195,8 +195,8 @@ template <class Ops> class Bridge final {
             return false;
         }
         const auto token = model_.token();
-        const auto state = ops_.wait(handle_);
-        if (state == Wait::pending) {
+        const auto bridge_wait_observation = ops_.wait(handle_);
+        if (bridge_wait_observation == Wait::pending) {
             // Ready can precede natural signal. Never read result/completed
             // or close the handle in this branch.
             if (!model_.observe_poll({token, ui::Poll::pending,
@@ -207,7 +207,7 @@ template <class Ops> class Bridge final {
             status_ = Status::pending;
             return true;
         }
-        if (state != Wait::signaled) {
+        if (bridge_wait_observation != Wait::signaled) {
             hold(Status::wait_unknown);
             return false;
         }

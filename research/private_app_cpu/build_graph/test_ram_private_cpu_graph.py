@@ -50,7 +50,7 @@ class Graph(unittest.TestCase):
                     "sharedRoles",
                 )
             ],
-            [10, 229011, 9, 6, 181127, 9, 226545, 5],
+            [10, 229065, 9, 6, 181127, 9, 226599, 5],
         )
         self.assertEqual(result["head"], g.HEAD)
         self.assertEqual(result["tree"], g.TREE)

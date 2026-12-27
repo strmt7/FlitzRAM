@@ -6,7 +6,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:utf8=[Text.UTF8Encoding]::new($false,$true)
 $script:authority='ADMITTED_ENGINEERING_ONLY'
-$script:expectedParent='e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e'
+$script:expectedParent='1181248d3e3ec6262678e910c117a7ecee10caefe0c9f48cc597377e5fde6242'
 $script:graphHead='c5fffb0da75a23c76f5811ce8c8474c7cee2e04266f86558552a48f92953f0db'
 
 function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
@@ -930,7 +930,7 @@ try{
         @('research/private_app_cpu/ram_private_cpu_main.cpp','TU',2466L,'6b6d35c06946b65d70d2a4d7cf4fc1f7b00dfc5dd85888ed181188f81f19e734','ad6a14b24713ef327fe5373a9d9de391c67b3943b66f2099e220c72c586fddcd'),
         @('research/private_app_cpu/ram_private_cpu_gui_win32.cpp','TU',20025L,'def2bd49fff38e41460426c9143efeaaf1ae444620f4bcc69fa02f8fa411c73d','e334260a2e64f274eafbc4c157317c0e3edd92320787e5cfb02d1ce55600d84b'),
         @('research/private_app_cpu/ram_private_cpu_view_model.hpp','HEADER',11385L,'80120479ca8155aea0bca5166799774853f3a0981fe26d943bbd636ea78711a3','d21bef1ef4972bb829ad3e68025fd0a23638c71589ab312461e78c5460f6229c'),
-        @('research/private_app_cpu/ram_private_cpu_worker_bridge.hpp','HEADER',12152L,'65f35607d6ed3017838f3a5644e21f2a9b92e8c83087911af546fead1873fa0a','afb4c347e7e5d5f0dd1651c94e4bb15f0bcc2f3e5e9828585639a1a53cb1200a'),
+        @('research/private_app_cpu/ram_private_cpu_worker_bridge.hpp','HEADER',12206L,'21a1f98fa69a4da507ac90f1ad9bb28ca034855cea3f868699fc8b9ed73df5d6','bd61a46b2179f9c8e0919b02d238fd3dd26c379e6011b6fca90a6f3e6fa3a29e'),
         @('research/private_app_cpu/ram_private_cpu_worker_win32.hpp','HEADER',4322L,'7352665cef9340fe3568b552cac2f75611e2d72ffeff50cd8bf1d5c674e6e313','cd22f805ee15a5421742bde466caab19a4633b8f18ba5f9e5c738d8923f90d2b')
     )
     $project=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)

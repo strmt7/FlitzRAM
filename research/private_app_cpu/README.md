@@ -156,10 +156,10 @@ unqualified. No driver, GPU, system-wide memory, timing or retail claim.
 
 ## Exact private CPU engineering source graph and predefine probe
 
-The separate source-only graph control is pinned to current source revision
+The separate source-only graph control is pinned to historical source revision
 `dda4f48c0b6ab93ad08bc47f9e7b0bc161d633098e1c5ed75043d7dd7e83b191`.
-The fixed ten tracked source roles (229,011 bytes), nine quoted include
-edges, six console roles (181,127 bytes) and nine GUI roles (226,545 bytes)
+The fixed ten tracked source roles (229,065 bytes), nine quoted include
+edges, six console roles (181,127 bytes) and nine GUI roles (226,599 bytes)
 were observed without invoking a compiler or loader. The original and
 selected Python controls each passed nine private pure tests on the exact
 source fixture; the selected controls also passed the stock source

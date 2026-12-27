@@ -61,9 +61,9 @@ PINS = (
     ),
     (
         "research/private_app_cpu/ram_private_cpu_worker_bridge.hpp",
-        12152,
-        "65f35607d6ed3017838f3a5644e21f2a9b92e8c83087911af546fead1873fa0a",
-        "afb4c347e7e5d5f0dd1651c94e4bb15f0bcc2f3e5e9828585639a1a53cb1200a",
+        12206,
+        "21a1f98fa69a4da507ac90f1ad9bb28ca034855cea3f868699fc8b9ed73df5d6",
+        "bd61a46b2179f9c8e0919b02d238fd3dd26c379e6011b6fca90a6f3e6fa3a29e",
     ),
     (
         "research/private_app_cpu/ram_private_cpu_worker_win32.hpp",
@@ -137,7 +137,7 @@ GUI_ROSTER = (
     "research/private_app_cpu/ram_private_cpu_worker_win32.hpp",
 )
 MAX_BODY = 256 * 1024
-TOTAL = 229011
+TOTAL = 229065
 MACROS = (
     "WIN32",
     "WIN64",
