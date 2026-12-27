@@ -3,7 +3,7 @@
 Start with [README.md](README.md). Default to one worker. Any explicit
 maintainer exception applies only to its assigned task and worker count. Keep
 work disjoint, with one writer per changed scope and one owner per shared host
-job. No optional skill, index or crawler is required.
+job.
 
 For prose, check changed claims and links. For code, start the smallest
 applicable isolated build and relevant tests as soon as the authorized tools
@@ -145,6 +145,44 @@ actions; do not assume a ref change alters existing grants.
   prior license grants.
 
 Ordinary RAM research and exact owned-buffer verification remain separate from any release. This rule does not authorize OS integration or human-visible ref publication while the maintainer's review is on hold.
+
+## Shared development tools (mandatory)
+
+FlitzZip, FlitzFS and FlitzRAM use the same mandatory development tool roles.
+These are development requirements, not product runtime dependencies.
+
+- Caveman and CocoIndex are mandatory. Apply the Caveman concise internal
+  communication method on every task; preserve exact evidence, negation,
+  safety and technical detail, and use normal clear public prose. A reviewed
+  prompt-only profile does not require a hook, external service or runtime.
+- Use the latest independently qualified, pinned local CocoIndex Code profile
+  first for broad conceptual code navigation. Bind its reviewed provider and
+  private cache to the current source, limit results, retain actual-use and
+  freshness evidence, and confirm matches against the source. Direct source
+  reads and exact searches such as `rg` remain authoritative for identifiers,
+  paths, counts and technical claims. Never overwrite another repository's
+  registration, credentials or index.
+- Use an independently qualified, pinned self-hosted Crawl4AI profile first
+  for supported web-page reading and crawling. Use documented upstream
+  configuration, robots checks, finite limits and URL, status, text, version and
+  digest evidence. Search remains available for discovery; use exact native
+  transports for API, package, source and license bytes. Search snippets are
+  not evidence. Do not use an external LLM, personal account or
+  browser profile, stealth, challenge or access-control bypass to obtain research content.
+- Missing, blocked, unqualified or unsupported tools must be recorded as
+  a specific HOLD, not a successful invocation, waiver or removal. Use a
+  permitted direct primary-source or exact-search alternative after a
+  measured unavailable or unsupported result, retain the failed evidence
+  and continue unaffected work. Do not rerun endlessly or infer authority
+  from an unavailable tool.
+- Where a required profile is absent, establish the exact latest publisher
+  candidate, its dependency closure, license and zero-fee eligibility before
+  proposing the repository-local integration. Keep the currently qualified
+  version distinct from a newer unqualified candidate. Provisioning,
+  acquisition, automatic hooks and shared caches require their own authorized
+  scope; no implicit install, paid prerequisite, product redistribution,
+  license bypass or deletion of an existing development tool is authorized
+  by this rule. Preserve prior source grants and independent build/test lanes.
 
 ## Research scope
 
