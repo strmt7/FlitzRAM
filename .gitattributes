@@ -235,3 +235,8 @@ research/decimal_lane/tagged_context/tagged_context_tests.cpp text eol=lf
 
 # Original new chronological alternate-Plan negative comparison.
 research/decimal_lane/t21_r_alternate_plan_new_chronology_comparison.md text eol=lf
+
+# Optional original tagged direct complete-frame research.
+research/decimal_lane/tagged_context/tagged_direct_frame.hpp text eol=lf
+research/decimal_lane/tagged_context/tagged_direct_frame_oracle.hpp text eol=lf
+research/decimal_lane/tagged_context/tagged_direct_frame_tests.cpp text eol=lf

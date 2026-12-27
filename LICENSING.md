@@ -848,3 +848,22 @@ Only newly authored, copyrightable original expression owned by Efstratios Mitri
 This designation excludes prior and third-party material, independently applicable terms, source identifiers, toolchains, datasets, services, historical grants, and combined works. These exact declared-source checks do not establish source authority, general YAML or workflow coverage, scanner acceptance, commercial title, product qualification, distribution, signing, Store approval or submission. Repository-specific plan metadata is subject to its independently applicable terms.
 
 The exact repository-specific metadata paths `tools/ci/nested_source_plans/registry.json` and `tools/ci/nested_source_plans/held_security_bootstrap.json` contain only the locally authored declared path and digest relation; their independently applicable terms are unchanged, and the same conditional original-only designation applies solely to copyrightable expression owned by Efstratios Mitridis in those paths. No right in the referenced workflow or bootstrap is created by recording their identities.
+
+## Original tagged direct complete-frame controls
+
+Under the existing Flitz Noncommercial Source License 1.0, newly authored
+copyrightable original expression owned by Efstratios Mitridis in the
+following research source files and the new documentation section is
+made available only to the extent he holds the applicable rights:
+
+- `research/decimal_lane/tagged_context/tagged_direct_frame.hpp`
+- `research/decimal_lane/tagged_context/tagged_direct_frame_oracle.hpp`
+- `research/decimal_lane/tagged_context/tagged_direct_frame_tests.cpp`
+- The new direct-frame section of `research/decimal_lane/tagged_context/README.md`
+
+This designation excludes existing or derivative material, dependencies,
+third-party and upstream works, interfaces, standard formats and algorithms
+as such, data, assets, previous grants and combined works. It neither
+transfers title nor modifies historical or third-party terms and makes no
+commercial entitlement, product format, universal ratio, native device,
+distribution, certification or Store-submission claim.
