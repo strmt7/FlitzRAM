@@ -1,0 +1,58 @@
+// Preprocess-only closed macro observation. Never compile, define architecture macros or link.
+FLITZ_PROBE_BEGIN_V1
+#if defined(_WIN32)
+FLITZ_MACRO_WIN32_1
+#else
+FLITZ_MACRO_WIN32_0
+#endif
+#if defined(_WIN64)
+FLITZ_MACRO_WIN64_1
+#else
+FLITZ_MACRO_WIN64_0
+#endif
+#if defined(_M_X64)
+FLITZ_MACRO_M_X64_1
+#else
+FLITZ_MACRO_M_X64_0
+#endif
+#if defined(_M_ARM64)
+FLITZ_MACRO_M_ARM64_1
+#else
+FLITZ_MACRO_M_ARM64_0
+#endif
+#if defined(_M_ARM64EC)
+FLITZ_MACRO_M_ARM64EC_1
+#else
+FLITZ_MACRO_M_ARM64EC_0
+#endif
+#if defined(__x86_64__)
+FLITZ_MACRO_X86_64_1
+#else
+FLITZ_MACRO_X86_64_0
+#endif
+#if defined(__aarch64__)
+FLITZ_MACRO_AARCH64_1
+#else
+FLITZ_MACRO_AARCH64_0
+#endif
+#if defined(_MSC_VER)
+FLITZ_MACRO_MSCVER_1
+#else
+FLITZ_MACRO_MSCVER_0
+#endif
+#if defined(__clang__)
+FLITZ_MACRO_CLANG_1
+#else
+FLITZ_MACRO_CLANG_0
+#endif
+#if defined(__MINGW32__)
+FLITZ_MACRO_MINGW32_1
+#else
+FLITZ_MACRO_MINGW32_0
+#endif
+#if defined(__MINGW64__)
+FLITZ_MACRO_MINGW64_1
+#else
+FLITZ_MACRO_MINGW64_0
+#endif
+FLITZ_PROBE_END_V1

@@ -153,3 +153,31 @@ The prior portable controller remains independent; Windows-selected paths,
 native Windows sharing/publish, OS crash/power-loss persistence, product UI,
 commercial delivery, Smart App Control and Store admission are still
 unqualified. No driver, GPU, system-wide memory, timing or retail claim.
+
+## Exact private CPU engineering source graph and predefine probe
+
+The separate source-only graph control is pinned to current source revision
+`dda4f48c0b6ab93ad08bc47f9e7b0bc161d633098e1c5ed75043d7dd7e83b191`.
+The fixed ten tracked source roles (229,011 bytes), nine quoted include
+edges, six console roles (181,127 bytes) and nine GUI roles (226,545 bytes)
+were observed without invoking a compiler or loader. The original and
+selected Python controls each passed nine private pure tests on the exact
+source fixture; the selected controls also passed the stock source
+formatter and no-fix checks. The fixed GUI remains a synthetic app-owned
+CPU fixture, not a general application, system-wide RAM or device backend.
+
+The graph and its test live under `build_graph/`. For a privately admitted
+pure test fixture, the two Python files and the ten exact repository source
+paths are staged below one fixed private root, with the original relative
+paths and exact bytes. This is not a live repository file-custody protocol
+or a hosted scanner. A future graph at a new head needs an exact source
+rebind; the historical pure result does not authorize the next operation.
+
+The intact `ram_private_cpu_macro_probe.cpp.in` is an inert preprocess-only
+template, not an enrolled conventional translation unit. It contains eleven
+closed compiler-predefine observations and no includes or definitions.
+Only a separately admitted exact stock compiler preprocess invocation may
+stage those bytes as a temporary input. Do not compile, link or execute
+the template, inject architecture macros, or treat a compatible lexical
+macro shape as stock identity, actual ABI, runtime rights, title or a
+commercial grant. The existing x64/ARM64 source guard is unchanged.

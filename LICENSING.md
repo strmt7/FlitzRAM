@@ -951,3 +951,24 @@ matches the historical [FlitzFS 88d117c](https://github.com/strmt7/FlitzFS/blob/
 revision under that repository's former GNU Affero root license. The
 current FlitzFS body differs. This is a historical-only exact-body
 observation subject to the same limits and preservation of rights.
+
+## Original private CPU engineering graph and predefine observation controls
+
+Under the existing Flitz Noncommercial Source License 1.0, newly authored
+copyrightable original expression owned by Efstratios Mitridis in the
+following exact development paths and the new documentation section is
+designated only to the extent he holds the applicable rights:
+
+- `research/private_app_cpu/build_graph/ram_private_cpu_graph.py`
+- `research/private_app_cpu/build_graph/ram_private_cpu_macro_probe.cpp.in`
+- `research/private_app_cpu/build_graph/test_ram_private_cpu_graph.py`
+- The new engineering source-graph section of `research/private_app_cpu/README.md`
+
+The probe is an inert preprocess-only template. This scope excludes existing
+and inherited expression, prior and independent grants, the historical AGPL
+text, SDKs, toolchains, compilers, runtime libraries, source or binary
+dependencies, third-party notices, data, generated artifacts and combined
+works. The pure source observation does not determine title, change any
+earlier grant or terms, authorize compiler or loader execution, product
+activation, distribution, a signature or Store submission, or qualify
+commercial rights, ABI, runtime, native device or system-wide memory.
