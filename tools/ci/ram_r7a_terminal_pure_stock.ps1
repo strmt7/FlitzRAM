@@ -8,7 +8,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
 $script:authority='ADMITTED_PURE_TERMINAL'
-$script:expectedParent='5c78cb74e15910ce59fd4349b07b4d4afb17a6079cb0d964712cf4345041cc26'
+$script:expectedParent='cd0bb33394415cdac54c81ca441615fc2d38041070addfc8e2b8d437df065cae'
 $script:result=[ordered]@{phase='admission';predicate='NONE';accessRole='NONE';deniedAccess=$null;hashCalls=0;hashBytes=0L;knownHashAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
@@ -250,12 +250,32 @@ try{
           $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and $env:GITHUB_JOB-ceq'pure-terminal' -and
           $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/flitz-ram-r7a-terminal-schema-pure.yml@refs/heads/main') 'EXACT_EVENT_GATE'
     $script:result.phase='image'
-    Need ($env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+    $imageExact=($env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
           [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
           [Environment]::OSVersion.Version.Build-eq26100 -and [Environment]::Is64BitProcess -and
           $PSVersionTable.PSVersion.ToString()-ceq'7.6.11' -and [Environment]::Version.ToString()-ceq'10.0.11' -and
           $ExecutionContext.SessionState.LanguageMode.ToString()-ceq'FullLanguage' -and
-          [string]::Equals($PSHOME,$roots['engine'],[StringComparison]::OrdinalIgnoreCase)) 'EXACT_IMAGE_GATE'
+          [string]::Equals($PSHOME,$roots['engine'],[StringComparison]::OrdinalIgnoreCase))
+    if(!$imageExact){
+        # Failure-only finite observations. No additional gate evaluation
+        # on an accepted image, no new authority or raw path/version text.
+        try{
+            $runtime=[Environment]::Version
+            $validRuntime=($runtime.Major-ge0 -and $runtime.Major-le65535 -and $runtime.Minor-ge0 -and $runtime.Minor-le65535 -and
+                $runtime.Build-ge-1 -and $runtime.Build-le65535 -and $runtime.Revision-ge-1 -and $runtime.Revision-le65535)
+            $major=-1;$minor=-1;$build=-1;$revision=-1
+            if($validRuntime){$major=$runtime.Major;$minor=$runtime.Minor;$build=$runtime.Build;$revision=$runtime.Revision}
+            [Console]::WriteLine(('RAM_R7A_TERMINAL_IMAGE_DIAGNOSTIC known=1 os={0} image={1} arch={2} build={3} process64={4} ps={5} runtime={6} language={7} pshome={8} runtime_numeric={9} runtime_major={10} runtime_minor={11} runtime_build={12} runtime_revision={13}' -f
+                [int]($env:ImageOS-ceq'win25-vs2026'),[int]($env:ImageVersion-ceq'20261213.340.1'),
+                [int]([Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64),
+                [int]([Environment]::OSVersion.Version.Build-eq26100),[int]([Environment]::Is64BitProcess),
+                [int]($PSVersionTable.PSVersion.ToString()-ceq'7.6.11'),[int]($runtime.ToString()-ceq'10.0.11'),
+                [int]($ExecutionContext.SessionState.LanguageMode.ToString()-ceq'FullLanguage'),
+                [int]([string]::Equals($PSHOME,$roots['engine'],[StringComparison]::OrdinalIgnoreCase)),
+                [int]$validRuntime,$major,$minor,$build,$revision))
+        }catch{[Console]::WriteLine('RAM_R7A_TERMINAL_IMAGE_DIAGNOSTIC known=0')}
+    }
+    Need $imageExact 'EXACT_IMAGE_GATE'
     $script:result.phase='source-pin'
     Source-Pin $schemaSource 10657 '876ab641b9bb898896ff078bf892e4ff9162a0c57892dd693e9c8e339e2eb488'
     Source-Pin $fixtureSource 27076 '0dc7f8f177fb5a30847f87c0bbcc138d730a0dc1b2a69a053bae8e55551d1cb6'
