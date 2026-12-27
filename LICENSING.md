@@ -992,3 +992,18 @@ same original-expression scope and prior grants. It is not a general push
 compiler or build gate: only the exact owner-authorized direct parent may
 admit one read-only stock metadata attempt. No additional commercial,
 runtime or distribution authority follows from that observation.
+
+## Private CPU authentic preprocessor observation workflow
+
+The newly authored original workflow/transport expression owned by Efstratios
+Mitridis in `.github/workflows/p0-private-cpu-macro-preprocess.yml` is designated under the existing root `LICENSE`
+only to the extent he holds the applicable rights. The identified stock and
+shared FlitzFS P2 R8 helper lineage retains earlier and independent terms;
+this statement does not determine title or change those grants. This exact
+owner-authorized single-parent observation rechecks the stock metadata and
+binds the existing inert probe. It invokes only preprocess mode on the exact
+closed source, never defines architecture macros, compiles an object, links,
+executes target code, installs a dependency or authorizes distribution. The
+observed macro presence is not native ABI, commercial compiler entitlement,
+runtime or Store proof. SDKs, tools, their bodies, third-party notices,
+outputs and combined works remain outside this original-expression scope.

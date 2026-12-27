@@ -1,0 +1,401 @@
+name: RAM private CPU MSVC authentic macro preprocess
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/p0-private-cpu-macro-preprocess.yml'
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-private-cpu-macro-preprocess-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macro:
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'a1d49910542428bca447c7404482a263ff78eefacfef76ce53f550f86acfe3be' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 5
+    env:
+      # One owner-authorized direct parent; all other pushes fail before stock.
+      FLITZ_EXPECTED_PARENT: a1d49910542428bca447c7404482a263ff78eefacfef76ce53f550f86acfe3be
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Observe authentic fixed preprocess-only macro rows
+        shell: pwsh
+        env:
+          FLITZ_RAM_MACRO_BODY: |
+            # Original RAM preprocess-only macro witness; no compile/link/target. Private source candidate.
+            # Shared exact lifetime helpers derive from original FS P2 R8; prior grants and rights preserved.
+            Set-StrictMode -Version Latest
+            $ErrorActionPreference='Stop'
+            $ProgressPreference='SilentlyContinue'
+            $script:utf8=[Text.UTF8Encoding]::new($false,$true)
+            $script:authority='ADMITTED_PREPROCESS_ONLY'
+            $script:graphHead='c5fffb0da75a23c76f5811ce8c8474c7cee2e04266f86558552a48f92953f0db'
+            $script:expectedParent='a1d49910542428bca447c7404482a263ff78eefacfef76ce53f550f86acfe3be'
+            function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
+            function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
+            function Path-Mark([string]$path,[bool]$directory){
+                $f=Get-Item -LiteralPath $path -ErrorAction Stop
+                Require ($f.PSIsContainer -eq $directory -and ([long]$f.Attributes -band 0x455640L) -eq 0) 'PATH_CLASS'
+                Require ([string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'PATH_NAME'
+                if($directory){return [pscustomobject]@{bytes=0L;created=$f.CreationTimeUtc.Ticks;write=0L;attrs=[long]$f.Attributes}}
+                [pscustomobject]@{bytes=[long]$f.Length;created=$f.CreationTimeUtc.Ticks;write=$f.LastWriteTimeUtc.Ticks;attrs=[long]$f.Attributes}
+            }
+            function Same-Mark($a,$b){
+                $a.bytes-eq$b.bytes -and $a.created-eq$b.created -and $a.write-eq$b.write -and $a.attrs-eq$b.attrs
+            }
+            function Dir-Chain([string]$path){
+                $p=[IO.Path]::GetFullPath($path)
+                Require ($p.Length -le 240 -and $p -cmatch '\A[A-Za-z]:\\' -and [string]::Equals($p,$path,[StringComparison]::OrdinalIgnoreCase)) 'DIRECTORY_PATH'
+                $all=[Collections.Generic.List[object]]::new()
+                for($i=0;$i -lt 32;$i++){
+                    $all.Add([pscustomobject]@{path=$p;mark=(Path-Mark $p $true)})
+                    $parent=[IO.Directory]::GetParent($p)
+                    if($null-eq$parent){return ,$all.ToArray()}
+                    $p=$parent.FullName
+                }
+                throw 'DIRECTORY_CAP'
+            }
+            function Repeat-Chains($chains){
+                foreach($r in $chains){Require (Same-Mark $r.mark (Path-Mark $r.path $true)) 'DIRECTORY_REPEAT'}
+            }
+            
+            function Held-Digest($r){
+                $stream=$r.stream;$extent=$r.mark.bytes
+                Require ($extent -gt 0 -and $extent -le $r.cap -and $stream.Length-eq$extent -and
+                         (Same-Mark $r.mark (Path-Mark $r.path $false))) 'HELD_GEOMETRY'
+                Require ($script:hashes -lt 18 -and $script:hashBytes -le (99621618L-$extent)) 'HASH_CAP'
+                $script:hashes++;$script:hashBytes+=$extent
+                $stream.Position=0;$buf=[byte[]]::new(65536)
+                $hash=$null;$script:auxClosed=$false
+                try{
+                    $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+                    $left=$extent
+                    while($left -gt 0){
+                        $take=[int][Math]::Min($left,$buf.Length)
+                        $stream.ReadExactly($buf,0,$take);$hash.AppendData($buf,0,$take);$left-=$take
+                    }
+                    Require ($stream.ReadByte()-eq -1 -and $stream.Length-eq$extent) 'HELD_EOF'
+                    $digest=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
+                }finally{
+                    $cleared=$false;$hashClosed=$false
+                    try{[Array]::Clear($buf,0,$buf.Length);$cleared=$true}catch{}
+                    try{if($null-ne$hash){$hash.Dispose();$hashClosed=$true}}catch{}
+                    if($cleared -and $hashClosed){$script:auxClosed=$true}
+                }
+                Require $script:auxClosed 'AUXILIARY_RETIRE'
+                Require (Same-Mark $r.mark (Path-Mark $r.path $false)) 'HELD_REPEAT_MARK'
+                return $digest
+            }
+            function Open-Role([string]$role,[string]$path,[long]$cap,[long]$bytes=0,[string]$sha=''){
+                Require ($script:held.Count -lt 9 -and $cap -gt 0 -and $cap -le 67108864L) 'ROLE_CAP'
+                $m=Path-Mark $path $false
+                Require ($m.bytes -gt 0 -and $m.bytes -le $cap -and ($bytes -eq 0 -or $m.bytes -eq $bytes)) 'ROLE_EXTENT'
+                $r=[pscustomobject]@{role=$role;path=$path;mark=$m;cap=$cap;stream=$null;sha=''}
+                Require ($script:firstBytes -le (49810809L-$m.bytes) -and $script:paths.Add($path)) 'ROLE_AGGREGATE'
+                $script:firstBytes+=$m.bytes
+                $script:held.Add($r);$script:owned.Add($r)
+                $script:openKnown=$false
+                $r.stream=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+                $script:openKnown=$true
+                $r.sha=Held-Digest $r
+                if($bytes -gt 0){Require ($r.sha -ceq $sha) 'ROLE_PIN'}
+                $class=if($role -ceq 'PROBE'){'ORIGINAL_SOURCE_EXACT'}else{'PRIOR_EXACT'}
+                Write-Host ("RAM_MACRO_HELD_ROLE role={0} bytes={1} sha256={2} class={3}" -f $role,$m.bytes,$r.sha,$class)
+                return $r
+            }
+            function Repeat-Roles{
+                foreach($r in $script:held){Require ((Held-Digest $r) -ceq $r.sha) 'ROLE_REPEAT'}
+            }
+            function Pe-X64($r,[string]$kind){
+                $s=$r.stream;Require ($r.mark.bytes -ge 512) 'PE_EXTENT'
+                $s.Position=0;$head=[byte[]]::new(64);$s.ReadExactly($head,0,64)
+                Require ($head[0]-eq 77 -and $head[1]-eq 90) 'PE_MZ'
+                $off=[BitConverter]::ToUInt32($head,60)
+                Require ($off-ge64 -and $off-le4096 -and $off+26-le$r.mark.bytes) 'PE_OFFSET'
+                $s.Position=$off;$p=[byte[]]::new(26);$s.ReadExactly($p,0,26)
+                Require ([BitConverter]::ToUInt32($p,0)-eq 17744 -and [BitConverter]::ToUInt16($p,4)-eq 34404 -and
+                         [BitConverter]::ToUInt16($p,24)-eq 523) 'PE_X64'
+                $dll=([BitConverter]::ToUInt16($p,22)-band 0x2000)-ne 0
+                Require (($kind -ceq 'ANY') -or ($kind -ceq 'DLL' -and $dll) -or ($kind -ceq 'EXE' -and -not $dll)) 'PE_KIND'
+            }
+            
+            function Invoke-Fixed([string]$exe,[string[]]$arguments,[string]$cwd,[hashtable]$variables,[int]$milliseconds){
+                Require (-not $script:unknownDirect -and $script:directCount -lt 1 -and $milliseconds -eq 60000 -and $script:buildWatch.ElapsedMilliseconds-lt180000) 'DIRECT_SCOPE'
+                $start=[Diagnostics.ProcessStartInfo]::new()
+                $start.FileName=$exe;$start.WorkingDirectory=$cwd;$start.UseShellExecute=$false
+                $start.RedirectStandardOutput=$true;$start.RedirectStandardError=$true;$start.CreateNoWindow=$true
+                $start.Environment.Clear()
+                foreach($k in $variables.Keys){$start.Environment[$k]=[string]$variables[$k]}
+                foreach($arg in $arguments){$start.ArgumentList.Add($arg)}
+                $p=[Diagnostics.Process]::new();$p.StartInfo=$start
+                $script:unknownDirect=$true;$script:directCount++
+                $watch=[Diagnostics.Stopwatch]::StartNew()
+                Require ($p.Start()) 'DIRECT_START'
+                $out=[byte[]]::new(4097);$err=[byte[]]::new(4097)
+                $states=@(
+                  [pscustomobject]@{stream=$p.StandardOutput.BaseStream;buffer=$out;limit=4096;used=0;eof=$false;task=$null},
+                  [pscustomobject]@{stream=$p.StandardError.BaseStream;buffer=$err;limit=4096;used=0;eof=$false;task=$null}
+                )
+                foreach($s in $states){
+                    Require ($s.buffer.Length-eq($s.limit+1) -and $s.limit-eq4096) 'DIRECT_BUFFER_GEOMETRY'
+                    $s.task=$s.stream.ReadAsync($s.buffer,0,$s.buffer.Length)
+                }
+                while($true){
+                    foreach($s in $states){
+                        if($s.eof -or -not $s.task.IsCompleted){continue}
+                        $n=[int]$s.task.GetAwaiter().GetResult()
+                        Require ($n -ge 0 -and $n -le $s.buffer.Length-$s.used) 'DIRECT_READ'
+                        if($n -eq 0){$s.eof=$true;continue}
+                        $s.used+=$n
+                        Require ($s.used-le$s.limit) 'DIRECT_OUTPUT_CAP'
+                        $next=$s.buffer.Length-$s.used
+                        Require ($next-gt0) 'DIRECT_POSITIVE_READ'
+                        $s.task=$s.stream.ReadAsync($s.buffer,$s.used,$next)
+                    }
+                    if($states[0].eof -and $states[1].eof -and $p.HasExited){break}
+                    Require ($watch.ElapsedMilliseconds -lt $milliseconds -and $script:buildWatch.ElapsedMilliseconds-lt180000) 'DIRECT_DEADLINE'
+                    [Threading.Thread]::Sleep(10)
+                }
+                # Measured R5: HasExited and dual EOF can precede the process-handle signal.
+                # Preserve the first zero-wait observation; at most one bounded natural wait
+                # only if it is false, with unchanged local and aggregate deadlines.
+                $localMs=$watch.ElapsedMilliseconds;$localGood=$localMs -lt $milliseconds
+                $globalMs=-1L;$globalGood=$false;$wait0Called=$false;$wait0Good=$false
+                $waitBound=0;$waitCalled=$false;$waitGood=$false
+                $preWaitLocal=-1L;$preWaitGlobal=-1L;$postLocal=-1L;$postGlobal=-1L
+                if($localGood){
+                    $globalMs=$script:buildWatch.ElapsedMilliseconds;$globalGood=$globalMs-lt180000
+                    if($globalGood){
+                        $wait0Called=$true;$wait0Good=$p.WaitForExit(0);$waitGood=$wait0Good
+                        if(-not $wait0Good){
+                            $preWaitLocal=$watch.ElapsedMilliseconds;$preWaitGlobal=$script:buildWatch.ElapsedMilliseconds
+                            $remaining=[Math]::Min([long]$milliseconds-$preWaitLocal,180000L-$preWaitGlobal)
+                            $bounded=[Math]::Min(250L,$remaining-1L)
+                            if($bounded-gt0){
+                                $waitBound=[int]$bounded;$waitCalled=$true;$waitGood=$p.WaitForExit($waitBound)
+                            }
+                        }
+                    }
+                }
+                $postLocal=$watch.ElapsedMilliseconds;$postGlobal=$script:buildWatch.ElapsedMilliseconds
+                $postGood=$postLocal-lt$milliseconds -and $postGlobal-lt180000
+                $retireGood=$localGood -and $globalGood -and $waitGood -and $postGood
+                if($waitCalled -or -not $retireGood){
+                    Write-Host ("RAM_MACRO_DIRECT_RETIRE_SIGNAL ordinal={0} local_ms={1} aggregate_ms={2} wait0_called={3} wait0_signaled={4} pre_wait_local_ms={5} pre_wait_aggregate_ms={6} wait_ms={7} wait_called={8} bounded_wait_signaled={9} post_local_ms={10} post_aggregate_ms={11} post_within={12} retire_gate={13} stdout_eof=1 stderr_eof=1 has_exited_observed=1" -f
+                        $script:ordinal,$localMs,$globalMs,[int]$wait0Called,[int]$wait0Good,$preWaitLocal,$preWaitGlobal,$waitBound,[int]$waitCalled,[int]($waitCalled -and $waitGood),$postLocal,$postGlobal,[int]$postGood,[int]$retireGood)
+                }
+                # Even a signaled wait cannot create an exit receipt after either deadline.
+                Require ($retireGood) 'DIRECT_RETIRE'
+                $result=[pscustomobject]@{code=$p.ExitCode;stdout=$script:utf8.GetString($out,0,$states[0].used);stderr=$script:utf8.GetString($err,0,$states[1].used);outBytes=$states[0].used;errBytes=$states[1].used}
+                Require ($script:directBytes -le (8192L-$result.outBytes-$result.errBytes)) 'DIRECT_AGGREGATE'
+                $script:directBytes+=$result.outBytes+$result.errBytes
+                $p.Dispose();$script:unknownDirect=$false
+                return $result
+            }
+            
+            function Parse-Macros([string]$text){
+                Require ($text.Length -gt 0 -and $text.Length -le 4096) 'MACRO_EXTENT'
+                $normalized=$text.Replace(([string][char]13+[string][char]10),[string][char]10)
+                Require ($normalized.IndexOf([char]13)-lt0 -and $normalized.IndexOf([char]0)-lt0 -and
+                         -not ($normalized -cmatch '[^\u0000-\u007F]')) 'MACRO_ASCII'
+                $lines=[Collections.Generic.List[string]]::new()
+                foreach($line in $normalized.Split([char]10)){
+                    $value=$line.Trim([char[]]@([char]32,[char]9))
+                    if($value.Length -ne 0){$lines.Add($value)}
+                }
+                $names=@('WIN32','WIN64','M_X64','M_ARM64','M_ARM64EC','X86_64','AARCH64','MSCVER','CLANG','MINGW32','MINGW64')
+                Require ($lines.Count-eq13 -and $lines[0]-ceq'FLITZ_PROBE_BEGIN_V1' -and
+                         $lines[12]-ceq'FLITZ_PROBE_END_V1') 'MACRO_ROSTER'
+                $bits=[ordered]@{}
+                for($i=0;$i-lt$names.Count;$i++){
+                    $prefix='FLITZ_MACRO_'+$names[$i]+'_'
+                    $value=$lines[$i+1]
+                    Require ($value-ceq($prefix+'0') -or $value-ceq($prefix+'1')) 'MACRO_ROW'
+                    $bits.Add($names[$i],($value-ceq($prefix+'1')))
+                }
+                $guard=$bits.WIN32 -and $bits.WIN64 -and $bits.M_X64 -and -not $bits.M_ARM64 -and -not $bits.M_ARM64EC
+                $target=$bits.MSCVER -and -not $bits.CLANG -and -not $bits.MINGW32 -and -not $bits.MINGW64 -and -not $bits.AARCH64
+                return [pscustomobject]@{bits=$bits;guard=$guard;target=$target;shape=($guard -and $target)}
+            }
+            $script:held=[Collections.Generic.List[object]]::new()
+            $script:owned=[Collections.Generic.List[object]]::new()
+            $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            $script:hashes=0;$script:hashBytes=0L;$script:firstBytes=0L
+            $script:unknownDirect=$false;$script:directCount=0;$script:directBytes=0L
+            $script:openKnown=$true;$script:auxClosed=$true;$script:localRetired=$true;$script:closed=$false
+            $script:buildWatch=[Diagnostics.Stopwatch]::StartNew()
+            $script:phase='UNADMITTED';$script:ordinal=0;$decision=78;$observed=$null
+            try{
+                Require ($script:authority -ceq 'ADMITTED_PREPROCESS_ONLY') 'AUTHORITY_UNADMITTED'
+                $script:phase='EVENT'
+                Require ($env:GITHUB_REPOSITORY -ceq 'strmt7/FlitzRAM' -and $env:GITHUB_REF -ceq 'refs/heads/main' -and
+                    $env:GITHUB_ACTIONS -ceq 'true' -and $env:GITHUB_EVENT_NAME -ceq 'push' -and
+                    $env:GITHUB_ACTOR -ceq 'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR -ceq 'strmt7' -and
+                    $env:GITHUB_RUN_ATTEMPT -ceq '1' -and $env:GITHUB_RUN_ID -cmatch '\A[1-9][0-9]{0,19}\z' -and
+                    $env:RUNNER_ENVIRONMENT -ceq 'github-hosted' -and $env:RUNNER_OS -ceq 'Windows' -and $env:RUNNER_ARCH -ceq 'X64' -and
+                    $env:REPOSITORY_PRIVATE -ceq 'false' -and $env:FLITZ_EXPECTED_PARENT -ceq $script:expectedParent -and
+                    $env:FLITZ_EVENT_BEFORE -ceq $script:expectedParent -and $env:FLITZ_EVENT_CREATED -ceq 'false' -and
+                    $env:FLITZ_EVENT_DELETED -ceq 'false' -and $env:FLITZ_EVENT_FORCED -ceq 'false' -and
+                    $env:FLITZ_EVENT_HEAD_COMMIT -ceq $env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST -ceq $env:GITHUB_SHA -and
+                    $env:FLITZ_EVENT_SECOND_NULL -ceq 'true' -and $env:FLITZ_EXPECTED_HEAD -cmatch '\A[a-f0-9]{64}\z' -and
+                    $env:GITHUB_SHA -cne $script:expectedParent -and $env:GITHUB_SHA -ceq $env:FLITZ_EXPECTED_HEAD -and
+                    $env:GITHUB_WORKFLOW_SHA -ceq $env:GITHUB_SHA -and
+                    $env:GITHUB_WORKFLOW_REF -ceq 'strmt7/FlitzRAM/.github/workflows/p0-private-cpu-macro-preprocess.yml@refs/heads/main') 'EVENT_GATE'
+                Require ($env:ImageOS -ceq 'win25-vs2026' -and $env:ImageVersion -ceq '20261213.340.1' -and
+                    [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                    [Environment]::OSVersion.Version.Build-eq26100) 'IMAGE_GATE'
+                $script:phase='STOCK'
+                $pw='C:\Program Files\PowerShell\7'
+                Require ([string]::Equals($PSHOME,$pw,[StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals([Environment]::ProcessPath,[IO.Path]::Combine($pw,'pwsh.exe'),[StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals([Management.Automation.PSObject].Assembly.Location,[IO.Path]::Combine($pw,'System.Management.Automation.dll'),[StringComparison]::OrdinalIgnoreCase)) 'SHELL_PATH'
+                $vc='C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025'
+                $bin=Join-Path $vc 'bin\Hostx64\x64'
+                $sdk='C:\Program Files (x86)\Windows Kits\10'
+                $sdkbin=Join-Path $sdk 'bin\10.0.26100.0\x64'
+                $licenseDir=Join-Path $sdk 'Licenses\10.0.26100.0'
+                $chains=[Collections.Generic.List[object]]::new()
+                foreach($path in @($pw,$bin,$sdkbin,$licenseDir,'C:\Windows\System32')){
+                    foreach($r in (Dir-Chain $path)){$chains.Add($r)}
+                }
+                Require ($chains.Count-gt0 -and $chains.Count-le160) 'DIRECTORY_ROSTER'
+                $spec=@(
+                    @('PWSH',(Join-Path $pw 'pwsh.exe'),1048576L,301344L,'d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734'),
+                    @('SMA',(Join-Path $pw 'System.Management.Automation.dll'),33554432L,19674936L,'f650c1e47a91991bb2abea37f1cbd3bc73c17d28c096d91f25896f37e0c34fcf'),
+                    @('CL',(Join-Path $bin 'cl.exe'),33554432L,784232L,'d8c46a127d398eba987caecda686ec54f8563774535d364a784aaffac7daadee'),
+                    @('C1XX',(Join-Path $bin 'c1xx.dll'),67108864L,12583264L,'b81dee743af12f5447d091b132a15613e3ab28aeae69b3c16c708101a7926691'),
+                    @('C1_DLL',(Join-Path $bin 'c1.dll'),67108864L,3511608L,'afc642f7f1f8aa0b872ce021ad5539689425f2b6a8338bdf017063d069ea1f14'),
+                    @('C2',(Join-Path $bin 'c2.dll'),67108864L,12683576L,'edec5bd39cd78cf31137e7a387f94753dc69b5a1ed5a16725a61aa1bfbe67580'),
+                    @('SDK_LICENSE',(Join-Path $licenseDir 'sdk_license.rtf'),1048576L,248573L,'0f4a26ac9dc50066f8a1bfeaaf3f092d1b9e4791df5487b9f3c31e7c3dc4d7f5'),
+                    @('SDK_NOTICES',(Join-Path $licenseDir 'sdk_third_party_notices.rtf'),1048576L,22279L,'ebb6640a8246b39b70322c5cec9aad7a71e86ea7b86c9c604d3a7f3ff1b30e89')
+                )
+                $roles=@{}
+                foreach($v in $spec){
+                    $r=Open-Role $v[0] $v[1] $v[2] $v[3] $v[4]
+                    Require ($r-is[pscustomobject]) 'ROLE_RESULT';$roles.Add($v[0],$r)
+                }
+                Require ($roles.Count-eq8 -and $script:held.Count-eq8 -and $script:firstBytes-eq49809812 -and $script:hashes-eq8) 'STOCK_ROSTER'
+                foreach($name in @('PWSH','CL')){Pe-X64 $roles[$name] 'EXE'}
+                foreach($name in @('C1XX','C1_DLL','C2')){Pe-X64 $roles[$name] 'DLL'}
+                $version=(Get-Item -LiteralPath $roles.CL.path -ErrorAction Stop).VersionInfo.FileVersionRaw.ToString()
+                Require ($version-ceq'19.52.37032.0') 'CL_VERSION'
+                $script:phase='SOURCE'
+                $probe=[Convert]::FromHexString('2f2f2050726570726f636573732d6f6e6c7920636c6f736564206d6163726f206f62736572766174696f6e2e204e6576657220636f6d70696c652c20646566696e6520617263686974656374757265206d6163726f73206f72206c696e6b2e0a464c49545a5f50524f42455f424547494e5f56310a23696620646566696e6564285f57494e3332290a464c49545a5f4d4143524f5f57494e33325f310a23656c73650a464c49545a5f4d4143524f5f57494e33325f300a23656e6469660a23696620646566696e6564285f57494e3634290a464c49545a5f4d4143524f5f57494e36345f310a23656c73650a464c49545a5f4d4143524f5f57494e36345f300a23656e6469660a23696620646566696e6564285f4d5f583634290a464c49545a5f4d4143524f5f4d5f5836345f310a23656c73650a464c49545a5f4d4143524f5f4d5f5836345f300a23656e6469660a23696620646566696e6564285f4d5f41524d3634290a464c49545a5f4d4143524f5f4d5f41524d36345f310a23656c73650a464c49545a5f4d4143524f5f4d5f41524d36345f300a23656e6469660a23696620646566696e6564285f4d5f41524d36344543290a464c49545a5f4d4143524f5f4d5f41524d363445435f310a23656c73650a464c49545a5f4d4143524f5f4d5f41524d363445435f300a23656e6469660a23696620646566696e6564285f5f7838365f36345f5f290a464c49545a5f4d4143524f5f5838365f36345f310a23656c73650a464c49545a5f4d4143524f5f5838365f36345f300a23656e6469660a23696620646566696e6564285f5f616172636836345f5f290a464c49545a5f4d4143524f5f414152434836345f310a23656c73650a464c49545a5f4d4143524f5f414152434836345f300a23656e6469660a23696620646566696e6564285f4d53435f564552290a464c49545a5f4d4143524f5f4d53435645525f310a23656c73650a464c49545a5f4d4143524f5f4d53435645525f300a23656e6469660a23696620646566696e6564285f5f636c616e675f5f290a464c49545a5f4d4143524f5f434c414e475f310a23656c73650a464c49545a5f4d4143524f5f434c414e475f300a23656e6469660a23696620646566696e6564285f5f4d494e475733325f5f290a464c49545a5f4d4143524f5f4d494e475733325f310a23656c73650a464c49545a5f4d4143524f5f4d494e475733325f300a23656e6469660a23696620646566696e6564285f5f4d494e475736345f5f290a464c49545a5f4d4143524f5f4d494e475736345f310a23656c73650a464c49545a5f4d4143524f5f4d494e475736345f300a23656e6469660a464c49545a5f50524f42455f454e445f56310a')
+                Require ($probe.Length-eq997 -and (Sha $probe)-ceq'5bc83186a06dae3d2d27004d74d7cc23f65af0277240f31e358f12cdc9ccebd4') 'PROBE_PIN'
+                $prefix=$script:utf8.GetBytes('blob 997'+[string][char]0)
+                $native=[byte[]]::new($prefix.Length+$probe.Length)
+                [Array]::Copy($prefix,0,$native,0,$prefix.Length)
+                [Array]::Copy($probe,0,$native,$prefix.Length,$probe.Length)
+                Require ((Sha $native)-ceq'd89efc44644669159fee9059a4bd79800b5d5f99248daaac309b82a91687aacc') 'PROBE_NATIVE'
+                $temp=[IO.Path]::GetFullPath($env:RUNNER_TEMP)
+                Require ([string]::Equals($temp,$env:RUNNER_TEMP,[StringComparison]::OrdinalIgnoreCase)) 'TEMP_PATH'
+                $tempChain=Dir-Chain $temp
+                $outRoot=Join-Path $temp 'flitz-ram-private-cpu-macro-preprocess-r1'
+                Require (-not (Test-Path -LiteralPath $outRoot)) 'OUTPUT_ABSENCE'
+                $null=New-Item -ItemType Directory -Path $outRoot -ErrorAction Stop
+                $outChain=Dir-Chain $outRoot
+                $probePath=Join-Path $outRoot 'probe.cpp'
+                $writer=$null;$script:localRetired=$false
+                try{
+                    $writer=[IO.File]::Open($probePath,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+                    $writer.Write($probe,0,$probe.Length);$writer.Flush()
+                }finally{
+                    if($null-ne$writer){$writer.Dispose();$script:localRetired=$true}
+                }
+                Require $script:localRetired 'SOURCE_WRITE_CLOSE'
+                $roles.Add('PROBE',(Open-Role 'PROBE' $probePath 4096L 997L '5bc83186a06dae3d2d27004d74d7cc23f65af0277240f31e358f12cdc9ccebd4'))
+                Require ($roles.Count-eq9 -and $script:held.Count-eq9 -and $script:firstBytes-eq49810809 -and $script:hashes-eq9) 'SOURCE_ROSTER'
+                Write-Host ("RAM_MACRO_SOURCE graph_head={0} exact_probe_bytes=997 probe_sha256=5bc83186a06dae3d2d27004d74d7cc23f65af0277240f31e358f12cdc9ccebd4 probe_native=d89efc44644669159fee9059a4bd79800b5d5f99248daaac309b82a91687aacc" -f $script:graphHead)
+                Repeat-Chains $chains;Repeat-Chains $tempChain;Repeat-Chains $outChain
+                $script:phase='PREPROCESS'
+                $envFixed=@{SystemRoot='C:\Windows';WINDIR='C:\Windows';SystemDrive='C:';PATH=($bin+';'+$sdkbin+';C:\Windows\System32;C:\Windows');TEMP=$outRoot;TMP=$outRoot;VSLANG='1033'}
+                $argv=@('/nologo','/EP','/TP','/std:c++20','/Zc:__cplusplus','/utf-8','/X',$probePath)
+                $observed=Invoke-Fixed $roles.CL.path $argv $outRoot $envFixed 60000
+                $stdoutBytes=$script:utf8.GetBytes($observed.stdout);$stderrBytes=$script:utf8.GetBytes($observed.stderr)
+                Require ($stdoutBytes.Length-eq$observed.outBytes -and $stderrBytes.Length-eq$observed.errBytes) 'DIRECT_ENCODING'
+                Write-Host ("RAM_MACRO_PREPROCESS_DIRECT rc={0} stdout_bytes={1} stdout_sha256={2} stderr_bytes={3} stderr_sha256={4} natural=1 dual_eof=1 direct_retired=1" -f
+                    $observed.code,$observed.outBytes,(Sha $stdoutBytes),$observed.errBytes,(Sha $stderrBytes))
+                $script:phase='FINAL_REPEAT'
+                Repeat-Roles;Repeat-Chains $chains;Repeat-Chains $tempChain;Repeat-Chains $outChain
+                Require ($script:directCount-eq1 -and $script:hashes-eq18 -and $script:hashBytes-eq99621618L -and
+                         $script:directBytes-le8192 -and $script:localRetired -and $script:buildWatch.ElapsedMilliseconds-lt180000) 'FINAL_REPEAT'
+                $outFiles=@(Get-ChildItem -LiteralPath $outRoot -Force -ErrorAction Stop | Select-Object -First 2)
+                Require ($outFiles.Count-eq1 -and [string]::Equals($outFiles[0].FullName,$probePath,[StringComparison]::OrdinalIgnoreCase)) 'OUTPUT_ROSTER'
+                Write-Host 'RAM_MACRO_REPEAT exact_stock=8 exact_probe=1 full_hashes=18 full_hash_bytes=99621618 output_roster=PROBE_ONLY'
+                Require ($observed.code-eq0 -and $observed.errBytes-eq0 -and $observed.outBytes-gt0) 'PREPROCESS_RESULT'
+                $script:phase='MACRO_SHAPE'
+                $shape=Parse-Macros $observed.stdout
+                $names=@('WIN32','WIN64','M_X64','M_ARM64','M_ARM64EC','X86_64','AARCH64','MSCVER','CLANG','MINGW32','MINGW64')
+                $markers=foreach($name in $names){'{0}={1}' -f $name,[int]$shape.bits[$name]}
+                Write-Host ("RAM_MACRO_TYPED {0} guard_x64={1} route_msvc={2}" -f ($markers-join' '),[int]$shape.guard,[int]$shape.target)
+                Require $shape.shape 'MACRO_SHAPE_HOLD'
+                $decision=0
+            }catch{
+                Write-Host ("FLITZ_RAM_MACRO_PREPROCESS_R1 HOLD phase={0} direct={1} unknown_direct={2}" -f $script:phase,$script:directCount,[int]$script:unknownDirect)
+                $reason=$_.Exception.Message
+                if($reason -cmatch '\A[A-Z_]{1,48}\z'){Write-Host ('RAM_MACRO_REASON '+$reason)}
+                else{Write-Host ('RAM_MACRO_EXCEPTION_CLASS '+$_.Exception.GetType().Name)}
+            }finally{
+                if(-not $script:unknownDirect){
+                    $script:closed=$script:openKnown -and $script:auxClosed -and $script:localRetired
+                    for($i=$script:owned.Count-1;$i-ge0;$i--){
+                        try{
+                            $owned=$script:owned[$i].stream
+                            if($null-eq$owned){$script:closed=$false;continue}
+                            $script:owned[$i].stream=$null
+                            $owned.Dispose()
+                        }catch{$decision=78;$script:closed=$false}
+                    }
+                }
+            }
+            if($decision-eq0 -and $script:closed){
+                Write-Host "FLITZ_RAM_MACRO_PREPROCESS_R1 PASS direct=1 fixed_stock=8 source_roles=1 full_hashes=18 full_hash_bytes=99621618 macro_rows=11 known_managed_retire=1 preprocess_only=1 compile_object=0 linker=0 target=0 native_abi=UNASSESSED loader=UNASSESSED rights=UNASSESSED store=UNASSESSED"
+                return 0
+            }
+            Write-Host ("RAM_MACRO_FINAL HOLD known_managed_retire={0} unknown_direct={1}" -f [int]$script:closed,[int]$script:unknownDirect)
+            return 78
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $utf8 = [Text.UTF8Encoding]::new($false,$true)
+          $body = [Environment]::GetEnvironmentVariable('FLITZ_RAM_MACRO_BODY')
+          if ($null -eq $body -or $body.Length -gt 32766) {
+            Write-Host 'FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT HOLD extent'
+            exit 78
+          }
+          $bytes = $utf8.GetBytes($body)
+          $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+          if ($bytes.Length -eq 24281 -and $sha -ceq 'de50cbe7ff0a969b5996616d57c28550df5f473e1f80b0ffbc4498f5e09d36fe') {
+            $canonical = $body
+          } elseif ($bytes.Length -eq 24613 -and $sha -ceq 'c38a4428f1bc1c8aee2f7fd58b8d3f59bce6308b728ca891cfba07f6d7d4a6ae') {
+            $canonical = $body.Replace(([string][char]13+[string][char]10),[string][char]10)
+          } else {
+            Write-Host 'FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT HOLD pin'
+            exit 78
+          }
+          $tokens = $null
+          $errors = $null
+          $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+          if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 8192 -or $ast.Extent.Text -cne $canonical) {
+            Write-Host 'FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT HOLD syntax'
+            exit 78
+          }
+          Write-Host ("FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT source_bytes={0} tokens={1} compiler=0 target=0" -f 24281,$tokens.Count)
+          $result = & ([ScriptBlock]::Create($canonical))
+          if ($result -isnot [int] -or $result -notin @(0,78)) {
+            Write-Host 'FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT HOLD result'
+            exit 78
+          }
+          exit $result
