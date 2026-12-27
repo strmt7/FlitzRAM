@@ -312,6 +312,24 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/decimal_lane/context_rank/context_rank_oracle.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/context_rank/context_rank_reference.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/context_rank/context_rank_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/decimal_lane/distance_class/distance_class_frame.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -714,5 +732,5 @@
       ]
     }
   ],
-  "scope": "7 portable direct CPU TUs; same profile/no CMake/DB. UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh ingest; stock CNG; AEAD-only structural; A8 dedup; lane/lag; R9 postcompiler; B portable authority/GUI VM; R7 tile-rank HLSL/2h; CPU harness h/2TU; GUI worker bridge/t; unbuilt Win32 h/UI; adaptive-context 4h/3t; distance-class 4h/2t; GPU-shaped adaptive h/t,HLSL,ledger h/t; tail-stripe/significance each 4h/2t; dataset+file bridge each h/t; semantic-literal 2h/t. Native Git separate."
+  "scope": "7 portable direct CPU TUs; same profile/no CMake/DB. UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh ingest; stock CNG; AEAD-only structural; A8 dedup; lane/lag; R9 postcompiler; B portable auth/GUI VM; R7 tile-rank HLSL/2h; CPU harness h/2t; GUI worker bridge/t; unbuilt Win32 h/UI; adaptive-context 4h/3t; distance-class 4h/2t; GPU adaptive shape h/t,HLSL,ledger h/t; tail-stripe/significance 4h/2t each; dataset/file bridge h/t each; semantic-literal/CR 2h/t each. Native Git separate"
 }

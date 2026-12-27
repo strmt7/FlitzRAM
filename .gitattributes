@@ -198,3 +198,9 @@ research/decimal_lane/t21_pq_distance_tail_comparison.md text eol=lf
 # Optional original explicit app-owned dataset file bridge.
 research/private_app_cpu/owned_dataset_file_bridge.hpp text eol=lf
 research/private_app_cpu/owned_dataset_file_bridge_tests.cpp text eol=lf
+
+# Optional original causal context-ranked distance controls.
+research/decimal_lane/context_rank/context_rank_reference.hpp text eol=lf
+research/decimal_lane/context_rank/context_rank_oracle.hpp text eol=lf
+research/decimal_lane/context_rank/context_rank_tests.cpp text eol=lf
+research/decimal_lane/context_rank/README.md text eol=lf
