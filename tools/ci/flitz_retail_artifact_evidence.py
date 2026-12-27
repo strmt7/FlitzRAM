@@ -13,6 +13,7 @@ import re
 from dataclasses import dataclass
 
 import flitz_license_provenance as provenance
+import flitz_retail_source_map as source_map_gate
 
 MAX_DOC = 2 * 1024**2
 MAX_TOTAL = 16 * 1024**2
@@ -332,6 +333,17 @@ def source_map(a, width, map_raw, result_raw):
         exact_fields(row, {"path", "mode", "bytes", "sha256", "native", "review"}, "NOTICE_MAP_ROW")
         ordinary_pin(row, width)
         need(row["review"] in ("SOURCE_GRANT_HISTORY_ONLY", "TEXT_ONLY_TERMS_REVIEW_REQUIRED"), "NOTICE_MAP_ROLE")
+    # The source-map receipt is an external precondition, not permission to
+    # omit a current historical boundary from a self-consistent caller map.
+    try:
+        anchors = source_map_gate.anchor_notices(a.repository, rows | notices)
+    except source_map_gate.Hold:
+        raise Hold("SOURCE_MAP_NOTICE_BOUNDARY") from None
+    need(
+        set(anchors) <= set(notices)
+        and all(notices[path]["review"] == "SOURCE_GRANT_HISTORY_ONLY" for path in anchors),
+        "SOURCE_MAP_NOTICE_BOUNDARY",
+    )
     fixed_fields(
         result,
         {"sourceRoles": len(rows), "sourceBytes": total, "noticeRoles": len(notices), "roleCounts": counts},

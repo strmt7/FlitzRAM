@@ -49,13 +49,16 @@ def source_row(path, role, notices):
     }
 
 
-def notice_row(path, review):
+def notice_row(path, review, fixed=None):
+    if fixed is None:
+        fixed = (len(path), sha(path), native(path))
+    extent, digest, git_id = fixed
     return {
         "path": path,
         "mode": "100644",
-        "bytes": len(path),
-        "sha256": sha(path),
-        "native": native(path),
+        "bytes": extent,
+        "sha256": digest,
+        "native": git_id,
         "review": review,
     }
 
@@ -223,7 +226,7 @@ def make_rights(f):
 
 
 def typed_source_result(doc):
-    """Actual existing R1a source-map evaluator on closed synthetic native relation."""
+    """Actual current source-map evaluator on a closed synthetic native relation."""
     provenance = source_map_gate.provenance
     repo = doc["repository"]
     rows = []
@@ -306,17 +309,25 @@ def typed_source_result(doc):
     return result
 
 
-def fixture():
+def fixture(*, mixed=False):
     vendor_notice = "third_party/miniz/LICENSE"
     vendor_component_notice = "third_party/miniz/COMPONENT-NOTICES.txt"
     pending_runtime_notice = "third_party/zstd/LICENSE"
-    historic_paths = sorted(("LICENSE", "LICENSES/Flitz-Noncommercial-1.0.txt", "LICENSING.md"))
+    repo = "strmt7/FlitzZip"
+    # Exact published boundary identities in a synthetic metadata relation;
+    # neither historical nor candidate package bodies are created or asserted.
+    boundary = (
+        source_map_gate.provenance.MIXED_BOUNDARY_PINS[repo]
+        if mixed
+        else {"LICENSE": source_map_gate.provenance.LEGACY_ROOT_PINS[repo]}
+    )
+    historic_paths = sorted({"LICENSE", "LICENSES/Flitz-Noncommercial-1.0.txt", "LICENSING.md"} | set(boundary))
     rows = [
         source_row("resources/icon.ico", ROLE_OWNER, []),
         source_row("src/cli/main.cpp", ROLE_UNLINKED, []),
         source_row("third_party/miniz/mz.c", ROLE_VENDOR, [vendor_component_notice, vendor_notice]),
     ]
-    notices = [notice_row(path, HISTORICAL) for path in historic_paths] + [
+    notices = [notice_row(path, HISTORICAL, boundary.get(path)) for path in historic_paths] + [
         notice_row(path, TEXT) for path in (vendor_component_notice, vendor_notice, pending_runtime_notice)
     ]
     notices.sort(key=lambda row: row["path"])
@@ -334,10 +345,23 @@ def fixture():
     }
     result = typed_source_result(source_map)
     by_notice = {row["path"]: row for row in notices}
+    history_roles = {
+        "N_AGPL": ("LICENSE", "licenses/ROOT.txt" if mixed else "licenses/AGPL.txt"),
+        "N_FLITZ": ("LICENSES/Flitz-Noncommercial-1.0.txt", "licenses/Flitz.txt"),
+        "N_LICENSING": ("LICENSING.md", "licenses/LICENSING.md"),
+    }
+    if mixed:
+        history_roles.update(
+            {
+                "N_CANONICAL": ("LICENSES/AGPL-3.0.txt", "licenses/AGPL-3.0.txt"),
+                "N_HISTORICAL": ("LICENSES/AGPL-3.0-historical-root.txt", "licenses/AGPL-historical-root.txt"),
+            }
+        )
     sources = [
-        graph_source("N_AGPL", by_notice["LICENSE"], "TRACKED_NOTICE", "HISTORY"),
-        graph_source("N_FLITZ", by_notice["LICENSES/Flitz-Noncommercial-1.0.txt"], "TRACKED_NOTICE", "HISTORY"),
-        graph_source("N_LICENSING", by_notice["LICENSING.md"], "TRACKED_NOTICE", "HISTORY"),
+        *(
+            graph_source(sid, by_notice[parts[0]], "TRACKED_NOTICE", "HISTORY")
+            for sid, parts in sorted(history_roles.items())
+        ),
         graph_source("N_MINIZ", by_notice[vendor_notice], "TRACKED_NOTICE", "VENDOR"),
         graph_source("N_MINIZ_COMPONENT", by_notice[vendor_component_notice], "TRACKED_NOTICE", "VENDOR"),
         graph_source("S_ASSET", rows[0], "TRACKED", "OWNER"),
@@ -371,9 +395,7 @@ def fixture():
             [{"name": "kernel32.dll", "kind": "INBOX", "component": "SYSTEM", "target": ""}],
         ),
         file_payload("assets/icon.ico", "ASSET", by_source["S_ASSET"], "OWNER"),
-        file_payload("licenses/AGPL.txt", "NOTICE", by_source["N_AGPL"], "HISTORY"),
-        file_payload("licenses/Flitz.txt", "NOTICE", by_source["N_FLITZ"], "HISTORY"),
-        file_payload("licenses/LICENSING.md", "NOTICE", by_source["N_LICENSING"], "HISTORY"),
+        *(file_payload(parts[1], "NOTICE", by_source[sid], "HISTORY") for sid, parts in sorted(history_roles.items())),
         file_payload("licenses/miniz.txt", "NOTICE", by_source["N_MINIZ"], "VENDOR"),
         file_payload("licenses/miniz-component.txt", "NOTICE", by_source["N_MINIZ_COMPONENT"], "VENDOR"),
     ]
@@ -397,9 +419,9 @@ def fixture():
                 "HISTORY",
                 "COPYLEFT_OR_HISTORICAL",
                 "HISTORICAL_GRANT_ONLY",
-                ["N_AGPL", "N_FLITZ", "N_LICENSING"],
+                sorted(history_roles),
                 [],
-                sorted(["licenses/AGPL.txt", "licenses/Flitz.txt", "licenses/LICENSING.md"]),
+                sorted(parts[1] for parts in history_roles.values()),
                 historic_paths,
             ),
             component(
@@ -519,6 +541,34 @@ class RetailArtifactEvidence(unittest.TestCase):
             "uploadAuthorized",
         ):
             self.assertIs(result[field], False)
+
+    def test_exact_mixed_boundary_and_omission_refusals(self):
+        f = fixture(mixed=True)
+        result = evaluate(f)
+        self.assertEqual(result["state"], "RELATION_COHERENT_EXTERNAL_AUTHORITY_REQUIRED")
+        self.assertEqual(result["payloadRoles"], 9)
+        self.assertEqual(result["sourceTitle"], "UNASSESSED")
+        self.assertFalse(result["submissionAuthorized"])
+        for archive in ("LICENSES/AGPL-3.0.txt", "LICENSES/AGPL-3.0-historical-root.txt"):
+            # A caller can make a synthetic result internally consistent after
+            # dropping a notice. Independent boundary checking must still HOLD.
+            f = fixture(mixed=True)
+            f["source_map"]["notices"] = [row for row in f["source_map"]["notices"] if row["path"] != archive]
+            f["source_result"]["noticeRoles"] -= 1
+            f["source_result"]["mapSHA256"] = pin(f["source_map"])[1]
+            self.assert_hold(evaluate(f, source_only=True), "SOURCE_MAP_NOTICE_BOUNDARY")
+            f = fixture(mixed=True)
+            item(f["source_map"]["notices"], "path", archive)["review"] = TEXT
+            f["source_result"]["mapSHA256"] = pin(f["source_map"])[1]
+            self.assert_hold(evaluate(f, source_only=True), "SOURCE_MAP_NOTICE_BOUNDARY")
+            f = fixture(mixed=True)
+            item(f["source_map"]["notices"], "path", archive)["sha256"] = sha("wrong")
+            f["source_result"]["mapSHA256"] = pin(f["source_map"])[1]
+            self.assert_hold(evaluate(f, source_only=True), "SOURCE_MAP_NOTICE_BOUNDARY")
+        f = fixture()
+        item(f["source_map"]["notices"], "path", "LICENSE")["sha256"] = sha("wrong")
+        f["source_result"]["mapSHA256"] = pin(f["source_map"])[1]
+        self.assert_hold(evaluate(f, source_only=True), "SOURCE_MAP_NOTICE_BOUNDARY")
 
     def test_source_only_never_product(self):
         self.assert_hold(evaluate(fixture(), source_only=True), "ARTIFACT_UNASSESSED")

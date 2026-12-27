@@ -7,7 +7,7 @@ from dataclasses import replace
 import flitz_retail_source_map as M
 
 
-def fixture(repo="strmt7/FlitzZip"):
+def fixture(repo="strmt7/FlitzZip", *, mixed=False):
     width = 64 if repo.endswith("FlitzRAM") else 40
     head = "a" * width
     tree = "b" * width
@@ -28,7 +28,9 @@ def fixture(repo="strmt7/FlitzZip"):
         }
 
     sources = []
-    notices = set(M.PENDING_RUNTIME_NOTICES[repo]) | set(M.ANCHOR_NOTICES[repo])
+    boundary = M.provenance.MIXED_BOUNDARY_PINS[repo] if mixed else {}
+    anchors = tuple(sorted(set(M.ANCHOR_NOTICES[repo]) | set(boundary)))
+    notices = set(M.PENDING_RUNTIME_NOTICES[repo]) | set(anchors)
     for i, path in enumerate(roster):
         candidate = row(path, i)
         rows[path] = dict(candidate)
@@ -38,8 +40,13 @@ def fixture(repo="strmt7/FlitzZip"):
     notice_rows = []
     for i, path in enumerate(sorted(notices), len(rows)):
         candidate = row(path, i)
+        fixed = boundary.get(path)
+        if fixed is None and path == "LICENSE" and repo in M.provenance.LEGACY_ROOT_PINS:
+            fixed = M.provenance.LEGACY_ROOT_PINS[repo]
+        if fixed is not None:
+            candidate.update(zip(("bytes", "sha256", "native"), fixed, strict=True))
         rows[path] = dict(candidate)
-        review = "SOURCE_GRANT_HISTORY_ONLY" if path in M.ANCHOR_NOTICES[repo] else "TEXT_ONLY_TERMS_REVIEW_REQUIRED"
+        review = "SOURCE_GRANT_HISTORY_ONLY" if path in anchors else "TEXT_ONLY_TERMS_REVIEW_REQUIRED"
         notice_rows.append(candidate | {"review": review})
     doc = {
         "schema": M.SCHEMA,
@@ -64,8 +71,8 @@ def fixture(repo="strmt7/FlitzZip"):
     return doc, repo, head, tree, rows, roster
 
 
-def typed_fixture(repo="strmt7/FlitzZip", kind="SYNTHETIC"):
-    doc, repo, head, tree, rows, roster = fixture(repo)
+def typed_fixture(repo="strmt7/FlitzZip", kind="SYNTHETIC", *, mixed=False):
+    doc, repo, head, tree, rows, roster = fixture(repo, mixed=mixed)
     P = M.provenance
     fmt = P.FORMATS[repo]
     width = 40 if fmt == "sha1" else 64
@@ -275,6 +282,11 @@ class RetailMapTests(unittest.TestCase):
             ("customKernelDriver", "ALLOWED"),
             ("wixBinaryRetailDependency", "ALLOWED"),
             ("actualPackageStoreAcceptance", "PASS"),
+            ("businessTradeProfessionAccount", "INDIVIDUAL_ALWAYS"),
+            ("retailCustomerTerms", "PUBLIC_SOURCE_TERMS_ARE_EULA"),
+            ("storeDefaultCustomerTerms", "NO_TERMS"),
+            ("customCustomerTermsMinimum", "MORE_RESTRICTIVE_ALLOWED"),
+            ("actualCustomerTermsAndTitle", "PASS"),
             ("submission", 1),
         ):
             a, d, r, c = typed_fixture()
@@ -312,6 +324,77 @@ class RetailMapTests(unittest.TestCase):
         self.assertEqual(M.evaluate_route(m, ap, rel, cen, forged)["state"], "HOLD")
         ap = M.RetailRouteApproval(a, (len(forged), hashlib.sha256(forged).hexdigest()))
         self.assertEqual(M.evaluate_route(m, ap, rel, cen, forged)["reason"], "ROUTE_CONTEXT")
+
+    def test_exact_mixed_anchor_notices_and_legacy_boundaries(self):
+        for repo, count in (("strmt7/FlitzZip", 5), ("strmt7/FlitzFS", 4)):
+            with self.subTest(repo=repo):
+                items = fixture(repo, mixed=True)
+                anchors = M.anchor_notices(repo, items[4])
+                self.assertEqual(len(anchors), count)
+                self.assertIn("LICENSES/AGPL-3.0.txt", anchors)
+                self.assertEqual("LICENSES/AGPL-3.0-historical-root.txt" in anchors, repo.endswith("FlitzZip"))
+                result = M.validate_map(*items)
+                self.assertEqual(result["noticeRoles"], len(items[0]["notices"]))
+                typed = call_typed(*typed_fixture(repo, mixed=True))
+                self.assertEqual(typed["state"], "SOURCE_MAP_COHERENT")
+                self.assertEqual(typed["ownerTitle"], "UNASSESSED")
+                self.assertEqual(typed["binaryDistribution"], "HOLD_UNASSESSED")
+                self.assertEqual(len(M.anchor_notices(repo, fixture(repo)[4])), 3)
+        self.assertEqual(
+            M.anchor_notices("strmt7/FlitzRAM", fixture("strmt7/FlitzRAM")[4]), M.ANCHOR_NOTICES["strmt7/FlitzRAM"]
+        )
+
+    def test_mixed_archive_notice_omission_refuses_even_exact_current_census(self):
+        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS"):
+            a, doc, rel, census = typed_fixture(repo, mixed=True)
+            archives = M.provenance.MIXED_ARCHIVE_PATHS.intersection(row["path"] for row in doc["notices"])
+            for p in archives:
+                with self.subTest(repo=repo, path=p):
+                    selected = dict(doc, notices=[row for row in doc["notices"] if row["path"] != p])
+                    result = call_typed(a, selected, rel, census, rebind=True)
+                    self.assertEqual(result["state"], "HOLD")
+                    self.assertEqual(result["reason"], "NOTICE_ROSTER")
+
+    def test_unknown_legacy_root_refuses_self_consistent_map(self):
+        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS"):
+            items = fixture(repo)
+            root = items[4]["LICENSE"]
+            root["sha256"] = "f" * 64
+            for row in items[0]["notices"]:
+                if row["path"] == "LICENSE":
+                    row["sha256"] = root["sha256"]
+            with self.assertRaisesRegex(M.Hold, "^LEGACY_NOTICE_ROOT_PIN$"):
+                M.validate_map(*items)
+
+    def test_partial_or_foreign_mixed_archive_and_stale_pin_refuse(self):
+        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS"):
+            items = fixture(repo, mixed=True)
+            path = "LICENSES/AGPL-3.0.txt"
+            del items[4][path]
+            with self.assertRaisesRegex(M.Hold, "^MIXED_NOTICE_ROSTER$"):
+                M.validate_map(*items)
+            items = fixture(repo, mixed=True)
+            items[4][path]["native"] = "f" * 40
+            with self.assertRaisesRegex(M.Hold, "^MIXED_NOTICE_PIN$"):
+                M.validate_map(*items)
+        items = fixture("strmt7/FlitzFS", mixed=True)
+        items[4]["LICENSES/AGPL-3.0-historical-root.txt"] = dict(items[4]["LICENSES/AGPL-3.0.txt"])
+        with self.assertRaisesRegex(M.Hold, "^MIXED_NOTICE_ROSTER$"):
+            M.validate_map(*items)
+
+    def test_store_binary_customer_terms_are_not_current_source_grant(self):
+        a, d, r, c = typed_fixture("strmt7/FlitzFS", mixed=True)
+        route = M.route_record(a.source.repository, a.source.head, a.source.tree, a.map_pin[1])
+        self.assertEqual(route["common"]["businessTradeProfessionAccount"], "COMPANY_REQUIRED")
+        self.assertEqual(route["common"]["retailCustomerTerms"], "DISTINCT_FROM_PUBLIC_NONCOMMERCIAL_SOURCE_TERMS")
+        self.assertEqual(route["common"]["actualCustomerTermsAndTitle"], "UNASSESSED")
+        raw = M.provenance.canonical(route)
+        ap = M.RetailRouteApproval(a, (len(raw), hashlib.sha256(raw).hexdigest()))
+        m, rel, cen = map(M.provenance.canonical, (d, r, c))
+        result = M.evaluate_route(m, ap, rel, cen, raw)
+        self.assertEqual(result["actualRetailCustomerTerms"], "UNASSESSED")
+        self.assertEqual(result["sourceDistribution"], "HOLD_UNASSESSED")
+        self.assertFalse(result["submissionAuthorized"])
 
 
 if __name__ == "__main__":

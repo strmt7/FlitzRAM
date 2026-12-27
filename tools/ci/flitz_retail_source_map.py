@@ -122,6 +122,42 @@ def candidate_pin(row, width):
     return (row["mode"], row["bytes"], row["sha256"], row["native"])
 
 
+def anchor_notices(repo, source_rows):
+    """Select the exact legacy or mixed notice boundary from the current native census.
+
+    A source role, missing archive or self-consistent caller map cannot reclassify
+    a preserved historical grant as owner-original expression.
+    """
+    need(repo in PROFILE and type(source_rows) is dict, "NOTICE_BOUNDARY")
+    if repo not in provenance.MIXED_BOUNDARY_PINS:
+        return ANCHOR_NOTICES[repo]
+    fixed = provenance.MIXED_BOUNDARY_PINS[repo]
+    root = source_rows.get("LICENSE", {})
+    need(type(root) is dict, "NOTICE_BOUNDARY")
+    marker = root.get("sha256") == fixed["LICENSE"][1]
+    observed_archives = provenance.MIXED_ARCHIVE_PATHS.intersection(source_rows)
+    if not marker and not observed_archives:
+        need(
+            root.get("mode") == "100644"
+            and (root.get("bytes"), root.get("sha256"), root.get("native")) == provenance.LEGACY_ROOT_PINS[repo],
+            "LEGACY_NOTICE_ROOT_PIN",
+        )
+        return ANCHOR_NOTICES[repo]
+    need(
+        observed_archives == provenance.MIXED_ARCHIVE_PATHS.intersection(fixed) and set(fixed).issubset(source_rows),
+        "MIXED_NOTICE_ROSTER",
+    )
+    for path, want in fixed.items():
+        row = source_rows[path]
+        need(
+            type(row) is dict
+            and row.get("mode") == "100644"
+            and (row.get("bytes"), row.get("sha256"), row.get("native")) == want,
+            "MIXED_NOTICE_PIN",
+        )
+    return tuple(sorted(set(ANCHOR_NOTICES[repo]) | set(fixed)))
+
+
 def validate_map(doc, repo, head, tree, source_rows, roster):
     need(
         repo in PROFILE
@@ -183,7 +219,8 @@ def validate_map(doc, repo, head, tree, source_rows, roster):
         and len(doc["notices"]) <= 32,
         "MAP_ROSTER",
     )
-    expected_notices = set(PENDING_RUNTIME_NOTICES[repo]) | set(ANCHOR_NOTICES[repo])
+    anchors = anchor_notices(repo, source_rows)
+    expected_notices = set(PENDING_RUNTIME_NOTICES[repo]) | set(anchors)
     counts = {}
     total = 0
     for p, row in zip(roster, doc["sourceRows"], strict=True):
@@ -209,11 +246,7 @@ def validate_map(doc, repo, head, tree, source_rows, roster):
             and row["path"] in expected_notices
             and row["path"] in source_rows
             and row["review"]
-            == (
-                "SOURCE_GRANT_HISTORY_ONLY"
-                if row["path"] in ANCHOR_NOTICES[repo]
-                else "TEXT_ONLY_TERMS_REVIEW_REQUIRED"
-            ),
+            == ("SOURCE_GRANT_HISTORY_ONLY" if row["path"] in anchors else "TEXT_ONLY_TERMS_REVIEW_REQUIRED"),
             "NOTICE_ROW",
         )
         need(candidate_pin(row, width) == candidate_pin(source_rows[row["path"]], width), "NOTICE_PIN")
@@ -247,6 +280,7 @@ ROUTE_COMMON = {
     "premiumPath": "OFFICIAL_STORE_DURABLE_ADDON_ONLY",
     "storeRegistration": "CURRENT_PRIMARY_NEW_ONBOARDING_NO_REGISTRATION_FEE",
     "publisherAccount": "TRUTHFUL_INDIVIDUAL_OR_COMPANY_AS_REQUIRED",
+    "businessTradeProfessionAccount": "COMPANY_REQUIRED",
     "statutoryBusinessTaxAndDomainCosts": "UNASSESSED",
     "salesShare": "OWNER_ACCEPTS_15_PERCENT_FROM_SALES_ONLY",
     "allowedPaidPrerequisites": "NONE",
@@ -255,6 +289,10 @@ ROUTE_COMMON = {
     "customKernelDriver": "EXCLUDED",
     "wixBinaryRetailDependency": "EXCLUDED_REVENUE_THRESHOLD_TERMS",
     "historicalSourceGrants": "PRESERVED",
+    "retailCustomerTerms": "DISTINCT_FROM_PUBLIC_NONCOMMERCIAL_SOURCE_TERMS",
+    "storeDefaultCustomerTerms": "SALT_IF_NO_SEPARATE_VALID_TERMS",
+    "customCustomerTermsMinimum": "NO_MORE_RESTRICTIVE_THAN_MICROSOFT_USAGE_RULES",
+    "actualCustomerTermsAndTitle": "UNASSESSED",
     "actualFees": "UNASSESSED",
     "actualPublisherVerification": "UNASSESSED",
     "actualCommercialRights": "UNASSESSED",
@@ -265,6 +303,8 @@ ROUTE_COMMON = {
         "https://learn.microsoft.com/en-us/windows/apps/publish/get-started",
         "https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/add-on/what-are-add-ons",
         "https://docs.firegiant.com/wix/osmf/",
+        "https://learn.microsoft.com/en-us/legal/windows/agreements/app-developer-agreement",
+        "https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-package-requirements",
     ),
 }
 ROUTE_PRODUCT = {
@@ -339,6 +379,7 @@ def evaluate_route(map_raw, approved, relation_raw, census_raw, route_raw):
             "actualRouteFees": "UNASSESSED",
             "actualStoreAcceptance": "UNASSESSED",
             "actualRemovalRecovery": "UNASSESSED",
+            "actualRetailCustomerTerms": "UNASSESSED",
             "submissionAuthorized": False,
         }
     except (Hold, provenance.Hold) as err:
