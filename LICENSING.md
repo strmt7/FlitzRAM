@@ -588,3 +588,12 @@ Only the newly authored, copyrightable original expression owned by Efstratios M
 - `research/decimal_lane/tail_significance/tail_significance_tests.cpp`
 
 Existing or derived expression, independently applicable grants, technical standards and interfaces, earlier source and notices, third-party tools and runtimes, and combined-work title remain unaffected. The standalone synthetic research does not activate a product or default, distribute a corpus or encoded frame, qualify a complete frame, GPU, performance, native runtime, commercial distribution, signing or Store authority.
+
+## Common current-source license-provenance relation
+
+Under the existing Flitz Noncommercial Source License 1.0 referenced in this notice, Efstratios Mitridis makes available only the copyrightable original expression he owns in these exact development files:
+
+- `tools/ci/flitz_license_provenance.py`
+- `tools/ci/test_flitz_license_provenance.py`
+
+This designation excludes third-party works, source and binary inputs, prior independent grants, licensing texts and notices, upstream tools, datasets and assets. The relation checks exact current source evidence only and does not determine ownership, recipient terms, commercial eligibility, fees, runtime or distribution rights. Existing application and historical terms remain unchanged. No source archive, binary distribution, product activation, package signing or Store submission is authorized by this designation.
