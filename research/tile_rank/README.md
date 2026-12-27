@@ -110,3 +110,29 @@ source/configuration is not itself a compile/link receipt; actual outcome
 must be separately verified after the exact one-event run. No product,
 GPU/device, Store, commercial distribution/signing, system RAM or release
 claim. The new anchor remains UNASSESSED in selected ordinary Clang.
+
+### R7a measured link-only image and separated loader metadata
+
+The exact owner-selected hosted event at main
+`7dbdd56e5100ca08c686cf905a87fb4f7accbd395643037c452b3627bb07a2bd`
+(run 52166155320) completed the two MSVC compilation and one explicit LINK
+directs naturally with known dual EOF, caller-reader/process retirement,
+56 held stock roles, five exact project roles and 268 post-observed stock
+headers. The held AMD64 image was 57,344 bytes with six sections, nine
+nominal import DLLs/47 symbols, no delay import, and the scoped asInvoker
+manifest and anchor/core MAP evidence. The closed receipt was serialized
+after the fixed holder and repeat gates; archive-member and actual loader
+closure remained UNASSESSED. The private image was never launched.
+
+A separate N0 source workflow now plans an inert fixed two-provider
+metadata observation only, with the historical exact DXC stock identities,
+closed direct `DxcCreateInstance` export (no forwarding or alternate
+EAT slot alias), 14/10 nominal import names and no delay import. Four
+separate System32 runtime candidates are bounded independent same-event
+metadata observations, not implied prior exact stock, imported module or
+runtime closure. The authored synthetic fixtures exercise two positives
+and 26 refusals; their independent geometry oracle is separate from the
+hosted PowerShell/stock outcome, which must be acquired and verified from
+the one exact admitted event before making an actual claim. No DXC,
+validator, loader, target/device execution, GPU timing, system RAM,
+product activation, supplier redistribution, Store or release claim.

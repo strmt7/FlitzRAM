@@ -1320,3 +1320,27 @@ residency, system-wide memory compressor, GPU, Store, commercial distribution,
 driver, signing, release or product activation. Both newly enrolled
 conventional roles remain explicitly UNASSESSED in the restricted ordinary
 selected Clang source route.
+
+### Original R7a fixed DXC loader metadata controls
+
+The newly authored original expression in the exact paths below and the
+newly authored corresponding research description are within the applicable
+owner-original source terms only to the extent those rights are held.
+
+- `tools/ci/ram_r7a_dxil_loader_metadata.ps1`
+- `tools/ci/ram_r7a_dxil_loader_metadata_tests.ps1`
+- `tools/ci/ram_r7a_dxil_loader_metadata_stock.ps1`
+- `.github/workflows/flitz-ram-r7a-dxil-loader-metadata.yml`
+- `research/tile_rank/README.md`
+
+The existing original geometry and native engineering source retain their
+independently applicable original, historical and third-party terms. No
+Microsoft, DXC, SDK, runtime or other supplier body, generated shader,
+object, image or external corpus is copied or distributed here. Prior
+stock observations, public documentation and historical exact source
+identity references are not new grants, title or redistribution rights;
+all prior notices and license texts remain unchanged. The bounded export
+and nominal-import metadata source does not load a native provider, call
+the validator or execute a target, establish actual loader closure,
+authorize a runtime distribution, activate a product or default, or prove
+GPU, Store, commercial distribution, driver, signing or release.
