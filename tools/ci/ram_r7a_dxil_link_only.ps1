@@ -6,9 +6,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:authority='ADMITTED_LINK_ONLY'
-$script:expectedParent='244b341112db69989a4d0ab916472c8e3c2d7ff90a65559ceb71796e6c33f180'
+$script:expectedParent='c277b21e604c0e4db546f8d8b1241c78155543e6d9e05678761dc5b84da494cf'
 $script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;compileRows=@();directOwnerRetire=$null;linkAttempted=$false;linkDirect=$null;generated=@();pe=$null;linkTrace=$null;mapAnchors=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;objectRefusal=$null;coffDefaultlibRefusal=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownHashAuxClose=$false;knownWireAuxClose=$false}
 $script:defaultlibCandidate=$null;$script:defaultlibObject=$null
+$script:terminalReady=$false;$script:actorFailureClass='NONE';$script:actorFailureInner='NONE'
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
 $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -18,6 +19,44 @@ $oldModulePath=$env:PSModulePath
 $modulePathChanged=$false
 $PSModuleAutoLoadingPreference='None'
 function Need([bool]$ok,[string]$reason){if(!$ok){$script:result.predicate=$reason;throw [InvalidOperationException]::new('fixed R7a compile-link-only predicate')}}
+function Actor-ExceptionClass($exceptionValue){
+    if($null-eq$exceptionValue){return 'NONE'}
+    if($exceptionValue-is[System.Text.Json.JsonException]){return 'JSON'}
+    if($exceptionValue-is[System.NotSupportedException]){return 'NOT_SUPPORTED'}
+    if($exceptionValue-is[System.Management.Automation.MethodInvocationException]){return 'PS_METHOD'}
+    if($exceptionValue-is[System.Management.Automation.RuntimeException]){return 'PS_RUNTIME'}
+    if($exceptionValue-is[System.InvalidOperationException]){return 'INVALID_OPERATION'}
+    if($exceptionValue-is[System.ArgumentException]){return 'ARGUMENT'}
+    if($exceptionValue-is[System.UnauthorizedAccessException]){return 'ACCESS'}
+    if($exceptionValue-is[System.IO.IOException]){return 'IO'}
+    if($exceptionValue-is[System.OverflowException]){return 'OVERFLOW'}
+    if($exceptionValue-is[System.OutOfMemoryException]){return 'MEMORY'}
+    if($exceptionValue-is[System.NullReferenceException]){return 'NULL_REFERENCE'}
+    return 'OTHER'
+}
+function Actor-Phase {
+    $p=[string]$script:result.phase
+    if($p-cin@('admission','stock-leaf','owner-event','image','stock-engine','stock-signature-cmdlet','link-stock-shape',
+        'project-preflight','private-output','pre-compile-repeat','compile-direct','post-direct-repeat','include-relation',
+        'object-metadata','pre-link-repeat','link-direct','post-link-repeat','image-metadata','known-close','complete')){return $p}
+    return 'OTHER'
+}
+function Actor-Predicate {
+    $p=[string]$script:result.predicate
+    if($p-cmatch'\A[A-Z_]{1,64}\z'){return $p}
+    return 'OTHER'
+}
+function Actor-DirectScalar([string]$role,[int]$ordinal,$receipt){
+    [Console]::WriteLine(('RAM_R7A_LINK_DIRECT_SCALAR role={0} ordinal={1} rc={2} stdout_bytes={3} stdout_sha256={4} stderr_bytes={5} stderr_sha256={6} natural={7} dual_eof={8} known_close={9} retired={10}' -f
+        $role,$ordinal,$receipt.rc,$receipt.stdoutBytes,$receipt.stdoutSha256,$receipt.stderrBytes,$receipt.stderrSha256,
+        [int]$receipt.natural,[int]$receipt.dualEof,[int]$receipt.knownClose,[int]$receipt.directRetired))
+}
+function Actor-HoldScalar([string]$stage,[string]$class,[string]$inner){
+    [Console]::WriteLine(('RAM_R7A_LINK_ACTOR_HOLD stage={0} phase={1} predicate={2} class={3} inner={4} compile_rows={5} direct_count={6} direct_unknown={7} link_attempted={8} link_flag={9} aggregate_known_close={10} aggregate_postclose={11} hash_aux={12} wire_aux={13}' -f
+        $stage,(Actor-Phase),(Actor-Predicate),$class,$inner,$script:result.compileRows.Count,$script:directCount,
+        [int]$script:unknownDirect,[int]$script:result.linkAttempted,[int]$script:result.link,
+        [int]$script:result.knownClose,[int]$script:result.postClose,[int]$script:result.knownHashAuxClose,[int]$script:result.knownWireAuxClose))
+}
 function Stock-Access([IO.FileSystemInfo]$f,[string]$role){
     $script:result.accessRole=$role
     $acl=[IO.FileSystemAclExtensions]::GetAccessControl($f)
@@ -889,6 +928,7 @@ try{
         $script:result.compilerAttempted=$true
         $direct=Invoke-Fixed $cl $argv $scratch $fixedEnv 120000 2097152
         $script:result.compiler=$true;$script:result.compilerDirect=Direct-Receipt $direct
+        Actor-DirectScalar 'COMPILE' $ordinal $script:result.compilerDirect
         Need ($direct.code-eq0 -and $script:directCount-eq$ordinal -and !$script:unknownDirect) 'COMPILER_RESULT'
         if($ordinal-eq1){
             Need ($script:result.compilerDirect.stdoutBytes-eq38578 -and
@@ -954,6 +994,7 @@ try{
     $script:result.phase='link-direct';$script:result.linkAttempted=$true
     $direct=Invoke-Fixed $linkRole.path $argv $scratch $fixedEnv 120000 8388608
     $script:result.linkDirect=Direct-Receipt $direct
+    Actor-DirectScalar 'LINK' 3 $script:result.linkDirect
     Need ($direct.code-eq0 -and $direct.errBytes-eq0 -and $script:directCount-eq3 -and !$script:unknownDirect) 'LINK_RESULT'
     $script:result.link=$true
     $script:result.phase='post-link-repeat';Repeat-BuildInputs
@@ -1001,6 +1042,10 @@ try{
 }catch{
     if($script:result.predicate-ceq'NONE'){$script:result.predicate='UNEXPECTED_LINK_ERROR'}
     $script:result.state='HOLD'
+    try{
+        $script:actorFailureClass=Actor-ExceptionClass $_.Exception
+        $script:actorFailureInner=Actor-ExceptionClass $_.Exception.InnerException
+    }catch{$script:actorFailureClass='DIAGNOSTIC_UNKNOWN';$script:actorFailureInner='DIAGNOSTIC_UNKNOWN'}
 }finally{
     # Unknown direct retirement forbids any successor or explicit holder release.
     # Otherwise dispose only exact still-live own holders, never retry unknown close.
@@ -1021,8 +1066,24 @@ try{
         }catch{$script:result['coffDefaultlibRefusal']=$null}
         finally{$script:result['predicate']='COFF_DEFAULTLIB'}
     }
-    if($modulePathChanged){$env:PSModulePath=$oldModulePath;$modulePathChanged=$false}
-    [Console]::WriteLine([System.Text.Json.JsonSerializer]::Serialize([object]$script:result,[Collections.Specialized.OrderedDictionary],[System.Text.Json.JsonSerializerOptions]::new()))
+    $terminalStage='MODULE_RESTORE'
+    try{
+        if($modulePathChanged){$env:PSModulePath=$oldModulePath;$modulePathChanged=$false}
+        $terminalStage='ACTOR_HOLD_RECEIPT'
+        if($script:result.state-ceq'HOLD'){
+            Actor-HoldScalar $terminalStage $script:actorFailureClass $script:actorFailureInner
+        }
+        $terminalStage='JSON_SERIALIZE'
+        $terminalText=[System.Text.Json.JsonSerializer]::Serialize([object]$script:result,[Collections.Specialized.OrderedDictionary],[System.Text.Json.JsonSerializerOptions]::new())
+        $terminalStage='JSON_WRITE'
+        [Console]::WriteLine($terminalText)
+        $script:terminalReady=$true
+    }catch{
+        $terminalClass='DIAGNOSTIC_UNKNOWN';$terminalInner='DIAGNOSTIC_UNKNOWN'
+        try{$terminalClass=Actor-ExceptionClass $_.Exception;$terminalInner=Actor-ExceptionClass $_.Exception.InnerException}catch{}
+        try{Actor-HoldScalar $terminalStage $terminalClass $terminalInner}catch{}
+        $script:result.state='HOLD';$script:terminalReady=$false
+    }
 }
-if($script:result.state-ceq'COMPILE_LINK_ONLY_IMAGE_HELD' -and $script:result.knownClose -and $script:result.postClose -and !$script:unknownDirect){return 0}
+if($script:terminalReady -and $script:result.state-ceq'COMPILE_LINK_ONLY_IMAGE_HELD' -and $script:result.knownClose -and $script:result.postClose -and !$script:unknownDirect){return 0}
 return 78
