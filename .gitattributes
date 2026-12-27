@@ -232,3 +232,6 @@ research/decimal_lane/tagged_context/README.md text eol=lf
 research/decimal_lane/tagged_context/tagged_context_oracle.hpp text eol=lf
 research/decimal_lane/tagged_context/tagged_context_reference.hpp text eol=lf
 research/decimal_lane/tagged_context/tagged_context_tests.cpp text eol=lf
+
+# Original new chronological alternate-Plan negative comparison.
+research/decimal_lane/t21_r_alternate_plan_new_chronology_comparison.md text eol=lf

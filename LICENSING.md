@@ -821,3 +821,17 @@ current build or binary closure, package signing, Store acceptance,
 submission, scanner invocation, or product activation. Prior source grants,
 third-party and supplier terms, historical attribution, and existing
 application and combined-work license obligations remain unchanged.
+
+## Original alternate-Plan chronological comparison report
+
+Under the existing Flitz Noncommercial Source License 1.0, the newly
+authored original copyrightable expression in
+`research/decimal_lane/t21_r_alternate_plan_new_chronology_comparison.md`
+is available only to the extent the actual copyright holder owns and may
+grant that expression. Existing and derivative material, dependencies,
+third-party and upstream works, interfaces, standard formats and algorithms
+as such, data, assets, previous grants and combined works remain unaffected.
+This designation neither transfers title nor modifies historical or
+third-party terms. The report makes no product format, universal ratio,
+native device, OS-wide compression, commercial distribution, certification,
+signing or Store-submission claim.
