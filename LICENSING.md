@@ -1188,3 +1188,27 @@ commercial distribution, driver, signing, Store submission or release.
 Prior original/historical/third-party notices and all licence bodies remain
 unchanged. The two new conventional roles remain unassessed in the selected
 ordinary Clang route.
+
+### Original causal lag-context and portable native queue research
+
+The newly authored original expression in the exact paths below and the
+newly authored corresponding research descriptions are subject to the
+applicable owner-original source terms only to the extent those rights are held.
+
+- `research/decimal_lane/lag_context/lag_context_oracle.hpp`
+- `research/decimal_lane/lag_context/lag_context_reference.hpp`
+- `research/decimal_lane/lag_context/lag_context_tests.cpp`
+- `research/decimal_lane/lag_context/lc_full_plan_compare_tests.cpp`
+- `research/tile_rank/authority/native_queue_readback_lifecycle.hpp`
+- `research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp`
+- `research/decimal_lane/t21_lc_fixed_synthetic_full_plan_comparison.md`
+
+Published FlitzZip immutable source identifiers are reproduction metadata only;
+no donor bodies are copied, no new grant or combined-work title is asserted,
+and all earlier original, historical and third-party notices and license texts
+remain unchanged. The synthetic complete-byte and portable queue controls do
+not activate a default, product, GPU backend, system RAM, Store, commercial,
+binary redistribution, driver, signing or release route. Neither execution on
+a native device nor a measured natural-corpus gain is established. The six new
+conventional roles remain explicitly unassessed in the restricted ordinary
+Clang source route.

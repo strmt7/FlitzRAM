@@ -78,3 +78,17 @@ execution, GPU result, system-wide RAM modification, product activation or
 commercial/Store/redistribution right is established here. R7b WARP and real
 hardware qualification remain separate. The ordinary selected Clang route
 records both new conventional roles as UNASSESSED.
+
+### R7a measured compile-only and R7b portable follow-up
+
+The finite R7a hosted compile-only event at exact main
+`ebf8e87fb6fb294476423d38dfc13cf27edf7436928d19003eee18154b660239`
+completed naturally with the authentic MSVC direct and known held-source
+retirement; 46 stock roles and 268 post-observed headers, one exact ordinary
+AMD64 object (169,214 bytes, 616 sections, optional header zero). This is a
+compile-only scoped metadata result, not a link, loader, validator, execution,
+GPU/device or rights qualification. The new [R7b portable queue/fence/readback
+lifecycle witness](authority/README.md#r7b-portable-queue-fence-and-bounded-readback-lifecycle)
+passed separate synthetic CPU strict and sanitizer controls. Native WARP and
+hardware execution, device memory accounting, product defaults and system RAM
+remain distinct later qualification routes.

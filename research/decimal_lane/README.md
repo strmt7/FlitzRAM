@@ -102,3 +102,19 @@ The strongest full-plan RPL gate held (0.44% aggregate improvement, two wins
 and only one eligible row). These are separate experimental source files,
 not product activation or a natural-corpus, GPU, system-wide RAM, or timing
 claim.
+
+### Causal lag-conditioned context research (LC)
+
+See the [fixed complete-price synthetic comparison](t21_lc_fixed_synthetic_full_plan_comparison.md).
+The standalone original scalar/reference and independently expressed oracle
+have bounded causal probe/model state, exact checksums and cold restoration,
+and refuse ties or larger complete carriers. On the fixed authored 12-class
+comparison the strongest prior complete selector used 511,929 bytes and LC
+selected 391,056 (120,873 fewer bytes, 23.6113%); six strict gains, six earlier
+ties, no selected regressions. Strict and separate ASan/UBSan typed results
+matched exactly after selected formatting. This is a fixed synthetic gate
+pass only; a separately preregistered first-party chronological comparison
+against exact external references is still required. No product/default,
+natural-corpus, timing, system RAM or hardware/Store result is claimed.
+The new four conventional research roles remain UNASSESSED in the restricted
+ordinary selected Clang route.

@@ -50,3 +50,27 @@ runtime and licensing rights are not implied by these engineering controls.
 No native authority, actual validator/reflection, shader execution,
 software WARP/hardware device, GPU performance, physical residency,
 redistribution right, shipping backend or product default is claimed.
+
+### R7b portable queue, fence and bounded readback lifecycle
+
+The original separate `native_queue_readback_lifecycle.hpp` and authored
+fixture `native_queue_readback_lifecycle_tests.cpp` model a bounded
+single-owner queue operation, without native submission, COM release, Windows
+API, DXC or device. A removed-device sentinel is refused before numeric fence
+comparison; a known completed value must equal the current expected ordinal,
+never a larger stale value. An uncertain execute, signal, wait, map or unmap
+sticks to the no-successor/no-release state. A known exact readback comparison
+and empty written range unmap alone can admit the modeled safe release permit.
+The compact typed-buffer and structured-tile resource schemas remain separate.
+
+The selected portable strict GCC14.2 C++20 and separate ASan/UBSan fixtures
+both naturally passed: 36 prior classifier controls, 288 masks, five fence
+ordinals, six positive submissions, 37 compared bytes, 17 known refusals,
+30 sticky unknowns and 1,323 checks. Both produced the exact 203-byte marker
+SHA-256 `ee80232228ddcd6c09d3c21f1ac4c35958101baa74c74472da419c69ad56239b`.
+The standalone fixture consists of the two exact local roles only. Use separate
+private strict and sanitizer output directories and the same warning profile
+as the original portable controls; leak testing is unassessed. This is not a
+native queue/driver/device, hardware, timing, physical RAM, Store or shipping
+claim. Both new conventional roles are UNASSESSED in the restricted ordinary
+selected Clang route.

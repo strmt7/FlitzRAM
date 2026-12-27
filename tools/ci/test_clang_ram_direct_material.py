@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 133)
+        self.assertEqual(record["unassessed_roles"], 139)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -295,6 +295,10 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/context_rank/context_rank_frame.hpp": "CXX_HEADER",
             "research/decimal_lane/context_rank/context_rank_frame_oracle.hpp": "CXX_HEADER",
             "research/decimal_lane/context_rank/context_rank_frame_tests.cpp": "CXX_TU",
+            "research/decimal_lane/lag_context/lag_context_oracle.hpp": "CXX_HEADER",
+            "research/decimal_lane/lag_context/lag_context_reference.hpp": "CXX_HEADER",
+            "research/decimal_lane/lag_context/lag_context_tests.cpp": "CXX_TU",
+            "research/decimal_lane/lag_context/lc_full_plan_compare_tests.cpp": "CXX_TU",
             "research/decimal_lane/origin_motif/origin_motif.hpp": "CXX_HEADER",
             "research/decimal_lane/origin_motif/origin_motif_tests.cpp": "CXX_TU",
             "research/decimal_lane/semantic_literal/semantic_literal_frame.hpp": "CXX_HEADER",
@@ -326,6 +330,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/ram_private_cpu_worker_bridge_tests.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_worker_win32.hpp": "CXX_HEADER",
             "research/self_residency/adaptive_arena_self_residency.cpp": "CXX_TU",
+            "research/tile_rank/authority/native_queue_readback_lifecycle.hpp": "CXX_HEADER",
+            "research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp": "CXX_TU",
             "research/tile_rank/authority/tile_native_authority.hpp": "CXX_HEADER",
             "research/tile_rank/authority/tile_native_authority_tests.cpp": "CXX_TU",
             "research/tile_rank/tile_dispatch_ledger.hpp": "CXX_HEADER",
@@ -340,10 +346,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_feature_policy_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 145)
+        self.assertEqual(len(observed), 151)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 66, "CXX_HEADER": 75, "HLSL": 4},
+            {"CXX_TU": 69, "CXX_HEADER": 78, "HLSL": 4},
         )
         for before, after, kind in (
             ("include/flitz/commerce/store_feature_policy.hpp", "include/flitz/commerce/foreign_store_feature_0.cpp", "CXX_TU"),
@@ -399,6 +405,10 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/decimal_lane/context_rank/context_rank_frame.hpp", "research/decimal_lane/context_rank/foreign_complete_crsl_0.cpp", "CXX_TU"),
             ("research/decimal_lane/context_rank/context_rank_frame_oracle.hpp", "research/decimal_lane/context_rank/foreign_complete_crsl_1.cpp", "CXX_TU"),
             ("research/decimal_lane/context_rank/context_rank_frame_tests.cpp", "research/decimal_lane/context_rank/foreign_complete_crsl_2.hpp", "CXX_HEADER"),
+            ("research/decimal_lane/lag_context/lag_context_oracle.hpp", "research/decimal_lane/lag_context/foreign_lc_r7b_0.cpp", "CXX_TU"),
+            ("research/decimal_lane/lag_context/lag_context_reference.hpp", "research/decimal_lane/lag_context/foreign_lc_r7b_1.cpp", "CXX_TU"),
+            ("research/decimal_lane/lag_context/lag_context_tests.cpp", "research/decimal_lane/lag_context/foreign_lc_r7b_2.hpp", "CXX_HEADER"),
+            ("research/decimal_lane/lag_context/lc_full_plan_compare_tests.cpp", "research/decimal_lane/lag_context/foreign_lc_r7b_3.hpp", "CXX_HEADER"),
             ("research/decimal_lane/origin_motif/origin_motif.hpp", "research/decimal_lane/origin_motif/foreign_om_0.cpp", "CXX_TU"),
             ("research/decimal_lane/origin_motif/origin_motif_tests.cpp", "research/decimal_lane/origin_motif/foreign_om_1.hpp", "CXX_HEADER"),
             ("research/decimal_lane/semantic_literal/semantic_literal_frame.hpp", "research/decimal_lane/semantic_literal/foreign_complete_crsl_3.cpp", "CXX_TU"),
@@ -429,6 +439,8 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/private_app_cpu/ram_private_cpu_worker_bridge.hpp", "research/private_app_cpu/foreign_worker_0.cpp", "CXX_TU"),
             ("research/private_app_cpu/ram_private_cpu_worker_bridge_tests.cpp", "research/private_app_cpu/foreign_worker_1.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/ram_private_cpu_worker_win32.hpp", "research/private_app_cpu/foreign_worker_2.cpp", "CXX_TU"),
+            ("research/tile_rank/authority/native_queue_readback_lifecycle.hpp", "research/tile_rank/authority/foreign_lc_r7b_4.cpp", "CXX_TU"),
+            ("research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp", "research/tile_rank/authority/foreign_lc_r7b_5.hpp", "CXX_HEADER"),
             ("research/tile_rank/authority/tile_native_authority.hpp", "research/tile_rank/authority/foreign_authority.cpp", "CXX_TU"),
             ("research/tile_rank/authority/tile_native_authority_tests.cpp", "research/tile_rank/authority/foreign_authority.hpp", "CXX_HEADER"),
             ("research/tile_rank/tile_dxil_shape.hpp", "research/tile_rank/foreign_shape.hlsl", "HLSL"),
@@ -512,6 +524,10 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/context_rank/context_rank_frame.hpp",
             "research/decimal_lane/context_rank/context_rank_frame_oracle.hpp",
             "research/decimal_lane/context_rank/context_rank_frame_tests.cpp",
+            "research/decimal_lane/lag_context/lag_context_oracle.hpp",
+            "research/decimal_lane/lag_context/lag_context_reference.hpp",
+            "research/decimal_lane/lag_context/lag_context_tests.cpp",
+            "research/decimal_lane/lag_context/lc_full_plan_compare_tests.cpp",
             "research/decimal_lane/origin_motif/origin_motif.hpp",
             "research/decimal_lane/origin_motif/origin_motif_tests.cpp",
             "research/decimal_lane/semantic_literal/semantic_literal_frame.hpp",
@@ -542,6 +558,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/ram_private_cpu_worker_bridge.hpp",
             "research/private_app_cpu/ram_private_cpu_worker_bridge_tests.cpp",
             "research/private_app_cpu/ram_private_cpu_worker_win32.hpp",
+            "research/tile_rank/authority/native_queue_readback_lifecycle.hpp",
+            "research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp",
             "research/tile_rank/authority/tile_native_authority.hpp",
             "research/tile_rank/authority/tile_native_authority_tests.cpp",
             "research/tile_rank/tile_dispatch_ledger.hpp",
@@ -565,7 +583,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 133)
+        self.assertEqual(len(unassessed), 139)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
