@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   compile-link-only:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'f0025a5ca8071d8e94aa881e8fd0e676ce55be10d1d17240ec857905904b2246' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'bd8f4db9a65aa3982e9ebf9e82c84b8962884aa55fab6088aae3dea8fda29a47' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     env:
-      FLITZ_EXPECTED_PARENT: f0025a5ca8071d8e94aa881e8fd0e676ce55be10d1d17240ec857905904b2246
+      FLITZ_EXPECTED_PARENT: bd8f4db9a65aa3982e9ebf9e82c84b8962884aa55fab6088aae3dea8fda29a47
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -45,7 +45,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='f0025a5ca8071d8e94aa881e8fd0e676ce55be10d1d17240ec857905904b2246'
+          $transportExpected='bd8f4db9a65aa3982e9ebf9e82c84b8962884aa55fab6088aae3dea8fda29a47'
           $transportHeld=[Collections.Generic.List[object]]::new()
           $transportKnown=$false;$transportPost=$false;$transportCode=78;$transportPredicate='NONE';$transportOpenUnknown=$false
           function T-Need([bool]$ok,[string]$reason){if(!$ok){$script:transportPredicate=$reason;throw [InvalidOperationException]::new('fixed R7a link transport predicate')}}
@@ -100,8 +100,8 @@ jobs:
            return [pscustomobject]@{ast=$ast;tokens=$tokens.Count}
           }
           $transportSpec=@(
-           @('wire','tools\ci\ram_native_link_wire_metadata.ps1',23734L,'135a8c08cb29110b6e71c86a7c32de56593bc64fdc3db1366ef9a97a28a56c60','f6bd4cffa43e419727f97f32b6f21533a2f3a406d2fcc6aaac279de944ad4817'),
-           @('actor','tools\ci\ram_r7a_dxil_link_only.ps1',78263L,'0da2b86d7e70a4b6725f01eccae5270c3bdb0828a750917ac4731ce516d11782','1824e05767d0e1af104de4a75cca04171cc69116efc30bae3f52562142ac91bc')
+           @('wire','tools\ci\ram_native_link_wire_metadata.ps1',29892L,'3d0485c0b2babc66acceffc31cdfed9b58162370891bf32004b329f73a42cfc2','88e3b200ce4b772450ebad060158fe5bd93808d257c52646449d812b62960be9'),
+           @('actor','tools\ci\ram_r7a_dxil_link_only.ps1',79916L,'a4800f9ec34acd0ff38b2dab42bc3192a9c120c076896d1a8208061cb96c6330','eba8e7239dfb4517c31a81fc0f3b0f3d5686def827393d635ed39ed7969cc5af')
           )
           try{
            T-Need ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
@@ -146,7 +146,7 @@ jobs:
            $combined=$transportHeld[0].source+[string][char]10+$transportHeld[1].source
            $combinedRaw=$transportUtf8.GetBytes($combined)
            try{
-            T-Need ($combinedRaw.Length-eq101998 -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($combinedRaw)).ToLowerInvariant()-ceq'059d198ed4395cfaf995030908e1b8d80487a8e921682f70363d7af895502dcc') 'COMBINED_PIN'
+            T-Need ($combinedRaw.Length-eq109809 -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($combinedRaw)).ToLowerInvariant()-ceq'f925374463ef4cbd76c39a8dc8809cbc1fbf0dc7b6cec8474eebf799e07ca935') 'COMBINED_PIN'
            }finally{[Array]::Clear($combinedRaw,0,$combinedRaw.Length)}
            $whole=T-Parse $combined 75000
            [Console]::WriteLine(('RAM_R7A_LINK_TRANSPORT roles=2 source_bytes={0} wire_functions={1} wire_tokens={2} actor_tokens={3} combined_tokens={4} text_controls=5 ast_errors=0' -f ($transportHeld[0].mark[0]+$transportHeld[1].mark[0]),$names.Count,$wire.tokens,$actor.tokens,$whole.tokens))

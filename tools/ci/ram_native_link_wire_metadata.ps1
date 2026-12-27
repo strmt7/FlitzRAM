@@ -122,6 +122,76 @@ function Read-Coff([byte[]]$raw){
         if($kind-ceq'DEFAULTLIB'){
             $lib=$value.ToLowerInvariant()
             if($lib.EndsWith('.lib',[StringComparison]::Ordinal)){$lib=$lib.Substring(0,$lib.Length-4)}
+            # Failure-only replay: original seven-name strict predicate below
+            # remains byte-identical. Fixed diagnostic labels never admit a library.
+            if($lib-cnotin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32','user32')){
+                $script:defaultlibCandidate=$null
+                try{
+                    $classes=@{
+                        'msvcprt'='VC_MD_STL';'msvcrt'='VC_MD_STARTUP';'vcruntime'='VC_MD_VCRUNTIME';
+                        'oldnames'='VC_OLDNAMES';'ucrt'='SDK_UCRT';'kernel32'='SDK_KERNEL32';'user32'='SDK_USER32';
+                        'libcmt'='VC_MT_STARTUP';'libcmtd'='VC_MTD_STARTUP';'msvcrtd'='VC_MDD_STARTUP';
+                        'msvcmrt'='VC_CLR_STARTUP';'msvcmrtd'='VC_CLR_DEBUG_STARTUP';
+                        'libcpmt'='VC_MT_STL';'libcpmtd'='VC_MTD_STL';'msvcprtd'='VC_MDD_STL';
+                        'libvcruntime'='VC_MT_VCRUNTIME';'libvcruntimed'='VC_MTD_VCRUNTIME';'vcruntimed'='VC_MDD_VCRUNTIME';
+                        'libucrt'='SDK_STATIC_UCRT';'libucrtd'='SDK_STATIC_DEBUG_UCRT';'ucrtd'='SDK_DEBUG_UCRT';
+                        'legacy_stdio_definitions'='VC_LEGACY_STDIO';'legacy_stdio_wide_specifiers'='VC_LEGACY_WIDE';
+                        'comsupp'='VC_COMSUPP';'comsuppd'='VC_COMSUPP_DEBUG';'comsuppw'='VC_COMSUPP_WIDE';'comsuppwd'='VC_COMSUPP_WIDE_DEBUG';
+                        'delayimp'='VC_DELAYIMP';'guardcfw'='VC_GUARDCFW';'guardcf'='VC_GUARDCF';
+                        'uuid'='SDK_UUID';'dxguid'='SDK_DXGUID';'d3d12'='SDK_D3D12';'dxgi'='SDK_DXGI';
+                        'd3dcompiler'='SDK_D3DCOMPILER';'dxcompiler'='DXC_IMPORT';'dxil'='DXIL_IMPORT';
+                        'runtimeobject'='SDK_RUNTIMEOBJECT';'ole32'='SDK_OLE32';'oleaut32'='SDK_OLEAUT32';
+                        'onecore'='SDK_ONECORE';'onecoreuap'='SDK_ONECOREUAP';'windowsapp'='SDK_WINDOWSAPP';
+                        'advapi32'='SDK_ADVAPI32';'shell32'='SDK_SHELL32';'shlwapi'='SDK_SHLWAPI';
+                        'bcrypt'='SDK_BCRYPT';'ntdll'='SDK_NTDLL';'kernelbase'='SDK_KERNELBASE';
+                        'version'='SDK_VERSION';'synchronization'='SDK_SYNCHRONIZATION';'windowscodecs'='SDK_WINDOWSCODECS'
+                    }
+                    $generic=@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32','user32')
+                    $fixed=@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32')
+                    $dRows=[Collections.Generic.List[object]]::new()
+                    $dWatch=[Diagnostics.Stopwatch]::StartNew()
+                    $dPos=0;$dCount=0;$dMismatch=0;$dInclude=0;$dAlternate=0
+                    $dFirst=-1;$dFirstNorm=''
+                    while($dPos-lt$directive.Length){
+                        if($directive.Substring($dPos).Trim([char[]]@([char]32,[char]9)).Length-eq0){break}
+                        if($dCount-ge128 -or $dWatch.ElapsedMilliseconds-ge2000){throw 'fixed diagnostic cap'}
+                        $dm=[regex]::Match($directive.Substring($dPos),$pattern,
+                           [Text.RegularExpressions.RegexOptions]::CultureInvariant,[TimeSpan]::FromMilliseconds(100))
+                        if(!$dm.Success -or $dm.Index-ne0 -or $dm.Length-le0){throw 'fixed diagnostic grammar'}
+                        $dk=$dm.Groups[1].Value.ToUpperInvariant()
+                        $dv=if($dm.Groups[2].Success){$dm.Groups[2].Value}else{$dm.Groups[3].Value}
+                        if($dv.Length-le0 -or $dv.Length-gt512){throw 'fixed diagnostic value'}
+                        if($dk-ceq'DEFAULTLIB'){
+                            if($dRows.Count-ge32){throw 'fixed diagnostic row cap'}
+                            $dn=$dv.ToLowerInvariant();$hadLib=$dn.EndsWith('.lib',[StringComparison]::Ordinal)
+                            if($hadLib){$dn=$dn.Substring(0,$dn.Length-4)}
+                            $ga=$dn-cin$generic;$fa=$dn-cin$fixed
+                            $dc=if($classes.ContainsKey($dn)){$classes[$dn]}else{'UNKNOWN'}
+                            if(!$ga -and $dFirst-lt0){$dFirst=$dCount;$dFirstNorm=$dn}
+                            $dRows.Add([ordered]@{ordinal=$dCount;relation=$dc;genericAllowed=$ga;validatorFixedAllowed=$fa;
+                                valueBytes=$dv.Length;normalizedBytes=$dn.Length;normalizedSha256=(Sha ($script:utf8.GetBytes($dn)));
+                                quoted=$dm.Groups[2].Success;libSuffix=$hadLib;plainName=($dn-cmatch'\A[a-z0-9_+-]{1,64}\z')})
+                        }elseif($dk-ceq'FAILIFMISMATCH'){
+                            if($dv-cnotmatch'\A[A-Za-z0-9_]+=[A-Za-z0-9_+.-]+\z'){throw 'fixed diagnostic mismatch'}
+                            $dMismatch++
+                        }elseif($dk-ceq'INCLUDE'){
+                            if($dv-cnotmatch'\A[A-Za-z0-9_@$?.-]+\z'){throw 'fixed diagnostic include'}
+                            $dInclude++
+                        }elseif($dk-ceq'ALTERNATENAME'){
+                            if($dv-cnotmatch'\A[A-Za-z0-9_@$?.-]+=[A-Za-z0-9_@$?.-]+\z'){throw 'fixed diagnostic alternate'}
+                            $dAlternate++
+                        }else{throw 'fixed diagnostic class'}
+                        $dCount++;$dPos+=$dm.Length
+                    }
+                    if($dWatch.ElapsedMilliseconds-ge2000 -or $dFirst-ne$tokens.Count -or $dFirstNorm-cne$lib -or
+                       $dCount-ne($dRows.Count+$dMismatch+$dInclude+$dAlternate)){throw 'fixed diagnostic join'}
+                    $script:defaultlibCandidate=[ordered]@{known=$true;scope='FAILURE_ONLY_NO_ACCEPTANCE';ordinal=$script:ordinal;
+                        directiveBytes=$directive.Length;directiveSha256=(Sha ($script:utf8.GetBytes($directive)));
+                        firstUnexpectedToken=$dFirst;totalTokens=$dCount;defaultlibCount=$dRows.Count;
+                        mismatchCount=$dMismatch;includeCount=$dInclude;alternateCount=$dAlternate;rows=$dRows.ToArray();
+                        heldRepeat=$false;objectCloseKnown=$false;objectPostClose=$false;objectRole='NONE';objectBytes=0L;objectSha256=''}
+                }catch{$script:defaultlibCandidate=$null}
+            }
             Require ($lib-cin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32','user32')) 'COFF_DEFAULTLIB'
         }elseif($kind-ceq'FAILIFMISMATCH'){
             Require ($value-cmatch'\A[A-Za-z0-9_]+=[A-Za-z0-9_+.-]+\z') 'COFF_MISMATCH'

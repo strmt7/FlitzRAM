@@ -6,8 +6,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:authority='ADMITTED_LINK_ONLY'
-$script:expectedParent='f0025a5ca8071d8e94aa881e8fd0e676ce55be10d1d17240ec857905904b2246'
-$script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;compileRows=@();directOwnerRetire=$null;linkAttempted=$false;linkDirect=$null;generated=@();pe=$null;linkTrace=$null;mapAnchors=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;objectRefusal=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownHashAuxClose=$false;knownWireAuxClose=$false}
+$script:expectedParent='bd8f4db9a65aa3982e9ebf9e82c84b8962884aa55fab6088aae3dea8fda29a47'
+$script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;compileRows=@();directOwnerRetire=$null;linkAttempted=$false;linkDirect=$null;generated=@();pe=$null;linkTrace=$null;mapAnchors=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;objectRefusal=$null;coffDefaultlibRefusal=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownHashAuxClose=$false;knownWireAuxClose=$false}
+$script:defaultlibCandidate=$null;$script:defaultlibObject=$null
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
 $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -913,7 +914,23 @@ try{
         $script:result.phase='object-metadata'
         $obj=Generated-Hold $objectName $objectPath 33554432L
         $raw=Generated-Raw $obj
-        try{$coff=Validator-Coff $raw ($ordinal-eq1)}finally{[Array]::Clear($raw,0,$raw.Length)}
+        $script:defaultlibCandidate=$null;$script:defaultlibObject=$null
+        try{
+            $coff=Validator-Coff $raw ($ordinal-eq1)
+        }catch{
+            if($script:result.predicate-ceq'COFF_DEFAULTLIB' -and $null-ne$script:defaultlibCandidate){
+                try{
+                    Repeat-GeneratedOne $obj
+                    $script:defaultlibCandidate['heldRepeat']=$true
+                    $script:defaultlibCandidate['objectRole']=if($ordinal-eq1){'CORE'}else{'ANCHOR'}
+                    $script:defaultlibCandidate['objectBytes']=$obj.mark[0]
+                    $script:defaultlibCandidate['objectSha256']=$obj.sha
+                    $script:defaultlibObject=$obj
+                }catch{$script:defaultlibCandidate=$null;$script:defaultlibObject=$null}
+                finally{$script:result['predicate']='COFF_DEFAULTLIB'}
+            }
+            throw
+        }finally{[Array]::Clear($raw,0,$raw.Length)}
         Repeat-GeneratedOne $obj
         $compileRows.Add([ordered]@{ordinal=$ordinal;role=$tuRoles[$ordinal-1];direct=$script:result.compilerDirect;
             includeRows=$script:result.includeRows;projectEdges=$script:result.projectEdges;aliasCount=$script:result.includeAliasCount;
@@ -991,6 +1008,17 @@ try{
         for($i=$script:post.Count-1;$i-ge0;$i--){if($null-ne$script:post[$i].stream -and !$script:post[$i].closeAttempted){try{Close-One $script:post[$i] $false}catch{}}}
         for($i=$script:projectOrder.Count-1;$i-ge0;$i--){if($null-ne$script:projectOrder[$i].stream -and !$script:projectOrder[$i].closeAttempted){try{Close-One $script:projectOrder[$i] $false}catch{}}}
         for($i=$script:held.Count-1;$i-ge0;$i--){if(!$script:held[$i].closeAttempted){try{Close-One $script:held[$i] $true}catch{}}}
+    }
+    if($script:result.predicate-ceq'COFF_DEFAULTLIB' -and !$script:unknownDirect -and
+       $null-ne$script:defaultlibCandidate -and $null-ne$script:defaultlibObject){
+        try{
+            if(!$script:defaultlibObject.closeAttempted -or !$script:defaultlibObject.retired){throw 'fixed diagnostic object retirement'}
+            After-Close $script:defaultlibObject $false
+            $script:defaultlibCandidate['objectCloseKnown']=$true
+            $script:defaultlibCandidate['objectPostClose']=$true
+            $script:result['coffDefaultlibRefusal']=$script:defaultlibCandidate
+        }catch{$script:result['coffDefaultlibRefusal']=$null}
+        finally{$script:result['predicate']='COFF_DEFAULTLIB'}
     }
     if($modulePathChanged){$env:PSModulePath=$oldModulePath;$modulePathChanged=$false}
     [Console]::WriteLine([System.Text.Json.JsonSerializer]::Serialize([object]$script:result,[Collections.Specialized.OrderedDictionary],[System.Text.Json.JsonSerializerOptions]::new()))
