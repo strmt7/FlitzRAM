@@ -262,3 +262,12 @@ research/private_app_cpu/build_graph/test_ram_private_cpu_graph.py text eol=lf
 .github/workflows/p0-private-cpu-exe-engineering.yml text eol=lf
 tools/ci/ram_private_cpu_exe_pe_pure.ps1 text eol=lf
 tools/ci/ram_private_cpu_exe_engineering.ps1 text eol=lf
+
+# Original owned hybrid research and finite installed-only CMake stock observation.
+research/private_app_cpu/owned_hybrid_block.hpp text eol=lf
+research/private_app_cpu/owned_hybrid_block_tests.cpp text eol=lf
+research/private_app_cpu/owned_hybrid_block_allocation_fault_fixture.cpp text eol=lf
+research/private_app_cpu/owned_hybrid_block_allocation_fault_hook.cpp text eol=lf
+research/private_app_cpu/owned_hybrid_research/CMakeLists.txt text eol=lf
+tools/ci/ram_owned_hybrid_cmake_stock.py text eol=lf
+.github/workflows/flitz-ram-owned-hybrid-cmake-stock.yml text eol=lf

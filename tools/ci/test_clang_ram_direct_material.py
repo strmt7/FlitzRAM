@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 115)
+        self.assertEqual(record["unassessed_roles"], 119)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -301,6 +301,10 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/owned_dataset_file_bridge_tests.cpp": "CXX_TU",
             "research/private_app_cpu/owned_dataset_session.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_dataset_session_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_hybrid_block.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_hybrid_block_allocation_fault_fixture.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_hybrid_block_allocation_fault_hook.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_hybrid_block_tests.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_gui_win32.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_harness.hpp": "CXX_HEADER",
             "research/private_app_cpu/ram_private_cpu_harness_tests.cpp": "CXX_TU",
@@ -322,10 +326,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_entitlement_gate_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 127)
+        self.assertEqual(len(observed), 131)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 57, "CXX_HEADER": 66, "HLSL": 4},
+            {"CXX_TU": 60, "CXX_HEADER": 67, "HLSL": 4},
         )
         for before, after, kind in (
             ("research/decimal_lane/adaptive_context/adaptive_context_frame.hpp", "research/decimal_lane/adaptive_context/foreign_role_0.cpp", "CXX_TU"),
@@ -386,6 +390,10 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/private_app_cpu/owned_dataset_file_bridge_tests.cpp", "research/private_app_cpu/foreign_owned_file_bridge_1.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/owned_dataset_session.hpp", "research/private_app_cpu/foreign_owned_dataset_0.cpp", "CXX_TU"),
             ("research/private_app_cpu/owned_dataset_session_tests.cpp", "research/private_app_cpu/foreign_owned_dataset_1.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_hybrid_block.hpp", "research/private_app_cpu/foreign_owned_hybrid_0.cpp", "CXX_TU"),
+            ("research/private_app_cpu/owned_hybrid_block_allocation_fault_fixture.cpp", "research/private_app_cpu/foreign_owned_hybrid_1.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_hybrid_block_allocation_fault_hook.cpp", "research/private_app_cpu/foreign_owned_hybrid_2.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_hybrid_block_tests.cpp", "research/private_app_cpu/foreign_owned_hybrid_3.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/ram_private_cpu_gui_win32.cpp", "research/private_app_cpu/foreign_gui_win32.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/ram_private_cpu_harness.hpp", "research/private_app_cpu/foreign_harness.cpp", "CXX_TU"),
             ("research/private_app_cpu/ram_private_cpu_harness_tests.cpp", "research/private_app_cpu/foreign_harness_tests.hpp", "CXX_HEADER"),
@@ -481,6 +489,10 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/owned_dataset_file_bridge_tests.cpp",
             "research/private_app_cpu/owned_dataset_session.hpp",
             "research/private_app_cpu/owned_dataset_session_tests.cpp",
+            "research/private_app_cpu/owned_hybrid_block.hpp",
+            "research/private_app_cpu/owned_hybrid_block_allocation_fault_fixture.cpp",
+            "research/private_app_cpu/owned_hybrid_block_allocation_fault_hook.cpp",
+            "research/private_app_cpu/owned_hybrid_block_tests.cpp",
             "research/private_app_cpu/ram_private_cpu_gui_win32.cpp",
             "research/private_app_cpu/ram_private_cpu_harness.hpp",
             "research/private_app_cpu/ram_private_cpu_harness_tests.cpp",
@@ -511,7 +523,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 115)
+        self.assertEqual(len(unassessed), 119)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

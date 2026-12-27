@@ -1,0 +1,83 @@
+name: RAM owned hybrid CMake stock-only research preparation
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flitz-ram-owned-hybrid-cmake-stock.yml'
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-owned-hybrid-cmake-stock
+  cancel-in-progress: false
+
+jobs:
+  stock-metadata:
+    if: ${{ github.actor == 'strmt7' && github.triggering_actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '7d48c05067b1688f5cfaaf5ef521842572a1f5b849b19df515c78a6aa0d7c0aa' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      FLITZ_EXPECTED_PARENT: 7d48c05067b1688f5cfaaf5ef521842572a1f5b849b19df515c78a6aa0d7c0aa
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Checkout exact immutable original metadata actor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Observe installed-only CMake and GNU source-build stock without executing tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          exec /usr/bin/python3.12 -I -S -B -u - <<'PY'
+          import hashlib, os, stat
+          from pathlib import Path
+          root = Path(os.environ["GITHUB_WORKSPACE"])
+          assert root.resolve(strict=True) == root
+          path = root / "tools/ci/ram_owned_hybrid_cmake_stock.py"
+          assert path.resolve(strict=True) == path
+          a = path.lstat()
+          def mark(s):
+              return (s.st_dev, s.st_ino, s.st_mode, s.st_uid, s.st_gid, s.st_nlink,
+                      s.st_size, s.st_ctime_ns, s.st_mtime_ns)
+          assert stat.S_ISREG(a.st_mode) and a.st_nlink == 1 and a.st_size == 10149
+          fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+          try:
+              def read():
+                  assert mark(os.fstat(fd)) == mark(a) == mark(path.lstat())
+                  os.lseek(fd, 0, os.SEEK_SET)
+                  out = bytearray()
+                  while len(out) < a.st_size:
+                      part = os.read(fd, a.st_size - len(out))
+                      assert part
+                      out.extend(part)
+                  assert os.read(fd, 1) == b""
+                  return bytes(out)
+              body = read()
+              assert read() == body
+              assert hashlib.sha256(body).hexdigest() == "2efa40e129380ef71e55b4bef73c6c1d82f1b8175ba227f38b79a6f28b1dec71"
+              assert hashlib.sha256(b"blob " + str(len(body)).encode("ascii") + b"\0" + body).hexdigest() == "390461246ab345a0cceae9b4ea44c1ffb729f45676f4b89c660bb31ff4655f58"
+              assert b"\r" not in body and not body.startswith(b"\xef\xbb\xbf")
+              ns = {"__name__": "flitz_owned_hybrid_cmake_stock", "__file__": str(path)}
+              exec(compile(body, str(path), "exec"), ns)
+              rc = ns["main"]()
+              assert rc in (0, 78) and read() == body and mark(os.fstat(fd)) == mark(a) == mark(path.lstat())
+          finally:
+              os.close(fd)
+          raise SystemExit(rc)
+          PY
