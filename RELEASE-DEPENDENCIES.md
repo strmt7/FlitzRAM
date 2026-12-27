@@ -78,3 +78,52 @@ landing page or this list as the authority for a specific artifact.
   A zero-fee builder, commercially usable dependencies and recipient terms,
   and a trusted delivery route each need independent evidence. Notices are
   permissible; never omit a required notice to pass this checklist.
+
+## App-owned CPU engineering executable source closure
+
+The later private CPU research entrypoints are separate from the FRM1 wire
+test above. They do not form a product or demonstrate system-wide memory
+compression. The current console entrypoint is
+`research/private_app_cpu/ram_private_cpu_main.cpp`; its private Win32 GUI
+counterpart is `research/private_app_cpu/ram_private_cpu_gui_win32.cpp`.
+Both run fixed synthetic application-owned buffer controls. The GUI rejects
+a nonempty command line; it is not a general file-ingestion application.
+
+Their tracked quoted-include source closure has these ten distinct paths
+(five source headers are shared; the console has its own entrypoint, and
+the GUI has its own entrypoint and three view/worker headers):
+
+| Role | Exact tracked source |
+| --- | --- |
+| Shared adaptive codec | `research/adaptive_page/adaptive_page.hpp` |
+| Shared bounded arena | `research/adaptive_page/owned_adaptive_arena.hpp` |
+| Shared bounded buffer | `research/adaptive_page/owned_adaptive_buffer.hpp` |
+| Shared page codec | `research/adaptive_page/owned_adaptive_page.hpp` |
+| Shared private fixture harness | `research/private_app_cpu/ram_private_cpu_harness.hpp` |
+| Console entrypoint | `research/private_app_cpu/ram_private_cpu_main.cpp` |
+| GUI entrypoint | `research/private_app_cpu/ram_private_cpu_gui_win32.cpp` |
+| GUI view model | `research/private_app_cpu/ram_private_cpu_view_model.hpp` |
+| GUI worker bridge | `research/private_app_cpu/ram_private_cpu_worker_bridge.hpp` |
+| GUI Windows worker adapter | `research/private_app_cpu/ram_private_cpu_worker_win32.hpp` |
+
+There are six console and nine GUI transitive tracked quoted-include roles,
+ten distinct paths in the union. These are source identities, not an actual
+preprocessed or linked dependency graph. Each is named in the conditional
+owner-original source scope of [LICENSING.md](LICENSING.md). The paths first
+appear after the historical root-license change; this establishes neither
+title nor the rights of any inherited expression.
+
+Do not add the independent dataset session, file-bridge model or Linux
+private file adapter to either entrypoint by inference. Those controls have
+their own source and measured scopes. In particular, Linux fixture results
+do not qualify a Windows file adapter. A prospective Windows x64 engineering
+build must separately bind the exact C++20 compiler and standard library,
+GUI Windows/user-mode APIs, CRT worker startup and user-interface imports,
+all selected archive objects and retained sections, and the final PE
+normal/delay imports. Use actual build evidence before attributing a
+module, member, license or exception. Do not copy SDK/driver/runtime
+binaries or developer tools into a package to make the executable start.
+
+No commercial tool or dependency clearance, recipient product EULA,
+Windows run, hardware acceleration, system-memory integration, release,
+signature or package selection is established by this source list.

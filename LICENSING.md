@@ -867,3 +867,87 @@ as such, data, assets, previous grants and combined works. It neither
 transfers title nor modifies historical or third-party terms and makes no
 commercial entitlement, product format, universal ratio, native device,
 distribution, certification or Store-submission claim.
+
+## Exact path inventory for descriptive and unlisted development material
+
+This inventory identifies currently tracked paths. It is not a new license
+designation or a change to any existing grant, notice, owner or recipient
+terms. The following nine paths identify the material referred to by three
+earlier descriptive research notices; the conditions and exclusions of those
+notices remain exactly as stated.
+
+| Earlier descriptive notice | Exact development path |
+| --- | --- |
+| Optional original tile-rank compile/listing research | `research/tile_rank/tile_rank_shader.hlsl` |
+| Optional original tile-rank compile/listing research | `research/tile_rank/tile_dxil_shape.hpp` |
+| Optional original tile-rank compile/listing research | `research/tile_rank/tile_dispatch_ledger.hpp` |
+| Optional original tile-rank compile/listing research | `tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1` |
+| Optional original tile-rank compile/listing research | `.github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml` |
+| Optional original tile DXC single public push qualification | `tools/ci/tile_dxc_public_pulse.py` |
+| Optional original tile DXC single public push qualification | `tools/ci/test_tile_dxc_public_pulse.py` |
+| Optional original tile DXC single public push qualification | `.github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml` |
+| Original DXC-only software WARP authored cohort | `.github/workflows/flitz-d3d12-warp-dxc-cohort.yml` |
+
+The following fifteen development and documentation paths were not covered
+by an exact-path designation in the earlier notice. Their presence does not
+establish ownership or grant terms, and this inventory deliberately makes
+no additional grant. They are outside the currently identified app-owned CPU
+engineering executable source closure. A future source distribution or
+retail package needs a separate exact file and rights review if it includes
+any of them.
+
+| Development role | Exact path |
+| --- | --- |
+| Dependency configuration | `.github/dependabot.yml` |
+| Contribution template | `.github/pull_request_template.md` |
+| Dependency review | `.github/workflows/dependency-review.yml` |
+| CodeQL source analysis | `.github/workflows/flitz-codeql-source.yml` |
+| Dependency input inventory | `.github/workflows/flitz-dependency-inventory.yml` |
+| Owned-buffer research controls | `.github/workflows/flitz-owned-buffer-controls.yml` |
+| Workflow lint | `.github/workflows/flitz-workflow-lint.yml` |
+| Source evidence | `.github/workflows/source-evidence.yml` |
+| Contribution policy | `CONTRIBUTING.md` |
+| Security policy | `SECURITY.md` |
+| Dependency coverage documentation | `docs/OSV-RELEASE-COVERAGE.md` |
+| Documentation index | `docs/README.md` |
+| Repository cover artwork | `docs/brand/flitzram-cover-dark.svg` |
+| Repository cover artwork | `docs/brand/flitzram-cover-light.svg` |
+| Historical research and security evidence | `docs/security-reviews/flitz-shared-source-assurance.md` |
+
+All twenty-four exact paths first appeared in tracked main history after
+the change of the repository's root license to the current source license.
+That timing is source-provenance evidence, not proof of title, independent
+grants, exclusivity, or absence of inherited or third-party expression.
+The earlier GNU Affero license text and independently applicable grants
+remain preserved. Hosted Actions, compilers, standard libraries, Windows
+APIs and SDKs, tools and their licenses, referenced upstream material and
+generated artifacts are separate. Repository cover artwork and development
+files are not implicitly part of an executable's runtime or a Store package.
+
+Five of those unlisted development paths also have byte-identical tracked
+bodies in other current Flitz repositories. Their earliest observed exact
+body revisions in the respective reachable per-path histories are below.
+The root license at each of these seven historical revisions was the GNU
+Affero General Public License, as separately preserved from those repositories.
+
+| Exact path | Historical exact-body revision |
+| --- | --- |
+| `.github/dependabot.yml` | [FlitzFS 2820a2a](https://github.com/strmt7/FlitzFS/blob/2820a2a56d3f3570da5aa3465db3c02787e46215/.github/dependabot.yml) |
+| `.github/pull_request_template.md` | [FlitzFS b23ee16](https://github.com/strmt7/FlitzFS/blob/b23ee16e34d866e7003464fef2a965368dcea065/.github/pull_request_template.md), [FlitzZip a9f1c7d](https://github.com/strmt7/FlitzZip/blob/a9f1c7d6928fc6d0fb69ee1cca64ad8636cb41ce/.github/pull_request_template.md) |
+| `.github/workflows/dependency-review.yml` | [FlitzFS 689d887](https://github.com/strmt7/FlitzFS/blob/689d887294d4cb2f08ac2af710e016d6a0b83fac/.github/workflows/dependency-review.yml), [FlitzZip ced2ce3](https://github.com/strmt7/FlitzZip/blob/ced2ce3705b0c62cd8e346ebc17b1031ab70e9d3/.github/workflows/dependency-review.yml) |
+| `.github/workflows/flitz-codeql-source.yml` | [FlitzFS 629a598](https://github.com/strmt7/FlitzFS/blob/629a598189e094d1360f60b098cb54d8b34ddc70/.github/workflows/flitz-codeql-source.yml) |
+| `.github/workflows/flitz-dependency-inventory.yml` | [FlitzFS 88d117c](https://github.com/strmt7/FlitzFS/blob/88d117c0ebf10b3425715d36c97051feeafa1454/.github/workflows/flitz-dependency-inventory.yml) |
+
+Some identical revisions appeared in this repository before, and others
+after, those observations. No copying direction, title, contributor
+authorization or applicability of a historical grant is determined solely
+by this chronology. These development files remain outside the selected
+CPU executable source closure; their prior independently applicable rights
+and terms must not be erased, changed or inferred from the current root
+source license. No new license designation is made here.
+
+In addition, the current `.github/workflows/flitz-workflow-lint.yml` body
+matches the historical [FlitzFS 88d117c](https://github.com/strmt7/FlitzFS/blob/88d117c0ebf10b3425715d36c97051feeafa1454/.github/workflows/flitz-workflow-lint.yml)
+revision under that repository's former GNU Affero root license. The
+current FlitzFS body differs. This is a historical-only exact-body
+observation subject to the same limits and preservation of rights.
