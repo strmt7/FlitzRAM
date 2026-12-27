@@ -1,0 +1,254 @@
+name: RAM private VCLibs B1a synthetic metadata fixtures
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flitz-ram-vclibs-b1a-pure.yml'
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-vclibs-b1a-pure
+  cancel-in-progress: false
+
+jobs:
+  synthetic-metadata:
+    if: ${{ github.actor == 'strmt7' && github.triggering_actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '8078de190e0e537906c12b01b26413f652048f4c55e6ac21de9324acf7f90121' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 10
+    env:
+      FLITZ_EXPECTED_PARENT: 8078de190e0e537906c12b01b26413f652048f4c55e6ac21de9324acf7f90121
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Checkout exact immutable original synthetic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Hold exact PowerShell and inert function sources and run synthetic fixture only
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $utf8=[Text.UTF8Encoding]::new($false,$true)
+          $expectedParent='8078de190e0e537906c12b01b26413f652048f4c55e6ac21de9324acf7f90121'
+          $expectedMarker='RAM_VCLIBS_B1a_SYNTHETIC PASS old=1 deflate=4 pe=6 named=11 direct=9 forwarded=2 manifest=3 roster=1 refused=87 vendor=NO load=NO install=NO rights=UNASSESSED'
+          $roles=@(
+            [pscustomobject]@{role='DEFLATE';relative='tools\ci\ram_vclibs_deflate_reference.ps1';bytes=12200L;sha='5e2ec919a69606a7ab276020e348b5a5350a7685764ac7bd65ee3fb545a2d714';native='727993fa2a19f4051d7fc4d704fd04a36e61ea240df4c45c38161a5ef475ea94';functions=10},
+            [pscustomobject]@{role='METADATA';relative='tools\ci\ram_vclibs_runtime_metadata.ps1';bytes=37675L;sha='7f739f8b33faad50d709f4dbaddc3e8a5c56bd223d8fab6ec37c466e1cb2ca5f';native='86ece9868437216222127a17d220800d3faaadcfc55ee5495acab4bf5fc28599';functions=31},
+            [pscustomobject]@{role='FIXTURE';relative='tools\ci\ram_vclibs_runtime_metadata_pure.ps1';bytes=57356L;sha='1e2adf5dc60f28ef0059cf15384438650e6b8d4e1c2712b53393ac6e4a206785';native='809ea29e816fdb9345e2887cf9024b0fc290f764880c2873cd40606c92774bcd';functions=18}
+          )
+          $held=[Collections.Generic.List[object]]::new()
+          $chains=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::OrdinalIgnoreCase)
+          $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          $functionNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          $opensKnown=$true;$closed=$false;$postClose=$false;$decision=78;$phase='EVENT';$currentRole='NONE'
+          function B1T-Need([bool]$ok,[string]$reason){if(-not$ok){throw [IO.InvalidDataException]::new($reason)}}
+          function B1T-Mark([string]$path,[bool]$directory){
+              $item=Get-Item -LiteralPath $path -ErrorAction Stop
+              B1T-Need ($item.PSIsContainer-eq$directory -and ([long]$item.Attributes-band0x455640L)-eq0 -and
+                  [string]::Equals($item.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'B1T_PATH'
+              return [pscustomobject]@{bytes=if($directory){0L}else{[long]$item.Length};created=$item.CreationTimeUtc.Ticks;
+                  write=if($directory){0L}else{$item.LastWriteTimeUtc.Ticks};attrs=[long]$item.Attributes}
+          }
+          function B1T-Same($a,$b){
+              return ($a.bytes-eq$b.bytes -and $a.created-eq$b.created -and $a.write-eq$b.write -and $a.attrs-eq$b.attrs)
+          }
+          function B1T-Chain([string]$path){
+              # Assemble only lexical parents first; no named metadata observation yet.
+              $directory=[IO.Directory]::GetParent($path)
+              $parents=[Collections.Generic.List[string]]::new()
+              while($null-ne$directory -and $parents.Count-lt32){
+                  $parents.Add($directory.FullName)
+                  $directory=$directory.Parent
+              }
+              B1T-Need ($null-eq$directory -and $parents.Count-ge2 -and $parents.Count-le32) 'B1T_CHAIN'
+              # Verify from the volume root downwards before observing the named leaf.
+              for($i=$parents.Count-1;$i-ge0;$i--){
+                  $parentPath=$parents[$i]
+                  $mark=B1T-Mark $parentPath $true
+                  if($chains.ContainsKey($parentPath)){
+                      B1T-Need (B1T-Same $chains[$parentPath] $mark) 'B1T_CHAIN_JOIN'
+                  }else{$chains.Add($parentPath,$mark)}
+                  B1T-Need ($chains.Count-le64) 'B1T_CHAIN'
+              }
+          }
+          function B1T-Open([string]$role,[string]$path,[long]$bytes,[string]$sha,[string]$native,[int]$functions){
+              B1T-Need ($seen.Add($path) -and $held.Count-lt5 -and $bytes-ge1 -and $bytes-le33554432) 'B1T_ROSTER'
+              B1T-Chain $path
+              $mark=B1T-Mark $path $false
+              B1T-Need ($mark.bytes-eq$bytes) 'B1T_EXTENT'
+              $script:opensKnown=$false
+              $stream=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+              $row=[pscustomobject]@{role=$role;path=$path;mark=$mark;bytes=$bytes;sha=$sha;native=$native;functions=$functions;
+                  stream=$stream;source=$null}
+              $held.Add($row);$script:opensKnown=$true
+              B1T-Chain $path
+              B1T-Need ($stream.Length-eq$bytes -and (B1T-Same $mark (B1T-Mark $path $false))) 'B1T_OPEN_MARK'
+              return $row
+          }
+          function B1T-Read($row){
+              $stream=$row.stream
+              B1T-Chain $row.path
+              B1T-Need ($null-ne$stream -and $stream.Length-eq$row.bytes -and (B1T-Same $row.mark (B1T-Mark $row.path $false))) 'B1T_PRE_MARK'
+              $stream.Position=0
+              if($row.native-ceq'NONE'){
+                  $digest=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant()
+                  B1T-Need ($digest-ceq$row.sha -and $stream.Position-eq$row.bytes -and $stream.ReadByte()-eq -1) 'B1T_STOCK_PIN'
+                  B1T-Chain $row.path
+                  B1T-Need ($stream.Length-eq$row.bytes -and (B1T-Same $row.mark (B1T-Mark $row.path $false))) 'B1T_POST_MARK'
+                  return 'STOCK_HELD'
+              }
+              B1T-Need ($row.bytes-le131072 -and $row.functions-ge1 -and $row.functions-le64) 'B1T_SOURCE_BOUND'
+              $data=[byte[]]::new([int]$row.bytes)
+              $stream.ReadExactly($data,0,$data.Length)
+              B1T-Need ($stream.ReadByte()-eq -1 -and $stream.Length-eq$row.bytes) 'B1T_SOURCE_EOF'
+              $digest=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($data)).ToLowerInvariant()
+              B1T-Need ($digest-ceq$row.sha) 'B1T_SOURCE_PIN'
+              $hasher=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+              try{
+                  $header=$utf8.GetBytes('blob '+$data.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[char]0)
+                  $hasher.AppendData($header);$hasher.AppendData($data)
+                  $native=[Convert]::ToHexString($hasher.GetHashAndReset()).ToLowerInvariant()
+              }finally{$hasher.Dispose()}
+              B1T-Need ($native-ceq$row.native) 'B1T_SOURCE_NATIVE'
+              $source=$utf8.GetString($data)
+              B1T-Chain $row.path
+              B1T-Need ($source.Length-gt0 -and $source[0]-ne[char]0xFEFF -and $source.IndexOf([char]13)-lt0 -and
+                  $utf8.GetByteCount($source)-eq$row.bytes -and (B1T-Same $row.mark (B1T-Mark $row.path $false))) 'B1T_SOURCE_TEXT'
+              return $source
+          }
+          function B1T-Ast($row){
+              $tokens=$null;$errors=$null
+              $ast=[System.Management.Automation.Language.Parser]::ParseInput($row.source,[ref]$tokens,[ref]$errors)
+              if($errors.Count-ne0){
+                  $first=$errors[0];$kind=if($first.ErrorId-cmatch'\A[A-Za-z0-9_]{1,64}\z'){$first.ErrorId}else{'OTHER'}
+                  Write-Host ('RAM_VCLIBS_B1a_AST_HOLD role={0} errors={1} line={2} column={3} kind={4}' -f
+                      $row.role,[Math]::Min(999,$errors.Count),$first.Extent.StartLineNumber,$first.Extent.StartColumnNumber,$kind)
+              }
+              B1T-Need ($errors.Count-eq0 -and $tokens.Count-ge1 -and $tokens.Count-le65536 -and
+                  $ast.Extent.Text-ceq$row.source -and $null-eq$ast.ParamBlock -and
+                  $null-eq$ast.BeginBlock -and $null-eq$ast.ProcessBlock -and $null-eq$ast.DynamicParamBlock -and
+                  ($null-eq$ast.UsingStatements -or $ast.UsingStatements.Count-eq0) -and $null-ne$ast.EndBlock -and
+                  ($null-eq$ast.EndBlock.Traps -or $ast.EndBlock.Traps.Count-eq0) -and
+                  $ast.EndBlock.Statements.Count-eq$row.functions) 'B1T_SOURCE_AST'
+              foreach($statement in $ast.EndBlock.Statements){
+                  B1T-Need ($statement-is[System.Management.Automation.Language.FunctionDefinitionAst] -and
+                      $statement.Name-cmatch'\A[A-Za-z0-9-]{1,64}\z' -and $functionNames.Add($statement.Name)) 'B1T_FUNCTION_ONLY'
+              }
+              Write-Host ('RAM_VCLIBS_B1a_SOURCE role={0} bytes={1} tokens={2} functions={3} native={4}' -f
+                  $row.role,$row.bytes,$tokens.Count,$row.functions,$row.native)
+          }
+          try{
+              B1T-Need ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+                  $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and
+                  $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+                  $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:GITHUB_RUN_ID-cmatch'\A[1-9][0-9]{0,19}\z' -and
+                  $env:REPOSITORY_PRIVATE-ceq'false' -and $env:FLITZ_EXPECTED_PARENT-ceq$expectedParent -and
+                  $env:FLITZ_EVENT_BEFORE-ceq$expectedParent -and $env:FLITZ_EVENT_CREATED-ceq'false' -and
+                  $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+                  $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+                  $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:FLITZ_EXPECTED_HEAD-cmatch'\A[a-f0-9]{64}\z' -and
+                  $env:GITHUB_SHA-cne$expectedParent -and $env:GITHUB_SHA-ceq$env:FLITZ_EXPECTED_HEAD -and
+                  $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and
+                  $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/flitz-ram-vclibs-b1a-pure.yml@refs/heads/main' -and
+                  $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+                  $env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+                  [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                  [Environment]::OSVersion.Version.Build-eq26100 -and
+                  -not(Test-Path Env:GH_TOKEN) -and -not(Test-Path Env:GITHUB_TOKEN)) 'B1T_EVENT'
+              $phase='STOCK'
+              $ps='C:\Program Files\PowerShell\7'
+              B1T-Need ([string]::Equals($PSHOME,$ps,[StringComparison]::OrdinalIgnoreCase) -and
+                  [string]::Equals([Environment]::ProcessPath,[IO.Path]::Combine($ps,'pwsh.exe'),[StringComparison]::OrdinalIgnoreCase) -and
+                  [string]::Equals([Management.Automation.PSObject].Assembly.Location,[IO.Path]::Combine($ps,'System.Management.Automation.dll'),[StringComparison]::OrdinalIgnoreCase)) 'B1T_SHELL'
+              $currentRole='PWSH'
+              $p=B1T-Open 'PWSH' ([IO.Path]::Combine($ps,'pwsh.exe')) 301344L 'd654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734' 'NONE' 0
+              B1T-Need ((B1T-Read $p)-ceq'STOCK_HELD') 'B1T_STOCK_JOIN'
+              $currentRole='SMA'
+              $a=B1T-Open 'SMA' ([IO.Path]::Combine($ps,'System.Management.Automation.dll')) 19674936L 'f650c1e47a91991bb2abea37f1cbd3bc73c17d28c096d91f25896f37e0c34fcf' 'NONE' 0
+              B1T-Need ((B1T-Read $a)-ceq'STOCK_HELD') 'B1T_STOCK_JOIN'
+              $phase='SOURCE';$currentRole='NONE'
+              $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
+              B1T-Need ($root.Length-le160 -and $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase) -and
+                  [string]::Equals($root,$env:GITHUB_WORKSPACE,[StringComparison]::OrdinalIgnoreCase)) 'B1T_ROOT'
+              foreach($role in $roles){
+                  $currentRole=$role.role
+                  $row=B1T-Open $role.role ([IO.Path]::Combine($root,$role.relative)) $role.bytes $role.sha $role.native $role.functions
+                  $row.source=B1T-Read $row
+                  B1T-Ast $row
+              }
+              B1T-Need ($held.Count-eq5 -and $functionNames.Count-eq59 -and $roles.Count-eq3) 'B1T_CLOSURE'
+              $phase='PRE_REPEAT'
+              foreach($row in $held){
+                  $currentRole=$row.role
+                  $seenAgain=B1T-Read $row
+                  B1T-Need ($seenAgain-ceq$(if($row.native-ceq'NONE'){'STOCK_HELD'}else{$row.source})) 'B1T_REPEAT'
+              }
+              $phase='DEFINITIONS'
+              foreach($row in $held){
+                  if($row.native-ceq'NONE'){continue}
+                  $currentRole=$row.role
+                  $empty=@(. ([ScriptBlock]::Create($row.source)))
+                  B1T-Need ($empty.Count-eq0) 'B1T_DEFINITION_OUTPUT'
+              }
+              $phase='SYNTHETIC';$currentRole='FIXTURE'
+              $result=Invoke-B1aSyntheticFixture
+              B1T-Need ($result-is[string] -and $result-ceq$expectedMarker) 'B1T_MARKER'
+              $phase='POST_REPEAT'
+              foreach($row in $held){
+                  $currentRole=$row.role
+                  $seenAgain=B1T-Read $row
+                  B1T-Need ($seenAgain-ceq$(if($row.native-ceq'NONE'){'STOCK_HELD'}else{$row.source})) 'B1T_REPEAT'
+              }
+              $decision=0
+          }catch{
+              $reason=$_.Exception.Message
+              if($reason-cmatch'\A[A-Z0-9_]{1,96}\z'){Write-Host ('RAM_VCLIBS_B1a_HOLD phase={0} role={1} reason={2}' -f $phase,$currentRole,$reason)}
+              else{Write-Host ('RAM_VCLIBS_B1a_HOLD phase={0} role={1} class={2}' -f $phase,$currentRole,$_.Exception.GetType().Name)}
+          }finally{
+              $closed=$opensKnown
+              for($i=$held.Count-1;$i-ge0;$i--){
+                  try{
+                      $row=$held[$i]
+                      if($null-eq$row.stream){$closed=$false;continue}
+                      $stream=$row.stream;$row.stream=$null;$stream.Dispose()
+                  }catch{$closed=$false;$decision=78}
+              }
+          }
+          # Only a fully successful prior receipt and all known closes permit this
+          # final named readback. A failing/unknown owner never gains a successor.
+          if($decision-eq0 -and $closed){
+              try{
+                  $phase='POST_CLOSE'
+                  foreach($row in $held){
+                      $currentRole=$row.role
+                      B1T-Chain $row.path
+                      B1T-Need (B1T-Same $row.mark (B1T-Mark $row.path $false)) 'B1T_POST_CLOSE_MARK'
+                  }
+                  $postClose=$true
+              }catch{
+                  $decision=78
+                  $reason=$_.Exception.Message
+                  if($reason-cmatch'\A[A-Z0-9_]{1,96}\z'){Write-Host ('RAM_VCLIBS_B1a_HOLD phase={0} role={1} reason={2}' -f $phase,$currentRole,$reason)}
+                  else{Write-Host ('RAM_VCLIBS_B1a_HOLD phase={0} role={1} class={2}' -f $phase,$currentRole,$_.Exception.GetType().Name)}
+              }
+          }
+          if($decision-eq0 -and $closed -and $postClose){Write-Host $result}
+          else{$decision=78}
+          Write-Host ('RAM_VCLIBS_B1a_FINAL rc={0} source_roles=3 stock_roles=2 known_close={1} postclose={2} vendor=0 target=0 install=0' -f $decision,[int]$closed,[int]$postClose)
+          exit $decision

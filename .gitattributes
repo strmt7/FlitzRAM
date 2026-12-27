@@ -271,3 +271,11 @@ research/private_app_cpu/owned_hybrid_block_allocation_fault_hook.cpp text eol=l
 research/private_app_cpu/owned_hybrid_research/CMakeLists.txt text eol=lf
 tools/ci/ram_owned_hybrid_cmake_stock.py text eol=lf
 .github/workflows/flitz-ram-owned-hybrid-cmake-stock.yml text eol=lf
+
+# Original private runtime synthetic and disjoint CMake path metadata controls.
+tools/ci/ram_vclibs_deflate_reference.ps1 text eol=lf
+tools/ci/ram_vclibs_runtime_metadata.ps1 text eol=lf
+tools/ci/ram_vclibs_runtime_metadata_pure.ps1 text eol=lf
+.github/workflows/flitz-ram-vclibs-b1a-pure.yml text eol=lf
+tools/ci/ram_owned_hybrid_cmake_alternative.py text eol=lf
+.github/workflows/flitz-ram-owned-hybrid-cmake-alternative.yml text eol=lf
