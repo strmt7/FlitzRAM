@@ -5,7 +5,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:authority='ADMITTED_COMPILE_ONLY'
-$script:expectedParent='f9be5192fb1a784630e761f909ee13949fda10bd2ffcda3a5ccf492d0cd0ec6a'
+$script:expectedParent='5b4045272b8a5e3a5cb49e27c09c5291a5f809de11a672bfd4e4c69fa77ecc88'
 $script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;objectRefusal=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
@@ -675,15 +675,30 @@ function Object-Hold([string]$path){
  $h=[pscustomobject]@{path=$path;mark=$mark;stream=$s;sha='';closeAttempted=$false;retired=$false};$script:output=$h
  $h.sha=Hash $s $mark[0]
  $s.Position=0;$header=[byte[]]::new(20);$s.ReadExactly($header,0,20)
- $sections=[BitConverter]::ToUInt16($header,2)
- if(!([BitConverter]::ToUInt16($header,0)-eq34404 -and $sections-ge1 -and $sections-le96 -and
-       [BitConverter]::ToUInt16($header,16)-eq0 -and (20L+40L*$sections)-le$mark[0])){
-  $script:result.objectRefusal=Observe-ObjectHeaderFailure $h $header
- }
- Need ([BitConverter]::ToUInt16($header,0)-eq34404 -and $sections-ge1 -and $sections-le96 -and
-       [BitConverter]::ToUInt16($header,16)-eq0 -and (20L+40L*$sections)-le$mark[0]) 'OBJECT_X64_COFF_HEADER'
+ # Exact ordinary AMD64 COFF metadata for this one pinned translation unit
+ # and stock compiler. 96 is the image-loader section limit, not the
+ # documented ordinary /bigobj-default object maximum 65,279. The actual
+ # held object has 616 sections; any other count stays HOLD for this role.
+ # This is not a general COFF parser, full section/symbol/relocation
+ # validation, link admission, loader authority or BigObj/GL acceptance.
+ $machine=[BitConverter]::ToUInt16($header,0);$sections=[BitConverter]::ToUInt16($header,2)
+ $optional=[BitConverter]::ToUInt16($header,16);$characteristics=[BitConverter]::ToUInt16($header,18)
+ $bytes=[long]$mark[0];$tableEnd=20L+40L*[long]$sections
+ $ptr=[long][BitConverter]::ToUInt32($header,8);$symbols=[long][BitConverter]::ToUInt32($header,12)
+ # All fields are fixed u16/u32 and mark is already bounded to 32MiB;
+ # signed long products are at most 18*(2^32-1), no overflow/truncation.
+ $symbolEnd=$ptr+18L*$symbols
+ $ordinaryGood=[BitConverter]::IsLittleEndian -and $machine-eq34404 -and
+   $sections-eq616 -and $sections-ge1 -and $sections-le65279 -and $optional-eq0 -and
+   $characteristics-eq0 -and $tableEnd-le$bytes -and $ptr-ge$tableEnd -and
+   $symbols-gt0 -and $ptr-le$bytes -and $symbolEnd-le$bytes -and ($symbolEnd+4L)-le$bytes
+ if(!$ordinaryGood){$script:result.objectRefusal=Observe-ObjectHeaderFailure $h $header}
+ Need $ordinaryGood 'OBJECT_X64_COFF_HEADER'
  Need ((Same $mark (Mark $path)) -and (Hash $s $mark[0])-ceq$h.sha) 'OBJECT_REPEAT'
- $script:result.object=[ordered]@{bytes=$mark[0];sha256=$h.sha;coffMachine='AMD64';sections=$sections;optionalHeaderBytes=0;scope='TARGETED_HEADER_ONLY'}
+ $script:result.object=[ordered]@{bytes=$bytes;sha256=$h.sha;coffMachine='AMD64';sections=$sections;
+   optionalHeaderBytes=$optional;characteristics=$characteristics;sectionEntryBytes=40;sectionTableEnd=$tableEnd;
+   symbolPointer=$ptr;symbolCount=$symbols;symbolEntryBytes=18;symbolTableEnd=$symbolEnd;
+   stringLengthMinimumWithin=$true;scope='TARGETED_ORDINARY_COFF_METADATA_ONLY'}
 }
 function Close-One($h,[bool]$stock){
  Need (!$h.closeAttempted) 'CLOSE_ONCE'
