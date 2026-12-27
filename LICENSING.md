@@ -1344,3 +1344,28 @@ and nominal-import metadata source does not load a native provider, call
 the validator or execute a target, establish actual loader closure,
 authorize a runtime distribution, activate a product or default, or prove
 GPU, Store, commercial distribution, driver, signing or release.
+
+### Original A6 fixed-zero full producer and parent verifier
+
+The newly authored original expression and narrow original-source factoring
+in the exact paths below are within the applicable owner-original source
+terms only to the extent those rights are held.
+
+- `research/self_residency/a6_private_producer_reference.hpp`
+- `research/self_residency/a6_full_zero_producer.cpp`
+- `research/self_residency/a6_full_zero_verify.py`
+- `research/self_residency/a6_full_zero_verify_tests.py`
+- `research/self_residency/README.md`
+
+The existing original geometry, complete-price comparison and reference
+dependencies retain their independently applicable original, historical and
+third-party terms. Immutable ZIP donor identities already recorded in the
+maintained complete-price report are references only; no donor/supplier body,
+binary, generated artifact, source corpus or external corpus is copied or
+distributed here. No new grant or commercial title is asserted and all prior
+notices and license texts remain unchanged. The fixed all-zero synthetic
+full producer and independent outer geometry checks do not prove a new
+ratio improvement, general caching, total encoder heap bound, native RAM
+residency, system-wide memory compressor, GPU, Store, commercial distribution,
+driver, signing, release or product activation. The new conventional TU is
+explicitly UNASSESSED in the restricted ordinary selected Clang source route.

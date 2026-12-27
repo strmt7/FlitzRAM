@@ -347,3 +347,8 @@ tools/ci/ram_r7a_dxil_loader_metadata.ps1 text eol=lf
 tools/ci/ram_r7a_dxil_loader_metadata_tests.ps1 text eol=lf
 tools/ci/ram_r7a_dxil_loader_metadata_stock.ps1 text eol=lf
 .github/workflows/flitz-ram-r7a-dxil-loader-metadata.yml text eol=lf
+
+# Original A6 fixed-zero producer and independent parent verifier.
+research/self_residency/a6_full_zero_producer.cpp text eol=lf
+research/self_residency/a6_full_zero_verify.py text eol=lf
+research/self_residency/a6_full_zero_verify_tests.py text eol=lf

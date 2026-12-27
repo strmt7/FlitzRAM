@@ -362,9 +362,10 @@ inline void verify_region(View region, Fixture fixture, std::span<const Digest> 
 
 // Exactly the two full historical 16-MiB synthetic recipes. One distinct
 // encoder invocation for zero only after every subsequent generated source
-// equals the original 65536-byte source, 256 for near. This is a separate
-// producer, not an actual retention witness or bounded total codec heap.
-inline Prepared produce_full(Fixture fixture, wire::CancelFn cancel = nullptr) {
+// equals the original 65536-byte source, 256 for near. This internal staging
+// result is NOT cold-admitted: allCold stays false and no publication is
+// authorized. The ordinary full producer below retains all four real passes.
+inline Prepared prepare_unverified_full(Fixture fixture, wire::CancelFn cancel = nullptr) {
     need(fixture == Fixture::zero || fixture == Fixture::near);
     active(cancel);
     Prepared out{};
@@ -410,6 +411,14 @@ inline Prepared produce_full(Fixture fixture, wire::CancelFn cancel = nullptr) {
          out.price.old_packed == out.priorRegion.size() && out.price.new_packed == out.selectedRegion.size());
     out.oldRegion = digest(out.priorRegion);
     out.newRegion = digest(out.selectedRegion);
+    need(!out.allCold);
+    return out;
+}
+
+// Original complete cold proof: no cached or equivalence-only callback.
+// This is not an actual retention witness or a bounded total codec heap.
+inline Prepared produce_full(Fixture fixture, wire::CancelFn cancel = nullptr) {
+    auto out = prepare_unverified_full(fixture, cancel);
     // Producer source and staged body lifetimes end before a caller could
     // retain only the selected charged region. No successful output on
     // any failure or cancellation, and no partial externally visible file.

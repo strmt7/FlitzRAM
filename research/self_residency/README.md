@@ -434,3 +434,73 @@ by those references. Do not mix the component source test with later full
 producer or native retention evidence. The two new conventional roles are
 explicitly UNASSESSED by the restricted ordinary direct Clang route; its
 seven TUs and twelve selected material roles are unchanged.
+
+## A6 fixed full-zero private producer and independent parent geometry
+
+The fixed 16 MiB all-zero research trial now has a genuine private Linux
+producer result. The ordinary `produce_full` path still performs every
+original fresh cold decoder pass. Its factored
+`prepare_unverified_full` stage is explicitly unadmitted (`allCold=false`);
+the new `a6_full_zero_producer.cpp` uses that stage only for the fixed-zero
+trial. After one exact full 64 KiB codec comparison, every ordinal/header,
+CRC and digest and the entire repeated payload are independently joined.
+Four genuine decoder paths (old/new primary and independent) and all 2,048
+reader admission/read uses pass; those reader uses check the entire
+identical payload and copy exactly the separately decoded zero block.
+This is **not** 2,048 fresh decoder invocations and is not a cache for
+arbitrary or nonzero input. Raw reader paths are counted separately.
+
+For the exact generated 16,777,216 logical bytes, each complete old and
+new frame roster is 44,032 bytes and each page-rounded packed region is
+49,152 bytes (256 frames, arm 3, 108-byte body each). The exact same
+old/new region SHA-256 is
+`3d3378ebe72a7f18be4dde4cfa14c610adf2afc511e078f203cf73030a28a382`.
+The strict price keeps OLD on this tie: there is no new codec ratio win.
+Both producer vector capacities remain 16,797,696 bytes; packed extent
+is not retained native allocation. The exact 39,836-byte manifest SHA-256
+is `a7aaa3a72823f3c12b55bf9253bf99bcae23a56437df606afee86b8b2c039975`.
+No generated artifact is distributed.
+
+The initial uncached full trial reached its explicit 330-second wall
+limit and produced no accepted artifact or ratio. The narrow fixed-zero
+equivalence revision completed naturally with all eight phase markers,
+known direct retirement, complete outputs and independent readback.
+Its final formatted CLI was compiled and linked with the exact same fixed
+GCC 14.2.0 flags and 62-source dependency closure; the 623,968-byte binary
+was byte-identical to the successfully executed binary, SHA-256
+`e98ae29d860375ffbe1265a2ef22a0eebf0c011e7160b3884aca23565dc6ceae`.
+No unchanged rerun/timing or product throughput claim is made. The changed
+header's strict and ASan/UBSan component regressions retained the exact
+231-byte prior marker; full producer ASan is not claimed under the
+512 MiB virtual address limit (and leak checks are not qualified).
+
+The original maintained Linux-only `a6_full_zero_verify.py` independently
+checks the three exact role files in an owner-selected private working
+directory, without arguments or arbitrary role paths. It requires the
+closed role roster, mode, owner, held ordinary descriptor, exact bytes and
+EOF, CRC, repeated payload equality, strict page price, cold receipt
+counts, exactly known close and repeat. Nonblocking fixed-role opens
+avoid waiting on a leaf changed to a FIFO before the regular-file check;
+this is not a general hostile-path-race or codec proof. The independent
+`a6_full_zero_verify_tests.py` generates three inert synthetic geometries
+and 22 directed refusals and checks the exact nonblocking source-open
+contract. The selected protected Python fixture passes; the separately
+protected read-only verifier over the existing exact artifacts produces
+the identical 1,204-byte prior independent receipt SHA-256
+`ee12ab909d72412e53ac45c269053618688628c7f00860bf9b704b14033219c5`.
+It does not itself execute a compression decoder.
+
+Reproduce only in a new private synthetic trial directory with exact
+qualified compiler/runtime and complete immutable reference closure as
+above. The producer compiles `a6_full_zero_producer.cpp` and
+`src/core/rans_block.cpp` separately with the strict prior C++20 warnings,
+then links the same two object roles. Invoke the fixed-argument producer
+without arguments under its explicit 512 MiB virtual-address, 300/301 CPU
+second, file-size and external wall limits; existing output roles refuse.
+The Python verifier is invoked without arguments from that exact private
+directory with `python3 -I -S -B` and the selected script; the pure test
+runs the selected test script separately. No ordinary product target,
+default codec, packaging, native residency, whole-system memory, natural
+corpus, device/GPU or redistribution claim follows. The new C++ TU remains
+UNASSESSED in the restricted ordinary Clang route; selected seven TUs and
+twelve material roles are unchanged.

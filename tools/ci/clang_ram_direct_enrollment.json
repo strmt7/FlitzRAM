@@ -816,6 +816,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/self_residency/a6_full_zero_producer.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/self_residency/a6_private_producer_component_tests.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
