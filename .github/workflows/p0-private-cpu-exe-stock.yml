@@ -1,0 +1,815 @@
+name: RAM private CPU direct executable stock and framework metadata
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/p0-private-cpu-exe-stock.yml'
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-private-cpu-exe-stock-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stock:
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'fb3b3a391c8f2279fa95fba1dbc9456eea68155c6446268d32ecaaa16c35c849' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 10
+    env:
+      FLITZ_EXPECTED_PARENT: fb3b3a391c8f2279fa95fba1dbc9456eea68155c6446268d32ecaaa16c35c849
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Observe exact fixed link tools and release archive bodies
+        shell: pwsh
+        env:
+          FLITZ_RAM_EXE_STOCK_BODY: |
+            # Original direct private CPU executable extra stock-only metadata.
+            # Reuses exact original prior RAM/FS held reader helpers; prior grants preserved.
+            # No compiler, linker, manifest tool, archive member load, package or installation.
+            Set-StrictMode -Version Latest
+            $ErrorActionPreference='Stop'
+            $ProgressPreference='SilentlyContinue'
+            $script:utf8=[Text.UTF8Encoding]::new($false,$true)
+            $script:authority='ADMITTED_STOCK_ONLY'
+            $script:expectedParent='fb3b3a391c8f2279fa95fba1dbc9456eea68155c6446268d32ecaaa16c35c849'
+            function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
+            function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
+            function Path-Mark([string]$path,[bool]$directory){
+                $f=Get-Item -LiteralPath $path -ErrorAction Stop
+                Require ($f.PSIsContainer -eq $directory -and ([long]$f.Attributes -band 0x455640L) -eq 0) 'PATH_CLASS'
+                Require ([string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'PATH_NAME'
+                if($directory){return [pscustomobject]@{bytes=0L;created=$f.CreationTimeUtc.Ticks;write=0L;attrs=[long]$f.Attributes}}
+                [pscustomobject]@{bytes=[long]$f.Length;created=$f.CreationTimeUtc.Ticks;write=$f.LastWriteTimeUtc.Ticks;attrs=[long]$f.Attributes}
+            }
+            function Same-Mark($a,$b){
+                $a.bytes-eq$b.bytes -and $a.created-eq$b.created -and $a.write-eq$b.write -and $a.attrs-eq$b.attrs
+            }
+            function Dir-Chain([string]$path){
+                $p=[IO.Path]::GetFullPath($path)
+                Require ($p.Length -le 240 -and $p -cmatch '\A[A-Za-z]:\\' -and [string]::Equals($p,$path,[StringComparison]::OrdinalIgnoreCase)) 'DIRECTORY_PATH'
+                $all=[Collections.Generic.List[object]]::new()
+                for($i=0;$i -lt 32;$i++){
+                    $all.Add([pscustomobject]@{path=$p;mark=(Path-Mark $p $true)})
+                    $parent=[IO.Directory]::GetParent($p)
+                    if($null-eq$parent){return ,$all.ToArray()}
+                    $p=$parent.FullName
+                }
+                throw 'DIRECTORY_CAP'
+            }
+            function Repeat-Chains($chains){
+                foreach($r in $chains){Require (Same-Mark $r.mark (Path-Mark $r.path $true)) 'DIRECTORY_REPEAT'}
+            }
+            
+            function Held-Digest($r){
+                $stream=$r.stream;$extent=$r.mark.bytes
+                Require ($extent -gt 0 -and $extent -le $r.cap -and $stream.Length-eq$extent -and
+                         (Same-Mark $r.mark (Path-Mark $r.path $false))) 'HELD_GEOMETRY'
+                Require ($script:hashes -lt 24 -and $script:hashBytes -le (287007700L-$extent)) 'HASH_CAP'
+                $script:hashes++;$script:hashBytes+=$extent
+                $stream.Position=0;$buf=[byte[]]::new(65536)
+                $hash=$null;$script:auxClosed=$false
+                try{
+                    $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+                    $left=$extent
+                    while($left -gt 0){
+                        $take=[int][Math]::Min($left,$buf.Length)
+                        $stream.ReadExactly($buf,0,$take);$hash.AppendData($buf,0,$take);$left-=$take
+                    }
+                    Require ($stream.ReadByte()-eq -1 -and $stream.Length-eq$extent) 'HELD_EOF'
+                    $digest=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
+                }finally{
+                    $cleared=$false;$hashClosed=$false
+                    try{[Array]::Clear($buf,0,$buf.Length);$cleared=$true}catch{}
+                    try{if($null-ne$hash){$hash.Dispose();$hashClosed=$true}}catch{}
+                    if($cleared -and $hashClosed){$script:auxClosed=$true}
+                }
+                Require $script:auxClosed 'AUXILIARY_RETIRE'
+                Require (Same-Mark $r.mark (Path-Mark $r.path $false)) 'HELD_REPEAT_MARK'
+                return $digest
+            }
+            function Open-Role([string]$role,[string]$path,[long]$cap,[long]$bytes=0,[string]$sha=''){
+                Require ($script:held.Count -lt 12 -and $cap -gt 0 -and $cap -le 33554432L) 'ROLE_CAP'
+                $m=Path-Mark $path $false
+                Require ($m.bytes -gt 0 -and $m.bytes -le $cap -and (($bytes -eq 0 -and $sha-ceq'') -or ($m.bytes -eq $bytes -and $sha-cmatch'\A[a-f0-9]{64}\z'))) 'ROLE_EXTENT'
+                $r=[pscustomobject]@{role=$role;path=$path;mark=$m;cap=$cap;stream=$null;sha=''}
+                Require ($script:firstBytes -le (143503850L-$m.bytes) -and $script:paths.Add($path)) 'ROLE_AGGREGATE'
+                $script:firstBytes+=$m.bytes
+                $script:held.Add($r);$script:owned.Add($r)
+                $script:openKnown=$false
+                $r.stream=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+                $script:openKnown=$true
+                $r.sha=Held-Digest $r
+                if($bytes -gt 0){Require ($r.sha -ceq $sha) 'ROLE_PIN'}
+                $class=if($bytes-gt0){'PRIOR_EXACT'}else{'OBSERVED_NOT_PRIOR_PINNED'}
+                Write-Host ("RAM_EXE_STOCK_HELD_ROLE role={0} bytes={1} sha256={2} class={3}" -f $role,$m.bytes,$r.sha,$class)
+                return $r
+            }
+            function Repeat-Roles{
+                foreach($r in $script:held){Require ((Held-Digest $r) -ceq $r.sha) 'ROLE_REPEAT'}
+            }
+            
+            function Pe-X64($r,[string]$kind){
+                $s=$r.stream;Require ($r.mark.bytes -ge 512) 'PE_EXTENT'
+                $s.Position=0;$head=[byte[]]::new(64);$s.ReadExactly($head,0,64)
+                Require ($head[0]-eq 77 -and $head[1]-eq 90) 'PE_MZ'
+                $off=[BitConverter]::ToUInt32($head,60)
+                Require ($off-ge64 -and $off-le4096 -and $off+26-le$r.mark.bytes) 'PE_OFFSET'
+                $s.Position=$off;$p=[byte[]]::new(26);$s.ReadExactly($p,0,26)
+                Require ([BitConverter]::ToUInt32($p,0)-eq 17744 -and [BitConverter]::ToUInt16($p,4)-eq 34404 -and
+                         [BitConverter]::ToUInt16($p,24)-eq 523) 'PE_X64'
+                $dll=([BitConverter]::ToUInt16($p,22)-band 0x2000)-ne 0
+                Require (($kind -ceq 'ANY') -or ($kind -ceq 'DLL' -and $dll) -or ($kind -ceq 'EXE' -and -not $dll)) 'PE_KIND'
+            }
+            
+            function Archive-Magic($r){
+                $s=$r.stream
+                Require ($r.mark.bytes-ge68 -and $s.Length-eq$r.mark.bytes) 'ARCHIVE_EXTENT'
+                $s.Position=0;$h=[byte[]]::new(8);$s.ReadExactly($h,0,8)
+                Require ([Convert]::ToHexString($h)-ceq'213C617263683E0A') 'ARCHIVE_MAGIC'
+                Require (Same-Mark $r.mark (Path-Mark $r.path $false)) 'ARCHIVE_MARK'
+            }
+            function Version-Quad($r){
+                $f=Get-Item -LiteralPath $r.path -ErrorAction Stop
+                $v=$f.VersionInfo.FileVersionRaw.ToString()
+                Require ($v-cmatch'\A[0-9]{1,5}([.][0-9]{1,5}){3}\z' -and
+                         (Same-Mark $r.mark (Path-Mark $r.path $false))) 'VERSION_SHAPE'
+                return $v
+            }
+            
+            $script:held=[Collections.Generic.List[object]]::new()
+            $script:owned=[Collections.Generic.List[object]]::new()
+            $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            $script:hashes=0;$script:hashBytes=0L;$script:firstBytes=0L
+            $script:openKnown=$true;$script:auxClosed=$true;$script:closed=$false
+            $script:watch=[Diagnostics.Stopwatch]::StartNew()
+            $script:phase='UNADMITTED';$decision=78
+            try{
+                Require ($script:authority-ceq'ADMITTED_STOCK_ONLY') 'AUTHORITY_UNADMITTED'
+                $script:phase='EVENT'
+                Require ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+                    $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and
+                    $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+                    $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:GITHUB_RUN_ID-cmatch'\A[1-9][0-9]{0,19}\z' -and
+                    $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+                    $env:REPOSITORY_PRIVATE-ceq'false' -and $env:FLITZ_EXPECTED_PARENT-ceq$script:expectedParent -and
+                    $env:FLITZ_EVENT_BEFORE-ceq$script:expectedParent -and $env:FLITZ_EVENT_CREATED-ceq'false' -and
+                    $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+                    $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+                    $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:FLITZ_EXPECTED_HEAD-cmatch'\A[a-f0-9]{64}\z' -and
+                    $env:GITHUB_SHA-cne$script:expectedParent -and $env:GITHUB_SHA-ceq$env:FLITZ_EXPECTED_HEAD -and
+                    $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and
+                    $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/p0-private-cpu-exe-stock.yml@refs/heads/main') 'EVENT_GATE'
+                Require ($env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+                    [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                    [Environment]::OSVersion.Version.Build-eq26100) 'IMAGE_GATE'
+                $script:phase='STOCK'
+                $pw='C:\Program Files\PowerShell\7'
+                Require ([string]::Equals($PSHOME,$pw,[StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals([Environment]::ProcessPath,[IO.Path]::Combine($pw,'pwsh.exe'),[StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals([Management.Automation.PSObject].Assembly.Location,[IO.Path]::Combine($pw,'System.Management.Automation.dll'),[StringComparison]::OrdinalIgnoreCase)) 'SHELL_PATH'
+                $vc='C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025'
+                $bin=Join-Path $vc 'bin\Hostx64\x64'
+                $vclib=Join-Path $vc 'lib\x64'
+                $sdk='C:\Program Files (x86)\Windows Kits\10'
+                $sdkbin=Join-Path $sdk 'bin\10.0.26100.0\x64'
+                $ucrt=Join-Path $sdk 'Lib\10.0.26100.0\ucrt\x64'
+                $um=Join-Path $sdk 'Lib\10.0.26100.0\um\x64'
+                $chains=[Collections.Generic.List[object]]::new()
+                foreach($path in @($pw,$bin,$vclib,$sdkbin,$ucrt,$um,'C:\Windows\System32')){
+                    foreach($r in (Dir-Chain $path)){$chains.Add($r)}
+                }
+                Require ($chains.Count-gt0 -and $chains.Count-le224) 'DIRECTORY_ROSTER'
+                $spec=@(
+                    @('PWSH',(Join-Path $pw 'pwsh.exe'),1048576L,301344L,'d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734'),
+                    @('SMA',(Join-Path $pw 'System.Management.Automation.dll'),33554432L,19674936L,'f650c1e47a91991bb2abea37f1cbd3bc73c17d28c096d91f25896f37e0c34fcf'),
+                    @('LINK',(Join-Path $bin 'link.exe'),33554432L,3592544L,'5aaf9365fabd86eb2a7f3fccd85c835e1453c462a93d44270058ba583414c276'),
+                    @('RC',(Join-Path $sdkbin 'rc.exe'),1048576L,55736L,'9e2ee68da28b3318f50a9f1008d64567a9b402bda384a007a9b71a3f16bd011b'),
+                    @('MT',(Join-Path $sdkbin 'mt.exe'),8388608L,1976744L,'fa74dd31612c78de40169599640fb955ef9ccb9f2dfabf80f100022ff1b8bc22'),
+                    @('OLDNAMES',(Join-Path $vclib 'oldnames.lib'),8388608L,150126L,'12d4d6b34cf13c22371ce765877fb746b545c01fff4747ea085f772cdc0ba048'),
+                    @('KERNEL32_LIB',(Join-Path $um 'kernel32.lib'),8388608L,311908L,'842f5ce7ad8cf5aab7491b791e7968d2be510ae93f4019d3311797289399d221'),
+                    @('MSVCPRT',(Join-Path $vclib 'msvcprt.lib'),33554432L,0L,''),
+                    @('MSVCRT',(Join-Path $vclib 'msvcrt.lib'),16777216L,0L,''),
+                    @('VCRUNTIME',(Join-Path $vclib 'vcruntime.lib'),16777216L,0L,''),
+                    @('UCRT',(Join-Path $ucrt 'ucrt.lib'),33554432L,0L,''),
+                    @('USER32_LIB',(Join-Path $um 'user32.lib'),16777216L,0L,'')
+                )
+                $roles=@{}
+                foreach($v in $spec){
+                    $r=Open-Role $v[0] $v[1] $v[2] $v[3] $v[4]
+                    Require ($r-is[pscustomobject]) 'ROLE_RESULT';$roles.Add($v[0],$r)
+                }
+                Require ($roles.Count-eq12 -and $script:held.Count-eq12 -and $script:hashes-eq12) 'STOCK_ROSTER'
+                foreach($n in @('PWSH','LINK','RC','MT')){Pe-X64 $roles[$n] 'EXE'}
+                foreach($n in @('LINK','RC','MT')){
+                    $version=Version-Quad $roles[$n]
+                    Write-Host ("RAM_EXE_STOCK_PE role={0} pe=X64_EXE file_version={1}" -f $n,$version)
+                }
+                foreach($n in @('OLDNAMES','KERNEL32_LIB','MSVCPRT','MSVCRT','VCRUNTIME','UCRT','USER32_LIB')){
+                    Archive-Magic $roles[$n]
+                    Write-Host ("RAM_EXE_STOCK_ARCHIVE role={0} magic=AR_CONTAINER member_relation=UNASSESSED rights=UNASSESSED" -f $n)
+                }
+                $script:phase='REPEAT'
+                Repeat-Roles;Repeat-Chains $chains
+                Require ($script:hashes-eq24 -and $script:hashBytes-eq(2L*$script:firstBytes) -and
+                    $script:watch.ElapsedMilliseconds-lt180000) 'FINAL_REPEAT'
+                $decision=0
+            }catch{
+                Write-Host ("FLITZ_RAM_EXE_STOCK_R1 HOLD phase={0} compiler=0 linker=0 target=0" -f $script:phase)
+                $reason=$_.Exception.Message
+                if($reason-cmatch'\A[A-Z_]{1,48}\z'){Write-Host ('RAM_EXE_STOCK_REASON '+$reason)}
+                else{Write-Host ('RAM_EXE_STOCK_EXCEPTION_CLASS '+$_.Exception.GetType().Name)}
+            }finally{
+                $script:closed=$script:openKnown -and $script:auxClosed
+                for($i=$script:owned.Count-1;$i-ge0;$i--){
+                    try{
+                        $owned=$script:owned[$i].stream
+                        if($null-eq$owned){$script:closed=$false;continue}
+                        $script:owned[$i].stream=$null
+                        $owned.Dispose()
+                    }catch{$decision=78;$script:closed=$false}
+                }
+            }
+            if($decision-eq0 -and $script:closed){
+                Write-Host ("FLITZ_RAM_EXE_STOCK_R1 PASS roles=12 prior_exact=7 observed=5 hashes=24 bytes={0} hash_bytes={1} pe_x64=4 archive_magic=7 repeat=1 known_managed_retire=1 checkout=0 download=0 compiler=0 linker=0 target=0 member_rights=UNASSESSED effective_access=UNASSESSED store=UNASSESSED" -f $script:firstBytes,$script:hashBytes)
+                return 0
+            }
+            Write-Host ("RAM_EXE_STOCK_FINAL HOLD known_managed_retire={0}" -f [int]$script:closed)
+            return 78
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $utf8 = [Text.UTF8Encoding]::new($false,$true)
+          function Canonical-Body([string]$name,[int]$lf,[string]$lfSha,[int]$crlf,[string]$crlfSha){
+            $body = [Environment]::GetEnvironmentVariable($name)
+            if ($null -eq $body -or $body.Length -gt 32766) { throw 'TRANSPORT_EXTENT' }
+            $bytes = $utf8.GetBytes($body)
+            $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            if ($bytes.Length -eq $lf -and $sha -ceq $lfSha) { return $body }
+            if ($bytes.Length -eq $crlf -and $sha -ceq $crlfSha) {
+              return $body.Replace(([string][char]13+[string][char]10),[string][char]10)
+            }
+            throw 'TRANSPORT_PIN'
+          }
+          try {
+            $part0 = Canonical-Body 'FLITZ_RAM_EXE_STOCK_BODY' 12821 'b48e5650d9d07f2cb16d8f3b8fad63a191161d32ff48647c3b0299d87c7a99fe' 13033 'b85a666094666e936061f91fd0749f7a6f16f01bd37266a9002e62395890587a'
+            $canonical = $part0
+            $whole = $utf8.GetBytes($canonical)
+            $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
+            if ($whole.Length -ne 12821 -or $wholeSha -cne 'b48e5650d9d07f2cb16d8f3b8fad63a191161d32ff48647c3b0299d87c7a99fe') { throw 'TRANSPORT_JOIN' }
+            $tokens = $null
+            $errors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 16384 -or $ast.Extent.Text -cne $canonical) { throw 'TRANSPORT_AST' }
+            Write-Host ('FLITZ_RAM_EXE_STOCK_TRANSPORT source_bytes={0} tokens={1} compiler=0 target=0' -f 12821,$tokens.Count)
+            $result = & ([ScriptBlock]::Create($canonical))
+            if ($result -isnot [int] -or $result -notin @(0,78)) { throw 'TRANSPORT_RESULT' }
+            exit $result
+          } catch {
+            $reason = $_.Exception.Message
+            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32})\z') { Write-Host ('FLITZ_RAM_EXE_STOCK_TRANSPORT HOLD '+$reason) }
+            else { Write-Host ('FLITZ_RAM_EXE_STOCK_TRANSPORT HOLD class='+$_.Exception.GetType().Name) }
+            exit 78
+          }
+      - name: Verify bounded original XML fixture controls in memory
+        shell: pwsh
+        env:
+          FLITZ_RAM_VCLIBS_PURE_1: |
+            
+            # Fixed inert memory-only XML fixture bank. No filesystem, SDK, target or process.
+            $ErrorActionPreference='Stop'
+            Set-StrictMode -Version Latest
+            $script:utf8=[Text.UTF8Encoding]::new($false,$true)
+            $script:auxClosed=$true
+            $passed=0;$refused=0;$joined=0
+            $rows=[Collections.Generic.List[object]]::new()
+            function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
+            function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
+            
+            # Exact bounded Extension SDK root-attribute observation; no raw XML transport.
+            function Parse-SdkManifestStream([IO.Stream]$stream,[long]$extent,[string]$expectedSha){
+                Require ($null-ne$stream -and $stream.CanRead -and $stream.CanSeek -and $extent-gt0 -and
+                         $extent-le1048576L -and $stream.Length-eq$extent -and
+                         $expectedSha-cmatch'\A[a-f0-9]{64}\z') 'XML_EXTENT'
+                $stream.Position=0
+                $raw=[byte[]]::new([int]$extent)
+                $script:auxClosed=$false
+                try{
+                    $stream.ReadExactly($raw,0,$raw.Length)
+                    Require ($stream.ReadByte()-eq -1 -and $stream.Length-eq$extent -and
+                             (Sha $raw)-ceq$expectedSha) 'XML_BODY_JOIN'
+                    $offset=0;$encodingClass='UTF8';$decoder=[Text.UTF8Encoding]::new($false,$true)
+                    if($raw.Length-ge3 -and $raw[0]-eq239 -and $raw[1]-eq187 -and $raw[2]-eq191){
+                        $offset=3
+                    }elseif($raw.Length-ge2 -and $raw[0]-eq255 -and $raw[1]-eq254){
+                        $offset=2;$encodingClass='UTF16LE';$decoder=[Text.UnicodeEncoding]::new($false,$false,$true)
+                    }elseif($raw.Length-ge2 -and $raw[0]-eq254 -and $raw[1]-eq255){
+                        $offset=2;$encodingClass='UTF16BE';$decoder=[Text.UnicodeEncoding]::new($true,$false,$true)
+                    }
+                    Require ($raw.Length-gt$offset) 'XML_ENCODING_EXTENT'
+                    $xml=$decoder.GetString($raw,$offset,$raw.Length-$offset)
+                    Require ($xml.Length-gt0 -and $xml.Length-le1048576 -and $xml.IndexOf([char]0)-lt0 -and
+                             $xml.IndexOf([char]38)-lt0) 'XML_RAW_ENTITY_OR_NUL'
+                }finally{
+                    try{[Array]::Clear($raw,0,$raw.Length);$script:auxClosed=$true}catch{}
+                }
+                Require $script:auxClosed 'XML_RAW_RETIRE'
+                $settings=[Xml.XmlReaderSettings]::new()
+                $settings.DtdProcessing=[Xml.DtdProcessing]::Prohibit
+                $settings.XmlResolver=$null
+                $settings.CloseInput=$false
+                $settings.CheckCharacters=$true
+                $settings.ConformanceLevel=[Xml.ConformanceLevel]::Document
+                $settings.MaxCharactersInDocument=1048576L
+                $settings.MaxCharactersFromEntities=1L
+                $reader=$null;$xmlInput=$null;$script:auxClosed=$false
+                $identity=$null;$roots=0;$elements=0;$nodes=0
+                try{
+                    $xmlInput=[IO.StringReader]::new($xml)
+                    $reader=[Xml.XmlReader]::Create($xmlInput,$settings)
+                    while($reader.Read()){
+                        $nodes++;Require ($nodes-le16384 -and $reader.Depth-le16) 'XML_NODES'
+                        if($reader.NodeType-eq[Xml.XmlNodeType]::XmlDeclaration){
+                            $declared=$reader.GetAttribute('encoding')
+                            if($null-ne$declared){
+                                $declared=$declared.ToUpperInvariant()
+                                Require (($encodingClass-ceq'UTF8' -and $declared-ceq'UTF-8') -or
+                                    ($encodingClass-ceq'UTF16LE' -and $declared-cin@('UTF-16','UTF-16LE')) -or
+                                    ($encodingClass-ceq'UTF16BE' -and $declared-cin@('UTF-16','UTF-16BE'))) 'XML_ENCODING_DECLARATION'
+                            }
+                        }elseif($reader.NodeType-eq[Xml.XmlNodeType]::Element){
+                            $elements++;Require ($elements-le4096 -and $reader.AttributeCount-le64 -and
+                                $reader.NamespaceURI-ceq'' -and $reader.Prefix-ceq'') 'XML_ELEMENT'
+                            $isRoot=$reader.Depth-eq0
+                            if($isRoot){
+                                $roots++;Require ($roots-eq1 -and $reader.LocalName-ceq'FileList') 'XML_ROOT'
+                            }
+                            if($reader.MoveToFirstAttribute()){
+                                do{
+                                    Require ($reader.NamespaceURI-ceq'' -and $reader.Prefix-ceq'' -and
+                                        $reader.Value.Length-le65536) 'XML_ATTRIBUTE'
+                                    if($reader.LocalName-ceq'FrameworkIdentity-Retail'){
+                                        Require ($isRoot -and $null-eq$identity -and $reader.Value.Length-le1024) 'XML_IDENTITY_COUNT'
+                                        $identity=$reader.Value
+                                    }
+                                }while($reader.MoveToNextAttribute())
+                                Require ($reader.MoveToElement()) 'XML_ATTRIBUTE_RETIRE'
+                            }
+                        }elseif($reader.NodeType-eq[Xml.XmlNodeType]::DocumentType -or
+                            $reader.NodeType-eq[Xml.XmlNodeType]::EntityReference -or
+                            $reader.NodeType-eq[Xml.XmlNodeType]::ProcessingInstruction){
+                            throw 'XML_NODE_CLASS'
+                        }
+                    }
+                    Require ($roots-eq1 -and $null-ne$identity -and $stream.Position-eq$extent -and
+                        $stream.Length-eq$extent) 'XML_FINAL'
+                }finally{
+                    $readerClosed=$false;$inputClosed=$false
+                    try{if($null-ne$reader){$reader.Dispose();$readerClosed=$true}}catch{}
+                    try{if($null-ne$xmlInput){$xmlInput.Dispose();$inputClosed=$true}}catch{}
+                    if($readerClosed -and $inputClosed){$script:auxClosed=$true}
+                }
+                Require $script:auxClosed 'XML_AUXILIARY_RETIRE'
+                Require ($stream.CanRead -and $stream.Length-eq$extent) 'XML_INPUT_STILL_HELD'
+                $pattern="\AName *= *Microsoft[.]VCLibs[.]140[.]00[.]UWPDesktop *, *MinVersion *= *((?:0|[1-9][0-9]{0,4})(?:[.](?:0|[1-9][0-9]{0,4})){3}) *, *Publisher *= *'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' *\z"
+                $m=[Text.RegularExpressions.Regex]::Match($identity,$pattern,
+                    [Text.RegularExpressions.RegexOptions]::CultureInvariant,[TimeSpan]::FromMilliseconds(100))
+                Require ($m.Success -and $m.Groups.Count-eq2) 'IDENTITY_GRAMMAR'
+                $parts=$m.Groups[1].Value.Split('.')
+                Require ($parts.Length-eq4) 'IDENTITY_VERSION_PARTS'
+                $v=[string[]]::new(4)
+                for($i=0;$i-lt4;$i++){
+                    [UInt16]$u=0
+                    Require ([UInt16]::TryParse($parts[$i],[Globalization.NumberStyles]::None,
+                        [Globalization.CultureInfo]::InvariantCulture,[ref]$u)) 'IDENTITY_VERSION_VALUE'
+                    $v[$i]=$u.ToString([Globalization.CultureInfo]::InvariantCulture)
+                }
+                [pscustomobject]@{name='Microsoft.VCLibs.140.00.UWPDesktop';version=($v-join'.');
+                    publisherClass='DOCUMENTED_LITERAL_ONLY';encodingClass=$encodingClass;nodes=$nodes;elements=$elements}
+            }
+            $rows.Add([pscustomobject]@{name='plain_utf8';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=211L;digest='d8a970e485093d02d9ff3f115936182e80aeecabeeea6a3e116cc05e3882b5b0';rawSha='d8a970e485093d02d9ff3f115936182e80aeecabeeea6a3e116cc05e3882b5b0';want='PASS';version='14.52.37.0';encoding='UTF8'})
+            $rows.Add([pscustomobject]@{name='utf8_bom_decl';body=([Convert]::FromHexString('efbbbf3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d227574662d38223f3e3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d5553272220446973706c61794e616d653d224465736b746f70223e3c46696c65204e616d653d227822202f3e3c2f46696c654c6973743e'));extent=291L;digest='5702d521076dd5dc55dcffc15a1e8a1a406a0183e4bcfb3f320f5525fea5a492';rawSha='5702d521076dd5dc55dcffc15a1e8a1a406a0183e4bcfb3f320f5525fea5a492';want='PASS';version='14.52.37.0';encoding='UTF8'})
+            $rows.Add([pscustomobject]@{name='utf16le_decl';body=([Convert]::FromHexString('fffe3c003f0078006d006c002000760065007200730069006f006e003d00220031002e0030002200200065006e0063006f00640069006e0067003d0022005500540046002d003100360022003f003e003c00460069006c0065004c0069007300740020004600720061006d00650077006f0072006b004900640065006e0074006900740079002d00520065007400610069006c003d0022004e0061006d00650020003d0020004d006900630072006f0073006f00660074002e00560043004c006900620073002e003100340030002e00300030002e005500570050004400650073006b0074006f0070002c0020004d0069006e00560065007200730069006f006e0020003d00200030002e0031002e00360035003500330035002e0032002c0020005000750062006c006900730068006500720020003d002000270043004e003d004d006900630072006f0073006f0066007400200043006f00720070006f0072006100740069006f006e002c0020004f003d004d006900630072006f0073006f0066007400200043006f00720070006f0072006100740069006f006e002c0020004c003d005200650064006d006f006e0064002c00200053003d00570061007300680069006e00670074006f006e002c00200043003d0055005300270022003e003c002f00460069006c0065004c006900730074003e00'));extent=504L;digest='030bcbc67933a4ee05c73f9e3a46c2dc3847438c356fcfad9f77e9a3bea1c40b';rawSha='030bcbc67933a4ee05c73f9e3a46c2dc3847438c356fcfad9f77e9a3bea1c40b';want='PASS';version='0.1.65535.2';encoding='UTF16LE'})
+            $rows.Add([pscustomobject]@{name='utf16be_decl';body=([Convert]::FromHexString('feff003c003f0078006d006c002000760065007200730069006f006e003d00220031002e0030002200200065006e0063006f00640069006e0067003d0022005500540046002d00310036004200450022003f003e003c00460069006c0065004c0069007300740020004600720061006d00650077006f0072006b004900640065006e0074006900740079002d00520065007400610069006c003d0022004e0061006d00650020003d0020004d006900630072006f0073006f00660074002e00560043004c006900620073002e003100340030002e00300030002e005500570050004400650073006b0074006f0070002c0020004d0069006e00560065007200730069006f006e0020003d002000360035003500330035002e00360035003500330035002e00360035003500330035002e00360035003500330035002c0020005000750062006c006900730068006500720020003d002000270043004e003d004d006900630072006f0073006f0066007400200043006f00720070006f0072006100740069006f006e002c0020004f003d004d006900630072006f0073006f0066007400200043006f00720070006f0072006100740069006f006e002c0020004c003d005200650064006d006f006e0064002c00200053003d00570061007300680069006e00670074006f006e002c00200043003d0055005300270022003e003c002f00460069006c0065004c006900730074003e'));extent=532L;digest='339637a898fbf2f771cba6e2fa3f18551932cdee0ce85545055b56e1fbc61908';rawSha='339637a898fbf2f771cba6e2fa3f18551932cdee0ce85545055b56e1fbc61908';want='PASS';version='65535.65535.65535.65535';encoding='UTF16BE'})
+            $rows.Add([pscustomobject]@{name='empty_root';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d20312e322e332e342c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327222f3e'));extent=198L;digest='0bf4df8324a61719b61fe5bb9bf31c81442c9433ef2365a95e66aa2a18e7b3ec';rawSha='0bf4df8324a61719b61fe5bb9bf31c81442c9433ef2365a95e66aa2a18e7b3ec';want='PASS';version='1.2.3.4';encoding='UTF8'})
+            $rows.Add([pscustomobject]@{name='compact_spacing';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d653d4d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c4d696e56657273696f6e3d312e322e332e342c5075626c69736865723d27434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=200L;digest='b81546a53355db6810c3f78c5ac9c15a2d635b1b69aca55bd3ff0610f839ff93';rawSha='b81546a53355db6810c3f78c5ac9c15a2d635b1b69aca55bd3ff0610f839ff93';want='PASS';version='1.2.3.4';encoding='UTF8'})
+            $rows.Add([pscustomobject]@{name='wrong_name';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f70782c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=212L;digest='3406c8654cd64e39becc43a0ba79c05d86c63440bd89b67f10492f8831b5f9a8';rawSha='3406c8654cd64e39becc43a0ba79c05d86c63440bd89b67f10492f8831b5f9a8';want='IDENTITY_GRAMMAR';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='wrong_publisher';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d50617269732c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=209L;digest='e79c79512589c4e9a7e0a47e930777ac9e7c9d2b8a304c889eb7d88abe8784e7';rawSha='e79c79512589c4e9a7e0a47e930777ac9e7c9d2b8a304c889eb7d88abe8784e7';want='IDENTITY_GRAMMAR';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='wrong_order';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224d696e56657273696f6e3d31342e35322e33372e302c4e616d653d4d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c5075626c69736865723d27434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=203L;digest='2472971733dcb09c4b75d78a841720315697340278f58d9ac2e779b97e568ce8';rawSha='2472971733dcb09c4b75d78a841720315697340278f58d9ac2e779b97e568ce8';want='IDENTITY_GRAMMAR';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='extra_field';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d5553272c45787472613d31223e3c2f46696c654c6973743e'));extent=219L;digest='9e0cf6b1565d945144f19bd85fbc820a6900745d68cef303adec886befc4484c';rawSha='9e0cf6b1565d945144f19bd85fbc820a6900745d68cef303adec886befc4484c';want='IDENTITY_GRAMMAR';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='leading_zero';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e3035322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=212L;digest='a0ed49d2a2bcb2c38520a526556e39e95bbbafd2fdfc07afed8bc9f3f71902ac';rawSha='a0ed49d2a2bcb2c38520a526556e39e95bbbafd2fdfc07afed8bc9f3f71902ac';want='IDENTITY_GRAMMAR';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='over_uint16';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e36353533362e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=214L;digest='e3f3df4fa8695e446a5127a8bb1de8d8e170a0d9e4e7cb98f47d6340b429374e';rawSha='e3f3df4fa8695e446a5127a8bb1de8d8e170a0d9e4e7cb98f47d6340b429374e';want='IDENTITY_VERSION_VALUE';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='minus';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d202d312e322e332e342c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=209L;digest='32d28af8f16e52e23ca5f1719fc106858b014f01a8a389e03cfe18e6d522f5be';rawSha='32d28af8f16e52e23ca5f1719fc106858b014f01a8a389e03cfe18e6d522f5be';want='IDENTITY_GRAMMAR';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='three_parts';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d20312e322e332c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=206L;digest='72ea3b07745bc6b609fb682cea40bb6af3fdef9912b7adb67e576cb4d6b8004e';rawSha='72ea3b07745bc6b609fb682cea40bb6af3fdef9912b7adb67e576cb4d6b8004e';want='IDENTITY_GRAMMAR';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='publisher_quote_less';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d20434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d5553223e3c2f46696c654c6973743e'));extent=209L;digest='7c1eba885b00e4446a635303eae91b96fa1241c8640b1eca764cebb9600f8360';rawSha='7c1eba885b00e4446a635303eae91b96fa1241c8640b1eca764cebb9600f8360';want='IDENTITY_GRAMMAR';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='missing_identity';body=([Convert]::FromHexString('3c46696c654c6973742f3e'));extent=11L;digest='aedf09085a8d46a36accdab2d5413523b4bbdbd076d2bbb64feddfce4f5e215c';rawSha='aedf09085a8d46a36accdab2d5413523b4bbdbd076d2bbb64feddfce4f5e215c';want='XML_FINAL';version='';encoding=''})
+          FLITZ_RAM_VCLIBS_PURE_2: |
+            $rows.Add([pscustomobject]@{name='wrong_root';body=([Convert]::FromHexString('3c4f74686572204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f4f746865723e'));extent=205L;digest='65b19f1d7586a7c87a74ad8e4a978ce64e671f4c292ad72a71f8e53a7440f5fd';rawSha='65b19f1d7586a7c87a74ad8e4a978ce64e671f4c292ad72a71f8e53a7440f5fd';want='XML_ROOT';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='namespace_root';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d5553272220786d6c6e733d2275726e3a6f74686572223e3c2f46696c654c6973743e'));extent=229L;digest='945791492531b074b7bba6d679aa0bb6bfff30d4907e9d697e88b9984d7ff8dc';rawSha='945791492531b074b7bba6d679aa0bb6bfff30d4907e9d697e88b9984d7ff8dc';want='XML_ELEMENT';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='namespace_attribute';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d5553272220786d6c6e733a6e3d2275726e3a6f7468657222206e3a6f746865723d2278223e3c2f46696c654c6973743e'));extent=243L;digest='e7a539cdfb73e33f17a15f98b097626d08530caf47c40c5f1c0cb44b5fc8cc4f';rawSha='e7a539cdfb73e33f17a15f98b097626d08530caf47c40c5f1c0cb44b5fc8cc4f';want='XML_ATTRIBUTE';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='nested_identity';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c46696c65204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327222f3e3c2f46696c654c6973743e'));extent=408L;digest='6fd204d2e2a73fece1aba1e6f6d64ed96e55ecd536ab10abb67e3b0c1c603b1e';rawSha='6fd204d2e2a73fece1aba1e6f6d64ed96e55ecd536ab10abb67e3b0c1c603b1e';want='XML_IDENTITY_COUNT';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='duplicate_root_attribute';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d55532722204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=401L;digest='cbc133d88d42f4ecad27d75780cfd7f1015cc1acf89184ece654bdf42ff3840d';rawSha='cbc133d88d42f4ecad27d75780cfd7f1015cc1acf89184ece654bdf42ff3840d';want='XML_EXCEPTION';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='entity_text';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c46696c653e6f6e6526616d703b74776f3c2f46696c653e3c2f46696c654c6973743e'));extent=235L;digest='ebdbb3d90130ac1a0975c1b6728985fbec2c7dc32775b11b69529566f0f8d64d';rawSha='ebdbb3d90130ac1a0975c1b6728985fbec2c7dc32775b11b69529566f0f8d64d';want='XML_RAW_ENTITY_OR_NUL';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='entity_quote';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d202661706f733b434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d55532661706f733b223e3c2f46696c654c6973743e'));extent=221L;digest='ef71d15ac621233e6ef6a565a0942cc50bc152182c8d94f35b9ec4b741759d89';rawSha='ef71d15ac621233e6ef6a565a0942cc50bc152182c8d94f35b9ec4b741759d89';want='XML_RAW_ENTITY_OR_NUL';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='processing_instruction';body=([Convert]::FromHexString('3c3f636865636b20746573743f3e3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=225L;digest='372dd6268ce1c722c20160b3f626ecaee5a570f8c5809bef0470fbe5929bc776';rawSha='372dd6268ce1c722c20160b3f626ecaee5a570f8c5809bef0470fbe5929bc776';want='XML_NODE_CLASS';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='doctype';body=([Convert]::FromHexString('3c21444f43545950452046696c654c6973742053595354454d202264697361626c6564223e3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=248L;digest='208ad6cb77eeddf07b34ab168df58036949a6b1df962effbf64132be05f5a1e5';rawSha='208ad6cb77eeddf07b34ab168df58036949a6b1df962effbf64132be05f5a1e5';want='XML_EXCEPTION';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='two_roots';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=422L;digest='f99103db02bfbb62f9920935af0ea39a046310782576c8f85c98cb81f5ab2ff9';rawSha='f99103db02bfbb62f9920935af0ea39a046310782576c8f85c98cb81f5ab2ff9';want='XML_EXCEPTION';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='malformed';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f4f746865723e'));extent=208L;digest='f7a1eda8ea59009964276fb67174fc5ede0bba6b7e9a1dc1ef9d07fa81eabd9f';rawSha='f7a1eda8ea59009964276fb67174fc5ede0bba6b7e9a1dc1ef9d07fa81eabd9f';want='XML_EXCEPTION';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='encoding_declaration_conflict';body=([Convert]::FromHexString('3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d225554462d3136223f3e3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=250L;digest='0a66cdb9bd8c3d1216fb4eb46a71577443a98aeecc8f878461dcbcce48488fcf';rawSha='0a66cdb9bd8c3d1216fb4eb46a71577443a98aeecc8f878461dcbcce48488fcf';want='XML_ENCODING_DECLARATION';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='utf8_invalid';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223ec0803c2f46696c654c6973743e'));extent=213L;digest='0cbd8cdc32f4bdd4b5dc07199dea04eab162ef9e9ec7e16e62a69449acdaa60a';rawSha='0cbd8cdc32f4bdd4b5dc07199dea04eab162ef9e9ec7e16e62a69449acdaa60a';want='DECODER_EXCEPTION';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='utf16_unpaired';body=([Convert]::FromHexString('fffe00d8'));extent=4L;digest='7dede2c66266f92ce35bf21a950f202c75633079eca964654959a3c611acaaa6';rawSha='7dede2c66266f92ce35bf21a950f202c75633079eca964654959a3c611acaaa6';want='DECODER_EXCEPTION';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='raw_nul';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d55532700223e3c2f46696c654c6973743e'));extent=212L;digest='61642219503f99e17dde111ddcf46e1f43f9fe3729511fd0bb631c3b88bd014d';rawSha='61642219503f99e17dde111ddcf46e1f43f9fe3729511fd0bb631c3b88bd014d';want='XML_RAW_ENTITY_OR_NUL';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='depth_17';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f583e3c2f46696c654c6973743e'));extent=330L;digest='fcb3b6fdc922409964e8371ebc2e337f0b7ec704cd40f189227ec43cc7d46db7';rawSha='fcb3b6fdc922409964e8371ebc2e337f0b7ec704cd40f189227ec43cc7d46db7';want='XML_NODES';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='elements_4097';body=($script:utf8.GetBytes('<FileList FrameworkIdentity-Retail="Name = Microsoft.VCLibs.140.00.UWPDesktop, MinVersion = 14.52.37.0, Publisher = ''CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US''">PLACEHOLDER</FileList>'.Replace('PLACEHOLDER',('<X/>'*4096))));extent=16595L;digest='45d5416e1b7ada5c08ad7853f010de0c136058a31efb0a8c5c7508ab9e42e813';rawSha='45d5416e1b7ada5c08ad7853f010de0c136058a31efb0a8c5c7508ab9e42e813';want='XML_ELEMENT';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='attributes_65';body=($script:utf8.GetBytes('<FileList FrameworkIdentity-Retail="Name = Microsoft.VCLibs.140.00.UWPDesktop, MinVersion = 14.52.37.0, Publisher = ''CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US''" PLACEHOLDER></FileList>'.Replace(' PLACEHOLDER',(([string[]]@(0..63|ForEach-Object {' A'+$_+'="x"'}))-join''))));extent=713L;digest='d49860f514195c054b18a0f5c78de06ad9452c163c70087a8670ecb6d36ae33f';rawSha='d49860f514195c054b18a0f5c78de06ad9452c163c70087a8670ecb6d36ae33f';want='XML_ELEMENT';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='identity_cap';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d5553272020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020223e3c2f46696c654c6973743e'));extent=1311L;digest='c882fb718f0ba5bc9e6bb01d47601f06add084cfd42fa5911c9f8748c43325a7';rawSha='c882fb718f0ba5bc9e6bb01d47601f06add084cfd42fa5911c9f8748c43325a7';want='XML_IDENTITY_COUNT';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='wrong_raw_digest';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=211L;digest='0000000000000000000000000000000000000000000000000000000000000000';rawSha='d8a970e485093d02d9ff3f115936182e80aeecabeeea6a3e116cc05e3882b5b0';want='XML_BODY_JOIN';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='extent_mismatch';body=([Convert]::FromHexString('3c46696c654c697374204672616d65776f726b4964656e746974792d52657461696c3d224e616d65203d204d6963726f736f66742e56434c6962732e3134302e30302e5557504465736b746f702c204d696e56657273696f6e203d2031342e35322e33372e302c205075626c6973686572203d2027434e3d4d6963726f736f667420436f72706f726174696f6e2c204f3d4d6963726f736f667420436f72706f726174696f6e2c204c3d5265646d6f6e642c20533d57617368696e67746f6e2c20433d555327223e3c2f46696c654c6973743e'));extent=1L;digest='d8a970e485093d02d9ff3f115936182e80aeecabeeea6a3e116cc05e3882b5b0';rawSha='d8a970e485093d02d9ff3f115936182e80aeecabeeea6a3e116cc05e3882b5b0';want='XML_EXTENT';version='';encoding=''})
+            $rows.Add([pscustomobject]@{name='raw_overcap';body=([byte[]]::new(1048577));extent=1048577L;digest='2cb74edba754a81d121c9db6833704a8e7d417e5b13d1a19f4a52f007d644264';rawSha='2cb74edba754a81d121c9db6833704a8e7d417e5b13d1a19f4a52f007d644264';want='XML_EXTENT';version='';encoding=''})
+            
+            foreach($r in $rows){
+                Require ((Sha $r.body)-ceq$r.rawSha) 'FIXTURE_PIN'
+                $stream=[IO.MemoryStream]::new($r.body,$false)
+                $script:auxClosed=$true
+                $got='NONE';$result=$null
+                try{
+                    $result=Parse-SdkManifestStream $stream $r.extent $r.digest
+                    $got='PASS'
+                }catch{
+                    $e=$_.Exception
+                    if($e-is[Xml.XmlException] -or $e.InnerException-is[Xml.XmlException]){$got='XML_EXCEPTION'}
+                    elseif($e-is[Text.DecoderFallbackException] -or $e.InnerException-is[Text.DecoderFallbackException]){$got='DECODER_EXCEPTION'}
+                    else{$got=$e.Message}
+                }
+                try{
+                    Require ($stream.CanRead -and (Sha ($stream.ToArray()))-ceq$r.rawSha) 'FIXTURE_SOURCE_UNCHANGED'
+                    if($got-cne$r.want){
+                        $safe=if($got-cmatch'\A[A-Z_]{1,48}\z'){$got}else{'OTHER'}
+                        Write-Host ("RAM_VCLIBS_PURE_HOLD case={0} expected={1} observed={2}" -f $r.name,$r.want,$safe)
+                        throw 'FIXTURE_MISMATCH'
+                    }
+                    if($got-ceq'PASS'){
+                        Require ($script:auxClosed -and $result-is[pscustomobject] -and
+                            $result.name-ceq'Microsoft.VCLibs.140.00.UWPDesktop' -and
+                            $result.publisherClass-ceq'DOCUMENTED_LITERAL_ONLY' -and
+                            $result.version-ceq$r.version -and $result.encodingClass-ceq$r.encoding) 'FIXTURE_IDENTITY'
+                        $passed++
+                    }else{$refused++}
+                    $joined++
+                }finally{$stream.Dispose()}
+            }
+            Require ($passed-eq6 -and $refused-eq32 -and $joined-eq38) 'FIXTURE_TOTAL'
+            Write-Output 'RAM_VCLIBS_STOCK_A_PURE PASS positive=6 refused=32 unchanged=38 actual_file=NO host=NO supplier=NO compiler=NO appx=NO'
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $utf8 = [Text.UTF8Encoding]::new($false,$true)
+          function Canonical-Body([string]$name,[int]$lf,[string]$lfSha,[int]$crlf,[string]$crlfSha){
+            $body = [Environment]::GetEnvironmentVariable($name)
+            if ($null -eq $body -or $body.Length -gt 32766) { throw 'TRANSPORT_EXTENT' }
+            $bytes = $utf8.GetBytes($body)
+            $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            if ($bytes.Length -eq $lf -and $sha -ceq $lfSha) { return $body }
+            if ($bytes.Length -eq $crlf -and $sha -ceq $crlfSha) {
+              return $body.Replace(([string][char]13+[string][char]10),[string][char]10)
+            }
+            throw 'TRANSPORT_PIN'
+          }
+          try {
+            $part0 = Canonical-Body 'FLITZ_RAM_VCLIBS_PURE_1' 18899 '2ad3e60e44b3d4505af726bf235d18f50f913e251483b4ca55b957de27d2591c' 19027 '4677fd7b0941e5bead4a0282a6c4fbe7b80fba1bec074f67724ebbc7fc50ea17'
+            $part1 = Canonical-Body 'FLITZ_RAM_VCLIBS_PURE_2' 20217 'c591db6690954ef1826a20d70ded760e1b773b65aad898f297b976b2ecb2072e' 20273 '73ec4b2d0e971a524d8601d393837c1fa175e3b407ecc2928aa95336ba9e591f'
+            $canonical = $part0 + $part1
+            $whole = $utf8.GetBytes($canonical)
+            $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
+            if ($whole.Length -ne 39116 -or $wholeSha -cne '3dddadc40340c291e7dd304fe0fb4c628c567fd456c4a640168597fc983b127b') { throw 'TRANSPORT_JOIN' }
+            $tokens = $null
+            $errors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 16384 -or $ast.Extent.Text -cne $canonical) { throw 'TRANSPORT_AST' }
+            Write-Host ('FLITZ_RAM_VCLIBS_PURE_TRANSPORT source_bytes={0} tokens={1} compiler=0 target=0' -f 39116,$tokens.Count)
+            $result = & ([ScriptBlock]::Create($canonical))
+            if ($result -isnot [string] -or $result -cne 'RAM_VCLIBS_STOCK_A_PURE PASS positive=6 refused=32 unchanged=38 actual_file=NO host=NO supplier=NO compiler=NO appx=NO') { throw 'TRANSPORT_RESULT' }
+            Write-Host $result
+            exit 0
+          } catch {
+            $reason = $_.Exception.Message
+            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32})\z') { Write-Host ('FLITZ_RAM_VCLIBS_PURE_TRANSPORT HOLD '+$reason) }
+            else { Write-Host ('FLITZ_RAM_VCLIBS_PURE_TRANSPORT HOLD class='+$_.Exception.GetType().Name) }
+            exit 78
+          }
+      - name: Observe exact fixed Desktop x64 framework metadata only
+        shell: pwsh
+        env:
+          FLITZ_RAM_VCLIBS_BODY: |
+            # Original VCLibs Desktop x64 Stage A stock-only read observation.
+            # Shared exact lifetime helpers derive from original RAM stock and FS P2 R8.
+            # No SDK/tool acquisition, compiler, APPX parse, signer, target or installation.
+            Set-StrictMode -Version Latest
+            $ErrorActionPreference='Stop'
+            $ProgressPreference='SilentlyContinue'
+            $script:utf8=[Text.UTF8Encoding]::new($false,$true)
+            $script:authority='ADMITTED_STOCK_ONLY'
+            $script:expectedParent='fb3b3a391c8f2279fa95fba1dbc9456eea68155c6446268d32ecaaa16c35c849'
+            function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
+            function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
+            function Path-Mark([string]$path,[bool]$directory){
+                $f=Get-Item -LiteralPath $path -ErrorAction Stop
+                Require ($f.PSIsContainer -eq $directory -and ([long]$f.Attributes -band 0x455640L) -eq 0) 'PATH_CLASS'
+                Require ([string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'PATH_NAME'
+                if($directory){return [pscustomobject]@{bytes=0L;created=$f.CreationTimeUtc.Ticks;write=0L;attrs=[long]$f.Attributes}}
+                [pscustomobject]@{bytes=[long]$f.Length;created=$f.CreationTimeUtc.Ticks;write=$f.LastWriteTimeUtc.Ticks;attrs=[long]$f.Attributes}
+            }
+            function Same-Mark($a,$b){
+                $a.bytes-eq$b.bytes -and $a.created-eq$b.created -and $a.write-eq$b.write -and $a.attrs-eq$b.attrs
+            }
+            function Dir-Chain([string]$path){
+                $p=[IO.Path]::GetFullPath($path)
+                Require ($p.Length -le 240 -and $p -cmatch '\A[A-Za-z]:\\' -and [string]::Equals($p,$path,[StringComparison]::OrdinalIgnoreCase)) 'DIRECTORY_PATH'
+                $all=[Collections.Generic.List[object]]::new()
+                for($i=0;$i -lt 32;$i++){
+                    $all.Add([pscustomobject]@{path=$p;mark=(Path-Mark $p $true)})
+                    $parent=[IO.Directory]::GetParent($p)
+                    if($null-eq$parent){return ,$all.ToArray()}
+                    $p=$parent.FullName
+                }
+                throw 'DIRECTORY_CAP'
+            }
+            function Repeat-Chains($chains){
+                foreach($r in $chains){Require (Same-Mark $r.mark (Path-Mark $r.path $true)) 'DIRECTORY_REPEAT'}
+            }
+            
+            function Held-Digest($r){
+                $stream=$r.stream;$extent=$r.mark.bytes
+                Require ($extent -gt 0 -and $extent -le $r.cap -and $stream.Length-eq$extent -and
+                         (Same-Mark $r.mark (Path-Mark $r.path $false))) 'HELD_GEOMETRY'
+                Require ($script:hashes -lt 8 -and $script:hashBytes -le (310485168L-$extent)) 'HASH_CAP'
+                $script:hashes++;$script:hashBytes+=$extent
+                $stream.Position=0;$buf=[byte[]]::new(65536)
+                $hash=$null;$script:auxClosed=$false
+                try{
+                    $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+                    $left=$extent
+                    while($left -gt 0){
+                        $take=[int][Math]::Min($left,$buf.Length)
+                        $stream.ReadExactly($buf,0,$take);$hash.AppendData($buf,0,$take);$left-=$take
+                    }
+                    Require ($stream.ReadByte()-eq -1 -and $stream.Length-eq$extent) 'HELD_EOF'
+                    $digest=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
+                }finally{
+                    $cleared=$false;$hashClosed=$false
+                    try{[Array]::Clear($buf,0,$buf.Length);$cleared=$true}catch{}
+                    try{if($null-ne$hash){$hash.Dispose();$hashClosed=$true}}catch{}
+                    if($cleared -and $hashClosed){$script:auxClosed=$true}
+                }
+                Require $script:auxClosed 'AUXILIARY_RETIRE'
+                Require (Same-Mark $r.mark (Path-Mark $r.path $false)) 'HELD_REPEAT_MARK'
+                return $digest
+            }
+            function Open-Role([string]$role,[string]$path,[long]$cap,[long]$bytes=0,[string]$sha=''){
+                Require ($script:held.Count -lt 4 -and $cap -gt 0 -and $cap -le 134217728L) 'ROLE_CAP'
+                $m=Path-Mark $path $false
+                Require ($m.bytes -gt 0 -and $m.bytes -le $cap -and (($bytes -eq 0 -and $sha-ceq'') -or ($m.bytes -eq $bytes -and $sha-cmatch'\A[a-f0-9]{64}\z'))) 'ROLE_EXTENT'
+                $r=[pscustomobject]@{role=$role;path=$path;mark=$m;cap=$cap;stream=$null;sha=''}
+                Require ($script:firstBytes -le (155242584L-$m.bytes) -and $script:paths.Add($path)) 'ROLE_AGGREGATE'
+                $script:firstBytes+=$m.bytes
+                $script:held.Add($r);$script:owned.Add($r)
+                $script:openKnown=$false
+                $r.stream=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+                $script:openKnown=$true
+                $r.sha=Held-Digest $r
+                if($bytes -gt 0){Require ($r.sha -ceq $sha) 'ROLE_PIN'}
+                $class=if($bytes-gt0){'PRIOR_EXACT'}else{'OBSERVED_NOT_PRIOR_PINNED'}
+                Write-Host ("RAM_VCLIBS_HELD_ROLE role={0} bytes={1} sha256={2} class={3}" -f $role,$m.bytes,$r.sha,$class)
+                return $r
+            }
+            function Repeat-Roles{
+                foreach($r in $script:held){Require ((Held-Digest $r) -ceq $r.sha) 'ROLE_REPEAT'}
+            }
+            
+            # Exact bounded Extension SDK root-attribute observation; no raw XML transport.
+            function Parse-SdkManifestStream([IO.Stream]$stream,[long]$extent,[string]$expectedSha){
+                Require ($null-ne$stream -and $stream.CanRead -and $stream.CanSeek -and $extent-gt0 -and
+                         $extent-le1048576L -and $stream.Length-eq$extent -and
+                         $expectedSha-cmatch'\A[a-f0-9]{64}\z') 'XML_EXTENT'
+                $stream.Position=0
+                $raw=[byte[]]::new([int]$extent)
+                $script:auxClosed=$false
+                try{
+                    $stream.ReadExactly($raw,0,$raw.Length)
+                    Require ($stream.ReadByte()-eq -1 -and $stream.Length-eq$extent -and
+                             (Sha $raw)-ceq$expectedSha) 'XML_BODY_JOIN'
+                    $offset=0;$encodingClass='UTF8';$decoder=[Text.UTF8Encoding]::new($false,$true)
+                    if($raw.Length-ge3 -and $raw[0]-eq239 -and $raw[1]-eq187 -and $raw[2]-eq191){
+                        $offset=3
+                    }elseif($raw.Length-ge2 -and $raw[0]-eq255 -and $raw[1]-eq254){
+                        $offset=2;$encodingClass='UTF16LE';$decoder=[Text.UnicodeEncoding]::new($false,$false,$true)
+                    }elseif($raw.Length-ge2 -and $raw[0]-eq254 -and $raw[1]-eq255){
+                        $offset=2;$encodingClass='UTF16BE';$decoder=[Text.UnicodeEncoding]::new($true,$false,$true)
+                    }
+                    Require ($raw.Length-gt$offset) 'XML_ENCODING_EXTENT'
+                    $xml=$decoder.GetString($raw,$offset,$raw.Length-$offset)
+                    Require ($xml.Length-gt0 -and $xml.Length-le1048576 -and $xml.IndexOf([char]0)-lt0 -and
+                             $xml.IndexOf([char]38)-lt0) 'XML_RAW_ENTITY_OR_NUL'
+                }finally{
+                    try{[Array]::Clear($raw,0,$raw.Length);$script:auxClosed=$true}catch{}
+                }
+                Require $script:auxClosed 'XML_RAW_RETIRE'
+                $settings=[Xml.XmlReaderSettings]::new()
+                $settings.DtdProcessing=[Xml.DtdProcessing]::Prohibit
+                $settings.XmlResolver=$null
+                $settings.CloseInput=$false
+                $settings.CheckCharacters=$true
+                $settings.ConformanceLevel=[Xml.ConformanceLevel]::Document
+                $settings.MaxCharactersInDocument=1048576L
+                $settings.MaxCharactersFromEntities=1L
+                $reader=$null;$xmlInput=$null;$script:auxClosed=$false
+                $identity=$null;$roots=0;$elements=0;$nodes=0
+                try{
+                    $xmlInput=[IO.StringReader]::new($xml)
+                    $reader=[Xml.XmlReader]::Create($xmlInput,$settings)
+                    while($reader.Read()){
+                        $nodes++;Require ($nodes-le16384 -and $reader.Depth-le16) 'XML_NODES'
+                        if($reader.NodeType-eq[Xml.XmlNodeType]::XmlDeclaration){
+                            $declared=$reader.GetAttribute('encoding')
+                            if($null-ne$declared){
+                                $declared=$declared.ToUpperInvariant()
+                                Require (($encodingClass-ceq'UTF8' -and $declared-ceq'UTF-8') -or
+                                    ($encodingClass-ceq'UTF16LE' -and $declared-cin@('UTF-16','UTF-16LE')) -or
+                                    ($encodingClass-ceq'UTF16BE' -and $declared-cin@('UTF-16','UTF-16BE'))) 'XML_ENCODING_DECLARATION'
+                            }
+                        }elseif($reader.NodeType-eq[Xml.XmlNodeType]::Element){
+                            $elements++;Require ($elements-le4096 -and $reader.AttributeCount-le64 -and
+                                $reader.NamespaceURI-ceq'' -and $reader.Prefix-ceq'') 'XML_ELEMENT'
+                            $isRoot=$reader.Depth-eq0
+                            if($isRoot){
+                                $roots++;Require ($roots-eq1 -and $reader.LocalName-ceq'FileList') 'XML_ROOT'
+                            }
+                            if($reader.MoveToFirstAttribute()){
+                                do{
+                                    Require ($reader.NamespaceURI-ceq'' -and $reader.Prefix-ceq'' -and
+                                        $reader.Value.Length-le65536) 'XML_ATTRIBUTE'
+                                    if($reader.LocalName-ceq'FrameworkIdentity-Retail'){
+                                        Require ($isRoot -and $null-eq$identity -and $reader.Value.Length-le1024) 'XML_IDENTITY_COUNT'
+                                        $identity=$reader.Value
+                                    }
+                                }while($reader.MoveToNextAttribute())
+                                Require ($reader.MoveToElement()) 'XML_ATTRIBUTE_RETIRE'
+                            }
+                        }elseif($reader.NodeType-eq[Xml.XmlNodeType]::DocumentType -or
+                            $reader.NodeType-eq[Xml.XmlNodeType]::EntityReference -or
+                            $reader.NodeType-eq[Xml.XmlNodeType]::ProcessingInstruction){
+                            throw 'XML_NODE_CLASS'
+                        }
+                    }
+                    Require ($roots-eq1 -and $null-ne$identity -and $stream.Position-eq$extent -and
+                        $stream.Length-eq$extent) 'XML_FINAL'
+                }finally{
+                    $readerClosed=$false;$inputClosed=$false
+                    try{if($null-ne$reader){$reader.Dispose();$readerClosed=$true}}catch{}
+                    try{if($null-ne$xmlInput){$xmlInput.Dispose();$inputClosed=$true}}catch{}
+                    if($readerClosed -and $inputClosed){$script:auxClosed=$true}
+                }
+                Require $script:auxClosed 'XML_AUXILIARY_RETIRE'
+                Require ($stream.CanRead -and $stream.Length-eq$extent) 'XML_INPUT_STILL_HELD'
+                $pattern="\AName *= *Microsoft[.]VCLibs[.]140[.]00[.]UWPDesktop *, *MinVersion *= *((?:0|[1-9][0-9]{0,4})(?:[.](?:0|[1-9][0-9]{0,4})){3}) *, *Publisher *= *'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' *\z"
+                $m=[Text.RegularExpressions.Regex]::Match($identity,$pattern,
+                    [Text.RegularExpressions.RegexOptions]::CultureInvariant,[TimeSpan]::FromMilliseconds(100))
+                Require ($m.Success -and $m.Groups.Count-eq2) 'IDENTITY_GRAMMAR'
+                $parts=$m.Groups[1].Value.Split('.')
+                Require ($parts.Length-eq4) 'IDENTITY_VERSION_PARTS'
+                $v=[string[]]::new(4)
+                for($i=0;$i-lt4;$i++){
+                    [UInt16]$u=0
+                    Require ([UInt16]::TryParse($parts[$i],[Globalization.NumberStyles]::None,
+                        [Globalization.CultureInfo]::InvariantCulture,[ref]$u)) 'IDENTITY_VERSION_VALUE'
+                    $v[$i]=$u.ToString([Globalization.CultureInfo]::InvariantCulture)
+                }
+                [pscustomobject]@{name='Microsoft.VCLibs.140.00.UWPDesktop';version=($v-join'.');
+                    publisherClass='DOCUMENTED_LITERAL_ONLY';encodingClass=$encodingClass;nodes=$nodes;elements=$elements}
+            }
+            
+            $script:held=[Collections.Generic.List[object]]::new()
+            $script:owned=[Collections.Generic.List[object]]::new()
+            $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            $script:hashes=0;$script:hashBytes=0L;$script:firstBytes=0L
+            $script:openKnown=$true;$script:auxClosed=$true;$script:closed=$false
+            $script:watch=[Diagnostics.Stopwatch]::StartNew()
+            $script:phase='UNADMITTED';$decision=78
+            try{
+                Require ($script:authority-ceq'ADMITTED_STOCK_ONLY') 'AUTHORITY_UNADMITTED'
+                $script:phase='EVENT'
+                Require ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+                    $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and
+                    $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+                    $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:GITHUB_RUN_ID-cmatch'\A[1-9][0-9]{0,19}\z' -and
+                    $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+                    $env:REPOSITORY_PRIVATE-ceq'false' -and $env:FLITZ_EXPECTED_PARENT-ceq$script:expectedParent -and
+                    $env:FLITZ_EVENT_BEFORE-ceq$script:expectedParent -and $env:FLITZ_EVENT_CREATED-ceq'false' -and
+                    $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+                    $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+                    $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:FLITZ_EXPECTED_HEAD-cmatch'\A[a-f0-9]{64}\z' -and
+                    $env:GITHUB_SHA-cne$script:expectedParent -and $env:GITHUB_SHA-ceq$env:FLITZ_EXPECTED_HEAD -and
+                    $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and
+                    $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/p0-private-cpu-exe-stock.yml@refs/heads/main') 'EVENT_GATE'
+                Require ($env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+                    [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                    [Environment]::OSVersion.Version.Build-eq26100) 'IMAGE_GATE'
+                $script:phase='SHELL'
+                $pw='C:\Program Files\PowerShell\7'
+                Require ([string]::Equals($PSHOME,$pw,[StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals([Environment]::ProcessPath,[IO.Path]::Combine($pw,'pwsh.exe'),[StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals([Management.Automation.PSObject].Assembly.Location,[IO.Path]::Combine($pw,'System.Management.Automation.dll'),[StringComparison]::OrdinalIgnoreCase)) 'SHELL_PATH'
+                $chains=[Collections.Generic.List[object]]::new()
+                foreach($r in (Dir-Chain $pw)){$chains.Add($r)}
+                $ps=Open-Role 'PWSH' (Join-Path $pw 'pwsh.exe') 1048576L 301344L 'd654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734'
+                $sma=Open-Role 'SMA' (Join-Path $pw 'System.Management.Automation.dll') 33554432L 19674936L 'f650c1e47a91991bb2abea37f1cbd3bc73c17d28c096d91f25896f37e0c34fcf'
+                Require ($ps-is[pscustomobject] -and $sma-is[pscustomobject] -and $script:firstBytes-eq19976280L) 'SHELL_ROSTER'
+                $script:phase='SDK_MANIFEST'
+                $root='C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs\Microsoft.VCLibs.Desktop\14.0'
+                $manPath=Join-Path $root 'SDKManifest.xml'
+                foreach($r in (Dir-Chain $root)){$chains.Add($r)}
+                $manifest=Open-Role 'SDK_MANIFEST' $manPath 1048576L
+                Require ($manifest-is[pscustomobject]) 'MANIFEST_ROLE'
+                $typed=Parse-SdkManifestStream $manifest.stream $manifest.mark.bytes $manifest.sha
+                Require ($typed-is[pscustomobject] -and (Same-Mark $manifest.mark (Path-Mark $manifest.path $false))) 'MANIFEST_REPEAT'
+                Write-Host ("RAM_VCLIBS_SDK_IDENTITY name={0} min_version={1} publisher={2} encoding={3} nodes={4} elements={5} manifest_hash_join=1" -f
+                    $typed.name,$typed.version,$typed.publisherClass,$typed.encodingClass,$typed.nodes,$typed.elements)
+                $script:phase='FRAMEWORK_BODY'
+                $appDir=Join-Path $root 'Appx\Retail\x64'
+                $frameworkPath=Join-Path $appDir 'Microsoft.VCLibs.x64.14.00.Desktop.appx'
+                foreach($r in (Dir-Chain $appDir)){$chains.Add($r)}
+                Require ($chains.Count-gt0 -and $chains.Count-le96) 'DIRECTORY_ROSTER'
+                $framework=Open-Role 'FRAMEWORK_APPX' $frameworkPath 134217728L
+                Require ($framework-is[pscustomobject] -and $script:held.Count-eq4 -and $script:hashes-eq4 -and
+                    $script:firstBytes-eq(19976280L+$manifest.mark.bytes+$framework.mark.bytes)) 'STOCK_ROSTER'
+                $script:phase='REPEAT'
+                Repeat-Roles;Repeat-Chains $chains
+                Require ($script:hashes-eq8 -and $script:hashBytes-eq(2L*$script:firstBytes) -and
+                    $script:watch.ElapsedMilliseconds-lt180000) 'FINAL_REPEAT'
+                $decision=0
+            }catch{
+                Write-Host ("FLITZ_RAM_VCLIBS_STOCK_A_R1 HOLD phase={0} compiler=0 target=0 appx_parse=0 install=0" -f $script:phase)
+                $reason=$_.Exception.Message
+                if($reason-cmatch'\A[A-Z_]{1,48}\z'){Write-Host ('RAM_VCLIBS_REASON '+$reason)}
+                else{Write-Host ('RAM_VCLIBS_EXCEPTION_CLASS '+$_.Exception.GetType().Name)}
+            }finally{
+                $script:closed=$script:openKnown -and $script:auxClosed
+                for($i=$script:owned.Count-1;$i-ge0;$i--){
+                    try{
+                        $owned=$script:owned[$i].stream
+                        if($null-eq$owned){$script:closed=$false;continue}
+                        $script:owned[$i].stream=$null
+                        $owned.Dispose()
+                    }catch{$decision=78;$script:closed=$false}
+                }
+            }
+            if($decision-eq0 -and $script:closed){
+                Write-Host ("FLITZ_RAM_VCLIBS_STOCK_A_R1 PASS roles=4 hashes=8 bytes={0} hash_bytes={1} repeat=1 manifest_parse=1 manifest_hash_join=1 appx_parse=0 known_managed_retire=1 checkout=0 download=0 compiler=0 install=0 signer=UNASSESSED runtime=UNASSESSED rights=UNASSESSED store=UNASSESSED" -f $script:firstBytes,$script:hashBytes)
+                return 0
+            }
+            Write-Host ("RAM_VCLIBS_STOCK_A_FINAL HOLD known_managed_retire={0}" -f [int]$script:closed)
+            return 78
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $utf8 = [Text.UTF8Encoding]::new($false,$true)
+          function Canonical-Body([string]$name,[int]$lf,[string]$lfSha,[int]$crlf,[string]$crlfSha){
+            $body = [Environment]::GetEnvironmentVariable($name)
+            if ($null -eq $body -or $body.Length -gt 32766) { throw 'TRANSPORT_EXTENT' }
+            $bytes = $utf8.GetBytes($body)
+            $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            if ($bytes.Length -eq $lf -and $sha -ceq $lfSha) { return $body }
+            if ($bytes.Length -eq $crlf -and $sha -ceq $crlfSha) {
+              return $body.Replace(([string][char]13+[string][char]10),[string][char]10)
+            }
+            throw 'TRANSPORT_PIN'
+          }
+          try {
+            $part0 = Canonical-Body 'FLITZ_RAM_VCLIBS_BODY' 16585 '7522ddd65559a072869275565ef4d764597ffc77d39bf3670e3b93250fdbfe5a' 16853 '4a75a0f22ab29f8ae1512b67e39b33cb1d5a527d2aaac5389a99139392a4fea7'
+            $canonical = $part0
+            $whole = $utf8.GetBytes($canonical)
+            $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
+            if ($whole.Length -ne 16585 -or $wholeSha -cne '7522ddd65559a072869275565ef4d764597ffc77d39bf3670e3b93250fdbfe5a') { throw 'TRANSPORT_JOIN' }
+            $tokens = $null
+            $errors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 16384 -or $ast.Extent.Text -cne $canonical) { throw 'TRANSPORT_AST' }
+            Write-Host ('FLITZ_RAM_VCLIBS_STOCK_TRANSPORT source_bytes={0} tokens={1} compiler=0 target=0' -f 16585,$tokens.Count)
+            $result = & ([ScriptBlock]::Create($canonical))
+            if ($result -isnot [int] -or $result -notin @(0,78)) { throw 'TRANSPORT_RESULT' }
+            exit $result
+          } catch {
+            $reason = $_.Exception.Message
+            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32})\z') { Write-Host ('FLITZ_RAM_VCLIBS_STOCK_TRANSPORT HOLD '+$reason) }
+            else { Write-Host ('FLITZ_RAM_VCLIBS_STOCK_TRANSPORT HOLD class='+$_.Exception.GetType().Name) }
+            exit 78
+          }

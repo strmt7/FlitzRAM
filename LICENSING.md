@@ -1041,3 +1041,21 @@ same-tree reversible identity preview only under separately verified role
 authority, and neither determines legal title nor changes earlier licenses,
 creates release rights, authorizes a later ref rewrite, product distribution,
 signing, installation or Store submission.
+
+## Private direct CPU executable stock and framework observations
+
+Under the existing root `LICENSE`, newly authored original workflow,
+transport, bounded XML control and stock-observer expression owned by
+Efstratios Mitridis in `.github/workflows/p0-private-cpu-exe-stock.yml` is designated
+only to the extent he holds the applicable rights. The identified earlier
+FlitzRAM/FlitzFS P2 R8 helper lineage retains prior and independent terms;
+this statement does not determine title or change those grants. This finite
+owner-selected direct-parent observation reads fixed already-installed
+stock linker, release archive and Desktop framework metadata, with a
+separate original in-memory XML fixture gate before reading the framework.
+It does not invoke a compiler or linker, parse APPX members, establish
+publisher trust, install or acquire software, authorize distribution or
+qualify commercial rights, runtime compatibility, native ABI, paid feature,
+Store installation or system-wide memory. SDKs, tools, stock bodies,
+third-party notices, inherited expression, data and combined works remain
+outside this newly authored original-expression scope.
