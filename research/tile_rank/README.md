@@ -55,3 +55,26 @@ marker SHA-256 was
 No native provider/actual validator or reflection, shader execution,
 software WARP or hardware device, GPU performance, physical residency,
 publishing/redistribution right, shipping backend or default is claimed.
+
+### R7a Native validator and reflection engineering
+
+The private `tile_native_validator.hpp` core checks the eight exact accepted
+postcompiler artifact roles with the stock DXIL validator and reflection API
+contract. Its compile-only anchor is a separate original C++ translation unit.
+The native reflection inventory includes one real TileControl constant buffer
+and exactly the required structured-resource information records, with closed
+names, offsets, types and stride; unexpected or absent information holds.
+The owned snapshot is consumed before any scope branch.
+
+A separate finite hosted qualification workflow is limited to one authentic
+Windows x64 MSVC compile-only direct (`/c /W4 /WX /X /showIncludes`) with
+exact source and held stock bodies and five fixed SDK/VC include roots. Any
+additional observed stock headers are post-observation, not pre-held loaded
+source/runtime proof. The emitted object receives only a targeted ordinary
+AMD64 COFF header check. The source addition and workflow configuration are
+not a compilation receipt: any native outcome is reported separately after
+exact execution. No link, validator invocation, DXC loader, target/device
+execution, GPU result, system-wide RAM modification, product activation or
+commercial/Store/redistribution right is established here. R7b WARP and real
+hardware qualification remain separate. The ordinary selected Clang route
+records both new conventional roles as UNASSESSED.

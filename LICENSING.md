@@ -1167,3 +1167,24 @@ strongest-plan promotion HOLD, are not a product/default or system-wide RAM,
 GPU, timing, retail customer, Store, commercial distribution, signing, or
 release qualification. Existing source-policy census additions only record
 these new roles as unassessed in the selected automatic Clang lane.
+
+### Original R7a native DXIL compile-only engineering
+
+The newly authored original expression in the exact paths below and the
+newly authored corresponding research description are within the applicable
+owner-original source terms only to the extent those rights are held.
+
+- `research/tile_rank/tile_native_validator.hpp`
+- `research/tile_rank/tile_native_validator_compile_only.cpp`
+- `tools/ci/ram_r7a_dxil_compile_only.ps1`
+- `.github/workflows/flitz-ram-r7a-dxil-native-compile.yml`
+
+Previously authored custody/retirement logic and specification/API references
+retain their prior scope and independently applicable terms. The finite hosted
+workflow references existing stock Microsoft compiler and SDK identities; it
+does not copy supplier bodies, grant any new licence, establish full loader,
+validator, runtime or device rights, or authorize product/default activation,
+commercial distribution, driver, signing, Store submission or release.
+Prior original/historical/third-party notices and all licence bodies remain
+unchanged. The two new conventional roles remain unassessed in the selected
+ordinary Clang route.

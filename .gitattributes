@@ -302,3 +302,9 @@ research/decimal_lane/causal_literal_rank/causal_literal_rank_oracle.hpp text eo
 research/decimal_lane/causal_literal_rank/causal_literal_rank_tests.cpp text eol=lf
 research/decimal_lane/causal_literal_rank/rpl_full_plan_compare_tests.cpp text eol=lf
 research/decimal_lane/causal_literal_rank/README.md text eol=lf
+
+# Original R7a native DXIL compile-only engineering lane.
+research/tile_rank/tile_native_validator.hpp text eol=lf
+research/tile_rank/tile_native_validator_compile_only.cpp text eol=lf
+tools/ci/ram_r7a_dxil_compile_only.ps1 text eol=lf
+.github/workflows/flitz-ram-r7a-dxil-native-compile.yml text eol=lf
