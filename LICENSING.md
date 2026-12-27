@@ -675,3 +675,21 @@ transfers title nor modifies historical or third-party terms and makes no
 commercial entitlement, product format, distribution, certification or Store
 claim. The historical cohort-specific negative comparison does not imply a
 new accepted compressed carrier or a universal compression result.
+
+## Original explicit app-owned dataset file-bridge controls
+
+Under the existing Flitz Noncommercial Source License 1.0, Efstratios Mitridis
+makes available only the newly authored copyrightable original expression that
+he owns in the following exact development source paths and original research
+explanation:
+
+- `research/private_app_cpu/owned_dataset_file_bridge.hpp`
+- `research/private_app_cpu/owned_dataset_file_bridge_tests.cpp`
+- New explicit app-owned data file-bridge section in `research/private_app_cpu/README.md`
+
+This designation excludes existing or derivative material, dependencies,
+third-party and upstream works, interfaces, standard formats and algorithms
+as such, data, assets, previous grants and combined works. It neither
+transfers title nor modifies historical or third-party terms and makes no
+commercial entitlement, native file authority, signing, distribution or
+Store-submission claim.

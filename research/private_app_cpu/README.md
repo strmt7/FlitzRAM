@@ -75,3 +75,40 @@ The existing synthetic GUI, worker and default build boundaries remain
 unchanged. A user-selected file bridge, native worker/UI integration, runtime
 and commercial-delivery rights, package identity/signing and Smart App Control
 are separate future qualification. See the [licensing scope](../../LICENSING.md).
+
+## Explicit app-owned data file-bridge controller (R1a)
+
+The original `owned_dataset_file_bridge.hpp` adds a bounded serialized
+user-mode controller over the existing volatile compressed dataset. It
+connects an explicitly selected source's typed exact held-file observations
+to a transactional import, preserving the old generation on failure. The
+controller requires exact chunk counts, immutable source identity and stamp,
+EOF and known source close before commit. Export reads the same generation,
+requires a fresh exclusive private temporary, full checked write and flush,
+independent cold equality and EOF, then one held-parent no-replace publication
+and exact terminal identity/close. No automatic overwrite, source deletion,
+guessed temporary cleanup or retry after uncertainty. Sticky recovery/unknown
+records preserve the exact observed ownership rather than granting successor
+activity. The first ASCII basename profile deliberately refuses path
+separators, ADS, reserved DOS names, trailing dots and ambient native paths.
+
+Two fixed compile-time typed custody profiles are deliberately not
+interchangeable: the Windows share-read-only / share-zero requirements and
+a separate private synthetic held-fd fixture. A profile mismatch refuses;
+no fallback or host authority is derived from these portable observations.
+Nonwrapping owner-birth, attempt and selection identity and the underlying
+session tickets prevent stale reuse within the serialized process. Named
+scratch includes the bounded work and selected typed metadata; there is no
+allocator-wide or OS-wide memory claim.
+
+The exact formatted standalone test completed genuine strict GNU C++20 and
+separate ASan/UBSan runs with identical markers: eight imports, five exports,
+104 refusals, 47 sticky states, 499 checks, 590,370 compared bytes, 27 import
+and 38 export fault rows, two profile models. These were **inert authored
+byte-vector fixtures**, not native file operations. Selected fixture ABI:
+528 extra object bytes; named import scratch 466,136 bytes and export scratch
+342,208 bytes. Leak sanitizer was not claimed. A real controlled private
+file adapter, Windows-selected paths, native no-replace semantics, physical
+storage durability, UI integration, retail packaging, signing and Smart App
+Control qualification remain separate. No system-wide RAM, driver, product
+default, timing, compression benchmark or Store claim is made.
