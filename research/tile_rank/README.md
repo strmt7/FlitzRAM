@@ -164,3 +164,9 @@ Microsoft OS trust boundary before initialization can execute, and must
 not infer safety retroactively from observed module paths. No loader,
 factory, validator, GPU, target, device, product, commercial rights,
 system RAM, Store or release claim arises here.
+
+### Fixed partial inert PE candidate relation (separate synthetic-only gate)
+
+The preceding exact hosted inert PE synthetic-only route passed five authored 8,192-byte images, seven import symbols, 16 export rows, nine candidate edges, two unresolved contracts and 27+27 finite refusals under the separately held four managed engine roles. No provider DLL, loader, native target, factory or device ran. Its exact source and historical guarded workflow remain unchanged.
+
+This distinct original partial-relation route adds a fixed three-role authored synthetic subset, with a second separately authored API-forwarder alteration and 12 finite malformed metadata controls. The role order and complete parsed metadata geometry remain fixed. Unknown physical module names and API contracts remain separate unresolved classes; a known physical export mismatch refuses. The prior qualified graph’s synthetic file-identity field is deliberately not copied into a real partial stock observation. This source route runs only the fixed synthetic tests under the exact prior engine4 stock gates, not the ten stock provider/system DLL bodies. Future real inert stock relation is separately admitted over ten predeclared held roles with exact strong body/extent and no import-derived path opens; Windows resolution, native identity and dynamic initialization remain unassessed. No execution of vendor DLLs, GPU, validator, runtime/Store rights or product/default path is authorized by this source gate.

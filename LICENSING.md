@@ -1409,3 +1409,7 @@ Gitleaks' MIT-licensed source and the selected image's separate components,
 terms and provenance remain independent. This source-only policy and synthetic
 test boundary grants no supplier acquisition, execution, redistribution,
 commercial title or complete scan coverage.
+
+## Original fixed partial inert PE candidate relation controls
+
+Only the newly authored copyrightable original expression owned by Efstratios Mitridis in `tools/ci/ram_r7a_inert_pe_partial_graph.ps1`, `tools/ci/ram_r7a_inert_pe_partial_tests.ps1`, `tools/ci/ram_r7a_inert_pe_partial_pure_stock.ps1`, `.github/workflows/flitz-ram-r7a-inert-pe-partial-pure.yml` and the corresponding newly introduced documentation/enrollment text is designated under the current Flitz source boundary, solely to the extent its copyright is held by the project owner. The inherited previously maintained N0/N1 graph, synthetic fixture and stock engine admission expressions keep their existing notices and grants; prior grants and separate third-party rights, supplier components, OS mappings, credentials, actual dynamic initialization and any combined commercial title remain unchanged and outside this new original-only scope. No supplier body, acquisition, redistribution, loader, device, kernel, Store or runtime commercial-right assertion is made.
