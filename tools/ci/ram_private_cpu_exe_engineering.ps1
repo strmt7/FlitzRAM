@@ -6,7 +6,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:utf8=[Text.UTF8Encoding]::new($false,$true)
 $script:authority='ADMITTED_ENGINEERING_ONLY'
-$script:expectedParent='1181248d3e3ec6262678e910c117a7ecee10caefe0c9f48cc597377e5fde6242'
+$script:expectedParent='f58368bdf5ceeaf9300529792c0d503bd8bba26e75c618994e3a356fb43c83b8'
 $script:graphHead='c5fffb0da75a23c76f5811ce8c8474c7cee2e04266f86558552a48f92953f0db'
 
 function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
@@ -942,7 +942,7 @@ try{
         $project.Add($spec[0],$r)
         Write-Host ("RAM_EXE_SOURCE path={0} kind={1} bytes={2} sha256={3} git256={4}" -f $role.path,$role.kind,$role.bytes,$role.sha,$role.git256)
     }
-    Require ($project.Count-eq10 -and $script:held.Count-eq29 -and $script:firstBytes-eq71342397L -and
+    Require ($project.Count-eq10 -and $script:held.Count-eq29 -and $script:firstBytes-eq71342451L -and
              $script:hashes-eq29 -and $script:nativeHashes-eq10) 'PROJECT_ROSTER'
     $edges=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach($edge in @(
