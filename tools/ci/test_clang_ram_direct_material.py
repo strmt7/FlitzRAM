@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 99)
+        self.assertEqual(record["unassessed_roles"], 105)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -273,6 +273,12 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/tail_significance/tail_significance_frame.hpp": "CXX_HEADER",
             "research/decimal_lane/tail_significance/tail_significance_frame_oracle.hpp": "CXX_HEADER",
             "research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp": "CXX_TU",
+            "research/decimal_lane/context_rank/context_rank_frame.hpp": "CXX_HEADER",
+            "research/decimal_lane/context_rank/context_rank_frame_oracle.hpp": "CXX_HEADER",
+            "research/decimal_lane/context_rank/context_rank_frame_tests.cpp": "CXX_TU",
+            "research/decimal_lane/semantic_literal/semantic_literal_frame.hpp": "CXX_HEADER",
+            "research/decimal_lane/semantic_literal/semantic_literal_frame_oracle.hpp": "CXX_HEADER",
+            "research/decimal_lane/semantic_literal/semantic_literal_frame_tests.cpp": "CXX_TU",
             "research/decimal_lane/context_rank/context_rank_reference.hpp": "CXX_HEADER",
             "research/decimal_lane/context_rank/context_rank_oracle.hpp": "CXX_HEADER",
             "research/decimal_lane/context_rank/context_rank_tests.cpp": "CXX_TU",
@@ -306,10 +312,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_entitlement_gate_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 111)
+        self.assertEqual(len(observed), 117)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 52, "CXX_HEADER": 55, "HLSL": 4},
+            {"CXX_TU": 54, "CXX_HEADER": 59, "HLSL": 4},
         )
         for before, after, kind in (
             ("research/decimal_lane/adaptive_context/adaptive_context_frame.hpp", "research/decimal_lane/adaptive_context/foreign_role_0.cpp", "CXX_TU"),
@@ -342,6 +348,12 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/decimal_lane/tail_significance/tail_significance_frame.hpp", "research/decimal_lane/tail_significance/foreign_tail_significance_frame_bplus3_0.cpp", "CXX_TU"),
             ("research/decimal_lane/tail_significance/tail_significance_frame_oracle.hpp", "research/decimal_lane/tail_significance/foreign_tail_significance_frame_bplus3_1.cpp", "CXX_TU"),
             ("research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp", "research/decimal_lane/tail_significance/foreign_tail_significance_frame_bplus3_2.hpp", "CXX_HEADER"),
+            ("research/decimal_lane/context_rank/context_rank_frame.hpp", "research/decimal_lane/context_rank/foreign_complete_crsl_0.cpp", "CXX_TU"),
+            ("research/decimal_lane/context_rank/context_rank_frame_oracle.hpp", "research/decimal_lane/context_rank/foreign_complete_crsl_1.cpp", "CXX_TU"),
+            ("research/decimal_lane/context_rank/context_rank_frame_tests.cpp", "research/decimal_lane/context_rank/foreign_complete_crsl_2.hpp", "CXX_HEADER"),
+            ("research/decimal_lane/semantic_literal/semantic_literal_frame.hpp", "research/decimal_lane/semantic_literal/foreign_complete_crsl_3.cpp", "CXX_TU"),
+            ("research/decimal_lane/semantic_literal/semantic_literal_frame_oracle.hpp", "research/decimal_lane/semantic_literal/foreign_complete_crsl_4.cpp", "CXX_TU"),
+            ("research/decimal_lane/semantic_literal/semantic_literal_frame_tests.cpp", "research/decimal_lane/semantic_literal/foreign_complete_crsl_5.hpp", "CXX_HEADER"),
             ("research/decimal_lane/context_rank/context_rank_reference.hpp", "research/decimal_lane/context_rank/foreign_context_rank_0.cpp", "CXX_TU"),
             ("research/decimal_lane/context_rank/context_rank_oracle.hpp", "research/decimal_lane/context_rank/foreign_context_rank_1.cpp", "CXX_TU"),
             ("research/decimal_lane/context_rank/context_rank_tests.cpp", "research/decimal_lane/context_rank/foreign_context_rank_2.hpp", "CXX_HEADER"),
@@ -421,6 +433,12 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/tail_significance/tail_significance_frame.hpp",
             "research/decimal_lane/tail_significance/tail_significance_frame_oracle.hpp",
             "research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp",
+            "research/decimal_lane/context_rank/context_rank_frame.hpp",
+            "research/decimal_lane/context_rank/context_rank_frame_oracle.hpp",
+            "research/decimal_lane/context_rank/context_rank_frame_tests.cpp",
+            "research/decimal_lane/semantic_literal/semantic_literal_frame.hpp",
+            "research/decimal_lane/semantic_literal/semantic_literal_frame_oracle.hpp",
+            "research/decimal_lane/semantic_literal/semantic_literal_frame_tests.cpp",
             "research/decimal_lane/context_rank/context_rank_reference.hpp",
             "research/decimal_lane/context_rank/context_rank_oracle.hpp",
             "research/decimal_lane/context_rank/context_rank_tests.cpp",
@@ -463,7 +481,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 99)
+        self.assertEqual(len(unassessed), 105)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

@@ -38,3 +38,33 @@ portable synthetic controls, not measured natural-corpus compression, an
 accepted complete carrier, device execution, GPU acceleration or a commercial
 product claim. Complete-frame experiments and independently preregistered
 comparisons remain separate.
+
+## Exact complete causal-rank carrier (R1)
+
+The independently selected original five-row complete carrier has distinct
+private magic `FZCR0001`. Its complete inner price includes a 24-byte header,
+five 16-byte descriptors, every actual selected row byte, and a four-byte
+CRC32C trailer: 108 fixed bytes. A separately matched outer envelope costs
+64 bytes per role. Canonical rows are ordinary adaptive-byte or raw
+control, causal rank tags, exact distance tail, ordinary length and literal.
+The immutable prior ordinary phrase plan and exact old cold source bytes
+are checked before any early no-offer. Zero matches or a complete price not
+strictly below the incumbent returns no offer; ties preserve the incumbent.
+All five declared row extents, modes, bits, aggregate and CRC are admitted
+before predictor/output allocation. The independent linked predecessor
+and half-open adaptive oracle reconstruct the exact source and original
+distance plane; CRC and byte equality are not authentication.
+
+Original and independently selected formatted C++20 source both passed
+stock GCC strict warnings and ASan/UBSan (LeakSanitizer disabled for the
+managed host) with identical exact 187-byte marker, SHA-256
+`f52619d63aae4ca71513c7c9be44b2c2de0eee2f4640d9e80f78371cf34485bf`.
+Both profiles covered four full synthetic wire KATs, four strict boundaries,
+four ties, three no-offers, 32 old-reader refusals, five old-carrier reverse
+controls, 33 paired frame and 11 paired source refusals, independent full
+cold restoration and exact ordered 39-source dependency closure. Named
+2454532 bytes is a bounded selected-array accounting, not RSS. No natural
+corpus result, timing, production format, GPU or Windows device claim in
+this fixture. An independently preregistered fresh file comparison remains
+separate. Existing legacy/adaptive/distance/stripe/significance readers and
+defaults remain unchanged. See [licensing scope](../../../LICENSING.md).

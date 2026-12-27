@@ -208,3 +208,11 @@ research/decimal_lane/context_rank/README.md text eol=lf
 # Optional original private Linux app-owned file bridge controls.
 research/private_app_cpu/owned_dataset_file_bridge_linux.hpp text eol=lf
 research/private_app_cpu/owned_dataset_file_bridge_linux_tests.cpp text eol=lf
+
+# Optional original causal context-rank and semantic-literal complete carrier controls.
+research/decimal_lane/context_rank/context_rank_frame.hpp text eol=lf
+research/decimal_lane/context_rank/context_rank_frame_oracle.hpp text eol=lf
+research/decimal_lane/context_rank/context_rank_frame_tests.cpp text eol=lf
+research/decimal_lane/semantic_literal/semantic_literal_frame.hpp text eol=lf
+research/decimal_lane/semantic_literal/semantic_literal_frame_oracle.hpp text eol=lf
+research/decimal_lane/semantic_literal/semantic_literal_frame_tests.cpp text eol=lf
