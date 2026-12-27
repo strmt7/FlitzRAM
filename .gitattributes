@@ -291,3 +291,14 @@ tests/store_feature_policy_tests.cpp text eol=lf
 tests/commerce/CMakeLists.txt text eol=lf
 docs/STORE_ENTITLEMENT_READINESS.md text eol=lf
 .github/workflows/flitz-ram-r7a-dxil-stock-metadata.yml text eol=lf
+
+# Original causal byte-rank research source and bounded comparison.
+research/decimal_lane/byte_rank_permutation/byte_rank_frame.hpp text eol=lf
+research/decimal_lane/byte_rank_permutation/byte_rank_oracle.hpp text eol=lf
+research/decimal_lane/byte_rank_permutation/byte_rank_permutation.hpp text eol=lf
+research/decimal_lane/byte_rank_permutation/byte_rank_tests.cpp text eol=lf
+research/decimal_lane/causal_literal_rank/causal_literal_rank.hpp text eol=lf
+research/decimal_lane/causal_literal_rank/causal_literal_rank_oracle.hpp text eol=lf
+research/decimal_lane/causal_literal_rank/causal_literal_rank_tests.cpp text eol=lf
+research/decimal_lane/causal_literal_rank/rpl_full_plan_compare_tests.cpp text eol=lf
+research/decimal_lane/causal_literal_rank/README.md text eol=lf

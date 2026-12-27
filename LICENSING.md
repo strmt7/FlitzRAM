@@ -1141,3 +1141,29 @@ The newly authored original text in `docs/STORE_ENTITLEMENT_READINESS.md` is sub
 ### Original R7a hosted stock DXIL declarations observation
 
 The newly authored original adaptation in `.github/workflows/flitz-ram-r7a-dxil-stock-metadata.yml` is within the applicable owner-original source terms only to the extent those rights are held. Previously authored custody routines retain their prior scope and independently applicable grants. The workflow reobserves exact installed stock compiler and SDK identities and fixed declaration-only headers. It does not import supplier source or binaries into this repository, execute a compiler, load DXC, invoke a validator, device or target, grant commercial, binary distribution, Store, fee, signing, or release rights, or change any other license or third-party terms. All subsequent native compilation, validation, runtime and distribution remain separately qualified.
+
+### Original causal byte-rank research (RP/RPL)
+
+The newly authored original expression in the exact research paths below,
+and the newly authored corresponding research description, is subject to the
+applicable owner-original source terms only to the extent those rights are held.
+
+- `research/decimal_lane/byte_rank_permutation/byte_rank_frame.hpp`
+- `research/decimal_lane/byte_rank_permutation/byte_rank_oracle.hpp`
+- `research/decimal_lane/byte_rank_permutation/byte_rank_permutation.hpp`
+- `research/decimal_lane/byte_rank_permutation/byte_rank_tests.cpp`
+- `research/decimal_lane/causal_literal_rank/causal_literal_rank.hpp`
+- `research/decimal_lane/causal_literal_rank/causal_literal_rank_oracle.hpp`
+- `research/decimal_lane/causal_literal_rank/causal_literal_rank_tests.cpp`
+- `research/decimal_lane/causal_literal_rank/rpl_full_plan_compare_tests.cpp`
+- `research/decimal_lane/causal_literal_rank/README.md`
+
+The published references to existing immutable FlitzZip source identities are
+reproduction metadata only; no donor body is copied into this repository and no
+licence or distribution grant is changed, implied or transferred. Existing
+historical and third-party rights, original notices and license texts remain
+unchanged. The synthetic direct and complete comparison results, including the
+strongest-plan promotion HOLD, are not a product/default or system-wide RAM,
+GPU, timing, retail customer, Store, commercial distribution, signing, or
+release qualification. Existing source-policy census additions only record
+these new roles as unassessed in the selected automatic Clang lane.

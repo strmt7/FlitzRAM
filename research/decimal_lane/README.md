@@ -93,3 +93,12 @@ is inferred. Names of comparator tools identify historical controls only.
 Licensing is limited to the exact original expression identified in the
 repository license notice; mathematical methods and independently applicable
 third-party terms remain separate.
+
+### Causal byte-rank research
+
+See [the RP/RPL research controls and fixed comparison](causal_literal_rank/README.md).
+The standalone direct wins do not establish strongest-plan superiority.
+The strongest full-plan RPL gate held (0.44% aggregate improvement, two wins
+and only one eligible row). These are separate experimental source files,
+not product activation or a natural-corpus, GPU, system-wide RAM, or timing
+claim.
