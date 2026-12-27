@@ -389,3 +389,48 @@ witness only after the actual decoder and process/stock gates. The complete
 producer encoder's named allocation cap remains unproved. Native private
 commit and private working set are distinct self-only measurements; no
 sum, whole-OS memory reduction or AMD acceleration claim is made here.
+
+## A6 private producer component
+
+`a6_private_producer_reference.hpp` binds the existing original complete-price
+comparison callback to two private bounded frame builders. One selected
+representation is not allowed to rescue an unadmitted predecessor; earlier
+ties and the complete 64-byte frame header, 16-byte directory entry and
+4 KiB page price are preserved. The separate producer would allocate two
+worst-case 16,797,696-byte spools; resizing a vector does not establish a
+smaller retained capacity. No measured native retention or total encoder heap
+bound follows.
+
+The exact component fixture `a6_private_producer_component_tests.cpp`
+verified four original generator KATs, two standard SHA-256 KATs, one raw
+geometry identity, one compressed component and one complete prior/new
+comparison for a fixed 65,536-byte zero block. Four separate old/new cold
+region checks reproduce the original bytes, a repaired outer CRC over a
+damaged underlying frame is refused, three dirty decoder refusals preserve
+the caller destination, and the full producer cancellation is refused before
+admission. This is component evidence only: the full 16 MiB zero/near
+producer, retained region, ratio, native counters, natural corpus, GPU,
+whole-system memory compressor, installer, Store and redistribution rights
+remain unassessed here.
+
+The exact selected formatted header and test SHA-256 are respectively
+`6362bca44286070a6e04b34b577d2a30331e6c9bf887c2904e86b7b1edf85b2e`
+and `0ba60f2f6e48568338d7a877a5846c521e0f33c4d625e11ba65eb3587090cee0`.
+Selected strict C++20 and independent ASan/UBSan regression each completed
+naturally with zero diagnostics, the exact 62-role (61 + 5 dependencies,
+normalized union 62) original reference closure and identical 231-byte
+stdout SHA-256
+`0dc5af9969fdac9c8f42772e78e558b6151ceb39e3d5fb73abbadabda545ea9a`.
+Leak checking is not included on the managed platform.
+
+Reproduce this research-only fixture with a separately qualified C++20
+compiler using GCC 14.2.0 strict warnings as above and a separate
+`src/core/rans_block.cpp` translation unit. Use the same exact maintained
+complete-price reference include roots and immutable prior donor identity
+references recorded in
+[`../decimal_lane/t21_lc_fixed_synthetic_full_plan_comparison.md`](../decimal_lane/t21_lc_fixed_synthetic_full_plan_comparison.md).
+Donor body acquisition and redistribution are separate gates, not implied
+by those references. Do not mix the component source test with later full
+producer or native retention evidence. The two new conventional roles are
+explicitly UNASSESSED by the restricted ordinary direct Clang route; its
+seven TUs and twelve selected material roles are unchanged.

@@ -337,3 +337,7 @@ tools/ci/ram_r7a_terminal_schema_tests.ps1 text eol=lf
 # Shared original complete-price reference and caller contract.
 research/decimal_lane/lag_context/lc_full_plan_compare_reference.hpp text eol=lf
 research/decimal_lane/lag_context/lc_full_plan_sink_contract_tests.cpp text eol=lf
+
+# Original A6 private producer component research controls.
+research/self_residency/a6_private_producer_reference.hpp text eol=lf
+research/self_residency/a6_private_producer_component_tests.cpp text eol=lf

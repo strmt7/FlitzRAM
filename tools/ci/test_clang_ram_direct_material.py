@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 144)
+        self.assertEqual(record["unassessed_roles"], 146)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -331,6 +331,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/ram_private_cpu_worker_bridge.hpp": "CXX_HEADER",
             "research/private_app_cpu/ram_private_cpu_worker_bridge_tests.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_worker_win32.hpp": "CXX_HEADER",
+            "research/self_residency/a6_private_producer_component_tests.cpp": "CXX_TU",
+            "research/self_residency/a6_private_producer_reference.hpp": "CXX_HEADER",
             "research/self_residency/a6_wire_geometry.hpp": "CXX_HEADER",
             "research/self_residency/a6_wire_geometry_tests.cpp": "CXX_TU",
             "research/self_residency/adaptive_arena_self_residency.cpp": "CXX_TU",
@@ -351,10 +353,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_feature_policy_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 156)
+        self.assertEqual(len(observed), 158)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 72, "CXX_HEADER": 80, "HLSL": 4},
+            {"CXX_TU": 73, "CXX_HEADER": 81, "HLSL": 4},
         )
         for before, after, kind in (
             ("include/flitz/commerce/store_feature_policy.hpp", "include/flitz/commerce/foreign_store_feature_0.cpp", "CXX_TU"),
@@ -455,6 +457,8 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/tile_rank/tile_native_validator.hpp", "research/tile_rank/foreign_native_validator_0.cpp", "CXX_TU"),
             ("research/tile_rank/tile_native_validator_compile_only.cpp", "research/tile_rank/foreign_native_validator_1.hpp", "CXX_HEADER"),
             ("research/tile_rank/tile_native_validator_link_only.cpp", "research/tile_rank/foreign_r7a_link_anchor.hpp", "CXX_HEADER"),
+            ("research/self_residency/a6_private_producer_component_tests.cpp", "research/self_residency/foreign_a6_component_0.hpp", "CXX_HEADER"),
+            ("research/self_residency/a6_private_producer_reference.hpp", "research/self_residency/foreign_a6_component_1.cpp", "CXX_TU"),
             ("research/self_residency/a6_wire_geometry.hpp", "research/self_residency/foreign_a6a_role_0.cpp", "CXX_TU"),
             ("research/self_residency/a6_wire_geometry_tests.cpp", "research/self_residency/foreign_a6a_role_1.hpp", "CXX_HEADER"),
             ("research/tile_rank/tile_postcompiler_receipt.hpp", "research/tile_rank/foreign_receipt.cpp", "CXX_TU"),
@@ -579,6 +583,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/tile_rank/tile_native_validator.hpp",
             "research/tile_rank/tile_native_validator_compile_only.cpp",
             "research/tile_rank/tile_native_validator_link_only.cpp",
+            "research/self_residency/a6_private_producer_component_tests.cpp",
+            "research/self_residency/a6_private_producer_reference.hpp",
             "research/self_residency/a6_wire_geometry.hpp",
             "research/self_residency/a6_wire_geometry_tests.cpp",
             "research/tile_rank/tile_postcompiler_receipt.hpp",
@@ -598,7 +604,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 144)
+        self.assertEqual(len(unassessed), 146)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

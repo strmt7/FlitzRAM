@@ -1297,3 +1297,26 @@ not activate a product/default, native RAM residency, system-wide memory,
 GPU, Store, commercial distribution, driver, signing or release. The two
 new conventional roles remain explicitly UNASSESSED in the restricted
 ordinary selected Clang source route.
+
+### Original A6 private producer and component controls
+
+The newly authored original expression in the exact paths below and the
+newly authored corresponding research description are within the applicable
+owner-original source terms only to the extent those rights are held.
+
+- `research/self_residency/a6_private_producer_reference.hpp`
+- `research/self_residency/a6_private_producer_component_tests.cpp`
+- `research/self_residency/README.md`
+
+The existing original geometry, complete-price comparison and reference
+dependencies retain their independently applicable original, historical and
+third-party terms. Immutable ZIP donor identities already recorded in the
+maintained complete-price report are references only; no donor/supplier body,
+generated packed region or external corpus is copied or distributed here.
+No new grant or commercial title is asserted and all prior notices and
+license texts remain unchanged. The exact component fixture does not prove a
+full producer, compression ratio, total encoder heap bound, native RAM
+residency, system-wide memory compressor, GPU, Store, commercial distribution,
+driver, signing, release or product activation. Both newly enrolled
+conventional roles remain explicitly UNASSESSED in the restricted ordinary
+selected Clang source route.
