@@ -8,7 +8,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
 $script:authority='ADMITTED_PURE_TERMINAL'
-$script:expectedParent='cd0bb33394415cdac54c81ca441615fc2d38041070addfc8e2b8d437df065cae'
+$script:expectedParent='3ab67a345ca8815bb401d46e94ba73a5ed6fd93f82798341b2431461493a5ba7'
 $script:result=[ordered]@{phase='admission';predicate='NONE';accessRole='NONE';deniedAccess=$null;hashCalls=0;hashBytes=0L;knownHashAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
@@ -253,7 +253,7 @@ try{
     $imageExact=($env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
           [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
           [Environment]::OSVersion.Version.Build-eq26100 -and [Environment]::Is64BitProcess -and
-          $PSVersionTable.PSVersion.ToString()-ceq'7.6.11' -and [Environment]::Version.ToString()-ceq'10.0.11' -and
+          $PSVersionTable.PSVersion.ToString()-ceq'7.6.11' -and [Environment]::Version.ToString()-ceq'10.0.16' -and
           $ExecutionContext.SessionState.LanguageMode.ToString()-ceq'FullLanguage' -and
           [string]::Equals($PSHOME,$roots['engine'],[StringComparison]::OrdinalIgnoreCase))
     if(!$imageExact){
@@ -269,7 +269,7 @@ try{
                 [int]($env:ImageOS-ceq'win25-vs2026'),[int]($env:ImageVersion-ceq'20261213.340.1'),
                 [int]([Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64),
                 [int]([Environment]::OSVersion.Version.Build-eq26100),[int]([Environment]::Is64BitProcess),
-                [int]($PSVersionTable.PSVersion.ToString()-ceq'7.6.11'),[int]($runtime.ToString()-ceq'10.0.11'),
+                [int]($PSVersionTable.PSVersion.ToString()-ceq'7.6.11'),[int]($runtime.ToString()-ceq'10.0.16'),
                 [int]($ExecutionContext.SessionState.LanguageMode.ToString()-ceq'FullLanguage'),
                 [int]([string]::Equals($PSHOME,$roots['engine'],[StringComparison]::OrdinalIgnoreCase)),
                 [int]$validRuntime,$major,$minor,$build,$revision))
@@ -338,7 +338,7 @@ if($code-eq0 -and $script:stockPure -and $script:stockKnown -and $script:stockPo
         [Console]::WriteLine(('RAM_R7A_TERMINAL_STOCK role={0} kind={1} bytes={2} sha256={3} file_version={4} assembly_version={5} retired=1 postclose=1' -f
             $h.role,$kind,$h.bytes,$h.sha,$h.fileVersion,$h.assemblyVersion))
     }
-    [Console]::WriteLine(('RAM_R7A_TERMINAL_STOCK_PURE PASS roles=4 prior=2 observed=2 hashes={0} hash_bytes={1} known_close=1 postclose=1 powershell=7.6.11 runtime=10.0.11 full_loader=UNASSESSED native=NO target=NO device=NO' -f
+    [Console]::WriteLine(('RAM_R7A_TERMINAL_STOCK_PURE PASS roles=4 prior=2 observed=2 hashes={0} hash_bytes={1} known_close=1 postclose=1 powershell=7.6.11 runtime=10.0.16 full_loader=UNASSESSED native=NO target=NO device=NO' -f
         $script:result.hashCalls,$script:result.hashBytes))
     return 0
 }

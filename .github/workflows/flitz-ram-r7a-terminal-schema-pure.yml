@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   pure-terminal:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'cd0bb33394415cdac54c81ca441615fc2d38041070addfc8e2b8d437df065cae' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '3ab67a345ca8815bb401d46e94ba73a5ed6fd93f82798341b2431461493a5ba7' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025-vs2026
     timeout-minutes: 8
     env:
-      FLITZ_EXPECTED_PARENT: cd0bb33394415cdac54c81ca441615fc2d38041070addfc8e2b8d437df065cae
+      FLITZ_EXPECTED_PARENT: 3ab67a345ca8815bb401d46e94ba73a5ed6fd93f82798341b2431461493a5ba7
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -45,7 +45,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='cd0bb33394415cdac54c81ca441615fc2d38041070addfc8e2b8d437df065cae'
+          $transportExpected='3ab67a345ca8815bb401d46e94ba73a5ed6fd93f82798341b2431461493a5ba7'
           $transportHeld=[Collections.Generic.List[object]]::new()
           $transportKnown=$false;$transportPost=$false;$transportCode=78;$transportPredicate='NONE';$transportOpenUnknown=$false
           $transportPhase='PREFLIGHT';$transportClass='NONE';$transportInner='NONE'
@@ -117,7 +117,7 @@ jobs:
            return [pscustomobject]@{ast=$ast;tokens=$tokens.Count}
           }
           $transportSpec=@(
-           @('stock','tools\ci\ram_r7a_terminal_pure_stock.ps1',21896L,'0e80ad121b83c4cdcff29aa7da715be9da3a1293490dced7879f67744ee07721','062548688764529ac85478fb2de4e103f9e457178ead43acd8df815c8ab7c754'),
+           @('stock','tools\ci\ram_r7a_terminal_pure_stock.ps1',21896L,'fc7a231719116901873ba6f5b781f649eab1f0ac471c121e4895c6dc5b8f5a36','08795b4141b02df0d1338f215888b43c39e59addc15cd23485a951cb61145b9a'),
            @('schema','tools\ci\ram_r7a_terminal_schema.ps1',10657L,'876ab641b9bb898896ff078bf892e4ff9162a0c57892dd693e9c8e339e2eb488','d8d2507ae820bab3f9fadb69a509746fb9a7f8ee8646dc010d9cd6ce8745311c'),
            @('fixture','tools\ci\ram_r7a_terminal_schema_tests.ps1',27076L,'0dc7f8f177fb5a30847f87c0bbcc138d730a0dc1b2a69a053bae8e55551d1cb6','6c8be842e3fdd7bdfe4d7f312698db2ba6af2cc8b5c725a055a4743afad077d2')
           )
