@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   macro:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'a1d49910542428bca447c7404482a263ff78eefacfef76ce53f550f86acfe3be' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'aae6f4c9279061529b4cc3c76e7cbe6fecb209103fb055659ff06ba58ea782a3' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 5
     env:
       # One owner-authorized direct parent; all other pushes fail before stock.
-      FLITZ_EXPECTED_PARENT: a1d49910542428bca447c7404482a263ff78eefacfef76ce53f550f86acfe3be
+      FLITZ_EXPECTED_PARENT: aae6f4c9279061529b4cc3c76e7cbe6fecb209103fb055659ff06ba58ea782a3
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -42,7 +42,7 @@ jobs:
             $script:utf8=[Text.UTF8Encoding]::new($false,$true)
             $script:authority='ADMITTED_PREPROCESS_ONLY'
             $script:graphHead='c5fffb0da75a23c76f5811ce8c8474c7cee2e04266f86558552a48f92953f0db'
-            $script:expectedParent='a1d49910542428bca447c7404482a263ff78eefacfef76ce53f550f86acfe3be'
+            $script:expectedParent='aae6f4c9279061529b4cc3c76e7cbe6fecb209103fb055659ff06ba58ea782a3'
             function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
             function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
             function Path-Mark([string]$path,[bool]$directory){
@@ -334,7 +334,14 @@ jobs:
                 $outFiles=@(Get-ChildItem -LiteralPath $outRoot -Force -ErrorAction Stop | Select-Object -First 2)
                 Require ($outFiles.Count-eq1 -and [string]::Equals($outFiles[0].FullName,$probePath,[StringComparison]::OrdinalIgnoreCase)) 'OUTPUT_ROSTER'
                 Write-Host 'RAM_MACRO_REPEAT exact_stock=8 exact_probe=1 full_hashes=18 full_hash_bytes=99621618 output_roster=PROBE_ONLY'
-                Require ($observed.code-eq0 -and $observed.errBytes-eq0 -and $observed.outBytes-gt0) 'PREPROCESS_RESULT'
+                # Measured prior natural0: MSVC emits the exact fixed source basename on stderr.
+                $stderrName=($observed.errBytes-eq11 -and
+                    $observed.stderr-ceq('probe.cpp'+[string][char]13+[string][char]10) -and
+                    (Sha $stderrBytes)-ceq'25d4f66c7c01d5b35c220cb97ffdd1608405f4ab45160497e6cc7ea3079676cf')
+                Require ($observed.code-eq0 -and ($observed.errBytes-eq0 -or $stderrName) -and
+                    $observed.outBytes-gt0) 'PREPROCESS_RESULT'
+                $stderrClass=if($stderrName){'EXACT_FIXED_BASENAME_CRLF'}else{'EMPTY'}
+                Write-Host ('RAM_MACRO_STDERR_CLASS '+$stderrClass)
                 $script:phase='MACRO_SHAPE'
                 $shape=Parse-Macros $observed.stdout
                 $names=@('WIN32','WIN64','M_X64','M_ARM64','M_ARM64EC','X86_64','AARCH64','MSCVER','CLANG','MINGW32','MINGW64')
@@ -377,9 +384,9 @@ jobs:
           }
           $bytes = $utf8.GetBytes($body)
           $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
-          if ($bytes.Length -eq 24281 -and $sha -ceq 'de50cbe7ff0a969b5996616d57c28550df5f473e1f80b0ffbc4498f5e09d36fe') {
+          if ($bytes.Length -eq 24748 -and $sha -ceq '74db6f5e0e7cd20994ec9a9fd806fa3de6413100076f95487c20b60c30990622') {
             $canonical = $body
-          } elseif ($bytes.Length -eq 24613 -and $sha -ceq 'c38a4428f1bc1c8aee2f7fd58b8d3f59bce6308b728ca891cfba07f6d7d4a6ae') {
+          } elseif ($bytes.Length -eq 25087 -and $sha -ceq 'e5dc7618847ad79c514cd6e0bfc01964df5ad060b01a436d49b7eb5f00d401f9') {
             $canonical = $body.Replace(([string][char]13+[string][char]10),[string][char]10)
           } else {
             Write-Host 'FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT HOLD pin'
@@ -392,7 +399,7 @@ jobs:
             Write-Host 'FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT HOLD syntax'
             exit 78
           }
-          Write-Host ("FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT source_bytes={0} tokens={1} compiler=0 target=0" -f 24281,$tokens.Count)
+          Write-Host ("FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT source_bytes={0} tokens={1} compiler=0 target=0" -f 24748,$tokens.Count)
           $result = & ([ScriptBlock]::Create($canonical))
           if ($result -isnot [int] -or $result -notin @(0,78)) {
             Write-Host 'FLITZ_RAM_MACRO_PREPROCESS_TRANSPORT HOLD result'
