@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   engineering:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '9c43bf7476f588a9b946389016b77971918aa4729a4c43c6b91818f096262572' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     env:
-      FLITZ_EXPECTED_PARENT: 9c43bf7476f588a9b946389016b77971918aa4729a4c43c6b91818f096262572
+      FLITZ_EXPECTED_PARENT: e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -45,7 +45,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='9c43bf7476f588a9b946389016b77971918aa4729a4c43c6b91818f096262572'
+          $transportExpected='e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e'
           $transportKnown=$false;$transportCode=78;$transportHeld=$null
           function Transport-Need([bool]$ok,[string]$why){if(-not$ok){throw $why}}
           function Transport-Mark([string]$path,[bool]$directory){
@@ -148,13 +148,216 @@ jobs:
           if(-not$transportKnown){$transportCode=78}
           Write-Host ('RAM_EXE_PE_PURE_SOURCE_FINAL rc={0} known_close={1}' -f $transportCode,[int]$transportKnown)
           exit $transportCode
+      - name: Verify original bounded GUI diagnostic projection fixtures
+        shell: pwsh
+        env:
+          RAM_EXE_GUI_DIAGNOSTIC_PURE_0: |2
+            # Original inert exact GUI diagnostic projection controls only, no compiler.
+            Set-StrictMode -Version Latest
+            $ErrorActionPreference='Stop'
+            function Require([bool]$ok,[string]$why){if(-not$ok){throw $why}}
+            # Bounded diagnostic-only projection of an already retired CL direct child.
+            # No source/message/path extraction or authority; recognized project roles
+            # are existing exact held literals, stock identities are root classes only.
+            function Gui-DiagnosticLocation([string]$path,$project,$roots){
+                $canonical=$path.Replace([char]47,[char]92)
+                $found=[Collections.Generic.List[string]]::new()
+                foreach($r in $project.Values){
+                    if([string]::Equals($canonical,$r.path.Replace([char]47,[char]92),[StringComparison]::OrdinalIgnoreCase)){
+                        $found.Add($r.role.path)
+                    }
+                }
+                if($found.Count-eq1){return [pscustomobject]@{kind='PROJECT';role=$found[0]}}
+                if($found.Count-gt1){return [pscustomobject]@{kind='AMBIGUOUS';role='NONE'}}
+                $kinds=[Collections.Generic.List[string]]::new()
+                foreach($root in $roots){
+                    $prefix=$root.path.Replace([char]47,[char]92)+'\'
+                    if(-not$canonical.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){continue}
+                    $relative=$canonical.Substring($prefix.Length)
+                    if($relative.Length-eq0 -or $relative.Length-gt240 -or $relative.Contains(':')){continue}
+                    $valid=$true
+                    foreach($part in $relative.Split([char]92)){
+                        if($part-ceq'' -or $part-ceq'.' -or $part-ceq'..' -or
+                            $part.EndsWith('.',[StringComparison]::Ordinal) -or $part.EndsWith(' ',[StringComparison]::Ordinal)){
+                            $valid=$false
+                        }
+                    }
+                    if($valid -and $root.kind-cin@('VC','UCRT','SDK_SHARED','SDK_UM')){$kinds.Add($root.kind)}
+                }
+                if($kinds.Count-eq1){return [pscustomobject]@{kind=('STOCK_'+$kinds[0]);role='NONE'}}
+                if($kinds.Count-gt1){return [pscustomobject]@{kind='AMBIGUOUS';role='NONE'}}
+                return [pscustomobject]@{kind='UNJOINED';role='NONE'}
+            }
+            function Gui-DiagnosticRows([string]$body,$project,$roots,[string]$stream){
+                Require ($null-ne$body -and $body.Length-le2097152 -and $project.Count-le10 -and
+                         $roots.Count-le4 -and $stream-cin@('STDOUT','STDERR')) 'DIAG_BODY'
+                $lineCount=1;$scan=0
+                while($scan-lt$body.Length){
+                    $next=$body.IndexOf([char]10,$scan)
+                    if($next-lt0){break}
+                    $lineCount++
+                    if($lineCount-gt16384){
+                        return [pscustomobject]@{stream=$stream;state='LINE_CAP';lines=$lineCount;processed=0;recognized=0;
+                            unclassified=0;overlong=0;omitted=0;rows=@()}
+                    }
+                    $scan=$next+1
+                }
+                $options=[Text.RegularExpressions.RegexOptions]::CultureInvariant
+                $time=[TimeSpan]::FromMilliseconds(100)
+                $located=[regex]::new('\A(?<path>[A-Za-z]:[\\/][^\r\n]{1,512})\((?<line>[1-9][0-9]{0,5})(?:,(?<column>[1-9][0-9]{0,5}))?\):[ \t]+(?<severity>fatal error|error|warning)[ \t]+(?<code>C[0-9]{3,4}|D[0-9]{4})[ \t]*:[^\r\n]*\z',$options,$time)
+                $globalPattern=[regex]::new('\A(?:cl[ \t]*:[ \t]*)?(?:Command line[ \t]+)?(?<severity>fatal error|error|warning)[ \t]+(?<code>C[0-9]{3,4}|D[0-9]{4})[ \t]*:[^\r\n]*\z',$options,$time)
+                $possible=[regex]::new('(?:fatal error|error|warning)[ \t]+(?:C[0-9]{3,4}|D[0-9]{4})',$options,$time)
+                $rows=[Collections.Generic.List[object]]::new()
+                $recognized=0;$unclassified=0;$overlong=0;$omitted=0
+                $lines=$body -split '\r?\n'
+                Require ($lines.Length-eq$lineCount) 'DIAG_LINE_JOIN'
+                $watch=[Diagnostics.Stopwatch]::StartNew()
+                $processed=0;$state='OBSERVED'
+                for($i=0;$i-lt$lines.Length;$i++){
+                    if($watch.ElapsedMilliseconds-ge3000){$state='TIME_CAP';break}
+                    $processed++
+                    $line=$lines[$i]
+                    if($line.Length-gt8192){$overlong++;continue}
+                    $m=$located.Match($line)
+                    $kind='NO_LOCATION';$role='NONE';$lineNo=0;$columnNo=0
+                    if($m.Success){
+                        $location=Gui-DiagnosticLocation $m.Groups['path'].Value $project $roots
+                        $kind=$location.kind;$role=$location.role
+                        $lineNo=[int]::Parse($m.Groups['line'].Value,[Globalization.CultureInfo]::InvariantCulture)
+                        if($m.Groups['column'].Success){
+                            $columnNo=[int]::Parse($m.Groups['column'].Value,[Globalization.CultureInfo]::InvariantCulture)
+                        }
+                    }else{
+                        $m=$globalPattern.Match($line)
+                        if(-not$m.Success){if($possible.IsMatch($line)){$unclassified++};continue}
+                    }
+                    $severity=switch -CaseSensitive ($m.Groups['severity'].Value){
+                        'fatal error' {'FATAL';break}
+                        'error' {'ERROR';break}
+                        'warning' {'WARNING';break}
+                        default {throw 'DIAG_SEVERITY'}
+                    }
+                    $recognized++
+                    if($rows.Count-ge64){$omitted++;continue}
+                    $rows.Add([pscustomobject]@{ordinal=$i;severity=$severity;code=$m.Groups['code'].Value;
+                        kind=$kind;role=$role;line=$lineNo;column=$columnNo})
+                }
+                Require ($rows.Count+$omitted-eq$recognized -and $recognized+$unclassified+$overlong-le$processed -and
+                         $processed-le$lineCount -and ($state-ceq'TIME_CAP' -or $processed-eq$lineCount)) 'DIAG_COUNTS'
+                [pscustomobject]@{stream=$stream;state=$state;lines=$lineCount;processed=$processed;recognized=$recognized;
+                    unclassified=$unclassified;overlong=$overlong;omitted=$omitted;rows=$rows.ToArray()}
+            }
+            function Observe-GuiCompileFailure($direct,$target,$project,$roots){
+                try{
+                    Require ($direct.code-ne0 -and $target.name-ceq'gui' -and $project.Count-eq10 -and $roots.Count-eq4) 'DIAG_SCOPE'
+                    foreach($pair in @(@('STDOUT',$direct.stdout),@('STDERR',$direct.stderr))){
+                        $d=Gui-DiagnosticRows $pair[1] $project $roots $pair[0]
+                        foreach($r in $d.rows){
+                            Write-Host ("RAM_EXE_GUI_COMPILE_DIAGNOSTIC stream={0} ordinal={1} severity={2} code={3} location={4} role={5} line={6} column={7}" -f
+                                $d.stream,$r.ordinal,$r.severity,$r.code,$r.kind,$r.role,$r.line,$r.column)
+                        }
+                        Write-Host ("RAM_EXE_GUI_COMPILE_DIAGNOSTIC_SUM stream={0} state={1} lines={2} recognized={3} emitted={4} unclassified={5} overlong={6} omitted={7} processed={8}" -f
+                            $d.stream,$d.state,$d.lines,$d.recognized,$d.rows.Count,$d.unclassified,$d.overlong,$d.omitted,$d.processed)
+                    }
+                }catch{
+                    # The original COMPILE_RESULT refusal always remains authoritative.
+                    Write-Host 'RAM_EXE_GUI_COMPILE_DIAGNOSTIC_HOLD bounded_observer=0'
+                }
+            }
+            $project=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+            $project.Add('GUI',[pscustomobject]@{path='D:\a\FlitzRAM\FlitzRAM\research\private_app_cpu\ram_private_cpu_gui_win32.cpp';role=[pscustomobject]@{path='research/private_app_cpu/ram_private_cpu_gui_win32.cpp'}})
+            $project.Add('HEADER',[pscustomobject]@{path='D:\a\FlitzRAM\FlitzRAM\research\private_app_cpu\ram_private_cpu_worker_win32.hpp';role=[pscustomobject]@{path='research/private_app_cpu/ram_private_cpu_worker_win32.hpp'}})
+            $roots=@(
+                [pscustomobject]@{kind='VC';path='C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\include'},
+                [pscustomobject]@{kind='UCRT';path='C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt'},
+                [pscustomobject]@{kind='SDK_SHARED';path='C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared'},
+                [pscustomobject]@{kind='SDK_UM';path='C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um'}
+            )
+            $raw=@(
+                'ram_private_cpu_gui_win32.cpp',
+                'Note: including file: some ordinary include diagnostic',
+                ($project['GUI'].path+'(321): error C2664: authored message intentionally not exposed'),
+                'D:/a/FlitzRAM/FlitzRAM/research/private_app_cpu/ram_private_cpu_worker_win32.hpp(12,7): warning C4244: hidden text',
+                ($roots[3].path+'\winuser.h(19): fatal error C1083: hidden stock detail'),
+                'C:\unjoined\other.cpp(19): error C2143: unknown path not returned',
+                'cl : Command line warning D9002 : unrecognized option not returned',
+                'fatal error C1001: hidden global message',
+                ($project['GUI'].path+'(0): error C2664: invalid line number'),
+                'Note: mention error C2143 only',
+                ($roots[3].path+'\..\not-stock.h(8): error C999: traversal is never a stock class'),
+                ('x'*8193)
+            )-join([string][char]13+[string][char]10)
+            $want=@(
+                @(2,'ERROR','C2664','PROJECT','research/private_app_cpu/ram_private_cpu_gui_win32.cpp',321,0),
+                @(3,'WARNING','C4244','PROJECT','research/private_app_cpu/ram_private_cpu_worker_win32.hpp',12,7),
+                @(4,'FATAL','C1083','STOCK_SDK_UM','NONE',19,0),
+                @(5,'ERROR','C2143','UNJOINED','NONE',19,0),
+                @(6,'WARNING','D9002','NO_LOCATION','NONE',0,0),
+                @(7,'FATAL','C1001','NO_LOCATION','NONE',0,0),
+                @(10,'ERROR','C999','UNJOINED','NONE',8,0)
+            )
+            $r=Gui-DiagnosticRows $raw $project $roots 'STDOUT'
+            Require ($r.state-ceq'OBSERVED' -and $r.stream-ceq'STDOUT' -and $r.lines-eq12 -and $r.recognized-eq7 -and
+                $r.processed-eq12 -and $r.rows.Count-eq7 -and $r.unclassified-eq2 -and $r.overlong-eq1 -and $r.omitted-eq0) 'DIAG_FIXTURE_COUNTS'
+            for($i=0;$i-lt$want.Length;$i++){
+                $x=$r.rows[$i];$y=$want[$i]
+                Require ($x.ordinal-eq$y[0] -and $x.severity-ceq$y[1] -and $x.code-ceq$y[2] -and
+                    $x.kind-ceq$y[3] -and $x.role-ceq$y[4] -and $x.line-eq$y[5] -and $x.column-eq$y[6]) 'DIAG_FIXTURE_ROW'
+            }
+            $many=(@('error C2664: hidden')*65)-join([string][char]10)
+            $m=Gui-DiagnosticRows $many $project $roots 'STDERR'
+            Require ($m.state-ceq'OBSERVED' -and $m.lines-eq65 -and $m.recognized-eq65 -and
+                $m.processed-eq65 -and $m.rows.Count-eq64 -and $m.omitted-eq1 -and $m.unclassified-eq0) 'DIAG_FIXTURE_ROW_CAP'
+            $l=Gui-DiagnosticRows ([string][char]10*16384) $project $roots 'STDOUT'
+            Require ($l.state-ceq'LINE_CAP' -and $l.lines-eq16385 -and $l.processed-eq0 -and $l.rows.Count-eq0 -and $l.recognized-eq0) 'DIAG_FIXTURE_LINE_CAP'
+            $e=Gui-DiagnosticRows '' $project $roots 'STDERR'
+            Require ($e.state-ceq'OBSERVED' -and $e.lines-eq1 -and $e.rows.Count-eq0 -and $e.recognized-eq0) 'DIAG_FIXTURE_EMPTY'
+            $reason=''
+            try{$null=Gui-DiagnosticRows ('a'*2097153) $project $roots 'STDOUT'}catch{$reason=$_.Exception.Message}
+            Require ($reason-ceq'DIAG_BODY') 'DIAG_FIXTURE_BODY_CAP'
+            Write-Host 'RAM_EXE_GUI_DIAGNOSTIC_PURE_R1 PASS recognized=7 unclassified=2 overlong=1 row_cap=64 omitted=1 line_cap=16385 body_cap=1 empty=1 raw=NO compiler=NO target=NO'
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $utf8 = [Text.UTF8Encoding]::new($false,$true)
+          function Canonical-Body([string]$name,[int]$lf,[string]$lfSha,[int]$crlf,[string]$crlfSha){
+            $body = [Environment]::GetEnvironmentVariable($name)
+            if ($null -eq $body -or $body.Length -gt 32766) { throw 'TRANSPORT_EXTENT' }
+            $bytes = $utf8.GetBytes($body)
+            $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            if ($bytes.Length -eq $lf -and $sha -ceq $lfSha) { return $body }
+            if ($bytes.Length -eq $crlf -and $sha -ceq $crlfSha) {
+              return $body.Replace(([string][char]13+[string][char]10),[string][char]10)
+            }
+            throw 'TRANSPORT_PIN'
+          }
+          try {
+            $part0 = Canonical-Body 'RAM_EXE_GUI_DIAGNOSTIC_PURE_0' 10404 'c762658a77c94ed0bd5d0400d1aeae967b558041a59fa6bc296d68deeee17f51' 10568 'fc1ff40db0ae555dade6ca3ac5a472d3a597d233d582fce9b75ae7b457435f72'
+            $canonical = $part0
+            $whole = $utf8.GetBytes($canonical)
+            $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
+            if ($whole.Length -ne 10404 -or $wholeSha -cne 'c762658a77c94ed0bd5d0400d1aeae967b558041a59fa6bc296d68deeee17f51') { throw 'TRANSPORT_JOIN' }
+            $tokens = $null
+            $errors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 65536 -or $ast.Extent.Text -cne $canonical) { throw 'TRANSPORT_AST' }
+            Write-Host ('RAM_EXE_GUI_DIAGNOSTIC_PURE_TRANSPORT source_bytes={0} tokens={1} target=0' -f 10404,$tokens.Count)
+            $result = & ([ScriptBlock]::Create($canonical))
+            if ($null -ne $result) { throw 'TRANSPORT_RESULT' }
+            exit 0
+          } catch {
+            $reason = $_.Exception.Message
+            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32}|TEST_[A-Z_]{1,32}|DIAG_[A-Z_]{1,32})\z') { Write-Host ('RAM_EXE_GUI_DIAGNOSTIC_PURE_TRANSPORT HOLD '+$reason) }
+            else { Write-Host ('RAM_EXE_GUI_DIAGNOSTIC_PURE_TRANSPORT HOLD class='+$_.Exception.GetType().Name) }
+            exit 78
+          }
       - name: Compile and link exact original private CPU engineering ingredients without launch
         shell: pwsh
         run: |
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='9c43bf7476f588a9b946389016b77971918aa4729a4c43c6b91818f096262572'
+          $transportExpected='e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e'
           $transportKnown=$false;$transportCode=78;$transportHeld=$null
           function Transport-Need([bool]$ok,[string]$why){if(-not$ok){throw $why}}
           function Transport-Mark([string]$path,[bool]$directory){
@@ -181,19 +384,19 @@ jobs:
               [int]$lf.StartsWith([string][char]0xfeff),[int]$lf.StartsWith([string][char]0xfeff,[StringComparison]::Ordinal))
           }
           function Transport-Pins([IO.FileStream]$held){
-            Transport-Need ($held.Length-eq70293L) 'TRANSPORT_EXTENT'
-            [byte[]]$bytes=[byte[]]::new(70293)
+            Transport-Need ($held.Length-eq76732L) 'TRANSPORT_EXTENT'
+            [byte[]]$bytes=[byte[]]::new(76732)
             $held.Position=0;$held.ReadExactly($bytes,0,$bytes.Length)
             Transport-Need ($held.ReadByte()-eq -1 -and $held.Length-eq$bytes.Length) 'TRANSPORT_EOF'
             $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
-            Transport-Need ($sha-ceq'69740655689fa8d0d4cc2055c22f4782be490f378a71e5448b596869ec3b6c40') 'TRANSPORT_PIN'
+            Transport-Need ($sha-ceq'008a17f7b47f062038bcd08315b03a4fdee76e8ed4470095a9d89d2c121ac057') 'TRANSPORT_PIN'
             $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
             try{
               $header=$transportUtf8.GetBytes('blob '+$bytes.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[char]0)
               $hash.AppendData($header);$hash.AppendData($bytes)
               $native=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
             }finally{$hash.Dispose()}
-            Transport-Need ($native-ceq'4ad5ccdc72e50a11ccd3c8c7104a044c43454e3bae94e6c9c023c11021bcddd4') 'TRANSPORT_NATIVE'
+            Transport-Need ($native-ceq'eb0ff0c592c38131030ed79792db0b6af0035184531150a3448f8fdd6de92dce') 'TRANSPORT_NATIVE'
             $source=$transportUtf8.GetString($bytes)
             Write-Host ("RAM_EXE_TRANSPORT_TEXT_SHAPE bytes={0} first_bom={1} cr={2} count_match={3} old_default_bom={4}" -f
               $bytes.Length,[int]($source.Length-gt0 -and $source[0]-eq[char]0xfeff),
@@ -231,7 +434,7 @@ jobs:
             }
             Transport-Need ($null-eq$directory -and $chains.Count-ge3 -and $chains.Count-le32) 'TRANSPORT_CHAIN'
             $mark=Transport-Mark $transportPath $false
-            Transport-Need ($mark.bytes-eq70293L) 'TRANSPORT_EXTENT'
+            Transport-Need ($mark.bytes-eq76732L) 'TRANSPORT_EXTENT'
             $transportHeld=[IO.File]::Open($transportPath,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
             $canonical=Transport-Pins $transportHeld
             $tokens=$null;$errors=$null
@@ -239,7 +442,7 @@ jobs:
             Transport-Need ($errors.Count-eq0 -and $tokens.Count-gt0 -and $tokens.Count-le65536 -and
                 $ast.Extent.Text-ceq$canonical) 'TRANSPORT_AST'
             Transport-Need (Transport-Same $mark (Transport-Mark $transportPath $false)) 'TRANSPORT_MARK'
-            Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT bytes={0} tokens={1} native_sha256=4ad5ccdc72e50a11ccd3c8c7104a044c43454e3bae94e6c9c023c11021bcddd4 target=0' -f 70293,$tokens.Count)
+            Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT bytes={0} tokens={1} native_sha256=eb0ff0c592c38131030ed79792db0b6af0035184531150a3448f8fdd6de92dce target=0' -f 76732,$tokens.Count)
             $result=& ([ScriptBlock]::Create($canonical))
             Transport-Need ($result-is[int] -and $result-in@(0,78)) 'TRANSPORT_RESULT'
             $transportCode=$result
@@ -258,12 +461,12 @@ jobs:
           Write-Host ('RAM_EXE_ENGINEERING_SOURCE_FINAL rc={0} known_close={1}' -f $transportCode,[int]$transportKnown)
           exit $transportCode
   framework_geometry:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '9c43bf7476f588a9b946389016b77971918aa4729a4c43c6b91818f096262572' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: {}
     runs-on: windows-2025-vs2026
     timeout-minutes: 10
     env:
-      FLITZ_EXPECTED_PARENT: 9c43bf7476f588a9b946389016b77971918aa4729a4c43c6b91818f096262572
+      FLITZ_EXPECTED_PARENT: e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -467,6 +670,18 @@ jobs:
                     if($desc){
                         $descriptorStart=$tail
                         $wide=$local64 -or $r.size64
+                        # Exact measured APPX v4.5, ZIP64 terminal, no size sentinel:
+                        # only one physical signed 24-byte descriptor can join all
+                        # central CRC/size values. No unsigned or ZIP32 fallback.
+                        if(-not$wide -and $terminal.zip64 -and $r.version-eq45 -and
+                           $end-$descriptorStart-eq24L){
+                            $measured=Z-DescriptorDiagnostic $raw $descriptorStart $end $r $true
+                            if($measured.shape-eq1 -and $measured.sign-eq1 -and
+                               $measured.crc-eq1 -and $measured.compressed-eq1 -and $measured.plain-eq1){
+                                $wide=$true
+                                Write-Host ("RAM_VCLIBS_B0_DESCRIPTOR_MEASURED_PROFILE ordinal={0} version=45 ZIP64=1 size_sentinel=0 signed64=1 fields_match=1" -f $r.ordinal)
+                            }
+                        }
                         $len=if($wide){20}else{12};$descBytes=$len
                         if($end-$tail-eq$len+4){
                             Require ((Z-U32 $raw $tail)-eq134695760L) 'ZIP_DESCRIPTOR_MAGIC'
@@ -475,10 +690,10 @@ jobs:
                         if(-not($end-$tail-eq$len -and (Z-U32 $raw $tail)-eq$r.crc)){
                             $d32=Z-DescriptorDiagnostic $raw $descriptorStart $end $r $false
                             $d64=Z-DescriptorDiagnostic $raw $descriptorStart $end $r $true
-                            Write-Host ("RAM_VCLIBS_B0_DESCRIPTOR_DIAGNOSTIC ordinal={0} version={1} flags={2} local64={3} central64={4} remaining={5} expected={6} shape32={7} signed32={8} crc32_match={9} compressed32_match={10} plain32_match={11} shape64={12} signed64={13} crc64_match={14} compressed64_match={15} plain64_match={16}" -f
+                            Write-Host ("RAM_VCLIBS_B0_DESCRIPTOR_DIAGNOSTIC ordinal={0} version={1} flags={2} local64={3} central64={4} remaining={5} expected={6} shape32={7} signed32={8} crc32_match={9} compressed32_match={10} plain32_match={11} shape64={12} signed64={13} crc64_match={14} compressed64_match={15} plain64_match={16} zip64_terminal={17}" -f
                                 $r.ordinal,$r.version,$r.flags,[int]$local64,[int]$r.size64,($end-$descriptorStart),$len,
                                 $d32.shape,$d32.sign,$d32.crc,$d32.compressed,$d32.plain,
-                                $d64.shape,$d64.sign,$d64.crc,$d64.compressed,$d64.plain)
+                                $d64.shape,$d64.sign,$d64.crc,$d64.compressed,$d64.plain,[int]$terminal.zip64)
                         }
                         Require ($end-$tail-eq$len -and (Z-U32 $raw $tail)-eq$r.crc) 'ZIP_DESCRIPTOR_TAIL'
                         if($wide){$one=Z-U64 $raw ($tail+4);$two=Z-U64 $raw ($tail+12)}
@@ -501,8 +716,1353 @@ jobs:
             
             function Test-B0Digest([byte[]]$b){return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($b)).ToLowerInvariant()}
             $synthetic=@'
+            {
+              "cases": [
+                {
+                  "bytes": 480,
+                  "sha": "f3ea6f5f0077695181fb3f3a88cf8f5e89f542072a1b4c15b1897598ed1e18a6",
+                  "hex": "504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b030414000008000009002151efa667ed04000000040000001000000041707078426c6f636b4d61702e786d6c44576a7d504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b03041400000000000900215125b4fc380600000006000000130000005b436f6e74656e745f54797065735d2e786d6c8295a8bbcee1504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b0102140014000008000009002151efa667ed040000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000063000000417070785369676e61747572652e703778504b010214001400000000000900215125b4fc3806000000060000001300000000000000000000000000970000005b436f6e74656e745f54797065735d2e786d6c504b05060000000004000400fc000000ce0000000000",
+                  "geometry": {
+                    "zip64": false,
+                    "centralAt": 206,
+                    "centralEnd": 458,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 4,
+                    "deflated": 0,
+                    "descriptors": 0,
+                    "totalPlain": 18,
+                    "totalCompressed": 18
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 928414202,
+                      "plain": 3,
+                      "compressed": 3,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 0,
+                      "localName": 30,
+                      "localExtra": 46,
+                      "descriptorAt": 49,
+                      "central": 206,
+                      "centralName": 252,
+                      "centralExtra": 268
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 2048,
+                      "method": 0,
+                      "crc": 3982993135,
+                      "plain": 4,
+                      "compressed": 4,
+                      "local": 49,
+                      "data": 95,
+                      "descriptor": 0,
+                      "localName": 79,
+                      "localExtra": 95,
+                      "descriptorAt": 99,
+                      "central": 268,
+                      "centralName": 314,
+                      "centralExtra": 330
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 597515936,
+                      "plain": 5,
+                      "compressed": 5,
+                      "local": 99,
+                      "data": 146,
+                      "descriptor": 0,
+                      "localName": 129,
+                      "localExtra": 146,
+                      "descriptorAt": 151,
+                      "central": 330,
+                      "centralName": 376,
+                      "centralExtra": 393
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 956085285,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 151,
+                      "data": 200,
+                      "descriptor": 0,
+                      "localName": 181,
+                      "localExtra": 200,
+                      "descriptorAt": 206,
+                      "central": 393,
+                      "centralName": 439,
+                      "centralExtra": 458
+                    }
+                  ],
+                  "eocd": 458
+                },
+                {
+                  "bytes": 623,
+                  "sha": "09add5f3c20be2abc74d87bbad2ed9212422de3e10999c19fd31b537fed064a1",
+                  "hex": "504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b0304140008080800090021510000000000000000000000001000000041707078426c6f636b4d61702e786d6c010400fbff44576a7d504b0708efa667ed0900000004000000504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b030414000800080009002151000000000000000000000000130000005b436f6e74656e745f54797065735d2e786d6c010600f9ff8295a8bbcee125b4fc380b00000006000000504b030414000000000009002151dc39b3ca07000000070000000b00000072756e74696d652e646c6ca1b4c7daed0013504b0102140014000000000009002151dc39b3ca07000000070000000b00000000000000000000000000f400000072756e74696d652e646c6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000078000000417070785369676e61747572652e703778504b0102140014000808080009002151efa667ed090000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b010214001400080008000900215125b4fc380b000000060000001300000000000000000000000000ac0000005b436f6e74656e745f54797065735d2e786d6c504b0506000000000500050035010000240100000000",
+                  "geometry": {
+                    "zip64": false,
+                    "centralAt": 292,
+                    "centralEnd": 601,
+                    "centralBytes": 309,
+                    "count": 5,
+                    "stored": 3,
+                    "deflated": 2,
+                    "descriptors": 2,
+                    "totalPlain": 25,
+                    "totalCompressed": 35
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 928414202,
+                      "plain": 3,
+                      "compressed": 3,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 0,
+                      "localName": 30,
+                      "localExtra": 46,
+                      "descriptorAt": 49,
+                      "central": 474,
+                      "centralName": 520,
+                      "centralExtra": 536
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 2056,
+                      "method": 8,
+                      "crc": 3982993135,
+                      "plain": 4,
+                      "compressed": 9,
+                      "local": 49,
+                      "data": 95,
+                      "descriptor": 16,
+                      "localName": 79,
+                      "localExtra": 95,
+                      "descriptorAt": 104,
+                      "central": 412,
+                      "centralName": 458,
+                      "centralExtra": 474
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 597515936,
+                      "plain": 5,
+                      "compressed": 5,
+                      "local": 120,
+                      "data": 167,
+                      "descriptor": 0,
+                      "localName": 150,
+                      "localExtra": 167,
+                      "descriptorAt": 172,
+                      "central": 349,
+                      "centralName": 395,
+                      "centralExtra": 412
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 4,
+                      "version": 20,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 956085285,
+                      "plain": 6,
+                      "compressed": 11,
+                      "local": 172,
+                      "data": 221,
+                      "descriptor": 12,
+                      "localName": 202,
+                      "localExtra": 221,
+                      "descriptorAt": 232,
+                      "central": 536,
+                      "centralName": 582,
+                      "centralExtra": 601
+                    },
+                    {
+                      "name": "runtime.dll",
+                      "ordinal": 0,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3400743388,
+                      "plain": 7,
+                      "compressed": 7,
+                      "local": 244,
+                      "data": 285,
+                      "descriptor": 0,
+                      "localName": 274,
+                      "localExtra": 285,
+                      "descriptorAt": 292,
+                      "central": 292,
+                      "centralName": 338,
+                      "centralExtra": 349
+                    }
+                  ],
+                  "eocd": 601
+                },
+                {
+                  "bytes": 984,
+                  "sha": "c61772ed34db710b9cfd491284f46d7c367f887dc0be42eabc21e969d3b52d09",
+                  "hex": "504b03042d00080008000900215100000000ffffffffffffffff10001400417070784d616e69666573742e786d6c0100100000000000000000000000000000000000010300fcff25384b504b0708fa79563708000000000000000300000000000000504b03042d000008000009002151efa667edffffffffffffffff1000140041707078426c6f636b4d61702e786d6c010010000400000000000000040000000000000044576a7d504b03042d00080008000900215100000000ffffffffffffffff11001400417070785369676e61747572652e7037780100100000000000000000000000000000000000010500faff6376899cafa05e9d230a000000000000000500000000000000504b03042d00000000000900215125b4fc38ffffffffffffffff130014005b436f6e74656e745f54797065735d2e786d6c01001000060000000000000006000000000000008295a8bbcee1504b03042d00080008000900215100000000ffffffffffffffff0b00140072756e74696d652e646c6c0100100000000000000000000000000000000000010700f8ffa1b4c7daed0013504b0708dc39b3ca0c000000000000000700000000000000504b01022d002d00000000000900215125b4fc38ffffffffffffffff13001c0000000000000000000000ffffffff5b436f6e74656e745f54797065735d2e786d6c01001800060000000000000006000000000000000901000000000000504b01022d002d000800080009002151a05e9d23ffffffffffffffff11001c0000000000000000000000ffffffff417070785369676e61747572652e7037780100180005000000000000000a00000000000000a800000000000000504b01022d002d000800080009002151fa795637ffffffffffffffff10001c0000000000000000000000ffffffff417070784d616e69666573742e786d6c01001800030000000000000008000000000000000000000000000000504b01022d002d000800080009002151dc39b3caffffffffffffffff0b001c0000000000000000000000ffffffff72756e74696d652e646c6c0100180007000000000000000c000000000000005401000000000000504b01022d002d000008000009002151efa667edffffffffffffffff10001c0000000000000000000000ffffffff41707078426c6f636b4d61702e786d6c01001800040000000000000004000000000000006200000000000000504b06062c000000000000002d002d00000000000000000005000000000000000500000000000000c101000000000000b501000000000000504b060700000000760300000000000001000000504b0506ffffffffffffffffffffffffffffffff0000",
+                  "geometry": {
+                    "zip64": true,
+                    "centralAt": 437,
+                    "centralEnd": 886,
+                    "centralBytes": 449,
+                    "count": 5,
           RAM_VCLIBS_B0_PURE_1: |2
-            {"cases":[{"bytes":480,"sha":"f3ea6f5f0077695181fb3f3a88cf8f5e89f542072a1b4c15b1897598ed1e18a6","hex":"504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b030414000008000009002151efa667ed04000000040000001000000041707078426c6f636b4d61702e786d6c44576a7d504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b03041400000000000900215125b4fc380600000006000000130000005b436f6e74656e745f54797065735d2e786d6c8295a8bbcee1504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b0102140014000008000009002151efa667ed040000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000063000000417070785369676e61747572652e703778504b010214001400000000000900215125b4fc3806000000060000001300000000000000000000000000970000005b436f6e74656e745f54797065735d2e786d6c504b05060000000004000400fc000000ce0000000000","geometry":{"zip64":false,"centralAt":206,"centralEnd":458,"centralBytes":252,"count":4,"stored":4,"deflated":0,"descriptors":0,"totalPlain":18,"totalCompressed":18},"rows":[{"name":"AppxManifest.xml","ordinal":0,"version":20,"flags":0,"method":0,"crc":928414202,"plain":3,"compressed":3,"local":0,"data":46,"descriptor":0,"localName":30,"localExtra":46,"descriptorAt":49,"central":206,"centralName":252,"centralExtra":268},{"name":"AppxBlockMap.xml","ordinal":1,"version":20,"flags":2048,"method":0,"crc":3982993135,"plain":4,"compressed":4,"local":49,"data":95,"descriptor":0,"localName":79,"localExtra":95,"descriptorAt":99,"central":268,"centralName":314,"centralExtra":330},{"name":"AppxSignature.p7x","ordinal":2,"version":20,"flags":0,"method":0,"crc":597515936,"plain":5,"compressed":5,"local":99,"data":146,"descriptor":0,"localName":129,"localExtra":146,"descriptorAt":151,"central":330,"centralName":376,"centralExtra":393},{"name":"[Content_Types].xml","ordinal":3,"version":20,"flags":0,"method":0,"crc":956085285,"plain":6,"compressed":6,"local":151,"data":200,"descriptor":0,"localName":181,"localExtra":200,"descriptorAt":206,"central":393,"centralName":439,"centralExtra":458}],"eocd":458},{"bytes":623,"sha":"09add5f3c20be2abc74d87bbad2ed9212422de3e10999c19fd31b537fed064a1","hex":"504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b0304140008080800090021510000000000000000000000001000000041707078426c6f636b4d61702e786d6c010400fbff44576a7d504b0708efa667ed0900000004000000504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b030414000800080009002151000000000000000000000000130000005b436f6e74656e745f54797065735d2e786d6c010600f9ff8295a8bbcee125b4fc380b00000006000000504b030414000000000009002151dc39b3ca07000000070000000b00000072756e74696d652e646c6ca1b4c7daed0013504b0102140014000000000009002151dc39b3ca07000000070000000b00000000000000000000000000f400000072756e74696d652e646c6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000078000000417070785369676e61747572652e703778504b0102140014000808080009002151efa667ed090000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b010214001400080008000900215125b4fc380b000000060000001300000000000000000000000000ac0000005b436f6e74656e745f54797065735d2e786d6c504b0506000000000500050035010000240100000000","geometry":{"zip64":false,"centralAt":292,"centralEnd":601,"centralBytes":309,"count":5,"stored":3,"deflated":2,"descriptors":2,"totalPlain":25,"totalCompressed":35},"rows":[{"name":"AppxManifest.xml","ordinal":3,"version":20,"flags":0,"method":0,"crc":928414202,"plain":3,"compressed":3,"local":0,"data":46,"descriptor":0,"localName":30,"localExtra":46,"descriptorAt":49,"central":474,"centralName":520,"centralExtra":536},{"name":"AppxBlockMap.xml","ordinal":2,"version":20,"flags":2056,"method":8,"crc":3982993135,"plain":4,"compressed":9,"local":49,"data":95,"descriptor":16,"localName":79,"localExtra":95,"descriptorAt":104,"central":412,"centralName":458,"centralExtra":474},{"name":"AppxSignature.p7x","ordinal":1,"version":20,"flags":0,"method":0,"crc":597515936,"plain":5,"compressed":5,"local":120,"data":167,"descriptor":0,"localName":150,"localExtra":167,"descriptorAt":172,"central":349,"centralName":395,"centralExtra":412},{"name":"[Content_Types].xml","ordinal":4,"version":20,"flags":8,"method":8,"crc":956085285,"plain":6,"compressed":11,"local":172,"data":221,"descriptor":12,"localName":202,"localExtra":221,"descriptorAt":232,"central":536,"centralName":582,"centralExtra":601},{"name":"runtime.dll","ordinal":0,"version":20,"flags":0,"method":0,"crc":3400743388,"plain":7,"compressed":7,"local":244,"data":285,"descriptor":0,"localName":274,"localExtra":285,"descriptorAt":292,"central":292,"centralName":338,"centralExtra":349}],"eocd":601},{"bytes":984,"sha":"c61772ed34db710b9cfd491284f46d7c367f887dc0be42eabc21e969d3b52d09","hex":"504b03042d00080008000900215100000000ffffffffffffffff10001400417070784d616e69666573742e786d6c0100100000000000000000000000000000000000010300fcff25384b504b0708fa79563708000000000000000300000000000000504b03042d000008000009002151efa667edffffffffffffffff1000140041707078426c6f636b4d61702e786d6c010010000400000000000000040000000000000044576a7d504b03042d00080008000900215100000000ffffffffffffffff11001400417070785369676e61747572652e7037780100100000000000000000000000000000000000010500faff6376899cafa05e9d230a000000000000000500000000000000504b03042d00000000000900215125b4fc38ffffffffffffffff130014005b436f6e74656e745f54797065735d2e786d6c01001000060000000000000006000000000000008295a8bbcee1504b03042d00080008000900215100000000ffffffffffffffff0b00140072756e74696d652e646c6c0100100000000000000000000000000000000000010700f8ffa1b4c7daed0013504b0708dc39b3ca0c000000000000000700000000000000504b01022d002d00000000000900215125b4fc38ffffffffffffffff13001c0000000000000000000000ffffffff5b436f6e74656e745f54797065735d2e786d6c01001800060000000000000006000000000000000901000000000000504b01022d002d000800080009002151a05e9d23ffffffffffffffff11001c0000000000000000000000ffffffff417070785369676e61747572652e7037780100180005000000000000000a00000000000000a800000000000000504b01022d002d000800080009002151fa795637ffffffffffffffff10001c0000000000000000000000ffffffff417070784d616e69666573742e786d6c01001800030000000000000008000000000000000000000000000000504b01022d002d000800080009002151dc39b3caffffffffffffffff0b001c0000000000000000000000ffffffff72756e74696d652e646c6c0100180007000000000000000c000000000000005401000000000000504b01022d002d000008000009002151efa667edffffffffffffffff10001c0000000000000000000000ffffffff41707078426c6f636b4d61702e786d6c01001800040000000000000004000000000000006200000000000000504b06062c000000000000002d002d00000000000000000005000000000000000500000000000000c101000000000000b501000000000000504b060700000000760300000000000001000000504b0506ffffffffffffffffffffffffffffffff0000","geometry":{"zip64":true,"centralAt":437,"centralEnd":886,"centralBytes":449,"count":5,"stored":2,"deflated":3,"descriptors":3,"totalPlain":25,"totalCompressed":40},"rows":[{"name":"AppxManifest.xml","ordinal":2,"version":45,"flags":8,"method":8,"crc":928414202,"plain":3,"compressed":8,"local":0,"data":66,"descriptor":24,"localName":30,"localExtra":46,"descriptorAt":74,"central":621,"centralName":667,"centralExtra":683},{"name":"AppxBlockMap.xml","ordinal":4,"version":45,"flags":2048,"method":0,"crc":3982993135,"plain":4,"compressed":4,"local":98,"data":164,"descriptor":0,"localName":128,"localExtra":144,"descriptorAt":168,"central":796,"centralName":842,"centralExtra":858},{"name":"AppxSignature.p7x","ordinal":1,"version":45,"flags":8,"method":8,"crc":597515936,"plain":5,"compressed":10,"local":168,"data":235,"descriptor":20,"localName":198,"localExtra":215,"descriptorAt":245,"central":530,"centralName":576,"centralExtra":593},{"name":"[Content_Types].xml","ordinal":0,"version":45,"flags":0,"method":0,"crc":956085285,"plain":6,"compressed":6,"local":265,"data":334,"descriptor":0,"localName":295,"localExtra":314,"descriptorAt":340,"central":437,"centralName":483,"centralExtra":502},{"name":"runtime.dll","ordinal":3,"version":45,"flags":8,"method":8,"crc":3400743388,"plain":7,"compressed":12,"local":340,"data":401,"descriptor":24,"localName":370,"localExtra":381,"descriptorAt":413,"central":711,"centralName":757,"centralExtra":768}],"eocd":962},{"bytes":556,"sha":"54f5ba0dd51ede2f4515c15e1fb5678517ab5b4ba92f7edaf9a3681a6b9fc1f5","hex":"504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b030414000008000009002151efa667ed04000000040000001000000041707078426c6f636b4d61702e786d6c44576a7d504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b03041400000000000900215125b4fc380600000006000000130000005b436f6e74656e745f54797065735d2e786d6c8295a8bbcee1504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b0102140014000008000009002151efa667ed040000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000063000000417070785369676e61747572652e703778504b010214001400000000000900215125b4fc3806000000060000001300000000000000000000000000970000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000ce00000000000000504b060700000000ca0100000000000001000000504b05060000000004000400fc000000ce0000000000","geometry":{"zip64":true,"centralAt":206,"centralEnd":458,"centralBytes":252,"count":4,"stored":4,"deflated":0,"descriptors":0,"totalPlain":18,"totalCompressed":18},"rows":[{"name":"AppxManifest.xml","ordinal":0,"version":20,"flags":0,"method":0,"crc":928414202,"plain":3,"compressed":3,"local":0,"data":46,"descriptor":0,"localName":30,"localExtra":46,"descriptorAt":49,"central":206,"centralName":252,"centralExtra":268},{"name":"AppxBlockMap.xml","ordinal":1,"version":20,"flags":2048,"method":0,"crc":3982993135,"plain":4,"compressed":4,"local":49,"data":95,"descriptor":0,"localName":79,"localExtra":95,"descriptorAt":99,"central":268,"centralName":314,"centralExtra":330},{"name":"AppxSignature.p7x","ordinal":2,"version":20,"flags":0,"method":0,"crc":597515936,"plain":5,"compressed":5,"local":99,"data":146,"descriptor":0,"localName":129,"localExtra":146,"descriptorAt":151,"central":330,"centralName":376,"centralExtra":393},{"name":"[Content_Types].xml","ordinal":3,"version":20,"flags":0,"method":0,"crc":956085285,"plain":6,"compressed":6,"local":151,"data":200,"descriptor":0,"localName":181,"localExtra":200,"descriptorAt":206,"central":393,"centralName":439,"centralExtra":458}],"eocd":534}],"mutations":[{"case":0,"at":458,"n":4,"value":"0","reason":"ZIP_EOCD","bytes":480,"sha":"a506658ab140e5a1609483a97e93823c35a7a4930ba8a469a562131dd3c59c93"},{"case":0,"at":478,"n":2,"value":"1","reason":"ZIP_EOCD","bytes":480,"sha":"bec7124373ddb71de56f440850668619348081b0e7c3612c0102aae068317932"},{"case":0,"at":462,"n":2,"value":"2","reason":"ZIP_EOCD_DISK","bytes":480,"sha":"7bdc86d4bea4a25b52d7d0717c9b6bfa0e3c99acfdee9a245b8614e0005ce383"},{"case":0,"at":466,"n":2,"value":"3","reason":"ZIP32_TERMINAL","bytes":480,"sha":"c91c7760a2d504159267f0ef095b7d6ec52e9972a5a6c4ba4cdf28ddda0211d5"},{"case":0,"at":468,"n":2,"value":"65535","reason":"ZIP32_TERMINAL","bytes":480,"sha":"a9221fa742db226557a12b745af88ceb60ed9106e7420fd9f3d233c8d8941be8"},{"case":0,"at":470,"n":4,"value":"251","reason":"ZIP_CENTRAL_GEOMETRY","bytes":480,"sha":"12fdffa0aa5e0bfa3ef692fe22f427a99c1e96da719b95a17eee47c4bd9fb0f5"},{"case":0,"at":206,"n":4,"value":"0","reason":"ZIP_CENTRAL_RECORD","bytes":480,"sha":"28410aeca84aa45e8997fb5b5023bcc9d15b2218c8445da423f7659b1caab4e2"},{"case":0,"at":212,"n":2,"value":"63","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"232b9f46dd0bbb0812e728579a5174b302b98b681b19f05e64e5b73acca34a95"},{"case":0,"at":214,"n":2,"value":"1","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"568924350f2945baf5d4ac58253d78dca3e13096ccecbbb445fa6934ff70eae4"},{"case":0,"at":216,"n":2,"value":"99","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"e8487c1ec86f106762b852693738d29bf7037217e3c7221a9bb79602072a5c1a"},{"case":0,"at":238,"n":2,"value":"1","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"6b36766faa70a98f25781660db9286182740ece16f814645d093a8aed6fb129e"},{"case":0,"at":244,"n":4,"value":"16","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"73fbba7e97fc216476fb28d1145f07adefe7851b063647aae5605b4b8ce56fc5"},{"case":0,"at":252,"n":1,"value":"255","reason":"ZIP_NAME_ASCII","bytes":480,"sha":"450bc00bef696ce292a68c6959043c49b7dfa928e033b2b590f318508e086fb8"},{"case":0,"at":252,"n":1,"value":"46","reason":"ZIP_NAME_SYNTAX","bytes":480,"sha":"c74c514df3ad6826241924a8bf553a20bc4afaa953961cef6892f69313387602"},{"case":0,"at":240,"n":2,"value":"1","reason":"ZIP_CENTRAL_EXTENT","bytes":480,"sha":"5f1e43e3d6daa420c792cbd4eb2177dd609efe8234a74430e7e5b1fc1c2a0250"},{"case":0,"at":230,"n":4,"value":"4","reason":"ZIP_CENTRAL_EXTENT","bytes":480,"sha":"678c6acc72454f3a51d47b0fcb221f043872b7c3d7a5aa1b7e2af415c6fc4d10"},{"case":0,"at":248,"n":4,"value":"49","reason":"ZIP_CENTRAL_EXTENT","bytes":480,"sha":"72560469235844e20d88f0d408426f19bda41df510bcfe17dfcafc7633b93bdd"},{"case":0,"at":252,"n":1,"value":"66","reason":"ZIP_FOOTPRINT_MISSING","bytes":480,"sha":"72e4e5b5794863fd3297dcbb1198ea610d7e69ac7c0497fb10ae07ff48ea1d3f"},{"case":0,"at":0,"n":4,"value":"0","reason":"ZIP_LOCAL_SHAPE","bytes":480,"sha":"026a9dac570eab0ad8473b6ca386c0f56a545e0f123507f148581a98ed9cccd9"},{"case":0,"at":8,"n":2,"value":"8","reason":"ZIP_LOCAL_SHAPE","bytes":480,"sha":"e480a2a3ee4e9e7602aa213293bd4d0db088903864ffcf9f3a215673c7fe63ed"},{"case":0,"at":30,"n":1,"value":"66","reason":"ZIP_LOCAL_NAME","bytes":480,"sha":"26ac0f076169cf1e19c99cb7786032e71a17d8d8f2bb054eeae673d0be06647d"},{"case":0,"at":14,"n":4,"value":"0","reason":"ZIP_LOCAL_EXACT","bytes":480,"sha":"7d2c86e8d63b8daf4c64c188798cef1991570e5ff0b1d7db43da2555ccfc996c"},{"case":1,"at":63,"n":4,"value":"123","reason":"ZIP_DESCRIPTOR_HEAD","bytes":623,"sha":"ae7e7bcae7e19ff09fa996627d2246dee717f211357c3f0c129cd7567fc0aecc"},{"case":1,"at":104,"n":4,"value":"0","reason":"ZIP_DESCRIPTOR_MAGIC","bytes":623,"sha":"c0f7eeaa73a892c9c60716510daf070a2431db5d16ad1829b1acf1c8ad3f4617"},{"case":1,"at":108,"n":4,"value":"0","reason":"ZIP_DESCRIPTOR_TAIL","bytes":623,"sha":"b9f525f87363f8d583f9fb9a7ec4e9d136b3da11cdffa0e3f94f2ea037718dbb"},{"case":1,"at":112,"n":4,"value":"1","reason":"ZIP_DESCRIPTOR_SIZE","bytes":623,"sha":"5669dc2621fd8b6b475b934532e5526d6a61cfbd778dfc44d105ccb20e84bf02"},{"case":2,"at":890,"n":8,"value":"45","reason":"ZIP64_TERMINAL","bytes":984,"sha":"d078a07cf84d6f0b02dfdb07a9daee2350f0dddce622e29a8482c4cff9f72cf3"},{"case":2,"at":958,"n":4,"value":"2","reason":"ZIP64_TERMINAL","bytes":984,"sha":"0d777e2f4034817ff27d03945bab56cd9882e308c79f188e8a34dec8a3061bdb"},{"case":2,"at":972,"n":2,"value":"7","reason":"ZIP64_SENTINEL","bytes":984,"sha":"be389ddad8ad477e6df036e7d14688a9b22f5aaecc609a2db58715f8c3a4baec"},{"case":2,"at":683,"n":2,"value":"2","reason":"ZIP_EXTRA_ZIP64","bytes":984,"sha":"7a2f94bae25a3d050373c69e9fb6e40e5cad79eaf726cc7868e2f683715972e2"},{"case":2,"at":685,"n":2,"value":"23","reason":"ZIP_EXTRA_ZIP64","bytes":984,"sha":"60c542f2bd69f67f7a4256f89fcd9c842e0f5f7948002504e5f85052fd44fcac"},{"case":2,"at":48,"n":2,"value":"15","reason":"ZIP_EXTRA_ZIP64","bytes":984,"sha":"ef1ffaed97652b6aaacc3e146db7075a2f3c45256e98ab21858b9286bd11d4a8"},{"case":2,"at":82,"n":8,"value":"1","reason":"ZIP_DESCRIPTOR_SIZE","bytes":984,"sha":"5d1e83aacc91323d29b1f9bcbe36c98e15bcae1b2f44d856011e0c77d37000cb"}]}
+                    "stored": 2,
+                    "deflated": 3,
+                    "descriptors": 3,
+                    "totalPlain": 25,
+                    "totalCompressed": 40
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 2,
+                      "version": 45,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 928414202,
+                      "plain": 3,
+                      "compressed": 8,
+                      "local": 0,
+                      "data": 66,
+                      "descriptor": 24,
+                      "localName": 30,
+                      "localExtra": 46,
+                      "descriptorAt": 74,
+                      "central": 621,
+                      "centralName": 667,
+                      "centralExtra": 683
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 4,
+                      "version": 45,
+                      "flags": 2048,
+                      "method": 0,
+                      "crc": 3982993135,
+                      "plain": 4,
+                      "compressed": 4,
+                      "local": 98,
+                      "data": 164,
+                      "descriptor": 0,
+                      "localName": 128,
+                      "localExtra": 144,
+                      "descriptorAt": 168,
+                      "central": 796,
+                      "centralName": 842,
+                      "centralExtra": 858
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 1,
+                      "version": 45,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 597515936,
+                      "plain": 5,
+                      "compressed": 10,
+                      "local": 168,
+                      "data": 235,
+                      "descriptor": 20,
+                      "localName": 198,
+                      "localExtra": 215,
+                      "descriptorAt": 245,
+                      "central": 530,
+                      "centralName": 576,
+                      "centralExtra": 593
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 0,
+                      "version": 45,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 956085285,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 265,
+                      "data": 334,
+                      "descriptor": 0,
+                      "localName": 295,
+                      "localExtra": 314,
+                      "descriptorAt": 340,
+                      "central": 437,
+                      "centralName": 483,
+                      "centralExtra": 502
+                    },
+                    {
+                      "name": "runtime.dll",
+                      "ordinal": 3,
+                      "version": 45,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 3400743388,
+                      "plain": 7,
+                      "compressed": 12,
+                      "local": 340,
+                      "data": 401,
+                      "descriptor": 24,
+                      "localName": 370,
+                      "localExtra": 381,
+                      "descriptorAt": 413,
+                      "central": 711,
+                      "centralName": 757,
+                      "centralExtra": 768
+                    }
+                  ],
+                  "eocd": 962
+                },
+                {
+                  "bytes": 556,
+                  "sha": "54f5ba0dd51ede2f4515c15e1fb5678517ab5b4ba92f7edaf9a3681a6b9fc1f5",
+                  "hex": "504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b030414000008000009002151efa667ed04000000040000001000000041707078426c6f636b4d61702e786d6c44576a7d504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b03041400000000000900215125b4fc380600000006000000130000005b436f6e74656e745f54797065735d2e786d6c8295a8bbcee1504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b0102140014000008000009002151efa667ed040000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000063000000417070785369676e61747572652e703778504b010214001400000000000900215125b4fc3806000000060000001300000000000000000000000000970000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000ce00000000000000504b060700000000ca0100000000000001000000504b05060000000004000400fc000000ce0000000000",
+                  "geometry": {
+                    "zip64": true,
+                    "centralAt": 206,
+                    "centralEnd": 458,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 4,
+                    "deflated": 0,
+                    "descriptors": 0,
+                    "totalPlain": 18,
+                    "totalCompressed": 18
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 928414202,
+                      "plain": 3,
+                      "compressed": 3,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 0,
+                      "localName": 30,
+                      "localExtra": 46,
+                      "descriptorAt": 49,
+                      "central": 206,
+                      "centralName": 252,
+                      "centralExtra": 268
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 2048,
+                      "method": 0,
+                      "crc": 3982993135,
+                      "plain": 4,
+                      "compressed": 4,
+                      "local": 49,
+                      "data": 95,
+                      "descriptor": 0,
+                      "localName": 79,
+                      "localExtra": 95,
+                      "descriptorAt": 99,
+                      "central": 268,
+                      "centralName": 314,
+                      "centralExtra": 330
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 597515936,
+                      "plain": 5,
+                      "compressed": 5,
+                      "local": 99,
+                      "data": 146,
+                      "descriptor": 0,
+                      "localName": 129,
+                      "localExtra": 146,
+                      "descriptorAt": 151,
+                      "central": 330,
+                      "centralName": 376,
+                      "centralExtra": 393
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 956085285,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 151,
+                      "data": 200,
+                      "descriptor": 0,
+                      "localName": 181,
+                      "localExtra": 200,
+                      "descriptorAt": 206,
+                      "central": 393,
+                      "centralName": 439,
+                      "centralExtra": 458
+                    }
+                  ],
+                  "eocd": 534
+                },
+                {
+                  "bytes": 593,
+                  "sha": "8791257ebbfdb9a526b8eb376c0da156d16a660d719253f4657bdc9b08acbfed",
+                  "hex": "504b03042d00080008000900215100000000000000000000000010000000417070784d616e69666573742e786d6c010500faff0316293c4f504b07081fddfc560a000000000000000500000000000000504b0304140000000000090021517476efcd06000000060000001000000041707078426c6f636b4d61702e786d6c2235485b6e81504b030414000000000009002151fbd61dd2070000000700000011000000417070785369676e61747572652e7037784154677a8da0b3504b0304140000000000090021513aa967d60800000008000000130000005b436f6e74656e745f54797065735d2e786d6c60738699acbfd2e5504b01022d002d0008000800090021511fddfc560a00000005000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b01021400140000000000090021517476efcd060000000600000010000000000000000000000000005000000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fbd61dd20700000007000000110000000000000000000000000084000000417070785369676e61747572652e703778504b01021400140000000000090021513aa967d608000000080000001300000000000000000000000000ba0000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000f300000000000000504b060700000000ef0100000000000001000000504b05060000000004000400fc000000f30000000000",
+                  "geometry": {
+                    "zip64": true,
+                    "centralAt": 243,
+                    "centralEnd": 495,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 3,
+                    "deflated": 1,
+                    "descriptors": 1,
+                    "totalPlain": 26,
+                    "totalCompressed": 31
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 45,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 1459412255,
+                      "plain": 5,
+                      "compressed": 10,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 24,
+                      "descriptorAt": 56,
+                      "central": 243
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3455022708,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 80,
+                      "data": 126,
+                      "descriptor": 0,
+                      "descriptorAt": 132,
+                      "central": 305
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3525170939,
+                      "plain": 7,
+                      "compressed": 7,
+                      "local": 132,
+                      "data": 179,
+                      "descriptor": 0,
+                      "descriptorAt": 186,
+                      "central": 367
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3597117754,
+                      "plain": 8,
+                      "compressed": 8,
+                      "local": 186,
+                      "data": 235,
+                      "descriptor": 0,
+                      "descriptorAt": 243,
+                      "central": 430
+                    }
+                  ],
+                  "eocd": 571
+                },
+                {
+                  "bytes": 585,
+                  "sha": "10641747b223366490ba8496d96263e06c73a9fb5b15dfff90e239885cc4d115",
+                  "hex": "504b03042d00080008000900215100000000000000000000000010000000417070784d616e69666573742e786d6c010500faff0316293c4f504b07081fddfc560a00000005000000504b0304140000000000090021517476efcd06000000060000001000000041707078426c6f636b4d61702e786d6c2235485b6e81504b030414000000000009002151fbd61dd2070000000700000011000000417070785369676e61747572652e7037784154677a8da0b3504b0304140000000000090021513aa967d60800000008000000130000005b436f6e74656e745f54797065735d2e786d6c60738699acbfd2e5504b01022d002d0008000800090021511fddfc560a00000005000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b01021400140000000000090021517476efcd060000000600000010000000000000000000000000004800000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fbd61dd2070000000700000011000000000000000000000000007c000000417070785369676e61747572652e703778504b01021400140000000000090021513aa967d608000000080000001300000000000000000000000000b20000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000eb00000000000000504b060700000000e70100000000000001000000504b05060000000004000400fc000000eb0000000000",
+                  "geometry": {
+                    "zip64": true,
+                    "centralAt": 235,
+                    "centralEnd": 487,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 3,
+                    "deflated": 1,
+                    "descriptors": 1,
+                    "totalPlain": 26,
+                    "totalCompressed": 31
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 45,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 1459412255,
+                      "plain": 5,
+                      "compressed": 10,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 16,
+                      "descriptorAt": 56,
+                      "central": 235
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3455022708,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 72,
+                      "data": 118,
+                      "descriptor": 0,
+                      "descriptorAt": 124,
+                      "central": 297
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3525170939,
+                      "plain": 7,
+                      "compressed": 7,
+                      "local": 124,
+                      "data": 171,
+                      "descriptor": 0,
+                      "descriptorAt": 178,
+                      "central": 359
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3597117754,
+                      "plain": 8,
+                      "compressed": 8,
+                      "local": 178,
+                      "data": 227,
+                      "descriptor": 0,
+                      "descriptorAt": 235,
+                      "central": 422
+                    }
+                  ],
+                  "eocd": 563
+                },
+                {
+                  "bytes": 593,
+                  "sha": "fda4de9b38dc38ba619965bcb941908fb56cb76a16f0c2967d415d9c2f68bb40",
+                  "hex": "504b03042d00080808000900215100000000000000000000000010000000417070784d616e69666573742e786d6c010500faff0316293c4f504b07081fddfc560a000000000000000500000000000000504b0304140000000000090021517476efcd06000000060000001000000041707078426c6f636b4d61702e786d6c2235485b6e81504b030414000000000009002151fbd61dd2070000000700000011000000417070785369676e61747572652e7037784154677a8da0b3504b0304140000000000090021513aa967d60800000008000000130000005b436f6e74656e745f54797065735d2e786d6c60738699acbfd2e5504b01022d002d0008080800090021511fddfc560a00000005000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b01021400140000000000090021517476efcd060000000600000010000000000000000000000000005000000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fbd61dd20700000007000000110000000000000000000000000084000000417070785369676e61747572652e703778504b01021400140000000000090021513aa967d608000000080000001300000000000000000000000000ba0000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000f300000000000000504b060700000000ef0100000000000001000000504b05060000000004000400fc000000f30000000000",
+                  "geometry": {
+                    "zip64": true,
+                    "centralAt": 243,
+                    "centralEnd": 495,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 3,
+                    "deflated": 1,
+                    "descriptors": 1,
+                    "totalPlain": 26,
+                    "totalCompressed": 31
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 45,
+                      "flags": 2056,
+                      "method": 8,
+                      "crc": 1459412255,
+                      "plain": 5,
+                      "compressed": 10,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 24,
+                      "descriptorAt": 56,
+                      "central": 243
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3455022708,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 80,
+                      "data": 126,
+                      "descriptor": 0,
+                      "descriptorAt": 132,
+                      "central": 305
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3525170939,
+                      "plain": 7,
+                      "compressed": 7,
+                      "local": 132,
+                      "data": 179,
+                      "descriptor": 0,
+                      "descriptorAt": 186,
+                      "central": 367
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3597117754,
+                      "plain": 8,
+                      "compressed": 8,
+                      "local": 186,
+                      "data": 235,
+                      "descriptor": 0,
+                      "descriptorAt": 243,
+                      "central": 430
+                    }
+                  ],
+                  "eocd": 571
+                }
+              ],
+              "mutations": [
+                {
+                  "case": 0,
+                  "at": 458,
+                  "n": 4,
+                  "value": "0",
+                  "reason": "ZIP_EOCD",
+                  "bytes": 480,
+                  "sha": "a506658ab140e5a1609483a97e93823c35a7a4930ba8a469a562131dd3c59c93"
+                },
+                {
+                  "case": 0,
+                  "at": 478,
+                  "n": 2,
+                  "value": "1",
+                  "reason": "ZIP_EOCD",
+                  "bytes": 480,
+                  "sha": "bec7124373ddb71de56f440850668619348081b0e7c3612c0102aae068317932"
+                },
+                {
+                  "case": 0,
+                  "at": 462,
+                  "n": 2,
+                  "value": "2",
+                  "reason": "ZIP_EOCD_DISK",
+                  "bytes": 480,
+                  "sha": "7bdc86d4bea4a25b52d7d0717c9b6bfa0e3c99acfdee9a245b8614e0005ce383"
+                },
+                {
+                  "case": 0,
+                  "at": 466,
+                  "n": 2,
+                  "value": "3",
+                  "reason": "ZIP32_TERMINAL",
+                  "bytes": 480,
+                  "sha": "c91c7760a2d504159267f0ef095b7d6ec52e9972a5a6c4ba4cdf28ddda0211d5"
+                },
+                {
+                  "case": 0,
+                  "at": 468,
+                  "n": 2,
+                  "value": "65535",
+                  "reason": "ZIP32_TERMINAL",
+                  "bytes": 480,
+                  "sha": "a9221fa742db226557a12b745af88ceb60ed9106e7420fd9f3d233c8d8941be8"
+                },
+                {
+                  "case": 0,
+                  "at": 470,
+                  "n": 4,
+                  "value": "251",
+                  "reason": "ZIP_CENTRAL_GEOMETRY",
+                  "bytes": 480,
+                  "sha": "12fdffa0aa5e0bfa3ef692fe22f427a99c1e96da719b95a17eee47c4bd9fb0f5"
+                },
+                {
+                  "case": 0,
+                  "at": 206,
+                  "n": 4,
+                  "value": "0",
+                  "reason": "ZIP_CENTRAL_RECORD",
+                  "bytes": 480,
+                  "sha": "28410aeca84aa45e8997fb5b5023bcc9d15b2218c8445da423f7659b1caab4e2"
+                },
+                {
+                  "case": 0,
+                  "at": 212,
+                  "n": 2,
+                  "value": "63",
+                  "reason": "ZIP_CENTRAL_SHAPE",
+                  "bytes": 480,
+                  "sha": "232b9f46dd0bbb0812e728579a5174b302b98b681b19f05e64e5b73acca34a95"
+                },
+                {
+                  "case": 0,
+                  "at": 214,
+                  "n": 2,
+                  "value": "1",
+                  "reason": "ZIP_CENTRAL_SHAPE",
+                  "bytes": 480,
+                  "sha": "568924350f2945baf5d4ac58253d78dca3e13096ccecbbb445fa6934ff70eae4"
+                },
+                {
+                  "case": 0,
+                  "at": 216,
+                  "n": 2,
+                  "value": "99",
+                  "reason": "ZIP_CENTRAL_SHAPE",
+                  "bytes": 480,
+                  "sha": "e8487c1ec86f106762b852693738d29bf7037217e3c7221a9bb79602072a5c1a"
+                },
+                {
+                  "case": 0,
+                  "at": 238,
+                  "n": 2,
+                  "value": "1",
+                  "reason": "ZIP_CENTRAL_SHAPE",
+                  "bytes": 480,
+                  "sha": "6b36766faa70a98f25781660db9286182740ece16f814645d093a8aed6fb129e"
+                },
+                {
+                  "case": 0,
+                  "at": 244,
+                  "n": 4,
+                  "value": "16",
+                  "reason": "ZIP_CENTRAL_SHAPE",
+                  "bytes": 480,
+                  "sha": "73fbba7e97fc216476fb28d1145f07adefe7851b063647aae5605b4b8ce56fc5"
+                },
+                {
+                  "case": 0,
+                  "at": 252,
+                  "n": 1,
+                  "value": "255",
+                  "reason": "ZIP_NAME_ASCII",
+                  "bytes": 480,
+                  "sha": "450bc00bef696ce292a68c6959043c49b7dfa928e033b2b590f318508e086fb8"
+                },
+                {
+                  "case": 0,
+                  "at": 252,
+                  "n": 1,
+                  "value": "46",
+                  "reason": "ZIP_NAME_SYNTAX",
+                  "bytes": 480,
+                  "sha": "c74c514df3ad6826241924a8bf553a20bc4afaa953961cef6892f69313387602"
+                },
+                {
+                  "case": 0,
+                  "at": 240,
+                  "n": 2,
+                  "value": "1",
+                  "reason": "ZIP_CENTRAL_EXTENT",
+                  "bytes": 480,
+                  "sha": "5f1e43e3d6daa420c792cbd4eb2177dd609efe8234a74430e7e5b1fc1c2a0250"
+                },
+                {
+                  "case": 0,
+                  "at": 230,
+                  "n": 4,
+                  "value": "4",
+                  "reason": "ZIP_CENTRAL_EXTENT",
+                  "bytes": 480,
+                  "sha": "678c6acc72454f3a51d47b0fcb221f043872b7c3d7a5aa1b7e2af415c6fc4d10"
+                },
+                {
+                  "case": 0,
+                  "at": 248,
+                  "n": 4,
+                  "value": "49",
+                  "reason": "ZIP_CENTRAL_EXTENT",
+                  "bytes": 480,
+                  "sha": "72560469235844e20d88f0d408426f19bda41df510bcfe17dfcafc7633b93bdd"
+                },
+                {
+                  "case": 0,
+                  "at": 252,
+                  "n": 1,
+                  "value": "66",
+                  "reason": "ZIP_FOOTPRINT_MISSING",
+                  "bytes": 480,
+                  "sha": "72e4e5b5794863fd3297dcbb1198ea610d7e69ac7c0497fb10ae07ff48ea1d3f"
+                },
+                {
+                  "case": 0,
+                  "at": 0,
+                  "n": 4,
+                  "value": "0",
+                  "reason": "ZIP_LOCAL_SHAPE",
+                  "bytes": 480,
+                  "sha": "026a9dac570eab0ad8473b6ca386c0f56a545e0f123507f148581a98ed9cccd9"
+                },
+                {
+                  "case": 0,
+                  "at": 8,
+                  "n": 2,
+                  "value": "8",
+                  "reason": "ZIP_LOCAL_SHAPE",
+                  "bytes": 480,
+                  "sha": "e480a2a3ee4e9e7602aa213293bd4d0db088903864ffcf9f3a215673c7fe63ed"
+                },
+                {
+                  "case": 0,
+                  "at": 30,
+                  "n": 1,
+                  "value": "66",
+                  "reason": "ZIP_LOCAL_NAME",
+                  "bytes": 480,
+                  "sha": "26ac0f076169cf1e19c99cb7786032e71a17d8d8f2bb054eeae673d0be06647d"
+                },
+                {
+                  "case": 0,
+                  "at": 14,
+                  "n": 4,
+                  "value": "0",
+                  "reason": "ZIP_LOCAL_EXACT",
+                  "bytes": 480,
+                  "sha": "7d2c86e8d63b8daf4c64c188798cef1991570e5ff0b1d7db43da2555ccfc996c"
+                },
+                {
+                  "case": 1,
+                  "at": 63,
+                  "n": 4,
+                  "value": "123",
+                  "reason": "ZIP_DESCRIPTOR_HEAD",
+                  "bytes": 623,
+                  "sha": "ae7e7bcae7e19ff09fa996627d2246dee717f211357c3f0c129cd7567fc0aecc"
+                },
+                {
+                  "case": 1,
+                  "at": 104,
+                  "n": 4,
+                  "value": "0",
+                  "reason": "ZIP_DESCRIPTOR_MAGIC",
+                  "bytes": 623,
+                  "sha": "c0f7eeaa73a892c9c60716510daf070a2431db5d16ad1829b1acf1c8ad3f4617"
+                },
+                {
+                  "case": 1,
+                  "at": 108,
+                  "n": 4,
+                  "value": "0",
+                  "reason": "ZIP_DESCRIPTOR_TAIL",
+                  "bytes": 623,
+                  "sha": "b9f525f87363f8d583f9fb9a7ec4e9d136b3da11cdffa0e3f94f2ea037718dbb"
+                },
+                {
+                  "case": 1,
+                  "at": 112,
+                  "n": 4,
+                  "value": "1",
+                  "reason": "ZIP_DESCRIPTOR_SIZE",
+                  "bytes": 623,
+                  "sha": "5669dc2621fd8b6b475b934532e5526d6a61cfbd778dfc44d105ccb20e84bf02"
+                },
+                {
+                  "case": 2,
+                  "at": 890,
+                  "n": 8,
+                  "value": "45",
+                  "reason": "ZIP64_TERMINAL",
+                  "bytes": 984,
+                  "sha": "d078a07cf84d6f0b02dfdb07a9daee2350f0dddce622e29a8482c4cff9f72cf3"
+                },
+                {
+                  "case": 2,
+                  "at": 958,
+                  "n": 4,
+                  "value": "2",
+                  "reason": "ZIP64_TERMINAL",
+                  "bytes": 984,
+                  "sha": "0d777e2f4034817ff27d03945bab56cd9882e308c79f188e8a34dec8a3061bdb"
+                },
+                {
+                  "case": 2,
+                  "at": 972,
+                  "n": 2,
+                  "value": "7",
+                  "reason": "ZIP64_SENTINEL",
+                  "bytes": 984,
+                  "sha": "be389ddad8ad477e6df036e7d14688a9b22f5aaecc609a2db58715f8c3a4baec"
+                },
+                {
+                  "case": 2,
+                  "at": 683,
+                  "n": 2,
+                  "value": "2",
+                  "reason": "ZIP_EXTRA_ZIP64",
+                  "bytes": 984,
+                  "sha": "7a2f94bae25a3d050373c69e9fb6e40e5cad79eaf726cc7868e2f683715972e2"
+                },
+                {
+                  "case": 2,
+                  "at": 685,
+                  "n": 2,
+                  "value": "23",
+                  "reason": "ZIP_EXTRA_ZIP64",
+                  "bytes": 984,
+                  "sha": "60c542f2bd69f67f7a4256f89fcd9c842e0f5f7948002504e5f85052fd44fcac"
+                },
+                {
+                  "case": 2,
+                  "at": 48,
+                  "n": 2,
+                  "value": "15",
+                  "reason": "ZIP_EXTRA_ZIP64",
+                  "bytes": 984,
+                  "sha": "ef1ffaed97652b6aaacc3e146db7075a2f3c45256e98ab21858b9286bd11d4a8"
+                },
+                {
+                  "case": 2,
+                  "at": 82,
+                  "n": 8,
+                  "value": "1",
+                  "reason": "ZIP_DESCRIPTOR_SIZE",
+                  "bytes": 984,
+                  "sha": "5d1e83aacc91323d29b1f9bcbe36c98e15bcae1b2f44d856011e0c77d37000cb"
+                },
+                {
+                  "case": 4,
+                  "at": 56,
+                  "n": 4,
+                  "value": "0",
+                  "reason": "ZIP_DESCRIPTOR_TAIL",
+                  "bytes": 593,
+                  "sha": "9462a9118ac4c36858e8c376023c4975e1c1f6829f3cb9394b47357dbcbf3229"
+                },
+                {
+                  "case": 4,
+                  "at": 60,
+                  "n": 4,
+                  "value": "0",
+                  "reason": "ZIP_DESCRIPTOR_TAIL",
+                  "bytes": 593,
+                  "sha": "1442dd315a5bdd07b8e2402504b92cc720736ae633080a6c54787f85e082aeb3"
+                },
+                {
+                  "case": 4,
+                  "at": 64,
+                  "n": 8,
+                  "value": "1",
+                  "reason": "ZIP_DESCRIPTOR_TAIL",
+                  "bytes": 593,
+                  "sha": "0d831292e7ef11b631bee3ca26ada8177653d47d93be90bc08b731f7478a4f37"
+                },
+                {
+                  "case": 4,
+                  "at": 72,
+                  "n": 8,
+                  "value": "1",
+                  "reason": "ZIP_DESCRIPTOR_TAIL",
+                  "bytes": 593,
+                  "sha": "029d2fe056a33d9b111bd4ef6e0c555c299c637c410ff2cd0434c1f6cb0e72e3"
+                },
+                {
+                  "case": 4,
+                  "at": 68,
+                  "n": 4,
+                  "value": "1",
+                  "reason": "ZIP_DESCRIPTOR_TAIL",
+                  "bytes": 593,
+                  "sha": "9b8ae840048a61780e65e3688d6ce16380febd34f3f6996b723541ad69af34c4"
+                },
+                {
+                  "case": 4,
+                  "at": 76,
+                  "n": 4,
+                  "value": "1",
+                  "reason": "ZIP_DESCRIPTOR_TAIL",
+                  "bytes": 593,
+                  "sha": "ce41260e431b616f175a6fdebf733080401036dd52fc49cb19afc88e8ac5f6f2"
+                }
+              ],
+              "fullBad": [
+                {
+                  "bytes": 517,
+                  "sha": "7fd19530ac193544832e15935773502848f158a2c7c7a887f2037f8179d7753f",
+          RAM_VCLIBS_B0_PURE_2: |2
+                  "hex": "504b03042d00080008000900215100000000000000000000000010000000417070784d616e69666573742e786d6c010500faff0316293c4f504b07081fddfc560a000000000000000500000000000000504b0304140000000000090021517476efcd06000000060000001000000041707078426c6f636b4d61702e786d6c2235485b6e81504b030414000000000009002151fbd61dd2070000000700000011000000417070785369676e61747572652e7037784154677a8da0b3504b0304140000000000090021513aa967d60800000008000000130000005b436f6e74656e745f54797065735d2e786d6c60738699acbfd2e5504b01022d002d0008000800090021511fddfc560a00000005000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b01021400140000000000090021517476efcd060000000600000010000000000000000000000000005000000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fbd61dd20700000007000000110000000000000000000000000084000000417070785369676e61747572652e703778504b01021400140000000000090021513aa967d608000000080000001300000000000000000000000000ba0000005b436f6e74656e745f54797065735d2e786d6c504b05060000000004000400fc000000f30000000000",
+                  "geometry": {
+                    "zip64": false,
+                    "centralAt": 243,
+                    "centralEnd": 495,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 3,
+                    "deflated": 1,
+                    "descriptors": 1,
+                    "totalPlain": 26,
+                    "totalCompressed": 31
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 45,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 1459412255,
+                      "plain": 5,
+                      "compressed": 10,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 24,
+                      "descriptorAt": 56,
+                      "central": 243
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3455022708,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 80,
+                      "data": 126,
+                      "descriptor": 0,
+                      "descriptorAt": 132,
+                      "central": 305
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3525170939,
+                      "plain": 7,
+                      "compressed": 7,
+                      "local": 132,
+                      "data": 179,
+                      "descriptor": 0,
+                      "descriptorAt": 186,
+                      "central": 367
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3597117754,
+                      "plain": 8,
+                      "compressed": 8,
+                      "local": 186,
+                      "data": 235,
+                      "descriptor": 0,
+                      "descriptorAt": 243,
+                      "central": 430
+                    }
+                  ],
+                  "eocd": 495,
+                  "reason": "ZIP_DESCRIPTOR_TAIL"
+                },
+                {
+                  "bytes": 593,
+                  "sha": "2672c68d81604b9b4a39d28ba12cb1e0150be92223286f76574f33a06fee3ddf",
+                  "hex": "504b03041400080008000900215100000000000000000000000010000000417070784d616e69666573742e786d6c010500faff0316293c4f504b07081fddfc560a000000000000000500000000000000504b0304140000000000090021517476efcd06000000060000001000000041707078426c6f636b4d61702e786d6c2235485b6e81504b030414000000000009002151fbd61dd2070000000700000011000000417070785369676e61747572652e7037784154677a8da0b3504b0304140000000000090021513aa967d60800000008000000130000005b436f6e74656e745f54797065735d2e786d6c60738699acbfd2e5504b01021400140008000800090021511fddfc560a00000005000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b01021400140000000000090021517476efcd060000000600000010000000000000000000000000005000000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fbd61dd20700000007000000110000000000000000000000000084000000417070785369676e61747572652e703778504b01021400140000000000090021513aa967d608000000080000001300000000000000000000000000ba0000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000f300000000000000504b060700000000ef0100000000000001000000504b05060000000004000400fc000000f30000000000",
+                  "geometry": {
+                    "zip64": true,
+                    "centralAt": 243,
+                    "centralEnd": 495,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 3,
+                    "deflated": 1,
+                    "descriptors": 1,
+                    "totalPlain": 26,
+                    "totalCompressed": 31
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 20,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 1459412255,
+                      "plain": 5,
+                      "compressed": 10,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 24,
+                      "descriptorAt": 56,
+                      "central": 243
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3455022708,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 80,
+                      "data": 126,
+                      "descriptor": 0,
+                      "descriptorAt": 132,
+                      "central": 305
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3525170939,
+                      "plain": 7,
+                      "compressed": 7,
+                      "local": 132,
+                      "data": 179,
+                      "descriptor": 0,
+                      "descriptorAt": 186,
+                      "central": 367
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3597117754,
+                      "plain": 8,
+                      "compressed": 8,
+                      "local": 186,
+                      "data": 235,
+                      "descriptor": 0,
+                      "descriptorAt": 243,
+                      "central": 430
+                    }
+                  ],
+                  "eocd": 571,
+                  "reason": "ZIP_DESCRIPTOR_TAIL"
+                },
+                {
+                  "bytes": 589,
+                  "sha": "7eb5a5e9f70814516ea108b9698208fbe97119d06743125a35cb4a59a6bbaf91",
+                  "hex": "504b03042d00080008000900215100000000000000000000000010000000417070784d616e69666573742e786d6c010500faff0316293c4f1fddfc560a000000000000000500000000000000504b0304140000000000090021517476efcd06000000060000001000000041707078426c6f636b4d61702e786d6c2235485b6e81504b030414000000000009002151fbd61dd2070000000700000011000000417070785369676e61747572652e7037784154677a8da0b3504b0304140000000000090021513aa967d60800000008000000130000005b436f6e74656e745f54797065735d2e786d6c60738699acbfd2e5504b01022d002d0008000800090021511fddfc560a00000005000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b01021400140000000000090021517476efcd060000000600000010000000000000000000000000004c00000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fbd61dd20700000007000000110000000000000000000000000080000000417070785369676e61747572652e703778504b01021400140000000000090021513aa967d608000000080000001300000000000000000000000000b60000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000ef00000000000000504b060700000000eb0100000000000001000000504b05060000000004000400fc000000ef0000000000",
+                  "geometry": {
+                    "zip64": true,
+                    "centralAt": 239,
+                    "centralEnd": 491,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 3,
+                    "deflated": 1,
+                    "descriptors": 1,
+                    "totalPlain": 26,
+                    "totalCompressed": 31
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 45,
+                      "flags": 8,
+                      "method": 8,
+                      "crc": 1459412255,
+                      "plain": 5,
+                      "compressed": 10,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 20,
+                      "descriptorAt": 56,
+                      "central": 239
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3455022708,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 76,
+                      "data": 122,
+                      "descriptor": 0,
+                      "descriptorAt": 128,
+                      "central": 301
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3525170939,
+                      "plain": 7,
+                      "compressed": 7,
+                      "local": 128,
+                      "data": 175,
+                      "descriptor": 0,
+                      "descriptorAt": 182,
+                      "central": 363
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3597117754,
+                      "plain": 8,
+                      "compressed": 8,
+                      "local": 182,
+                      "data": 231,
+                      "descriptor": 0,
+                      "descriptorAt": 239,
+                      "central": 426
+                    }
+                  ],
+                  "eocd": 567,
+                  "reason": "ZIP_DESCRIPTOR_TAIL"
+                },
+                {
+                  "bytes": 593,
+                  "sha": "db30ec3a774b8d64bc844a091a9531f13249318b5b925febd18d036c3c2775f6",
+                  "hex": "504b03042d0000000800090021511fddfc560a0000000500000010000000417070784d616e69666573742e786d6c010500faff0316293c4f504b07081fddfc560a000000000000000500000000000000504b0304140000000000090021517476efcd06000000060000001000000041707078426c6f636b4d61702e786d6c2235485b6e81504b030414000000000009002151fbd61dd2070000000700000011000000417070785369676e61747572652e7037784154677a8da0b3504b0304140000000000090021513aa967d60800000008000000130000005b436f6e74656e745f54797065735d2e786d6c60738699acbfd2e5504b01022d002d0000000800090021511fddfc560a00000005000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b01021400140000000000090021517476efcd060000000600000010000000000000000000000000005000000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fbd61dd20700000007000000110000000000000000000000000084000000417070785369676e61747572652e703778504b01021400140000000000090021513aa967d608000000080000001300000000000000000000000000ba0000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000f300000000000000504b060700000000ef0100000000000001000000504b05060000000004000400fc000000f30000000000",
+                  "geometry": {
+                    "zip64": true,
+                    "centralAt": 243,
+                    "centralEnd": 495,
+                    "centralBytes": 252,
+                    "count": 4,
+                    "stored": 3,
+                    "deflated": 1,
+                    "descriptors": 1,
+                    "totalPlain": 26,
+                    "totalCompressed": 31
+                  },
+                  "rows": [
+                    {
+                      "name": "AppxManifest.xml",
+                      "ordinal": 0,
+                      "version": 45,
+                      "flags": 0,
+                      "method": 8,
+                      "crc": 1459412255,
+                      "plain": 5,
+                      "compressed": 10,
+                      "local": 0,
+                      "data": 46,
+                      "descriptor": 24,
+                      "descriptorAt": 56,
+                      "central": 243
+                    },
+                    {
+                      "name": "AppxBlockMap.xml",
+                      "ordinal": 1,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3455022708,
+                      "plain": 6,
+                      "compressed": 6,
+                      "local": 80,
+                      "data": 126,
+                      "descriptor": 0,
+                      "descriptorAt": 132,
+                      "central": 305
+                    },
+                    {
+                      "name": "AppxSignature.p7x",
+                      "ordinal": 2,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3525170939,
+                      "plain": 7,
+                      "compressed": 7,
+                      "local": 132,
+                      "data": 179,
+                      "descriptor": 0,
+                      "descriptorAt": 186,
+                      "central": 367
+                    },
+                    {
+                      "name": "[Content_Types].xml",
+                      "ordinal": 3,
+                      "version": 20,
+                      "flags": 0,
+                      "method": 0,
+                      "crc": 3597117754,
+                      "plain": 8,
+                      "compressed": 8,
+                      "local": 186,
+                      "data": 235,
+                      "descriptor": 0,
+                      "descriptorAt": 243,
+                      "central": 430
+                    }
+                  ],
+                  "eocd": 571,
+                  "reason": "ZIP_LOCAL_GAP"
+                }
+              ]
+            }
             '@ | ConvertFrom-Json -AsHashtable
             $good=0;$bad=0;$unchanged=0;$rows=0;$compared=0
             foreach($fixture in $synthetic.cases){
@@ -537,8 +2097,17 @@ jobs:
                 Require ((Test-B0Digest $wire)-ceq$edit.sha) 'TEST_MUTATED'
                 $bad++;$unchanged++;$compared+=$wire.LongLength
             }
-            Require ($good-eq4 -and $bad-eq33 -and $unchanged-eq37 -and $rows-eq18 -and $compared-eq22583) 'TEST_TOTAL'
-            Write-Host "RAM_VCLIBS_B0_PURE_R1 state=PASS positive=$good refused=$bad unchanged=$unchanged rows=$rows compared=$compared decoded_crc=UNASSESSED package=NO native=NO"
+            foreach($fixture in $synthetic.fullBad){
+                [byte[]]$wire=[Convert]::FromHexString($fixture.hex)
+                Require ($wire.LongLength-eq$fixture.bytes -and (Test-B0Digest $wire)-ceq$fixture.sha) 'TEST_FULL_BAD_INPUT'
+                $reason='';$result=$null
+                try{$result=Observe-VCLibsGeometry $wire}catch{$reason=$_.Exception.Message}
+                Require ($null-eq$result -and $reason-ceq$fixture.reason) ('TEST_FULL_BAD_'+$bad+'_EXPECTED_'+$fixture.reason+'_OBSERVED_'+$reason)
+                Require ((Test-B0Digest $wire)-ceq$fixture.sha) 'TEST_MUTATED'
+                $bad++;$unchanged++;$compared+=$wire.LongLength
+            }
+            Require ($good-eq7 -and $bad-eq43 -and $unchanged-eq50 -and $rows-eq30 -and $compared-eq30204) 'TEST_TOTAL'
+            Write-Host "RAM_VCLIBS_B0_PURE_R2 state=PASS positive=$good refused=$bad unchanged=$unchanged rows=$rows compared=$compared decoded_crc=UNASSESSED package=NO native=NO"
         run: |
           Set-StrictMode -Version Latest
           $ErrorActionPreference = 'Stop'
@@ -555,23 +2124,24 @@ jobs:
             throw 'TRANSPORT_PIN'
           }
           try {
-            $part0 = Canonical-Body 'RAM_VCLIBS_B0_PURE_0' 13478 '1cb174fe817bfe2974d0bd961ddea9300daa01983035f4b31c1267784e371924' 13701 '088c80143b39eee17e840c4888a2260d2838f2b88b4799b4d9a931d12f8989b3'
-            $part1 = Canonical-Body 'RAM_VCLIBS_B0_PURE_1' 18360 'eb7fd13ceae24bda52ad18af8836ebbce8ce3cf79db61d8e82e527d10be20a3e' 18397 '8d5f6ee153a405cbd6c3e70d8241607a996f2e389a83217c9e9213a5c40378f5'
-            $canonical = $part0 + $part1
+            $part0 = Canonical-Body 'RAM_VCLIBS_B0_PURE_0' 23987 '1752e4f06c6a6fa02845749b8ab8e5bc2211b35f478213c14442f0cef632aef0' 24445 '6fef7db3902d17e3102a5df10ee4d3ad633941a81a641d85569411e3eb107e17'
+            $part1 = Canonical-Body 'RAM_VCLIBS_B0_PURE_1' 23919 '42ccf64ecb8ce3b21366b357ce9fe53e7e9d9964b0f19339e1e310fe192c06c5' 24718 'cb4d68b3d4148e59ec45177ceed942bf1259067a13912ff777a691c0f22e86d1'
+            $part2 = Canonical-Body 'RAM_VCLIBS_B0_PURE_2' 15134 '02381a87411795eca93739db23d51c51631c65dff93f3e6d4013a31ec9eebbde' 15502 '75ba2d5cc39fb851aeb7697ca533c313b88d960b51e121e8c0895ae6eab3aa31'
+            $canonical = $part0 + $part1 + $part2
             $whole = $utf8.GetBytes($canonical)
             $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
-            if ($whole.Length -ne 31838 -or $wholeSha -cne 'ce209da397a6f41cd2b831c43c29f358cb396b0c25d841e59acb244f78d3c559') { throw 'TRANSPORT_JOIN' }
+            if ($whole.Length -ne 63040 -or $wholeSha -cne '1bc684b64d8e9d05ff85d0e492dea4c44bd5c5cf3ca8a79b9c23bb51142cc7c2') { throw 'TRANSPORT_JOIN' }
             $tokens = $null
             $errors = $null
             $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
             if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 65536 -or $ast.Extent.Text -cne $canonical) { throw 'TRANSPORT_AST' }
-            Write-Host ('RAM_VCLIBS_B0_PURE_TRANSPORT source_bytes={0} tokens={1} target=0' -f 31838,$tokens.Count)
+            Write-Host ('RAM_VCLIBS_B0_PURE_TRANSPORT source_bytes={0} tokens={1} target=0' -f 63040,$tokens.Count)
             $result = & ([ScriptBlock]::Create($canonical))
             if ($null -ne $result) { throw 'TRANSPORT_RESULT' }
             exit 0
           } catch {
             $reason = $_.Exception.Message
-            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32}|TEST_[A-Z_]{1,32})\z') { Write-Host ('RAM_VCLIBS_B0_PURE_TRANSPORT HOLD '+$reason) }
+            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32}|TEST_[A-Z_]{1,32}|DIAG_[A-Z_]{1,32})\z') { Write-Host ('RAM_VCLIBS_B0_PURE_TRANSPORT HOLD '+$reason) }
             else { Write-Host ('RAM_VCLIBS_B0_PURE_TRANSPORT HOLD class='+$_.Exception.GetType().Name) }
             exit 78
           }
@@ -587,7 +2157,7 @@ jobs:
             $ProgressPreference='SilentlyContinue'
             $script:utf8=[Text.UTF8Encoding]::new($false,$true)
             $script:authority='ADMITTED_STOCK_GEOMETRY_ONLY'
-            $script:expectedParent='9c43bf7476f588a9b946389016b77971918aa4729a4c43c6b91818f096262572'
+            $script:expectedParent='e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e'
             function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
             function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
             function Path-Mark([string]$path,[bool]$directory){
@@ -951,6 +2521,18 @@ jobs:
                     if($desc){
                         $descriptorStart=$tail
                         $wide=$local64 -or $r.size64
+                        # Exact measured APPX v4.5, ZIP64 terminal, no size sentinel:
+                        # only one physical signed 24-byte descriptor can join all
+                        # central CRC/size values. No unsigned or ZIP32 fallback.
+                        if(-not$wide -and $terminal.zip64 -and $r.version-eq45 -and
+                           $end-$descriptorStart-eq24L){
+                            $measured=Z-DescriptorDiagnostic $raw $descriptorStart $end $r $true
+                            if($measured.shape-eq1 -and $measured.sign-eq1 -and
+                               $measured.crc-eq1 -and $measured.compressed-eq1 -and $measured.plain-eq1){
+                                $wide=$true
+                                Write-Host ("RAM_VCLIBS_B0_DESCRIPTOR_MEASURED_PROFILE ordinal={0} version=45 ZIP64=1 size_sentinel=0 signed64=1 fields_match=1" -f $r.ordinal)
+                            }
+                        }
                         $len=if($wide){20}else{12};$descBytes=$len
                         if($end-$tail-eq$len+4){
                             Require ((Z-U32 $raw $tail)-eq134695760L) 'ZIP_DESCRIPTOR_MAGIC'
@@ -959,14 +2541,15 @@ jobs:
                         if(-not($end-$tail-eq$len -and (Z-U32 $raw $tail)-eq$r.crc)){
                             $d32=Z-DescriptorDiagnostic $raw $descriptorStart $end $r $false
                             $d64=Z-DescriptorDiagnostic $raw $descriptorStart $end $r $true
-                            Write-Host ("RAM_VCLIBS_B0_DESCRIPTOR_DIAGNOSTIC ordinal={0} version={1} flags={2} local64={3} central64={4} remaining={5} expected={6} shape32={7} signed32={8} crc32_match={9} compressed32_match={10} plain32_match={11} shape64={12} signed64={13} crc64_match={14} compressed64_match={15} plain64_match={16}" -f
+                            Write-Host ("RAM_VCLIBS_B0_DESCRIPTOR_DIAGNOSTIC ordinal={0} version={1} flags={2} local64={3} central64={4} remaining={5} expected={6} shape32={7} signed32={8} crc32_match={9} compressed32_match={10} plain32_match={11} shape64={12} signed64={13} crc64_match={14} compressed64_match={15} plain64_match={16} zip64_terminal={17}" -f
                                 $r.ordinal,$r.version,$r.flags,[int]$local64,[int]$r.size64,($end-$descriptorStart),$len,
                                 $d32.shape,$d32.sign,$d32.crc,$d32.compressed,$d32.plain,
-                                $d64.shape,$d64.sign,$d64.crc,$d64.compressed,$d64.plain)
+                                $d64.shape,$d64.sign,$d64.crc,$d64.compressed,$d64.plain,[int]$terminal.zip64)
                         }
                         Require ($end-$tail-eq$len -and (Z-U32 $raw $tail)-eq$r.crc) 'ZIP_DESCRIPTOR_TAIL'
                         if($wide){$one=Z-U64 $raw ($tail+4);$two=Z-U64 $raw ($tail+12)}
                         else{$one=Z-U32 $raw ($tail+4);$two=Z-U32 $raw ($tail+8)}
+          RAM_VCLIBS_B0_1: |2
                         Require ($one-eq$r.compressed -and $two-eq$r.plain) 'ZIP_DESCRIPTOR_SIZE'
                         $r.descriptor=$descBytes;$descriptorCount++
                     }else{Require ($tail-eq$end) 'ZIP_LOCAL_GAP'}
@@ -987,7 +2570,6 @@ jobs:
                 switch -CaseSensitive ($name){
                     'AppxManifest.xml' {'MANIFEST';break}
                     'AppxBlockMap.xml' {'BLOCKMAP';break}
-          RAM_VCLIBS_B0_1: |2
                     'AppxSignature.p7x' {'SIGNATURE';break}
                     '[Content_Types].xml' {'CONTENT_TYPES';break}
                     'msvcp140.dll' {'MSVCP140';break}
@@ -1080,7 +2662,7 @@ jobs:
                     $script:watch.ElapsedMilliseconds-lt180000) 'FINAL_REPEAT'
                 $decision=0
             }catch{
-                Write-Host ("FLITZ_RAM_VCLIBS_B0_R1 HOLD phase={0} geometry=0 member_decode=0 compiler=0 target=0 install=0" -f $script:phase)
+                Write-Host ("FLITZ_RAM_VCLIBS_B0_R2 HOLD phase={0} geometry=0 member_decode=0 compiler=0 target=0 install=0" -f $script:phase)
                 $reason=$_.Exception.Message
                 if($reason-cmatch'\A[A-Z_]{1,48}\z'){Write-Host ('RAM_VCLIBS_REASON '+$reason)}
                 else{Write-Host ('RAM_VCLIBS_EXCEPTION_CLASS '+$_.Exception.GetType().Name)}
@@ -1104,7 +2686,7 @@ jobs:
                     Write-Host ("RAM_VCLIBS_B0_ROW ordinal={0} role={1} name_sha256={2} version={3} flags={4} method={5} plain={6} compressed={7} crc32_header={8:x8} local={9} data={10} descriptor={11}" -f
                         $r.ordinal,$class,$nameHash,$r.version,$r.flags,$r.method,$r.plain,$r.compressed,$r.crc,$r.local,$r.data,$r.descriptor)
                 }
-                Write-Host ("FLITZ_RAM_VCLIBS_B0_R1 PASS roles=4 hashes=8 bytes={0} hash_bytes={1} body_hashes=1 body_bytes={2} geometry=1 zip64={3} central_at={4} central_bytes={5} rows={6} stored={7} deflated={8} descriptors={9} plain_total={10} compressed_total={11} repeat=1 known_managed_retire=1 member_decode=0 decoded_crc=UNASSESSED signer=UNASSESSED runtime=UNASSESSED rights=UNASSESSED store=UNASSESSED checkout=0 download=0 compiler=0 install=0" -f
+                Write-Host ("FLITZ_RAM_VCLIBS_B0_R2 PASS roles=4 hashes=8 bytes={0} hash_bytes={1} body_hashes=1 body_bytes={2} geometry=1 zip64={3} central_at={4} central_bytes={5} rows={6} stored={7} deflated={8} descriptors={9} plain_total={10} compressed_total={11} repeat=1 known_managed_retire=1 member_decode=0 decoded_crc=UNASSESSED signer=UNASSESSED runtime=UNASSESSED rights=UNASSESSED store=UNASSESSED checkout=0 download=0 compiler=0 install=0" -f
                     $script:firstBytes,$script:hashBytes,$script:bodyBytes,[int]$l.terminal.zip64,$l.terminal.at,$l.terminal.bytes,$l.rows.Count,$l.stored,$l.deflated,$l.descriptors,$l.totalPlain,$l.totalCompressed)
                 return 0
             }
@@ -1126,23 +2708,23 @@ jobs:
             throw 'TRANSPORT_PIN'
           }
           try {
-            $part0 = Canonical-Body 'RAM_VCLIBS_B0_0' 23968 '0f0943e2616ced5321c512781338408b7378961473517e7854653678b345e40b' 24376 'b2330659519416589e449061c6a1bb47ff517a30ed5e734e59c00b3e671048ad'
-            $part1 = Canonical-Body 'RAM_VCLIBS_B0_1' 8733 'e3af974316d3e9d852ac58393e7a02715a25182d5a5ec67b11754e919953718a' 8855 'f6361497fc037814703d3314b582ebda997cfb9aa7a9f8493985b492f6d20144'
+            $part0 = Canonical-Body 'RAM_VCLIBS_B0_0' 23990 '382c0df003954113599c2415978fd594ffcd9df54f7a7345cd39895007a238d4' 24390 '15c4c3810cc03615dcb07841547fda9cd0e0852c9cc9a1280f4b9661d2480591'
+            $part1 = Canonical-Body 'RAM_VCLIBS_B0_1' 9559 '4075b1e6bca68ee343e79521a5d798a0011c77b0adf877c164103b383696df6a' 9701 '6401772d133e04f7e76b67ab7f37f34a439a44bf16d99503cbaa98bddc53ea67'
             $canonical = $part0 + $part1
             $whole = $utf8.GetBytes($canonical)
             $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
-            if ($whole.Length -ne 32701 -or $wholeSha -cne '2e5762ddedccc5d29c493059d9a1fe736635f48a15d7a3f72282911b0c31ca9f') { throw 'TRANSPORT_JOIN' }
+            if ($whole.Length -ne 33549 -or $wholeSha -cne 'a78a780e2d6ebfb43f0d1e8577a42176376a7a20ed56b48eaa1c5178a3cc03db') { throw 'TRANSPORT_JOIN' }
             $tokens = $null
             $errors = $null
             $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
             if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 65536 -or $ast.Extent.Text -cne $canonical) { throw 'TRANSPORT_AST' }
-            Write-Host ('RAM_VCLIBS_B0_TRANSPORT source_bytes={0} tokens={1} target=0' -f 32701,$tokens.Count)
+            Write-Host ('RAM_VCLIBS_B0_TRANSPORT source_bytes={0} tokens={1} target=0' -f 33549,$tokens.Count)
             $result = & ([ScriptBlock]::Create($canonical))
             if ($result -isnot [int] -or $result -notin @(0,78)) { throw 'TRANSPORT_RESULT' }
             exit $result
           } catch {
             $reason = $_.Exception.Message
-            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32}|TEST_[A-Z_]{1,32})\z') { Write-Host ('RAM_VCLIBS_B0_TRANSPORT HOLD '+$reason) }
+            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32}|TEST_[A-Z_]{1,32}|DIAG_[A-Z_]{1,32})\z') { Write-Host ('RAM_VCLIBS_B0_TRANSPORT HOLD '+$reason) }
             else { Write-Host ('RAM_VCLIBS_B0_TRANSPORT HOLD class='+$_.Exception.GetType().Name) }
             exit 78
           }

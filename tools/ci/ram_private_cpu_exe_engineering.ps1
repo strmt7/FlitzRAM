@@ -6,7 +6,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:utf8=[Text.UTF8Encoding]::new($false,$true)
 $script:authority='ADMITTED_ENGINEERING_ONLY'
-$script:expectedParent='9c43bf7476f588a9b946389016b77971918aa4729a4c43c6b91818f096262572'
+$script:expectedParent='e7c43fa43eabf592e723bff4aaf2f7e4ecac86bf0bb71a616d4ef271d2548a1e'
 $script:graphHead='c5fffb0da75a23c76f5811ce8c8474c7cee2e04266f86558552a48f92953f0db'
 
 function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
@@ -439,6 +439,115 @@ function Link-Trace($receipt,$libs){
 # Original bounded inert generated COFF/PE and import/resource relation.
 # Microsoft PE/COFF wire facts, no supplier parser, loader or target.
 # Targeted metadata only; COFF relocation/symbol spans and other PE resource subtrees are unassessed.
+# Bounded diagnostic-only projection of an already retired CL direct child.
+# No source/message/path extraction or authority; recognized project roles
+# are existing exact held literals, stock identities are root classes only.
+function Gui-DiagnosticLocation([string]$path,$project,$roots){
+    $canonical=$path.Replace([char]47,[char]92)
+    $found=[Collections.Generic.List[string]]::new()
+    foreach($r in $project.Values){
+        if([string]::Equals($canonical,$r.path.Replace([char]47,[char]92),[StringComparison]::OrdinalIgnoreCase)){
+            $found.Add($r.role.path)
+        }
+    }
+    if($found.Count-eq1){return [pscustomobject]@{kind='PROJECT';role=$found[0]}}
+    if($found.Count-gt1){return [pscustomobject]@{kind='AMBIGUOUS';role='NONE'}}
+    $kinds=[Collections.Generic.List[string]]::new()
+    foreach($root in $roots){
+        $prefix=$root.path.Replace([char]47,[char]92)+'\'
+        if(-not$canonical.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){continue}
+        $relative=$canonical.Substring($prefix.Length)
+        if($relative.Length-eq0 -or $relative.Length-gt240 -or $relative.Contains(':')){continue}
+        $valid=$true
+        foreach($part in $relative.Split([char]92)){
+            if($part-ceq'' -or $part-ceq'.' -or $part-ceq'..' -or
+                $part.EndsWith('.',[StringComparison]::Ordinal) -or $part.EndsWith(' ',[StringComparison]::Ordinal)){
+                $valid=$false
+            }
+        }
+        if($valid -and $root.kind-cin@('VC','UCRT','SDK_SHARED','SDK_UM')){$kinds.Add($root.kind)}
+    }
+    if($kinds.Count-eq1){return [pscustomobject]@{kind=('STOCK_'+$kinds[0]);role='NONE'}}
+    if($kinds.Count-gt1){return [pscustomobject]@{kind='AMBIGUOUS';role='NONE'}}
+    return [pscustomobject]@{kind='UNJOINED';role='NONE'}
+}
+function Gui-DiagnosticRows([string]$body,$project,$roots,[string]$stream){
+    Require ($null-ne$body -and $body.Length-le2097152 -and $project.Count-le10 -and
+             $roots.Count-le4 -and $stream-cin@('STDOUT','STDERR')) 'DIAG_BODY'
+    $lineCount=1;$scan=0
+    while($scan-lt$body.Length){
+        $next=$body.IndexOf([char]10,$scan)
+        if($next-lt0){break}
+        $lineCount++
+        if($lineCount-gt16384){
+            return [pscustomobject]@{stream=$stream;state='LINE_CAP';lines=$lineCount;processed=0;recognized=0;
+                unclassified=0;overlong=0;omitted=0;rows=@()}
+        }
+        $scan=$next+1
+    }
+    $options=[Text.RegularExpressions.RegexOptions]::CultureInvariant
+    $time=[TimeSpan]::FromMilliseconds(100)
+    $located=[regex]::new('\A(?<path>[A-Za-z]:[\\/][^\r\n]{1,512})\((?<line>[1-9][0-9]{0,5})(?:,(?<column>[1-9][0-9]{0,5}))?\):[ \t]+(?<severity>fatal error|error|warning)[ \t]+(?<code>C[0-9]{3,4}|D[0-9]{4})[ \t]*:[^\r\n]*\z',$options,$time)
+    $globalPattern=[regex]::new('\A(?:cl[ \t]*:[ \t]*)?(?:Command line[ \t]+)?(?<severity>fatal error|error|warning)[ \t]+(?<code>C[0-9]{3,4}|D[0-9]{4})[ \t]*:[^\r\n]*\z',$options,$time)
+    $possible=[regex]::new('(?:fatal error|error|warning)[ \t]+(?:C[0-9]{3,4}|D[0-9]{4})',$options,$time)
+    $rows=[Collections.Generic.List[object]]::new()
+    $recognized=0;$unclassified=0;$overlong=0;$omitted=0
+    $lines=$body -split '\r?\n'
+    Require ($lines.Length-eq$lineCount) 'DIAG_LINE_JOIN'
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    $processed=0;$state='OBSERVED'
+    for($i=0;$i-lt$lines.Length;$i++){
+        if($watch.ElapsedMilliseconds-ge3000){$state='TIME_CAP';break}
+        $processed++
+        $line=$lines[$i]
+        if($line.Length-gt8192){$overlong++;continue}
+        $m=$located.Match($line)
+        $kind='NO_LOCATION';$role='NONE';$lineNo=0;$columnNo=0
+        if($m.Success){
+            $location=Gui-DiagnosticLocation $m.Groups['path'].Value $project $roots
+            $kind=$location.kind;$role=$location.role
+            $lineNo=[int]::Parse($m.Groups['line'].Value,[Globalization.CultureInfo]::InvariantCulture)
+            if($m.Groups['column'].Success){
+                $columnNo=[int]::Parse($m.Groups['column'].Value,[Globalization.CultureInfo]::InvariantCulture)
+            }
+        }else{
+            $m=$globalPattern.Match($line)
+            if(-not$m.Success){if($possible.IsMatch($line)){$unclassified++};continue}
+        }
+        $severity=switch -CaseSensitive ($m.Groups['severity'].Value){
+            'fatal error' {'FATAL';break}
+            'error' {'ERROR';break}
+            'warning' {'WARNING';break}
+            default {throw 'DIAG_SEVERITY'}
+        }
+        $recognized++
+        if($rows.Count-ge64){$omitted++;continue}
+        $rows.Add([pscustomobject]@{ordinal=$i;severity=$severity;code=$m.Groups['code'].Value;
+            kind=$kind;role=$role;line=$lineNo;column=$columnNo})
+    }
+    Require ($rows.Count+$omitted-eq$recognized -and $recognized+$unclassified+$overlong-le$processed -and
+             $processed-le$lineCount -and ($state-ceq'TIME_CAP' -or $processed-eq$lineCount)) 'DIAG_COUNTS'
+    [pscustomobject]@{stream=$stream;state=$state;lines=$lineCount;processed=$processed;recognized=$recognized;
+        unclassified=$unclassified;overlong=$overlong;omitted=$omitted;rows=$rows.ToArray()}
+}
+function Observe-GuiCompileFailure($direct,$target,$project,$roots){
+    try{
+        Require ($direct.code-ne0 -and $target.name-ceq'gui' -and $project.Count-eq10 -and $roots.Count-eq4) 'DIAG_SCOPE'
+        foreach($pair in @(@('STDOUT',$direct.stdout),@('STDERR',$direct.stderr))){
+            $d=Gui-DiagnosticRows $pair[1] $project $roots $pair[0]
+            foreach($r in $d.rows){
+                Write-Host ("RAM_EXE_GUI_COMPILE_DIAGNOSTIC stream={0} ordinal={1} severity={2} code={3} location={4} role={5} line={6} column={7}" -f
+                    $d.stream,$r.ordinal,$r.severity,$r.code,$r.kind,$r.role,$r.line,$r.column)
+            }
+            Write-Host ("RAM_EXE_GUI_COMPILE_DIAGNOSTIC_SUM stream={0} state={1} lines={2} recognized={3} emitted={4} unclassified={5} overlong={6} omitted={7} processed={8}" -f
+                $d.stream,$d.state,$d.lines,$d.recognized,$d.rows.Count,$d.unclassified,$d.overlong,$d.omitted,$d.processed)
+        }
+    }catch{
+        # The original COMPILE_RESULT refusal always remains authoritative.
+        Write-Host 'RAM_EXE_GUI_COMPILE_DIAGNOSTIC_HOLD bounded_observer=0'
+    }
+}
+
 function W-Range([byte[]]$raw,[long]$at,[long]$n){
     Require ($at-ge0 -and $n-ge0 -and $at-le$raw.LongLength -and $n-le$raw.LongLength-$at) 'WIRE_RANGE'
 }
@@ -896,6 +1005,9 @@ try{
             $target.name,$direct.code,$direct.outBytes,(Sha $stdoutBytes),$direct.errBytes,(Sha $stderrBytes))
         Check-InputMarks;Repeat-Chains $chains;Repeat-Chains $tempChain
         $null=Scratch-Roster $scratch $scratchChain
+        if($direct.code-ne0 -and $target.name-ceq'gui'){
+            Observe-GuiCompileFailure $direct $target $project $roots
+        }
         Require ($direct.code-eq0) 'COMPILE_RESULT'
         $expected.Add($objectName)
         Output-Roster $outRoot $outChain ($expected.ToArray())
