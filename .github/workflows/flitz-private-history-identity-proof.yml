@@ -1,0 +1,438 @@
+name: Private history identity stock
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flitz-private-history-identity-proof.yml'
+permissions: {}
+jobs:
+  observe:
+    name: Observe fixed history read stock
+    if: >-
+      github.repository == 'strmt7/FlitzRAM' && github.actor == 'strmt7' &&
+      github.triggering_actor == 'strmt7' && github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' && github.event.repository.private == false &&
+      github.event.before == '4987cbaf2bd984fa0f256cb038c2c3892f36d38354501bdab0c4edef10c43f61' && github.event.after == github.sha &&
+      github.workflow_sha == github.sha && github.event.head_commit.id == github.sha &&
+      github.event.commits[0].id == github.sha && github.event.commits[1] == null &&
+      github.event.created == false && github.event.deleted == false &&
+      github.event.forced == false && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Observe protected stock only
+        shell: bash
+        env:
+          FLITZ_HISTORY_STOCK_ACTOR: |2
+            """Fixed nominal Ubuntu24.04 Git public-read stock roles, inert only.
+
+            The caller supplies the exact current hosted event and image boundary.
+            This module holds/repeats only fixed protected stock files/alias metadata.
+            No invocation, package acquisition, trust or loader authority.
+            """
+            import errno
+            import fcntl
+            import hashlib
+            import os
+            import stat
+            from pathlib import Path
+
+
+            GIT = "/usr/bin/git"
+            PYTHON = "/usr/bin/python3.12"
+            CORE = "/usr/lib/git-core"
+            CA = "/etc/ssl/certs/ca-certificates.crt"
+            GIT_PIN = (4640384, "08ca4d2ee4d8915e86f1faaa52603752507c57af1d16d451dec9992bc9b6d801")
+            PYTHON_PIN = (8020928, "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f")
+            IMAGE = "20261129.29.1"
+            ROLES = (
+                ("GIT", GIT, 16 * 1024**2, False),
+                ("PYTHON", PYTHON, 16 * 1024**2, False),
+                ("CORE_GIT", CORE + "/git", 16 * 1024**2, True),
+                ("INDEX_PACK", CORE + "/git-index-pack", 16 * 1024**2, False),
+                ("HTTP", CORE + "/git-remote-http", 16 * 1024**2, False),
+                ("HTTPS", CORE + "/git-remote-https", 16 * 1024**2, False),
+                ("TLS_CA", CA, 8 * 1024**2, False),
+            )
+            DIRS = tuple(
+                Path(p) for p in ("/", "/usr", "/usr/bin", "/usr/lib", CORE, "/etc", "/etc/ssl", "/etc/ssl/certs")
+            )
+            ALIAS_TARGETS = {
+                "CORE_GIT": {"../../bin/git": "GIT", GIT: "GIT"},
+                "INDEX_PACK": {"../../bin/git": "GIT", GIT: "GIT", "git": "CORE_GIT", CORE + "/git": "CORE_GIT"},
+                "HTTPS": {"git-remote-http": "HTTP", CORE + "/git-remote-http": "HTTP"},
+            }
+            OPEN = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+
+
+            class StockHold(ValueError):
+                """Finite stock refusal; caller must never log raw exception text."""
+
+
+            def need(ok, code):
+                if not ok:
+                    raise StockHold(code)
+
+
+            def mark(row):
+                return (
+                    row.st_dev, row.st_ino, row.st_mode, row.st_uid, row.st_gid, row.st_nlink,
+                    row.st_size, row.st_mtime_ns, row.st_ctime_ns,
+                )
+
+
+            def closed(fd):
+                try:
+                    fcntl.fcntl(fd, fcntl.F_GETFD)
+                except OSError as err:
+                    return err.errno == errno.EBADF
+                return False
+
+
+            def absent(path):
+                try:
+                    path.lstat()
+                except FileNotFoundError:
+                    return True
+                return False
+
+
+            def safe_dir(path):
+                row = path.lstat()
+                need(
+                    stat.S_ISDIR(row.st_mode) and row.st_uid == row.st_gid == 0
+                    and not row.st_mode & 0o7022 and not os.access(path, os.W_OK, effective_ids=True),
+                    "STOCK_DIRECTORY",
+                )
+                return mark(row)
+
+
+            class HeldStock:
+                def __init__(self):
+                    self.fds = [None] * len(ROLES)
+                    self.details = [None] * len(ROLES)
+                    self.rows = {}
+                    self.marks = {}
+                    self.aliases = {}
+                    self.dirs = {}
+                    self.known_close = True
+                    self.observed = False
+
+                def _read(self, role, fd, path, extent, initial):
+                    need(mark(os.fstat(fd)) == initial == mark(path.lstat()), "STOCK_REPEAT")
+                    need(os.lseek(fd, 0, os.SEEK_SET) == 0, "STOCK_SEEK")
+                    h = hashlib.sha256()
+                    head = bytearray()
+                    at = 0
+                    while at < extent:
+                        data = os.read(fd, min(65536, extent - at))
+                        need(bool(data), "STOCK_EOF")
+                        h.update(data)
+                        if len(head) < 64:
+                            head.extend(data[:64 - len(head)])
+                        at += len(data)
+                    need(os.read(fd, 1) == b"" and mark(os.fstat(fd)) == initial == mark(path.lstat()), "STOCK_REPEAT")
+                    if role != "TLS_CA":
+                        need(
+                            len(head) == 64 and head[:6] == b"\x7fELF\x02\x01"
+                            and head[6] == 1 and int.from_bytes(head[18:20], "little") == 62
+                            and int.from_bytes(head[16:18], "little") in (2, 3),
+                            "STOCK_ELF",
+                        )
+                    else:
+                        need(head.startswith(b"-----BEGIN CERTIFICATE-----"), "STOCK_CA_SHAPE")
+                    return h.hexdigest()
+
+                def open(self):
+                    need(all(fd is None for fd in self.fds) and not self.rows and not self.observed, "STOCK_STATE")
+                    need(os.geteuid() == os.getuid() != 0 and os.getegid() == os.getgid() != 0, "STOCK_OWNER")
+                    self.dirs = {p: safe_dir(p) for p in DIRS}
+                    for index, (role, name, cap, optional) in enumerate(ROLES):
+                        path = Path(name)
+                        need(path.parent in self.dirs, "STOCK_PARENT")
+                        if absent(path):
+                            need(optional, "STOCK_ABSENT")
+                            self.rows[role] = {"kind": "ABSENT"}
+                            continue
+                        row = path.lstat()
+                        m = mark(row)
+                        self.marks[role] = m
+                        if stat.S_ISLNK(row.st_mode):
+                            need(role in ALIAS_TARGETS and row.st_uid == row.st_gid == 0, "STOCK_ALIAS")
+                            link = os.readlink(path)
+                            need(link in ALIAS_TARGETS[role], "STOCK_ALIAS")
+                            target = ALIAS_TARGETS[role][link]
+                            self.aliases[role] = (link, target)
+                            need(mark(path.lstat()) == m and os.readlink(path) == link, "STOCK_REPEAT")
+                            self.rows[role] = {"kind": "FIXED_ALIAS", "target": target}
+                            continue
+                        mode = stat.S_IMODE(row.st_mode)
+                        need(
+                            stat.S_ISREG(row.st_mode) and row.st_uid == row.st_gid == 0
+                            and row.st_nlink >= 1 and 0 < row.st_size <= cap
+                            and mode == (0o644 if role == "TLS_CA" else 0o755)
+                            and not os.access(path, os.W_OK, effective_ids=True),
+                            "STOCK_FILE",
+                        )
+                        self.details[index] = (role, path, row.st_size, m)
+                        self.fds[index] = os.open(path, OPEN)
+                        fd = self.fds[index]
+                        digest = self._read(role, fd, path, row.st_size, m)
+                        self.rows[role] = {
+                            "kind": "REGULAR", "bytes": row.st_size, "sha256": digest,
+                            "mode": mode, "links": row.st_nlink,
+                        }
+                    self._relation()
+                    self.repeat()
+                    self.observed = True
+                    return self.rows
+
+                def _resolved(self, role):
+                    seen = set()
+                    at = role
+                    while at in self.aliases:
+                        need(at not in seen and len(seen) < 3, "STOCK_ALIAS_CYCLE")
+                        seen.add(at)
+                        at = self.aliases[at][1]
+                    row = self.rows[at]
+                    need(row["kind"] == "REGULAR", "STOCK_ALIAS_TARGET")
+                    return row
+
+                def _relation(self):
+                    git = self._resolved("GIT")
+                    py = self._resolved("PYTHON")
+                    need((git["bytes"], git["sha256"]) == GIT_PIN and git["links"] == 1, "GIT_PIN")
+                    need((py["bytes"], py["sha256"]) == PYTHON_PIN and py["links"] == 1, "PYTHON_PIN")
+                    for role in ("CORE_GIT", "INDEX_PACK"):
+                        if self.rows[role]["kind"] == "ABSENT":
+                            need(role == "CORE_GIT", "INDEX_PACK_ABSENT")
+                        else:
+                            r = self._resolved(role)
+                            need((r["bytes"], r["sha256"]) == GIT_PIN, "GIT_ALIAS_PIN")
+                    http = self._resolved("HTTP")
+                    https = self._resolved("HTTPS")
+                    need(
+                        (http["bytes"], http["sha256"]) == (https["bytes"], https["sha256"]),
+                        "HTTPS_RELATION",
+                    )
+                    need(self._resolved("TLS_CA")["kind"] == "REGULAR", "TLS_CA")
+
+                def repeat(self):
+                    need(all(safe_dir(p) == m for p, m in self.dirs.items()), "STOCK_DIR_REPEAT")
+                    for role, name, _, _ in ROLES:
+                        path = Path(name)
+                        row = self.rows[role]
+                        if row["kind"] == "ABSENT":
+                            need(absent(path), "STOCK_ABSENCE_REPEAT")
+                        elif row["kind"] == "FIXED_ALIAS":
+                            need(
+                                mark(path.lstat()) == self.marks[role] and os.readlink(path) == self.aliases[role][0],
+                                "STOCK_ALIAS_REPEAT",
+                            )
+                    for index, fd in enumerate(self.fds):
+                        if fd is not None:
+                            role, path, extent, initial = self.details[index]
+                            need(self._read(role, fd, path, extent, initial) == self.rows[role]["sha256"], "STOCK_BODY_REPEAT")
+                    self._relation()
+                    return True
+
+                def close(self):
+                    for index in range(len(self.fds) - 1, -1, -1):
+                        fd = self.fds[index]
+                        self.fds[index] = None
+                        if fd is not None:
+                            try:
+                                os.close(fd)
+                                if not closed(fd):
+                                    self.known_close = False
+                            except OSError:
+                                self.known_close = False
+                    return self.known_close
+
+            # Exact one-event stock-only wrapper. No process or Git operation.
+            import json
+            import re
+            import resource
+            import sys
+
+
+            REPO = "strmt7/FlitzRAM"
+            PARENT = "4987cbaf2bd984fa0f256cb038c2c3892f36d38354501bdab0c4edef10c43f61"
+            WORKFLOW = ".github/workflows/flitz-private-history-identity-proof.yml"
+            BASE_ENV = {
+                "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
+                "HOME": "/nonexistent", "TMPDIR": "/nonexistent",
+            }
+            EVENT_FIELDS = (
+                "GITHUB_REPOSITORY", "GITHUB_REF", "GITHUB_SHA", "GITHUB_WORKFLOW_SHA",
+                "GITHUB_ACTOR", "GITHUB_TRIGGERING_ACTOR",
+                "GITHUB_WORKFLOW_REF", "GITHUB_EVENT_NAME", "GITHUB_RUN_ATTEMPT", "GITHUB_RUN_ID",
+                "GITHUB_WORKSPACE", "GITHUB_EVENT_PATH", "RUNNER_TEMP", "RUNNER_ENVIRONMENT",
+                "RUNNER_OS", "RUNNER_ARCH", "ImageVersion",
+            )
+
+
+            def strict_pairs(pairs):
+                out = {}
+                for key, value in pairs:
+                    need(key not in out, "EVENT_DUPLICATE")
+                    out[key] = value
+                return out
+
+
+            def event_read(path, owner):
+                row = path.lstat()
+                need(
+                    stat.S_ISREG(row.st_mode) and row.st_nlink == 1
+                    and (row.st_uid, row.st_gid) == owner
+                    and stat.S_IMODE(row.st_mode) in (0o600, 0o644)
+                    and 0 < row.st_size <= 2 * 1024**2,
+                    "EVENT_FILE",
+                )
+                before = mark(row)
+                fd = os.open(path, OPEN)
+                try:
+                    need(mark(os.fstat(fd)) == before, "EVENT_REPEAT")
+                    def take():
+                        need(os.lseek(fd, 0, os.SEEK_SET) == 0, "EVENT_SEEK")
+                        raw = bytearray()
+                        while len(raw) < row.st_size:
+                            block = os.read(fd, min(65536, row.st_size - len(raw)))
+                            need(bool(block), "EVENT_EOF")
+                            raw.extend(block)
+                        need(os.read(fd, 1) == b"" and mark(os.fstat(fd)) == before == mark(path.lstat()), "EVENT_REPEAT")
+                        return bytes(raw)
+                    raw = take()
+                    need(take() == raw, "EVENT_REPEAT")
+                    value = json.loads(raw, object_pairs_hook=strict_pairs)
+                finally:
+                    try:
+                        os.close(fd)
+                        need(closed(fd), "EVENT_CLOSE")
+                    except OSError as err:
+                        raise StockHold("EVENT_CLOSE") from err
+                return value
+
+
+            def event_guard(extra=()):
+                env = os.environ
+                width = len(PARENT)
+                need(
+                    sys.argv == ["-c"] and sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode
+                    and sys.version_info[:3] == (3, 12, 3) and sys.executable == PYTHON
+                    and Path("/proc/self/exe").resolve(strict=True) == Path(PYTHON),
+                    "STOCK_RUNTIME",
+                )
+                need(set(env) == set(BASE_ENV) | set(EVENT_FIELDS) | set(extra), "ENV_ROSTER")
+                need(all(env[k] == v for k, v in BASE_ENV.items()), "BASE_ENV")
+                after = env["GITHUB_SHA"]
+                need(
+                    env["GITHUB_REPOSITORY"] == REPO and env["GITHUB_REF"] == "refs/heads/main"
+                    and env["GITHUB_ACTOR"] == "strmt7" and env["GITHUB_TRIGGERING_ACTOR"] == "strmt7"
+                    and env["GITHUB_EVENT_NAME"] == "push" and env["GITHUB_RUN_ATTEMPT"] == "1"
+                    and env["GITHUB_WORKFLOW_SHA"] == after
+                    and env["GITHUB_WORKFLOW_REF"] == REPO + "/" + WORKFLOW + "@refs/heads/main"
+                    and re.fullmatch(r"[0-9a-f]{" + str(width) + r"}", after) is not None
+                    and after != PARENT
+                    and env["RUNNER_ENVIRONMENT"] == "github-hosted" and env["RUNNER_OS"] == "Linux"
+                    and env["RUNNER_ARCH"] == "X64" and env["ImageVersion"] == IMAGE
+                    and re.fullmatch(r"[1-9][0-9]{0,31}", env["GITHUB_RUN_ID"]) is not None,
+                    "EVENT",
+                )
+                owner = (os.getuid(), os.getgid())
+                need(owner == (os.geteuid(), os.getegid()) and owner[0] > 0 and owner[1] > 0, "EVENT_OWNER")
+                tmp = Path("/home/runner/work/_temp")
+                folder = tmp / "_github_workflow"
+                event = folder / "event.json"
+                name = REPO.split("/")[1]
+                workspace = Path("/home/runner/work") / name / name
+                need(env["RUNNER_TEMP"] == str(tmp) and env["GITHUB_EVENT_PATH"] == str(event)
+                     and env["GITHUB_WORKSPACE"] == str(workspace), "EVENT_PATH")
+                for p in (Path("/"), Path("/home"), Path("/home/runner"), Path("/home/runner/work"), tmp, folder):
+                    row = p.lstat()
+                    need(stat.S_ISDIR(row.st_mode) and not row.st_mode & 0o022 and row.st_uid in (0, owner[0]), "EVENT_DIRECTORY")
+                ev = event_read(event, owner)
+                need(
+                    ev["before"] == PARENT and ev["after"] == after and ev["ref"] == "refs/heads/main"
+                    and ev["created"] is False and ev["forced"] is False and ev["deleted"] is False
+                    and ev["repository"]["full_name"] == REPO and ev["repository"]["private"] is False
+                    and ev["sender"]["login"] == "strmt7"
+                    and type(ev["commits"]) is list and len(ev["commits"]) == 1
+                    and ev["commits"][0]["id"] == after and ev["head_commit"]["id"] == after,
+                    "EVENT_BIND",
+                )
+                return after
+
+
+            def limits():
+                resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+                resource.setrlimit(resource.RLIMIT_AS, (768 * 1024**2, 768 * 1024**2))
+                resource.setrlimit(resource.RLIMIT_CPU, (150, 150))
+                resource.setrlimit(resource.RLIMIT_FSIZE, (16 * 1024**2, 16 * 1024**2))
+                resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+
+
+            def stock_entry():
+                phase = "entry"
+                holder = HeldStock()
+                positive = False
+                event_close = False
+                reason = "UNEXPECTED"
+                result = {
+                    "state": "HOLD", "profile": "NOMINAL_STOCK_ONLY",
+                    "gitInvocation": False, "network": False, "refMutation": False,
+                    "rawBodyExport": False, "loaderClosure": "UNASSESSED",
+                    "publisherRights": "UNASSESSED", "stockRepeat": False,
+                }
+                try:
+                    limits()
+                    phase = "event"
+                    after = event_guard()
+                    event_close = True
+                    result["event"] = after
+                    phase = "stock"
+                    holder.open()
+                    phase = "repeat"
+                    result["stockRepeat"] = holder.repeat()
+                    positive = True
+                except StockHold as err:
+                    reason = str(err)
+                except Exception:
+                    reason = "UNEXPECTED"
+                finally:
+                    result["knownLocalClose"] = holder.close() and event_close
+                    result["rows"] = holder.rows
+                if positive and result["knownLocalClose"] and result["stockRepeat"]:
+                    result["state"] = "PASS"
+                else:
+                    result["phase"] = phase
+                    result["reason"] = reason
+                print(json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=True))
+                return 0 if result["state"] == "PASS" else 78
+
+
+            if __name__ == "__main__":
+                sys.exit(stock_entry())
+        run: |2
+          set -euo pipefail
+          umask 077
+          ulimit -c 0
+          exec /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 HOME=/nonexistent TMPDIR=/nonexistent \
+            "GITHUB_REPOSITORY=${GITHUB_REPOSITORY:?}" \
+            "GITHUB_REF=${GITHUB_REF:?}" \
+            "GITHUB_SHA=${GITHUB_SHA:?}" \
+            "GITHUB_WORKFLOW_SHA=${GITHUB_WORKFLOW_SHA:?}" \
+            "GITHUB_ACTOR=${GITHUB_ACTOR:?}" \
+            "GITHUB_TRIGGERING_ACTOR=${GITHUB_TRIGGERING_ACTOR:?}" \
+            "GITHUB_WORKFLOW_REF=${GITHUB_WORKFLOW_REF:?}" \
+            "GITHUB_EVENT_NAME=${GITHUB_EVENT_NAME:?}" \
+            "GITHUB_RUN_ATTEMPT=${GITHUB_RUN_ATTEMPT:?}" \
+            "GITHUB_RUN_ID=${GITHUB_RUN_ID:?}" \
+            "GITHUB_WORKSPACE=${GITHUB_WORKSPACE:?}" \
+            "GITHUB_EVENT_PATH=${GITHUB_EVENT_PATH:?}" \
+            "RUNNER_TEMP=${RUNNER_TEMP:?}" \
+            "RUNNER_ENVIRONMENT=${RUNNER_ENVIRONMENT:?}" \
+            "RUNNER_OS=${RUNNER_OS:?}" \
+            "RUNNER_ARCH=${RUNNER_ARCH:?}" \
+            "ImageVersion=${ImageVersion:?}" \
+            /usr/bin/python3.12 -I -S -B -c "$FLITZ_HISTORY_STOCK_ACTOR"

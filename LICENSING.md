@@ -1007,3 +1007,19 @@ executes target code, installs a dependency or authorizes distribution. The
 observed macro presence is not native ABI, commercial compiler entitlement,
 runtime or Store proof. SDKs, tools, their bodies, third-party notices,
 outputs and combined works remain outside this original-expression scope.
+
+## Private raw history stock-only observation
+
+The newly authored original workflow/transport expression in
+`.github/workflows/flitz-private-history-identity-proof.yml` is designated
+under the existing root `LICENSE` only to the extent Efstratios Mitridis
+holds the applicable rights. Earlier and independent source grants and the
+original terms for toolchain, SDK, runtime, third-party notices, developer
+tools and provider stock remain unchanged. This narrowly owner-authorized
+single-parent observation reads only fixed installed stock metadata; it
+neither invokes Git or a transport nor rewrites author or committer history,
+changes repository references, stores a backup or exports raw personal
+metadata. It does not determine title, commercial distribution rights,
+loader or certificate trust, authorize paid services, release, signing,
+Store installation or submission. A later exact raw-history proof requires
+separate source and actual qualification.

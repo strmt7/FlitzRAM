@@ -251,3 +251,6 @@ research/private_app_cpu/build_graph/test_ram_private_cpu_graph.py text eol=lf
 
 # Finite owner-selected original private CPU preprocess-only observation.
 .github/workflows/p0-private-cpu-macro-preprocess.yml text eol=lf
+
+# Finite owner-selected private history stock-only observation.
+.github/workflows/flitz-private-history-identity-proof.yml text eol=lf
