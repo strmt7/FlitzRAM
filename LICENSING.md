@@ -1212,3 +1212,25 @@ binary redistribution, driver, signing or release route. Neither execution on
 a native device nor a measured natural-corpus gain is established. The six new
 conventional roles remain explicitly unassessed in the restricted ordinary
 Clang source route.
+
+### Original R7a private same-build compile-link-only engineering
+
+The newly authored original expression in the exact paths below and the
+newly authored corresponding research description are within the applicable
+owner-original source terms only to the extent those rights are held.
+
+- `research/tile_rank/tile_native_validator_link_only.cpp`
+- `tools/ci/ram_native_link_wire_metadata.ps1`
+- `tools/ci/ram_r7a_dxil_link_only.ps1`
+- `.github/workflows/flitz-ram-r7a-dxil-native-link.yml`
+
+Previously authored original engineering metadata and custody logic retain
+their prior scope and independently applicable terms. The finite hosted
+workflow references existing stock Microsoft compiler, linker and SDK archive
+identities; no supplier body is copied, no new grant or commercial title is
+asserted, and all prior original, historical and third-party notices and
+license texts remain unchanged. The compile-link-only source is not an
+execution, validator/loader/device qualification, runtime entitlement,
+commercial distribution, driver, signing, Store submission or release.
+The new conventional anchor remains UNASSESSED in the restricted ordinary
+selected Clang route.

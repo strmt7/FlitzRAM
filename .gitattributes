@@ -317,3 +317,9 @@ research/decimal_lane/lag_context/lc_full_plan_compare_tests.cpp text eol=lf
 research/tile_rank/authority/native_queue_readback_lifecycle.hpp text eol=lf
 research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp text eol=lf
 research/decimal_lane/t21_lc_fixed_synthetic_full_plan_comparison.md text eol=lf
+
+# Original R7a private same-build native compile-link-only engineering.
+research/tile_rank/tile_native_validator_link_only.cpp text eol=lf
+tools/ci/ram_native_link_wire_metadata.ps1 text eol=lf
+tools/ci/ram_r7a_dxil_link_only.ps1 text eol=lf
+.github/workflows/flitz-ram-r7a-dxil-native-link.yml text eol=lf

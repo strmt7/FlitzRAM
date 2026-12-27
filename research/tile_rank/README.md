@@ -92,3 +92,21 @@ lifecycle witness](authority/README.md#r7b-portable-queue-fence-and-bounded-read
 passed separate synthetic CPU strict and sanitizer controls. Native WARP and
 hardware execution, device memory accounting, product defaults and system RAM
 remain distinct later qualification routes.
+
+### Separate R7a same-build compile-link-only lane
+
+The private `tile_native_validator_link_only.cpp` anchor retains the exact
+original validator/reflection core through its typed external symbol. It
+never invokes that core or any native API, and even an accidental entry
+returns a non-success status. The finite owner-selected hosted workflow
+plans two exact same-build MSVC compilation directs and one explicit LINK
+direct, with retained source/object custody and six fixed /MD archive inputs.
+The separate metadata helper checks targeted ordinary AMD64 COFF/directives,
+PE/import/manifest and public MAP symbol relations only, not a full parser,
+archive member closure, implicit child/loader or runtime validation. The
+private output image is never launched; no DXC import library or supplier
+body is bundled. Any unknown custody or retirement holds the lane. This
+source/configuration is not itself a compile/link receipt; actual outcome
+must be separately verified after the exact one-event run. No product,
+GPU/device, Store, commercial distribution/signing, system RAM or release
+claim. The new anchor remains UNASSESSED in selected ordinary Clang.
