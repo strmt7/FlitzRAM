@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   stock-metadata:
-    if: ${{ github.actor == 'strmt7' && github.triggering_actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '7d48c05067b1688f5cfaaf5ef521842572a1f5b849b19df515c78a6aa0d7c0aa' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.triggering_actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '40656c10d54dff93b3a49a64f45280b143399274794bd294f8879849e2210a71' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      FLITZ_EXPECTED_PARENT: 7d48c05067b1688f5cfaaf5ef521842572a1f5b849b19df515c78a6aa0d7c0aa
+      FLITZ_EXPECTED_PARENT: 40656c10d54dff93b3a49a64f45280b143399274794bd294f8879849e2210a71
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -55,7 +55,7 @@ jobs:
           def mark(s):
               return (s.st_dev, s.st_ino, s.st_mode, s.st_uid, s.st_gid, s.st_nlink,
                       s.st_size, s.st_ctime_ns, s.st_mtime_ns)
-          assert stat.S_ISREG(a.st_mode) and a.st_nlink == 1 and a.st_size == 10149
+          assert stat.S_ISREG(a.st_mode) and a.st_nlink == 1 and a.st_size == 11560
           fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
           try:
               def read():
@@ -70,8 +70,8 @@ jobs:
                   return bytes(out)
               body = read()
               assert read() == body
-              assert hashlib.sha256(body).hexdigest() == "2efa40e129380ef71e55b4bef73c6c1d82f1b8175ba227f38b79a6f28b1dec71"
-              assert hashlib.sha256(b"blob " + str(len(body)).encode("ascii") + b"\0" + body).hexdigest() == "390461246ab345a0cceae9b4ea44c1ffb729f45676f4b89c660bb31ff4655f58"
+              assert hashlib.sha256(body).hexdigest() == "f87b875273dee39f723d2d933c01acdf3d4576872a59b67dfe190a5761ba19b2"
+              assert hashlib.sha256(b"blob " + str(len(body)).encode("ascii") + b"\0" + body).hexdigest() == "a20dc633168a11ca37606e0d3708936e5f6df4f71b3b85807833821608495618"
               assert b"\r" not in body and not body.startswith(b"\xef\xbb\xbf")
               ns = {"__name__": "flitz_owned_hybrid_cmake_stock", "__file__": str(path)}
               exec(compile(body, str(path), "exec"), ns)

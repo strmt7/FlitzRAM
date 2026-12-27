@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 IMAGE = "20261129.29.1"
-PARENT = "7d48c05067b1688f5cfaaf5ef521842572a1f5b849b19df515c78a6aa0d7c0aa"
+PARENT = "40656c10d54dff93b3a49a64f45280b143399274794bd294f8879849e2210a71"
 PYTHON = Path("/usr/bin/python3.12")
 PYTHON_SHA = "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f"
 ROLES = (
@@ -54,8 +54,34 @@ def protected(s: os.stat_result, directory: bool) -> bool:
             and s.st_uid == s.st_gid == 0 and not s.st_mode & 0o7022)
 
 
-def held_hash(path: Path, cap: int, elf: bool) -> tuple[int, str, tuple[int, ...]]:
-    need(path.resolve(strict=True) == path and not os.access(path, os.W_OK), "HELD_PATH")
+class HeldPathError(RuntimeError):
+    def __init__(self, facts: dict[str, object]) -> None:
+        super().__init__("HELD_PATH")
+        self.facts = facts
+
+
+def verify_held_path(path: Path, role: str, phase: str, census: int, ordinal: int) -> None:
+    resolved = path.resolve(strict=True)
+    same = resolved == path
+    writable = os.access(path, os.W_OK) if same else None
+    if same and not writable:
+        return
+    common = 0
+    for left, right in zip(path.parts, resolved.parts):
+        if left != right or common == 64:
+            break
+        common += 1
+    # Failure metadata only; no raw path, no new body read and no acceptance.
+    raise HeldPathError({"role": role, "phase": phase, "census": census,
+                         "ordinal": ordinal, "resolved_equal": same,
+                         "writable": writable, "common_components": common,
+                         "path_components": min(64, len(path.parts)),
+                         "resolved_components": min(64, len(resolved.parts))})
+
+
+def held_hash(path: Path, cap: int, elf: bool, role: str, phase: str,
+              census: int = 0, ordinal: int = 0) -> tuple[int, str, tuple[int, ...]]:
+    verify_held_path(path, role, phase, census, ordinal)
     a = path.lstat()
     need(protected(a, False) and a.st_nlink >= 1 and (1 if elf else 0) <= a.st_size <= cap, "HELD_TYPE")
     if elf:
@@ -85,7 +111,7 @@ def held_hash(path: Path, cap: int, elf: bool) -> tuple[int, str, tuple[int, ...
         os.close(fd)
 
 
-def role_record(role: str, alias: str, target: str | tuple[str, ...]) -> dict[str, object]:
+def role_record(role: str, alias: str, target: str | tuple[str, ...], phase: str) -> dict[str, object]:
     p = Path(alias)
     if not os.path.lexists(p):
         return {"role": role, "state": "ABSENT"}
@@ -93,20 +119,20 @@ def role_record(role: str, alias: str, target: str | tuple[str, ...]) -> dict[st
     allowed = (target,) if isinstance(target, str) else target
     need(str(q) in allowed and q.resolve(strict=True) == q, "STOCK_ALIAS")
     a = mark(p.lstat())
-    n, digest, stamp = held_hash(q, 64 * MIB, True)
+    n, digest, stamp = held_hash(q, 64 * MIB, True, role, phase)
     need(p.resolve(strict=True) == q and mark(p.lstat()) == a and mark(q.lstat()) == stamp,
          "STOCK_ALIAS_REPEAT")
     return {"role": role, "state": "HELD_METADATA", "target": str(q),
             "bytes": n, "sha256": digest, "alias_mark": a, "mark": stamp}
 
 
-def share_record(role: str, raw: str) -> dict[str, object]:
+def share_record(role: str, raw: str, phase: str) -> dict[str, object]:
     root = Path(raw)
     if not os.path.lexists(root):
         return {"role": role, "state": "ABSENT"}
     need(root.resolve(strict=True) == root, "SHARE_ROOT")
 
-    def census() -> tuple[list[tuple[str, tuple[int, ...]]], list[tuple[str, int, str, tuple[int, ...]]]]:
+    def census(repetition: int) -> tuple[list[tuple[str, tuple[int, ...]]], list[tuple[str, int, str, tuple[int, ...]]]]:
         dirs: list[tuple[str, tuple[int, ...]]] = []
         files: list[tuple[str, int, str, tuple[int, ...]]] = []
         total = 0
@@ -133,7 +159,7 @@ def share_record(role: str, raw: str) -> dict[str, object]:
                     walk(child, depth + 1)
                 else:
                     need(len(files) < 8192 and protected(s, False), "SHARE_FILE")
-                    n, digest, stamp = held_hash(child, 8 * MIB, False)
+                    n, digest, stamp = held_hash(child, 8 * MIB, False, role, phase, repetition, len(files) + 1)
                     total += n
                     need(total <= 128 * MIB, "SHARE_TOTAL")
                     files.append((rel, n, digest, stamp))
@@ -145,8 +171,8 @@ def share_record(role: str, raw: str) -> dict[str, object]:
              "SHARE_MODULE_ROSTER")
         return dirs, files
 
-    d, f = census()
-    need(census() == (d, f), "SHARE_FULL_REPEAT")
+    d, f = census(1)
+    need(census(2) == (d, f), "SHARE_FULL_REPEAT")
     canonical = json.dumps([(p, n, h) for p, n, h, _ in f],
                            ensure_ascii=True, separators=(",", ":")).encode("ascii")
     receipt = {"role": role, "state": "HELD_METADATA", "root": raw,
@@ -178,10 +204,10 @@ def main() -> int:
         need(sys.version_info[:3] == (3, 12, 3) and Path(sys.executable).resolve(strict=True) == PYTHON
              and sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode,
              "PYTHON_PROFILE")
-        n, h, m = held_hash(PYTHON, 32 * MIB, True)
+        n, h, m = held_hash(PYTHON, 32 * MIB, True, "PYTHON", "FIRST")
         need(h == PYTHON_SHA, "PYTHON_PIN")
-        rows = [role_record(*x) for x in ROLES]
-        shares = [share_record(*x) for x in SHARES]
+        rows = [role_record(*x, "FIRST") for x in ROLES]
+        shares = [share_record(*x, "FIRST") for x in SHARES]
         by_role = {x["role"]: x["state"] for x in [*rows, *shares]}
         need(any(all(by_role[k] == "HELD_METADATA" for k in group) for group in
                  (("CMAKE_LOCAL", "CTEST_LOCAL", "SHARE_LOCAL"), ("CMAKE_USR", "CTEST_USR", "SHARE_USR"))),
@@ -189,10 +215,13 @@ def main() -> int:
         need(all(by_role[k] == "HELD_METADATA" for k in
                  ("MAKE", "GXX14", "GCC14", "CC1PLUS14", "COLLECT2_14", "AS", "LD", "AR", "RANLIB")),
              "GNU_ROUTE")
-        need([role_record(*x) for x in ROLES] == rows and [share_record(*x) for x in SHARES] == shares,
+        need([role_record(*x, "REPEAT") for x in ROLES] == rows
+             and [share_record(*x, "REPEAT") for x in SHARES] == shares,
              "FINAL_STOCK_REPEAT")
-        need(held_hash(PYTHON, 32 * MIB, True) == (n, h, m), "PYTHON_FINAL_REPEAT")
+        need(held_hash(PYTHON, 32 * MIB, True, "PYTHON", "REPEAT") == (n, h, m), "PYTHON_FINAL_REPEAT")
     except (OSError, RuntimeError, ValueError) as error:
+        if isinstance(error, HeldPathError):
+            print("RAM_HYBRID_CMAKE_STOCK_HELD_PATH " + json.dumps(error.facts, sort_keys=True, separators=(",", ":")))
         candidate = str(error) if isinstance(error, RuntimeError) else ""
         reason = candidate if re.fullmatch(r"[A-Z_]{1,40}", candidate) else "FINITE_EXCEPTION"
         print("RAM_HYBRID_CMAKE_STOCK HOLD reason=" + reason
