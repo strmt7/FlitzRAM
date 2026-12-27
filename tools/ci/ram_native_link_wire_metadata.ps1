@@ -338,7 +338,7 @@ function Read-PeImports($pe){
             $symbols.Add($key);$allSymbols++
         }
         Require ($term -and $symbols.Count-gt0) 'PE_THUNK_END'
-        $rows.Add([pscustomobject]@{dll=$name;symbols=$symbols.ToArray()})
+        $rows.Add([ordered]@{dll=$name;symbols=$symbols.ToArray()})
     }
     Require ($done -and $rows.Count-gt0 -and $allSymbols-gt0) 'PE_IMPORT_EMPTY'
     [pscustomobject]@{rows=$rows.ToArray();symbols=$allSymbols;delay=0}
@@ -432,7 +432,7 @@ function Read-PeManifest($pe){
         if($readerClosed -and $streamClosed -and $bodyCleared){$script:result.knownWireAuxClose=$true}
     }
     Require $script:result.knownWireAuxClose 'PE_MANIFEST_RETIRE'
-    [pscustomobject]@{bytes=$n;sha=$hash;language=$lang[0].id;asInvoker=$true;uiAccess=$false}
+    [ordered]@{bytes=$n;sha=$hash;language=$lang[0].id;asInvoker=$true;uiAccess=$false}
 }
 function Read-EngineeringPe([byte[]]$raw,[int]$subsystem){
     $pe=Pe-Headers $raw $subsystem
@@ -466,7 +466,7 @@ function Validator-Coff($raw,[bool]$core){
             Require (($lib-cin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32')) -or $inertUuid) 'VALIDATOR_COFF_FIXED_DEFAULTLIB'
         }
     }
-    [pscustomobject]@{sections=$sections;optional=$optional;characteristics=$characteristics;sectionEnd=$tableEnd;
+    [ordered]@{sections=$sections;optional=$optional;characteristics=$characteristics;sectionEnd=$tableEnd;
         symbolPointer=$ptr;symbolCount=$symbols;symbolEnd=$symbolEnd;stringLengthMinimumWithin=$true;
         directiveBytes=$coff.directiveBytes;directiveSha=$coff.directiveSha;directiveTokens=$coff.directives.Count;
         inertUuidDirectiveCount=$coff.inertUuidCount;
@@ -502,5 +502,5 @@ function Validator-Map([byte[]]$raw){
         if($symbol.StartsWith('?validate_historical@',[StringComparison]::Ordinal)){$core++}
     }
     Require ($anchor-eq1 -and $core-eq1) 'VALIDATOR_MAP_CORE_SYMBOLS'
-    [pscustomobject]@{bytes=$raw.LongLength;sha256=(Sha $raw);anchor=$anchor;validatorCore=$core;scope='PUBLIC_MAP_SYMBOL_NAMES_ONLY'}
+    [ordered]@{bytes=$raw.LongLength;sha256=(Sha $raw);anchor=$anchor;validatorCore=$core;scope='PUBLIC_MAP_SYMBOL_NAMES_ONLY'}
 }

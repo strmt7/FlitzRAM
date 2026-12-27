@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   compile-link-only:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'c277b21e604c0e4db546f8d8b1241c78155543e6d9e05678761dc5b84da494cf' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'd4ed4b5ff5bebf0e336d2a080871134ea06656c04c049764770a79f40411ce1d' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     env:
-      FLITZ_EXPECTED_PARENT: c277b21e604c0e4db546f8d8b1241c78155543e6d9e05678761dc5b84da494cf
+      FLITZ_EXPECTED_PARENT: d4ed4b5ff5bebf0e336d2a080871134ea06656c04c049764770a79f40411ce1d
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -45,7 +45,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='c277b21e604c0e4db546f8d8b1241c78155543e6d9e05678761dc5b84da494cf'
+          $transportExpected='d4ed4b5ff5bebf0e336d2a080871134ea06656c04c049764770a79f40411ce1d'
           $transportHeld=[Collections.Generic.List[object]]::new()
           $transportKnown=$false;$transportPost=$false;$transportCode=78;$transportPredicate='NONE';$transportOpenUnknown=$false
           $transportPhase='PREFLIGHT';$transportClass='NONE';$transportInner='NONE'
@@ -116,8 +116,9 @@ jobs:
            return [pscustomobject]@{ast=$ast;tokens=$tokens.Count}
           }
           $transportSpec=@(
-           @('wire','tools\ci\ram_native_link_wire_metadata.ps1',32529L,'8271f8f7dfc99d4b29c75ea614bb2154a2a50a036620d354d4ccdedd8a573ddb','b330807785d558e898cc12ca64ae4b50ddb9f6b1044ae4c9efd950ae4f74673d'),
-           @('actor','tools\ci\ram_r7a_dxil_link_only.ps1',84150L,'939dd734326a77190d83dd5786a638fa9a661ed098121f2c4ef0d360dc287d05','46454d982396e68960b4ec21fbe39d1fc61d38a46daaf23865c2c9f89fac00d2')
+           @('wire','tools\ci\ram_native_link_wire_metadata.ps1',32501L,'c1a529638cf78dc6c63967ebaa20d05b0cb17006f18983f6a5c569c8e6e41381','d9d5079b7749199718c12fcdcc5cb4de15b02247e11f5c03c9d232fb21953b0d'),
+           @('schema','tools\ci\ram_r7a_terminal_schema.ps1',10657L,'876ab641b9bb898896ff078bf892e4ff9162a0c57892dd693e9c8e339e2eb488','d8d2507ae820bab3f9fadb69a509746fb9a7f8ee8646dc010d9cd6ce8745311c'),
+           @('actor','tools\ci\ram_r7a_dxil_link_only.ps1',93890L,'296f2c0912efc52c1acde079bd759eb1bfd8ade06a49f5756546b89681902e62','87aa37cb5041ed347c5db8c515c88a9e0b83ec73fde56b267715f79ba94f9db6')
           )
           try{
            T-Need ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
@@ -137,7 +138,7 @@ jobs:
            $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
            T-Need ($root.Length-le160 -and $root-ceq$env:GITHUB_WORKSPACE -and $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase)) 'SOURCE_ROOT'
            foreach($spec in $transportSpec){
-            T-Need ($transportHeld.Count-lt2 -and $spec[0]-cin@('wire','actor')) 'FIXED_ROLE'
+            T-Need ($transportHeld.Count-lt3 -and $spec[0]-cin@('wire','schema','actor')) 'FIXED_ROLE'
             $path=$root+'\'+$spec[1];$mark=T-Mark $path
             T-Need ($mark[0]-eq$spec[2]) 'MARK_EXTENT'
             $h=[pscustomobject]@{spec=$spec;path=$path;mark=$mark;stream=$null;source='';closeAttempted=$false;known=$false;post=$false}
@@ -146,10 +147,11 @@ jobs:
             $transportOpenUnknown=$false
             $h.source=T-Pins $h
            }
-           T-Need ($transportHeld.Count-eq2 -and $transportHeld[0].spec[0]-ceq'wire' -and $transportHeld[1].spec[0]-ceq'actor') 'EXACT_ROSTER'
+           T-Need ($transportHeld.Count-eq3 -and $transportHeld[0].spec[0]-ceq'wire' -and $transportHeld[1].spec[0]-ceq'schema' -and $transportHeld[2].spec[0]-ceq'actor') 'EXACT_ROSTER'
            T-Repeat
            $wire=T-Parse $transportHeld[0].source 24000
-           $actor=T-Parse $transportHeld[1].source 50000
+           $schema=T-Parse $transportHeld[1].source 24000
+           $actor=T-Parse $transportHeld[2].source 50000
            $ast=$wire.ast
            T-Need ($null-eq$ast.ParamBlock -and $null-eq$ast.BeginBlock -and $null-eq$ast.ProcessBlock -and
                    $null-ne$ast.EndBlock -and $ast.EndBlock.Statements.Count-eq19 -and ($null-eq$ast.EndBlock.Traps -or $ast.EndBlock.Traps.Count-eq0)) 'WIRE_FUNCTION_ROSTER'
@@ -159,13 +161,24 @@ jobs:
             T-Need ($statement-is[System.Management.Automation.Language.FunctionDefinitionAst] -and $statement.Name-cin$expectedNames -and $names.Add($statement.Name)) 'WIRE_FUNCTION_ONLY'
            }
            T-Need ($names.Count-eq$expectedNames.Count) 'WIRE_FUNCTION_NAMES'
-           $combined=$transportHeld[0].source+[string][char]10+$transportHeld[1].source
+           $schemaAst=$schema.ast
+           T-Need ($null-eq$schemaAst.ParamBlock -and $null-eq$schemaAst.BeginBlock -and $null-eq$schemaAst.ProcessBlock -and
+                   $null-ne$schemaAst.EndBlock -and $schemaAst.EndBlock.Statements.Count-eq8 -and
+                   ($null-eq$schemaAst.EndBlock.Traps -or $schemaAst.EndBlock.Traps.Count-eq0) -and
+                   $schemaAst.EndBlock.Statements[0]-is[System.Management.Automation.Language.PipelineAst] -and
+                   $schemaAst.EndBlock.Statements[1]-is[System.Management.Automation.Language.AssignmentStatementAst]) 'SCHEMA_SOURCE_ROSTER'
+           $schemaNames=@('R7-TerminalNeed','R7-TerminalPathClass','R7-TerminalPathLabel','R7-TerminalString','R7-TerminalNode','R7-TerminalEncode')
+           for($i=0;$i-lt$schemaNames.Count;$i++){
+            $stmt=$schemaAst.EndBlock.Statements[$i+2]
+            T-Need ($stmt-is[System.Management.Automation.Language.FunctionDefinitionAst] -and $stmt.Name-ceq$schemaNames[$i]) 'SCHEMA_FUNCTION_ROSTER'
+           }
+           $combined=$transportHeld[0].source+[string][char]10+$transportHeld[1].source+[string][char]10+$transportHeld[2].source
            $combinedRaw=$transportUtf8.GetBytes($combined)
            try{
-            T-Need ($combinedRaw.Length-eq116680 -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($combinedRaw)).ToLowerInvariant()-ceq'470b65aa02c89de8b13d57b7612124e8f53087ff8561abb680a10bb8f53bc147') 'COMBINED_PIN'
+            T-Need ($combinedRaw.Length-eq137050 -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($combinedRaw)).ToLowerInvariant()-ceq'fca2036cb13cf519f2ffa8ed5d31edd5b325c21c92b31b0f9787cce8104fff63') 'COMBINED_PIN'
            }finally{[Array]::Clear($combinedRaw,0,$combinedRaw.Length)}
-           $whole=T-Parse $combined 75000
-           [Console]::WriteLine(('RAM_R7A_LINK_TRANSPORT roles=2 source_bytes={0} wire_functions={1} wire_tokens={2} actor_tokens={3} combined_tokens={4} text_controls=5 ast_errors=0' -f ($transportHeld[0].mark[0]+$transportHeld[1].mark[0]),$names.Count,$wire.tokens,$actor.tokens,$whole.tokens))
+           $whole=T-Parse $combined 85000
+           [Console]::WriteLine(('RAM_R7A_LINK_TRANSPORT roles=3 source_bytes={0} wire_functions={1} schema_functions=6 wire_tokens={2} schema_tokens={3} actor_tokens={4} combined_tokens={5} text_controls=5 ast_errors=0' -f ($transportHeld[0].mark[0]+$transportHeld[1].mark[0]+$transportHeld[2].mark[0]),$names.Count,$wire.tokens,$schema.tokens,$actor.tokens,$whole.tokens))
            $block=[ScriptBlock]::Create($combined)
            $transportPhase='ACTOR_CALL'
            $rc=& $block
@@ -195,8 +208,8 @@ jobs:
              if($h.post){$post++}
             }
            }
-           $transportKnown=(!$transportOpenUnknown -and $transportHeld.Count-eq2 -and $known-eq2)
-           $transportPost=($transportKnown -and $post-eq2)
+           $transportKnown=(!$transportOpenUnknown -and $transportHeld.Count-eq3 -and $known-eq3)
+           $transportPost=($transportKnown -and $post-eq3)
           }
           if($transportCode-ne0 -or !$transportKnown -or !$transportPost){
            $safePredicate=if($transportPredicate-cmatch'\A[A-Z_]{1,64}\z'){$transportPredicate}else{'OTHER'}

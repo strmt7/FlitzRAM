@@ -6,10 +6,17 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:authority='ADMITTED_LINK_ONLY'
-$script:expectedParent='c277b21e604c0e4db546f8d8b1241c78155543e6d9e05678761dc5b84da494cf'
+$script:expectedParent='d4ed4b5ff5bebf0e336d2a080871134ea06656c04c049764770a79f40411ce1d'
 $script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;compileRows=@();directOwnerRetire=$null;linkAttempted=$false;linkDirect=$null;generated=@();pe=$null;linkTrace=$null;mapAnchors=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;objectRefusal=$null;coffDefaultlibRefusal=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownHashAuxClose=$false;knownWireAuxClose=$false}
 $script:defaultlibCandidate=$null;$script:defaultlibObject=$null
-$script:terminalReady=$false;$script:actorFailureClass='NONE';$script:actorFailureInner='NONE'
+$script:terminalReady=$false;$script:actorFailureClass='NONE';$script:actorFailureInner='NONE';$script:R7TerminalClosed=$false
+# These two already-observed managed serializer roles are separate from the
+# fixed 56 engineering stock roles and their receipt/hash algebra.
+$script:terminalManagedHeld=[Collections.Generic.List[object]]::new()
+$script:terminalManagedPaths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+$script:terminalManagedOpenUnknown=$false;$script:terminalManagedAdmitted=$false
+$script:terminalManagedRetirementAttempted=$false;$script:terminalManagedKnown=$false;$script:terminalManagedPost=$false
+$script:terminalManagedHashKnown=$false;$script:terminalManagedHashCalls=0;$script:terminalManagedHashBytes=0L
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
 $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -37,7 +44,7 @@ function Actor-ExceptionClass($exceptionValue){
 function Actor-Phase {
     $p=[string]$script:result.phase
     if($p-cin@('admission','stock-leaf','owner-event','image','stock-engine','stock-signature-cmdlet','link-stock-shape',
-        'project-preflight','private-output','pre-compile-repeat','compile-direct','post-direct-repeat','include-relation',
+        'terminal-managed-stock','project-preflight','private-output','pre-compile-repeat','compile-direct','post-direct-repeat','include-relation',
         'object-metadata','pre-link-repeat','link-direct','post-link-repeat','image-metadata','known-close','complete')){return $p}
     return 'OTHER'
 }
@@ -777,6 +784,132 @@ function Exact-IncludeSet($first,$second){
   Need ($second.ContainsKey($path) -and $second[$path]-ceq$first[$path]) 'SECOND_INCLUDE_EXACT'
  }
 }
+# Fixed managed serializer role custody; no loaded-image or full loader proof.
+# The two body identities were genuinely observed in the separate hosted
+# synthetic closed-schema qualification. Their ACL is observed/repeated now.
+$terminalManagedSpec=@(
+    @('engine/System.Text.Json.dll','System.Text.Json.dll',1890088L,'e80afb8c02be74bed4bf51616fd1e796e516823d77cc58261f8727c06624d675'),
+    @('engine/System.Private.CoreLib.dll','System.Private.CoreLib.dll',16033616L,'d13612758547cc809930abb1c3ed60e147576b9d6805d4484c9778952b778a23')
+)
+function Terminal-ManagedHash([IO.FileStream]$s,[long]$bytes){
+    Need ($bytes-in@(1890088L,16033616L) -and $s.Length-eq$bytes -and
+          $script:terminalManagedHashCalls-lt6 -and $script:terminalManagedHashBytes-le(53771112L-$bytes)) 'TERMINAL_MANAGED_HASH_CAP'
+    $script:terminalManagedHashCalls++;$script:terminalManagedHashBytes+=$bytes
+    $buffer=$null;$hash=$null;$script:terminalManagedHashKnown=$false
+    try{
+        $s.Position=0;$buffer=[byte[]]::new(65536)
+        $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+        $left=$bytes
+        while($left-gt0){
+            $take=[int][Math]::Min($left,$buffer.Length)
+            $s.ReadExactly($buffer,0,$take);$hash.AppendData($buffer,0,$take);$left-=$take
+        }
+        Need ($s.Position-eq$bytes -and $s.ReadByte()-eq -1 -and $s.Length-eq$bytes) 'TERMINAL_MANAGED_EOF'
+        $digest=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
+    }finally{
+        $cleared=$false;$retired=$false
+        try{if($null-ne$buffer){[Array]::Clear($buffer,0,$buffer.Length);$cleared=$true}}catch{}
+        try{if($null-ne$hash){$hash.Dispose();$retired=$true}}catch{}
+        if($cleared -and $retired){$script:terminalManagedHashKnown=$true}
+    }
+    Need $script:terminalManagedHashKnown 'TERMINAL_MANAGED_HASH_RETIRE'
+    return $digest
+}
+function Terminal-ManagedRoot {
+    Chain ([IO.Path]::Combine($script:psRoot,'closed-role'))
+    $d=[IO.DirectoryInfo]::new($script:psRoot);$a=Stock-Access $d 'engine';$d.Refresh()
+    $observed=@($d.CreationTimeUtc.Ticks,[long]$d.Attributes,$a.owner,$a.sha256)-join ':'
+    Need ($script:rootProof.ContainsKey('engine') -and $script:rootProof['engine']-ceq$observed) 'TERMINAL_MANAGED_ROOT_REPEAT'
+}
+function Terminal-ManagedLoaded {
+    Need ([Environment]::Version.ToString()-ceq'10.0.16' -and
+          [object]::ReferenceEquals([System.Text.Json.Utf8JsonWriter].Assembly,[System.Text.Json.JsonSerializer].Assembly)) 'TERMINAL_MANAGED_RUNTIME'
+    $assemblies=@([System.Text.Json.Utf8JsonWriter].Assembly,[object].Assembly)
+    Need ($assemblies.Count-eq2 -and $script:terminalManagedHeld.Count-eq2) 'TERMINAL_MANAGED_LOADED_ROSTER'
+    for($i=0;$i-lt2;$i++){
+        $spec=$terminalManagedSpec[$i];$h=$script:terminalManagedHeld[$i];$assembly=$assemblies[$i]
+        Need ($h.role-ceq$spec[0] -and $null-ne$h.stream -and !$h.closeAttempted -and
+              [string]::Equals($assembly.Location,$h.path,[StringComparison]::OrdinalIgnoreCase) -and
+              $assembly.GetName().Name-ceq[IO.Path]::GetFileNameWithoutExtension($spec[1]) -and
+              $assembly.GetName().Version.ToString()-ceq'10.0.0.0') 'TERMINAL_MANAGED_LOADED_ROLE'
+    }
+}
+function Terminal-ManagedAcquire {
+    $oldAccessRole=$script:result.accessRole
+    Terminal-ManagedRoot
+    foreach($spec in $terminalManagedSpec){
+        $role=$spec[0];$path=[IO.Path]::Combine($script:psRoot,$spec[1]);$mark=Mark $path
+        Need ($script:terminalManagedHeld.Count-lt2 -and !$script:paths.Contains($path) -and
+              $script:terminalManagedPaths.Add($path) -and $mark[0]-eq$spec[2]) 'TERMINAL_MANAGED_FIXED_ROLE'
+        $a=Stock-Access ([IO.FileInfo]::new($path)) $role
+        $h=[pscustomobject]@{role=$role;path=$path;mark=$mark;bytes=$spec[2];sha=$spec[3];owner=$a.owner;acl=$a.sha256;
+            stream=$null;closeAttempted=$false;retired=$false;post=$false}
+        $script:terminalManagedHeld.Add($h);$script:terminalManagedOpenUnknown=$true
+        $h.stream=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+        $script:terminalManagedOpenUnknown=$false
+        Need ((Terminal-ManagedHash $h.stream $h.bytes)-ceq$h.sha -and (Same $h.mark (Mark $path)) -and
+              ([Diagnostics.FileVersionInfo]::GetVersionInfo($path)).FileVersionRaw.ToString()-ceq'10.0.1626.57010') 'TERMINAL_MANAGED_FIXED_BODY'
+        Access $path $role $h.owner $h.acl
+    }
+    Terminal-ManagedLoaded
+    Need ($script:terminalManagedHeld.Count-eq2 -and $script:terminalManagedPaths.Count-eq2 -and
+          !$script:terminalManagedOpenUnknown -and $script:terminalManagedHashCalls-eq2 -and
+          $script:terminalManagedHashBytes-eq17923704L -and $script:terminalManagedHashKnown) 'TERMINAL_MANAGED_INITIAL_ROSTER'
+    $script:terminalManagedAdmitted=$true
+    $script:result.accessRole=$oldAccessRole
+}
+function Terminal-ManagedRepeat {
+    $oldAccessRole=$script:result.accessRole
+    Need ($script:terminalManagedAdmitted -and !$script:terminalManagedOpenUnknown -and
+          !$script:terminalManagedRetirementAttempted -and $script:terminalManagedHeld.Count-eq2) 'TERMINAL_MANAGED_REPEAT_ROSTER'
+    Terminal-ManagedRoot;Terminal-ManagedLoaded
+    foreach($h in $script:terminalManagedHeld){
+        Need ($null-ne$h.stream -and !$h.closeAttempted -and !$h.retired -and
+              (Same $h.mark (Mark $h.path)) -and $h.stream.Length-eq$h.bytes) 'TERMINAL_MANAGED_REPEAT_MARK'
+        Access $h.path $h.role $h.owner $h.acl
+        Need ((Terminal-ManagedHash $h.stream $h.bytes)-ceq$h.sha -and (Same $h.mark (Mark $h.path)) -and
+              ([Diagnostics.FileVersionInfo]::GetVersionInfo($h.path)).FileVersionRaw.ToString()-ceq'10.0.1626.57010') 'TERMINAL_MANAGED_REPEAT_BODY'
+    }
+    Terminal-ManagedLoaded
+    $script:result.accessRole=$oldAccessRole
+}
+function Terminal-ManagedRetire {
+    # Never retry a close, including any earlier partial acquisition.
+    # Unknown direct retirement retains all possible input owners.
+    if($script:terminalManagedRetirementAttempted -or $script:unknownDirect){return}
+    $script:terminalManagedRetirementAttempted=$true
+    $oldAccessRole=$script:result.accessRole
+    for($i=$script:terminalManagedHeld.Count-1;$i-ge0;$i--){
+        $h=$script:terminalManagedHeld[$i]
+        if($null-ne$h.stream -and !$h.closeAttempted){
+            $h.closeAttempted=$true
+            try{$h.stream.Dispose();$h.retired=$true}catch{}
+        }
+    }
+    $retired=0;$post=0
+    foreach($h in $script:terminalManagedHeld){
+        if($h.retired){
+            $retired++
+            try{
+                Need ((Same $h.mark (Mark $h.path)) -and
+                      ([Diagnostics.FileVersionInfo]::GetVersionInfo($h.path)).FileVersionRaw.ToString()-ceq'10.0.1626.57010') 'TERMINAL_MANAGED_POSTCLOSE_MARK'
+                Access $h.path $h.role $h.owner $h.acl
+                $h.post=$true;$post++
+            }catch{$h.post=$false}
+        }
+    }
+    $script:terminalManagedKnown=(!$script:terminalManagedOpenUnknown -and $script:terminalManagedHeld.Count-eq2 -and $retired-eq2)
+    if($script:terminalManagedKnown -and $post-eq2){
+        try{Terminal-ManagedRoot;$script:terminalManagedPost=$true}catch{$script:terminalManagedPost=$false}
+    }
+    if($script:terminalManagedKnown -and $script:terminalManagedPost){$script:result.accessRole=$oldAccessRole}
+}
+function Terminal-ManagedScalar {
+    [Console]::WriteLine(('RAM_R7A_LINK_TERMINAL_MANAGED roles={0} expected_prior=2 admitted={1} hashes={2} hash_bytes={3} hash_aux={4} known_close={5} postclose={6} writer_closed={7} runtime_expected=10.0.16 full_loader=UNASSESSED' -f
+        $script:terminalManagedHeld.Count,[int]$script:terminalManagedAdmitted,$script:terminalManagedHashCalls,$script:terminalManagedHashBytes,[int]$script:terminalManagedHashKnown,
+        [int]$script:terminalManagedKnown,[int]$script:terminalManagedPost,[int]$script:R7TerminalClosed))
+}
+
 function Stock-LinkShape($h,[bool]$archive){
  Need ($null-ne$h.stream -and !$h.closeAttempted -and !$h.row.retired -and
        (Same $h.mark (Mark $h.path)) -and $h.stream.Length-eq$h.row.bytes) 'LINK_STOCK_HELD'
@@ -843,7 +976,7 @@ try{
     Need ($env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
           [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
           [Environment]::OSVersion.Version.Build-eq26100 -and [Environment]::Is64BitProcess -and
-          $PSVersionTable.PSVersion.ToString()-ceq'7.6.11' -and
+          $PSVersionTable.PSVersion.ToString()-ceq'7.6.11' -and [Environment]::Version.ToString()-ceq'10.0.16' -and
           $ExecutionContext.SessionState.LanguageMode.ToString()-ceq'FullLanguage' -and
           [string]::Equals($PSHOME,$roots['engine'],[StringComparison]::OrdinalIgnoreCase)) 'EXACT_IMAGE_GATE'
 
@@ -857,6 +990,7 @@ try{
         Admit-Role $spec
     }
     Need ($script:held.Count-eq5) 'EXACT_ENGINE_HELD'
+    $script:result.phase='terminal-managed-stock';Terminal-ManagedAcquire
     $script:result.phase='stock-signature-cmdlet'
     $env:PSModulePath=[IO.Path]::Combine($script:psRoot,'Modules');$modulePathChanged=$true
     $import=CommandIdentity 'Microsoft.PowerShell.Core\Import-Module' 'Import-Module' 'Microsoft.PowerShell.Core' 'System.Management.Automation.dll'
@@ -1073,8 +1207,20 @@ try{
         if($script:result.state-ceq'HOLD'){
             Actor-HoldScalar $terminalStage $script:actorFailureClass $script:actorFailureInner
         }
+        $terminalStage='MANAGED_PRE_ENCODE'
+        Need (!$script:unknownDirect -and $script:terminalManagedAdmitted) 'TERMINAL_MANAGED_ADMITTED'
+        Terminal-ManagedRepeat
         $terminalStage='JSON_SERIALIZE'
-        $terminalText=[System.Text.Json.JsonSerializer]::Serialize([object]$script:result,[Collections.Specialized.OrderedDictionary],[System.Text.Json.JsonSerializerOptions]::new())
+        $terminalText=R7-TerminalEncode $script:result
+        R7-TerminalNeed $script:R7TerminalClosed
+        $terminalStage='MANAGED_POST_ENCODE'
+        Terminal-ManagedRepeat
+        Need ($script:terminalManagedHashCalls-eq6 -and $script:terminalManagedHashBytes-eq53771112L -and
+              $script:terminalManagedHashKnown) 'TERMINAL_MANAGED_FINAL_ROSTER'
+        $terminalStage='MANAGED_RETIRE'
+        Terminal-ManagedRetire
+        Need ($script:terminalManagedKnown -and $script:terminalManagedPost) 'TERMINAL_MANAGED_RETIRE'
+        Terminal-ManagedScalar
         $terminalStage='JSON_WRITE'
         [Console]::WriteLine($terminalText)
         $script:terminalReady=$true
@@ -1083,7 +1229,13 @@ try{
         try{$terminalClass=Actor-ExceptionClass $_.Exception;$terminalInner=Actor-ExceptionClass $_.Exception.InnerException}catch{}
         try{Actor-HoldScalar $terminalStage $terminalClass $terminalInner}catch{}
         $script:result.state='HOLD';$script:terminalReady=$false
+    }finally{
+        if(!$script:terminalManagedRetirementAttempted -and !$script:unknownDirect){Terminal-ManagedRetire}
+        if(!$script:terminalReady){
+            try{Terminal-ManagedScalar}catch{}
+        }
+        $terminalText=$null
     }
 }
-if($script:terminalReady -and $script:result.state-ceq'COMPILE_LINK_ONLY_IMAGE_HELD' -and $script:result.knownClose -and $script:result.postClose -and !$script:unknownDirect){return 0}
+if($script:terminalReady -and $script:result.state-ceq'COMPILE_LINK_ONLY_IMAGE_HELD' -and $script:result.knownClose -and $script:result.postClose -and !$script:unknownDirect -and $script:terminalManagedKnown -and $script:terminalManagedPost -and $script:R7TerminalClosed){return 0}
 return 78
