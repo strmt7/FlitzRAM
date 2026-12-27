@@ -216,3 +216,6 @@ research/decimal_lane/context_rank/context_rank_frame_tests.cpp text eol=lf
 research/decimal_lane/semantic_literal/semantic_literal_frame.hpp text eol=lf
 research/decimal_lane/semantic_literal/semantic_literal_frame_oracle.hpp text eol=lf
 research/decimal_lane/semantic_literal/semantic_literal_frame_tests.cpp text eol=lf
+
+# Original new chronological context-rank and semantic-literal comparison report.
+research/decimal_lane/t21_cr_sl_new_chronology_comparison.md text eol=lf
