@@ -354,6 +354,24 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_oracle.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/decimal_lane/distance_tail_stripe/distance_tail_stripe_oracle.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -636,5 +654,5 @@
       ]
     }
   ],
-  "scope": "7 portable direct CPU TUs; same profile/no CMake/DB. Other UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh-owner ingest; stock CNG; AEAD structural standalone; A8 dedup; lane/lag; R9 postcompiler; B portable authority/GUI view-model; R7 tile-rank shader/2h; CPU harness h/2TU; GUI worker bridge/test; unbuilt Win32 h/UI TU; adaptive-context 4h/3test; distance-class 4h/2test; GPU-shaped adaptive h/test+HLSL+ledger h/test; tail-stripe/tail-significance each 2h/test. Native Git separate."
+  "scope": "7 portable direct CPU TUs; same profile/no CMake/DB. Other UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh-owner ingest; stock CNG; AEAD structural standalone; A8 dedup; lane/lag; R9 postcompiler; B portable authority/GUI view-model; R7 tile-rank shader/2h; CPU harness h/2TU; GUI worker bridge/test; unbuilt Win32 h/UI TU; adaptive-context 4h/3test; distance-class 4h/2test; GPU-shaped adaptive h/test+HLSL+ledger h/test; tail-stripe 4h/2t; tail-significance 2h/t. Native Git separate."
 }

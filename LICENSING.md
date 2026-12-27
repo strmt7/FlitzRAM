@@ -597,3 +597,14 @@ Under the existing Flitz Noncommercial Source License 1.0 referenced in this not
 - `tools/ci/test_flitz_license_provenance.py`
 
 This designation excludes third-party works, source and binary inputs, prior independent grants, licensing texts and notices, upstream tools, datasets and assets. The relation checks exact current source evidence only and does not determine ownership, recipient terms, commercial eligibility, fees, runtime or distribution rights. Existing application and historical terms remain unchanged. No source archive, binary distribution, product activation, package signing or Store submission is authorized by this designation.
+
+## Original complete distance-tail stripe frame research
+
+Under the existing Flitz Noncommercial Source License 1.0 described above, Efstratios Mitridis makes available only the newly authored copyrightable original expression that he owns in the following exact development source paths and original research explanation:
+
+- `research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame.hpp`
+- `research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_oracle.hpp`
+- `research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_tests.cpp`
+- New complete-frame research section in `research/decimal_lane/distance_tail_stripe/README.md`
+
+This designation excludes existing or derivative material, dependencies, third-party and upstream works, interfaces, standard formats and algorithms as such, data, assets, previous grants and combined works. It neither transfers title nor modifies the historical or third-party terms and makes no commercial entitlement, device, signing, distribution, package or Store-submission claim.

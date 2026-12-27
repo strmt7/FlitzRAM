@@ -17,3 +17,15 @@ PASS t21_p_distance_tail_stripe synthetic_kat=8 generated=11 max=1 refused=15 cr
 The exact five local dependency roles were the selected three plus the existing distance-class reference and oracle. The old dependency code is referenced, not copied or relicensed here. Existing source contracts, product defaults and configured tooling remain unchanged. The proof covers synthetic standalone controls only: no full frame, ratio, corpus, comparative speed, hardware, runtime deployment, signature, commercial rights or Store readiness is asserted.
 
 A future full-frame experiment must price the complete carrier and descriptors against an unchanged incumbent, require strict improvement, and independently restore the original logical body before accepting any candidate. Chronological comparisons and any native device route remain separate.
+
+## Complete-frame research successor (T21-P R1c)
+
+The subsequent independent complete-frame experiment adds a private five-row carrier with a distinct magic, explicit native 108-byte framing (24-byte header, five 16-byte descriptors and a 4-byte checksum), prior fixed phrase-plan semantics, and the same absolute-LSB tail stripe. The complete candidate must be strictly smaller than the unchanged incumbent; ties retain the old candidate. The original D reader and grammar are unchanged.
+
+The selected reference, independent oracle and test are the exact idempotent formatter outputs from the measured private controls. The selected full dependency closure includes the earlier published stripe reference/oracle; it is not the earlier unformatted closure. Both strict and ASan/UBSan C++20 compile/link/run completed successfully for all six direct calls across the two profiles, with the same exact ordered 30 dependency roles and the following marker:
+
+```
+FLITZ_T21_P_STRIPE_FRAME_R1 full_kat=4 strict=3 tie=1 nooffer=8 old_reader=16 frame_refused=15 paired=30 admission_refused=6 corpus=NO device=NO
+```
+
+This is a bounded proof on four presealed synthetic full-frame vectors, strict/tie/no-offer controls and old-reader/refusal paths, not a measured natural-corpus compression improvement. No codec product integration, active formatter or scanning scope expansion, GPU/device execution, performance, signature, commercial rights or Store readiness is asserted. Prior historical standalone proof remains separately scoped; the new complete-frame experiment preserves its original source and donor contracts.
