@@ -802,3 +802,22 @@ as such, data, assets, previous grants and combined works. It neither
 transfers title nor modifies historical or third-party terms and makes no
 commercial entitlement, product format, universal ratio, native device,
 distribution, certification or Store-submission claim.
+
+## Original-only retail source and artifact evidence validators
+
+The newly authored original expression in the following development source
+files is available under the repository's existing applicable Flitz
+Noncommercial Source License 1.0 only to the extent the actual copyright
+holder owns and may grant that expression:
+
+- `tools/ci/flitz_retail_source_map.py`
+- `tools/ci/test_flitz_retail_source_map.py`
+- `tools/ci/flitz_retail_artifact_evidence.py`
+- `tools/ci/test_flitz_retail_artifact_evidence.py`
+
+These bounded evidence validators and synthetic controls do not establish
+legal title, commercial rights, zero-fee eligibility, distribution,
+current build or binary closure, package signing, Store acceptance,
+submission, scanner invocation, or product activation. Prior source grants,
+third-party and supplier terms, historical attribution, and existing
+application and combined-work license obligations remain unchanged.
