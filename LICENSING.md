@@ -711,3 +711,20 @@ as such, data, assets, previous grants and combined works. It neither
 transfers title nor modifies historical or third-party terms and makes no
 commercial entitlement, product format, benchmark, native device,
 distribution, certification or Store-submission claim.
+
+## Original private Linux app-owned file bridge controls
+
+Under the existing Flitz Noncommercial Source License 1.0, Efstratios Mitridis
+makes available only the newly authored copyrightable original expression that
+he owns in the following exact research source and documentation additions:
+
+- `research/private_app_cpu/owned_dataset_file_bridge_linux.hpp`
+- `research/private_app_cpu/owned_dataset_file_bridge_linux_tests.cpp`
+- the new private Linux held-file adapter section of `research/private_app_cpu/README.md`.
+
+This designation excludes existing or derivative material, dependencies,
+third-party and upstream works, interfaces, standard formats and algorithms
+as such, data, assets, previous grants and combined works. It neither
+transfers title nor modifies historical or third-party terms and makes no
+commercial entitlement, Windows or OS-wide memory claim, certification,
+distribution or Store-submission claim.

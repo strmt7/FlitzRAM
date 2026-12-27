@@ -204,3 +204,7 @@ research/decimal_lane/context_rank/context_rank_reference.hpp text eol=lf
 research/decimal_lane/context_rank/context_rank_oracle.hpp text eol=lf
 research/decimal_lane/context_rank/context_rank_tests.cpp text eol=lf
 research/decimal_lane/context_rank/README.md text eol=lf
+
+# Optional original private Linux app-owned file bridge controls.
+research/private_app_cpu/owned_dataset_file_bridge_linux.hpp text eol=lf
+research/private_app_cpu/owned_dataset_file_bridge_linux_tests.cpp text eol=lf

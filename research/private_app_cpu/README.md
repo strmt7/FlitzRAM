@@ -112,3 +112,44 @@ file adapter, Windows-selected paths, native no-replace semantics, physical
 storage durability, UI integration, retail packaging, signing and Smart App
 Control qualification remain separate. No system-wide RAM, driver, product
 default, timing, compression benchmark or Store claim is made.
+
+## Private Linux held-file adapter (R1)
+
+The separate original Linux fixture implements the existing private held-fd
+custody profile under a caller-admitted, isolated directory. It is not the
+Windows share-mode profile, not an installed file provider, and not wired to
+a public CLI, GUI or default build. It verifies ordinary held files and
+parent directories with exact device/inode/extent and same-mount metadata,
+bounds every read/write and EOF observation, and rechecks the immutable
+source before committing the volatile app-owned dataset. Export creates a
+fresh exclusive temporary, verifies exact full bytes after flush, performs
+one `renameat2(..., RENAME_NOREPLACE)` publication under the held private
+parents, and checks final identity and close. Existing targets are never
+replaced; unknown or refused ownership is retained, not destructively
+cleaned up. Unsupported calls refuse with no fallback. This controlled
+private profile does not establish safety against a hostile process sharing
+the same UID, arbitrary selection paths, a general filesystem or physical
+power loss.
+
+The separately formatted selected C++20 source passed isolated stock GCC
+strict warnings and ASan/UBSan (LeakSanitizer disabled for the managed host).
+Both actual private fixture processes produced identical full 1,302-byte
+typed receipts, SHA-256
+`685402243d06f79512da40f3b66c9468776dc7437ed78ba4c1ac21d6fb17ce79`.
+Three positive input/output files and two destination-conflict fixtures
+completed; 196,712 bytes imported and 196,612 bytes exported, with 786,858
+bytes compared, seven read/write/cold observations each, ten EOFs, five
+file flushes, six directory flushes, four rename attempts including one
+`EEXIST`, twenty known attempt closes and 317 checks. Named session/retained
+totals 30,056/35,072 bytes are sequential fixture accounting, not simultaneous
+RAM, RSS or a general compression ratio. Independent retained observation
+joined all 24 generated fixture files across the two modes (786,868 physical
+bytes), including exact positive copies, retained refused temporary bodies,
+unchanged destination sentinels and two matching ordered eight-role
+dependency closures. No fixture cleanup was performed.
+
+These are real generated files under the isolated **Linux** fixture only.
+The prior portable controller remains independent; Windows-selected paths,
+native Windows sharing/publish, OS crash/power-loss persistence, product UI,
+commercial delivery, Smart App Control and Store admission are still
+unqualified. No driver, GPU, system-wide memory, timing or retail claim.
