@@ -359,3 +359,6 @@ tools/ci/ram_r7a_inert_pe_candidate_wire.ps1 text eol=lf
 tools/ci/ram_r7a_inert_pe_candidate_graph.ps1 text eol=lf
 tools/ci/ram_r7a_inert_pe_candidate_tests.ps1 text eol=lf
 .github/workflows/flitz-ram-r7a-inert-pe-candidate-pure.yml text eol=lf
+tools/ci/flitz_gitleaks_boundary.py text eol=lf
+tools/ci/test_flitz_gitleaks_boundary.py text eol=lf
+.github/gitleaks.toml text eol=lf

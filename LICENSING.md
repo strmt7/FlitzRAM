@@ -1393,3 +1393,19 @@ loader resolution, dynamic DLL initialization, complete PE validity,
 commercial title, signing, distribution, driver, product, GPU or Store
 authority. No provider/body/target, factory, validator or device execution
 is admitted by these pure controls or their fixed one-event workflow.
+
+### Shared Gitleaks count-only policy source boundary (2026-12-27)
+
+Only newly introduced copyrightable original Flitz-authored expression in
+`tools/ci/flitz_gitleaks_boundary.py`,
+`tools/ci/test_flitz_gitleaks_boundary.py`, and, where newly added,
+`.github/gitleaks.toml`, together with the new fixed synthetic-only step in
+`.github/workflows/flitz-security-coverage-receipt.yml`, is covered by the
+current Flitz noncommercial source boundary to the extent its copyright is
+held by Flitz. Existing grants and historical material remain unchanged. The existing
+FlitzZip public-checksum policy is retained byte-for-byte; neither that policy
+nor any third-party source, notice, identifier or integrity fact is relicensed.
+Gitleaks' MIT-licensed source and the selected image's separate components,
+terms and provenance remain independent. This source-only policy and synthetic
+test boundary grants no supplier acquisition, execution, redistribution,
+commercial title or complete scan coverage.
