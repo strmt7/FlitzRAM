@@ -352,3 +352,10 @@ tools/ci/ram_r7a_dxil_loader_metadata_stock.ps1 text eol=lf
 research/self_residency/a6_full_zero_producer.cpp text eol=lf
 research/self_residency/a6_full_zero_verify.py text eol=lf
 research/self_residency/a6_full_zero_verify_tests.py text eol=lf
+
+# Original R7a N1 inert PE candidate graph synthetic qualification.
+tools/ci/ram_r7a_inert_pe_pure_stock.ps1 text eol=lf
+tools/ci/ram_r7a_inert_pe_candidate_wire.ps1 text eol=lf
+tools/ci/ram_r7a_inert_pe_candidate_graph.ps1 text eol=lf
+tools/ci/ram_r7a_inert_pe_candidate_tests.ps1 text eol=lf
+.github/workflows/flitz-ram-r7a-inert-pe-candidate-pure.yml text eol=lf

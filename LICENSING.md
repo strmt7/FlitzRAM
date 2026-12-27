@@ -1369,3 +1369,27 @@ ratio improvement, general caching, total encoder heap bound, native RAM
 residency, system-wide memory compressor, GPU, Store, commercial distribution,
 driver, signing, release or product activation. The new conventional TU is
 explicitly UNASSESSED in the restricted ordinary selected Clang source route.
+
+### Original R7a N1 inert PE candidate graph synthetic controls
+
+Only newly authored, copyrightable original expression owned by Efstratios
+Mitridis in the following exact paths is designated under the existing
+owner-original source terms, to the extent those rights are held.
+
+- `tools/ci/ram_r7a_inert_pe_pure_stock.ps1`
+- `tools/ci/ram_r7a_inert_pe_candidate_wire.ps1`
+- `tools/ci/ram_r7a_inert_pe_candidate_graph.ps1`
+- `tools/ci/ram_r7a_inert_pe_candidate_tests.ps1`
+- `.github/workflows/flitz-ram-r7a-inert-pe-candidate-pure.yml`
+- `research/tile_rank/README.md`
+
+The unchanged original N0 primitive parser remains under its existing
+independently applicable source terms. Earlier or derived material,
+third-party tools, Microsoft PE and loader interfaces, operating-system
+and runtime rights, supplier bodies, datasets, and prior grants/notices
+remain unaffected. The independently bounded synthetic PE graph observes
+nominal import/delay and export-forwarder geometry, not actual Windows
+loader resolution, dynamic DLL initialization, complete PE validity,
+commercial title, signing, distribution, driver, product, GPU or Store
+authority. No provider/body/target, factory, validator or device execution
+is admitted by these pure controls or their fixed one-event workflow.

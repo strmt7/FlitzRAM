@@ -136,3 +136,31 @@ hosted PowerShell/stock outcome, which must be acquired and verified from
 the one exact admitted event before making an actual claim. No DXC,
 validator, loader, target/device execution, GPU timing, system RAM,
 product activation, supplier redistribution, Store or release claim.
+
+### R7a N1 static PE candidate graph (separate synthetic scope)
+
+The genuine prior N0 event at main
+`287a8f71cac9f20d995aa33f79365ed09ce033ed2670a8c16a82cddf36a315db`
+(run 52173254586 / job 161333083506) held 16 exact stock metadata roles,
+50 hashes and 21 known certificate-owner closures, with both fixed named
+direct provider exports at RVAs 6112 and 5984, no delay import, and 14/10
+nominal imports. No module was loaded or callable provider invoked.
+
+The new original inert PE candidate graph modules extend only the pure
+bounded byte metadata research: ordinary/delay descriptors, exact
+named/ordinal thunk geometry, bounded physical/virtual regions, selected
+export slots, forwarder chains and static nominal candidate edges.
+Five authored synthetic 8,192-byte images have a fixed independent byte
+identity: five reachable candidate roles, seven import symbols, 16
+export rows, nine edges and two unresolved API contracts. The prospective
+fixed hosted pure route has 27 parser and 27 graph refusal controls; an actual
+result must be observed separately from the one exact admitted owner event.
+No real provider DLL or Windows dependency body is used by this workflow.
+
+Physical candidate closure is not Windows's actual API-set host,
+KnownDLL, SxS, redirection or dynamic dependency resolution. Any later
+native loader experiment must separately admit protected stock and its
+Microsoft OS trust boundary before initialization can execute, and must
+not infer safety retroactively from observed module paths. No loader,
+factory, validator, GPU, target, device, product, commercial rights,
+system RAM, Store or release claim arises here.
