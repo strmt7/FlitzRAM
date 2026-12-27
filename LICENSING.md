@@ -1023,3 +1023,21 @@ metadata. It does not determine title, commercial distribution rights,
 loader or certificate trust, authorize paid services, release, signing,
 Store installation or submission. A later exact raw-history proof requires
 separate source and actual qualification.
+
+## Private raw history exact parent preview
+
+The newly authored original proof transport and independent closed projection
+expression in the existing
+`.github/workflows/flitz-private-history-identity-proof.yml` is designated
+under the existing root `LICENSE` only to the extent Efstratios Mitridis
+holds the applicable rights. The earlier stock-only workflow, all prior and
+independent source grants, author and committer provenance, signed historical
+objects, toolchain, runtime, third-party notices and provider stock retain
+their existing terms. This isolated standard public hosted proof reads only
+the exact admitted owner-selected public current-parent commit closure into
+transient private storage, with no remote mutation, source checkout, retained
+backup, raw identity export or credential transfer. It proves an exact
+same-tree reversible identity preview only under separately verified role
+authority, and neither determines legal title nor changes earlier licenses,
+creates release rights, authorizes a later ref rewrite, product distribution,
+signing, installation or Store submission.
