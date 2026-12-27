@@ -81,4 +81,4 @@ manager or device backend.
 ## Licensing
 
 The original material identified in [LICENSING.md](LICENSING.md) is available
-under the [Flitz Noncommercial Source License 1.0](LICENSE).
+under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt).

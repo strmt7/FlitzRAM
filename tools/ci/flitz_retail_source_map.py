@@ -21,8 +21,12 @@ VENDOR = {
         "third_party/bzip2/": ("third_party/bzip2/LICENSE",),
         "third_party/xz_embedded/": ("third_party/xz_embedded/COPYING",),
         "third_party/lzma_sdk/": ("third_party/lzma_sdk/LICENSE",),
-        "third_party/lz4/": ("third_party/lz4/LICENSE",),
-        "third_party/zstd/": ("third_party/zstd/LICENSE",),
+        "third_party/lz4/": ("third_party/lz4/COMPONENT-NOTICES.txt", "third_party/lz4/LICENSE"),
+        "third_party/zstd/": (
+            "third_party/zstd/COMPONENT-NOTICES-1.txt",
+            "third_party/zstd/COMPONENT-NOTICES-2.txt",
+            "third_party/zstd/LICENSE",
+        ),
         "third_party/lhasa/": ("third_party/lhasa/COMPONENT-NOTICES.txt", "third_party/lhasa/COPYING.md"),
     },
     "strmt7/FlitzFS": {
@@ -35,7 +39,11 @@ VENDOR = {
     "strmt7/FlitzRAM": {},
 }
 PENDING_RUNTIME_NOTICES = {
-    "strmt7/FlitzZip": ("third_party/zstd/LICENSE",),
+    "strmt7/FlitzZip": (
+        "third_party/zstd/COMPONENT-NOTICES-1.txt",
+        "third_party/zstd/COMPONENT-NOTICES-2.txt",
+        "third_party/zstd/LICENSE",
+    ),
     "strmt7/FlitzFS": ("third_party/unicode-license.txt",),
     "strmt7/FlitzRAM": (),
 }
@@ -123,38 +131,21 @@ def candidate_pin(row, width):
 
 
 def anchor_notices(repo, source_rows):
-    """Select the exact legacy or mixed notice boundary from the current native census.
-
-    A source role, missing archive or self-consistent caller map cannot reclassify
-    a preserved historical grant as owner-original expression.
-    """
+    """Select exact history/owner notice anchors from the same provenance boundary."""
     need(repo in PROFILE and type(source_rows) is dict, "NOTICE_BOUNDARY")
-    if repo not in provenance.MIXED_BOUNDARY_PINS:
+    try:
+        selected = provenance.boundary_profile(repo, source_rows)
+    except provenance.Hold as error:
+        reason = {
+            "LEGACY_ROOT_PIN": "LEGACY_NOTICE_ROOT_PIN",
+            "LEGACY_ARCHIVE_PIN": "LEGACY_NOTICE_ARCHIVE_PIN",
+            "MIXED_LICENSE_ROSTER": "MIXED_NOTICE_ROSTER",
+            "MIXED_LICENSE_PIN": "MIXED_NOTICE_PIN",
+        }.get(str(error), "NOTICE_BOUNDARY")
+        raise Hold(reason) from None
+    if selected == provenance.PROFILE:
         return ANCHOR_NOTICES[repo]
     fixed = provenance.MIXED_BOUNDARY_PINS[repo]
-    root = source_rows.get("LICENSE", {})
-    need(type(root) is dict, "NOTICE_BOUNDARY")
-    marker = root.get("sha256") == fixed["LICENSE"][1]
-    observed_archives = provenance.MIXED_ARCHIVE_PATHS.intersection(source_rows)
-    if not marker and not observed_archives:
-        need(
-            root.get("mode") == "100644"
-            and (root.get("bytes"), root.get("sha256"), root.get("native")) == provenance.LEGACY_ROOT_PINS[repo],
-            "LEGACY_NOTICE_ROOT_PIN",
-        )
-        return ANCHOR_NOTICES[repo]
-    need(
-        observed_archives == provenance.MIXED_ARCHIVE_PATHS.intersection(fixed) and set(fixed).issubset(source_rows),
-        "MIXED_NOTICE_ROSTER",
-    )
-    for path, want in fixed.items():
-        row = source_rows[path]
-        need(
-            type(row) is dict
-            and row.get("mode") == "100644"
-            and (row.get("bytes"), row.get("sha256"), row.get("native")) == want,
-            "MIXED_NOTICE_PIN",
-        )
     return tuple(sorted(set(ANCHOR_NOTICES[repo]) | set(fixed)))
 
 

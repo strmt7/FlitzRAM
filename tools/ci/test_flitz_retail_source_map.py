@@ -14,7 +14,7 @@ def fixture(repo="strmt7/FlitzZip", *, mixed=False):
     p = "src/cli/main.cpp" if repo.endswith("FlitzZip") else "src/local.cpp"
     roster = [p]
     if repo.endswith("FlitzZip"):
-        roster.append("third_party/miniz/miniz.c")
+        roster.extend(("third_party/miniz/miniz.c", "third_party/lz4/lz4.c"))
     roster = tuple(sorted(roster))
     rows = {}
 
@@ -43,6 +43,8 @@ def fixture(repo="strmt7/FlitzZip", *, mixed=False):
         fixed = boundary.get(path)
         if fixed is None and path == "LICENSE" and repo in M.provenance.LEGACY_ROOT_PINS:
             fixed = M.provenance.LEGACY_ROOT_PINS[repo]
+        if fixed is None and repo == "strmt7/FlitzRAM":
+            fixed = M.provenance.RAM_LEGACY_PINS.get(path)
         if fixed is not None:
             candidate.update(zip(("bytes", "sha256", "native"), fixed, strict=True))
         rows[path] = dict(candidate)
@@ -326,7 +328,7 @@ class RetailMapTests(unittest.TestCase):
         self.assertEqual(M.evaluate_route(m, ap, rel, cen, forged)["reason"], "ROUTE_CONTEXT")
 
     def test_exact_mixed_anchor_notices_and_legacy_boundaries(self):
-        for repo, count in (("strmt7/FlitzZip", 5), ("strmt7/FlitzFS", 4)):
+        for repo, count in (("strmt7/FlitzZip", 5), ("strmt7/FlitzFS", 4), ("strmt7/FlitzRAM", 4)):
             with self.subTest(repo=repo):
                 items = fixture(repo, mixed=True)
                 anchors = M.anchor_notices(repo, items[4])
@@ -345,7 +347,7 @@ class RetailMapTests(unittest.TestCase):
         )
 
     def test_mixed_archive_notice_omission_refuses_even_exact_current_census(self):
-        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS"):
+        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS", "strmt7/FlitzRAM"):
             a, doc, rel, census = typed_fixture(repo, mixed=True)
             archives = M.provenance.MIXED_ARCHIVE_PATHS.intersection(row["path"] for row in doc["notices"])
             for p in archives:
@@ -356,7 +358,7 @@ class RetailMapTests(unittest.TestCase):
                     self.assertEqual(result["reason"], "NOTICE_ROSTER")
 
     def test_unknown_legacy_root_refuses_self_consistent_map(self):
-        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS"):
+        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS", "strmt7/FlitzRAM"):
             items = fixture(repo)
             root = items[4]["LICENSE"]
             root["sha256"] = "f" * 64
@@ -367,14 +369,14 @@ class RetailMapTests(unittest.TestCase):
                 M.validate_map(*items)
 
     def test_partial_or_foreign_mixed_archive_and_stale_pin_refuse(self):
-        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS"):
+        for repo in ("strmt7/FlitzZip", "strmt7/FlitzFS", "strmt7/FlitzRAM"):
             items = fixture(repo, mixed=True)
             path = "LICENSES/AGPL-3.0.txt"
             del items[4][path]
             with self.assertRaisesRegex(M.Hold, "^MIXED_NOTICE_ROSTER$"):
                 M.validate_map(*items)
             items = fixture(repo, mixed=True)
-            items[4][path]["native"] = "f" * 40
+            items[4][path]["native"] = "f" * (64 if repo.endswith("FlitzRAM") else 40)
             with self.assertRaisesRegex(M.Hold, "^MIXED_NOTICE_PIN$"):
                 M.validate_map(*items)
         items = fixture("strmt7/FlitzFS", mixed=True)
@@ -395,6 +397,59 @@ class RetailMapTests(unittest.TestCase):
         self.assertEqual(result["actualRetailCustomerTerms"], "UNASSESSED")
         self.assertEqual(result["sourceDistribution"], "HOLD_UNASSESSED")
         self.assertFalse(result["submissionAuthorized"])
+
+    def test_ram_legacy_archive_pin_and_separate_terms_boundary(self):
+        repo = "strmt7/FlitzRAM"
+        items = fixture(repo)
+        archive = "LICENSES/AGPL-3.0.txt"
+        items[4][archive]["native"] = "f" * 64
+        next(row for row in items[0]["notices"] if row["path"] == archive)["native"] = "f" * 64
+        with self.assertRaisesRegex(M.Hold, "^LEGACY_NOTICE_ARCHIVE_PIN$"):
+            M.validate_map(*items)
+        items = fixture(repo)
+        del items[4][archive]
+        with self.assertRaisesRegex(M.Hold, "^LEGACY_NOTICE_ARCHIVE_PIN$"):
+            M.validate_map(*items)
+        items = fixture(repo)
+        items[4]["LICENSES/Flitz-Noncommercial-1.0.txt"] = dict(items[4]["LICENSE"])
+        with self.assertRaisesRegex(M.Hold, "^MIXED_NOTICE_PIN$"):
+            M.validate_map(*items)
+        a, doc, rel, census = typed_fixture(repo, mixed=True)
+        changed = dict(
+            doc, notices=[row for row in doc["notices"] if row["path"] != "LICENSES/Flitz-Noncommercial-1.0.txt"]
+        )
+        result = call_typed(a, changed, rel, census, rebind=True)
+        self.assertEqual(result["state"], "HOLD")
+        self.assertEqual(result["reason"], "NOTICE_ROSTER")
+
+    def test_zip_component_notice_closure_is_exact_for_vendor_and_pending_runtime(self):
+        repo = "strmt7/FlitzZip"
+        lz4 = ("third_party/lz4/COMPONENT-NOTICES.txt", "third_party/lz4/LICENSE")
+        zstd = (
+            "third_party/zstd/COMPONENT-NOTICES-1.txt",
+            "third_party/zstd/COMPONENT-NOTICES-2.txt",
+            "third_party/zstd/LICENSE",
+        )
+        self.assertEqual(M.expected_role(repo, "third_party/lz4/lz4.c")[1], lz4)
+        self.assertEqual(M.expected_role(repo, "third_party/zstd/lib/common/fixture.c")[1], zstd)
+        self.assertEqual(M.PENDING_RUNTIME_NOTICES[repo], zstd)
+        a, doc, rel, census = typed_fixture(repo, mixed=True)
+        self.assertEqual(call_typed(a, doc, rel, census)["state"], "SOURCE_MAP_COHERENT")
+        for path in (lz4[0], zstd[0], zstd[1]):
+            with self.subTest(path=path):
+                changed = dict(doc, notices=[row for row in doc["notices"] if row["path"] != path])
+                result = call_typed(a, changed, rel, census, rebind=True)
+                self.assertEqual(result["state"], "HOLD")
+                self.assertEqual(result["reason"], "NOTICE_ROSTER")
+        items = fixture(repo)
+        row = next(row for row in items[0]["sourceRows"] if row["path"] == "third_party/lz4/lz4.c")
+        row["noticeRefs"] = [lz4[1]]
+        with self.assertRaisesRegex(M.Hold, "^SOURCE_ROLE$"):
+            M.validate_map(*items)
+        items = fixture(repo)
+        items[0]["pendingRuntimeNotices"] = [zstd[2]]
+        with self.assertRaisesRegex(M.Hold, "^MAP_CONTEXT$"):
+            M.validate_map(*items)
 
 
 if __name__ == "__main__":

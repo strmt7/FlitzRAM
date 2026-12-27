@@ -344,6 +344,34 @@ def source_map(a, width, map_raw, result_raw):
         and all(notices[path]["review"] == "SOURCE_GRANT_HISTORY_ONLY" for path in anchors),
         "SOURCE_MAP_NOTICE_BOUNDARY",
     )
+    # Recheck the closed notice roster rather than trusting caller-authored
+    # source receipts to omit a current component notice or pending runtime role.
+    try:
+        pending = source_map_gate.PENDING_RUNTIME_NOTICES[a.repository]
+        expected_notices = set(anchors) | set(pending)
+        need(
+            mapping["profile"] == source_map_gate.PROFILE[a.repository]
+            and mapping["closureGaps"] == list(source_map_gate.GAPS[a.repository])
+            and mapping["pendingRuntimeNotices"] == list(pending),
+            "SOURCE_MAP_NOTICE_ROSTER",
+        )
+        for path, row in rows.items():
+            expected_role, refs = source_map_gate.expected_role(a.repository, path)
+            need(
+                row["role"] == expected_role and row["noticeRefs"] == list(refs),
+                "SOURCE_MAP_ROLE",
+            )
+            expected_notices.update(refs)
+    except source_map_gate.Hold:
+        raise Hold("SOURCE_MAP_ROLE") from None
+    need(
+        set(notices) == expected_notices
+        and all(
+            row["review"] == ("SOURCE_GRANT_HISTORY_ONLY" if path in anchors else "TEXT_ONLY_TERMS_REVIEW_REQUIRED")
+            for path, row in notices.items()
+        ),
+        "SOURCE_MAP_NOTICE_ROSTER",
+    )
     fixed_fields(
         result,
         {"sourceRoles": len(rows), "sourceBytes": total, "noticeRoles": len(notices), "roleCounts": counts},

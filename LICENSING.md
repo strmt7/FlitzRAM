@@ -1094,3 +1094,25 @@ Only new original expression owned by Efstratios Mitridis in `tools/ci/ram_vclib
 ## Original literal-origin motif compression research
 
 Only the new original expression owned by Efstratios Mitridis in `research/decimal_lane/origin_motif/origin_motif.hpp`, `research/decimal_lane/origin_motif/origin_motif_tests.cpp`, `research/decimal_lane/origin_motif/README.md`, and the corresponding new original exact source-enrollment annotations is designated under `LICENSE` to the extent that he holds the applicable rights. The existing context-rank and original phrase-source donors retain prior and independent terms. The synthetic strict and AddressSanitizer/UndefinedBehaviorSanitizer correctness fixtures do not establish a complete carrier, natural-corpus improvement, authenticity, system-wide RAM interception, GPU/device performance, retail runtime compatibility, package signing or Microsoft Store qualification. Historical grants, inherited expression, data, third-party notices, tool and runtime terms, standards and combined works remain unchanged. No vendor code, model, binary or data is distributed by this source change.
+
+## Location of the original-owner terms and preserved historical grant
+
+The root [LICENSE](LICENSE) is now the shared repository licensing index.
+The full former root [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt)
+is retained byte-for-byte at that separate path. Every earlier original-owner
+designation in this file that identifies those terms at the former root
+`LICENSE`, including the existing-root wording and historical links, refers
+to that exact unchanged noncommercial license text. This is a location
+clarification, not a new designation, amendment or change in granted rights.
+
+The initial repository's exact AGPL root remains preserved byte-for-byte in
+[LICENSES/AGPL-3.0.txt](LICENSES/AGPL-3.0.txt). The separate index and owner-original
+text do not revoke or narrow any prior AGPL or other independent grant, apply
+noncommercial restrictions to third-party or derived material, establish
+exclusive title, or grant commercial distribution, compiler/runtime, signing,
+Store or release authority. The existing conditional scope designations and
+independently applicable notices remain unchanged.
+
+### Shared retail source-evidence boundary and component-notice controls
+
+The newly authored original adaptations and controls in `tools/ci/flitz_license_provenance.py`, `tools/ci/test_flitz_license_provenance.py`, `tools/ci/flitz_retail_source_map.py`, `tools/ci/test_flitz_retail_source_map.py`, `tools/ci/flitz_retail_artifact_evidence.py`, and `tools/ci/test_flitz_retail_artifact_evidence.py` remain subject to the applicable owner-original source terms only to the extent those rights are held. These controls distinguish the exact earlier and mixed source-grant layouts, retain applicable historical grants, and require the separately reviewed LZ4 and Zstandard component-notice roles where applicable. The vendor notice text and vendor rights are not owner-original expressions. No ownership, commercial right, fee clearance, customer licence, source or binary distribution, tool invocation, activation or release authority follows from this evidence.
