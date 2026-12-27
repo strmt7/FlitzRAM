@@ -219,3 +219,10 @@ research/decimal_lane/semantic_literal/semantic_literal_frame_tests.cpp text eol
 
 # Original new chronological context-rank and semantic-literal comparison report.
 research/decimal_lane/t21_cr_sl_new_chronology_comparison.md text eol=lf
+
+# Optional original standalone adaptive-surrogate Plan research.
+research/decimal_lane/adaptive_surrogate_plan/README.md text eol=lf
+research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan.hpp text eol=lf
+research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_large_oracle.hpp text eol=lf
+research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_oracle.hpp text eol=lf
+research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_tests.cpp text eol=lf

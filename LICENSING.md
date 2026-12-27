@@ -765,3 +765,22 @@ as such, data, assets, previous grants and combined works. It neither
 transfers title nor modifies historical or third-party terms and makes no
 commercial entitlement, product format, universal ratio, native device,
 distribution, certification or Store-submission claim.
+
+## Original adaptive-surrogate phrase Plan controls
+
+Under the existing Flitz Noncommercial Source License 1.0, Efstratios Mitridis
+makes available only the newly authored copyrightable original expression that
+he owns in the following exact research source and documentation paths:
+
+- `research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan.hpp`
+- `research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_large_oracle.hpp`
+- `research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_oracle.hpp`
+- `research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_tests.cpp`
+- `research/decimal_lane/adaptive_surrogate_plan/README.md`
+
+This designation excludes existing or derivative material, dependencies,
+third-party and upstream works, interfaces, standard formats and algorithms
+as such, data, assets, previous grants and combined works. It neither
+transfers title nor modifies historical or third-party terms and makes no
+commercial entitlement, product format, benchmark, native device,
+distribution, certification or Store-submission claim.

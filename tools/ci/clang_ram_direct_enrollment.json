@@ -312,6 +312,30 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_large_oracle.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_oracle.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/decimal_lane/context_rank/context_rank_frame.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -780,5 +804,5 @@
       ]
     }
   ],
-  "scope": "7 portable direct CPU TUs; same profile/no CMake/DB. UNASSESSED: self-residency; WARP/DXC; Store entitlement; fresh ingest; stock CNG; AEAD-only structural; A8 dedup; lane/lag; R9 postcompiler; B portable auth/GUI VM; R7 tile-rank HLSL/2h; CPU harness h/2t; GUI worker bridge/t; unbuilt Win32 h/UI; adaptive-context 4h/3t; distance-class 4h/2t; GPU adaptive shape h/t,HLSL,ledger h/t; tail-stripe/significance 4h/2t each; dataset/file/Linux bridge h/t each; semantic-literal/CR 4h/2t each. Git native separate"
+  "scope": "7 portable direct CPU TUs; same profile/no CMake/DB. UNASSESSED: self-residency; WARP/DXC; Store entitlement; fresh ingest; stock CNG; AEAD-only structural; A8 dedup; lane/lag; R9 postcompiler; B portable auth/GUI VM; R7 tile-rank HLSL/2h; CPU harness h/2t; GUI worker bridge/t; unbuilt Win32 h/UI; adaptive-context4h/3t; distance-class4h/2t; GPU adapt shape h/t,HLSL,ledger h/t; tail-stripe/significance4h/2t each; dataset/file/Linux bridge h/t each; SL/CR4h/2t each; surrogate3h/1t. Git native separate"
 }
