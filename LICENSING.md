@@ -972,3 +972,17 @@ works. The pure source observation does not determine title, change any
 earlier grant or terms, authorize compiler or loader execution, product
 activation, distribution, a signature or Store submission, or qualify
 commercial rights, ABI, runtime, native device or system-wide memory.
+
+## Private CPU stock-only observation workflow
+
+The newly authored original workflow/transport expression owned by Efstratios
+Mitridis in `.github/workflows/p0-private-cpu-stock-metadata.yml` is designated under the existing root `LICENSE`
+only to the extent he holds the applicable rights. The explicitly identified
+shared FlitzFS P2 R8 helper lineage retains earlier and independent terms;
+this statement does not determine title or change those grants. Compiler,
+SDK, runtime, third-party notices, tool and image bodies are excluded. The
+manual-only observation reads finite installed stock metadata and does not
+make a build, invoke a compiler or loader, confer a toolchain entitlement,
+determine redistribution rights, qualify Store installation or authorize
+release. The actual workflow head and original graph lineage are separate
+bindings, not evidence that the identified build stock can be distributed.
