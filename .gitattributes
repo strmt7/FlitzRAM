@@ -226,3 +226,9 @@ research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan.hpp text e
 research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_large_oracle.hpp text eol=lf
 research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_oracle.hpp text eol=lf
 research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_tests.cpp text eol=lf
+
+# Optional original standalone tagged context research.
+research/decimal_lane/tagged_context/README.md text eol=lf
+research/decimal_lane/tagged_context/tagged_context_oracle.hpp text eol=lf
+research/decimal_lane/tagged_context/tagged_context_reference.hpp text eol=lf
+research/decimal_lane/tagged_context/tagged_context_tests.cpp text eol=lf
