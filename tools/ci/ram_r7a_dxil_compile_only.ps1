@@ -5,8 +5,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:authority='ADMITTED_COMPILE_ONLY'
-$script:expectedParent='e25b7600b41a5e14042306eabe1b4e231c13939f7c9bd7f409e56299879eed41'
-$script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;object=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false}
+$script:expectedParent='0d43cdd06fe1705a89f309bbf986ec261e0f1555cac59c50f18a7ac0af29d5e5'
+$script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;object=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
 $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -320,6 +320,55 @@ function Repeat-Inputs {
  }
  foreach($h in $script:projectOrder){Pair-Source $h}
 }
+# Finite failure-only metadata; never accepts, opens, repeats or emits a path.
+# Caller evaluates the original strict STOCK_SEPARATOR predicate unchanged.
+function Observe-StockSeparator([string]$root,[string]$tail,[string]$path,[int]$lineOrdinal,[int]$accepted,[int]$depth,[string]$parent){
+ try{
+  $slash=0;$backslash=0;$first=-1;$last=-1
+  for($j=0;$j-lt$tail.Length;$j++){
+   if($tail[$j]-eq[char]47){if($first-eq-1){$first=$j};$last=$j;$slash++}
+   elseif($tail[$j]-eq[char]92){$backslash++}
+  }
+  $normalized=$tail.Replace('/','\')
+  $segments=$normalized.Split([char]92)
+  $invalid=0;$dots=0;$reserved=0
+  foreach($segment in $segments){
+   if($segment-ceq'.' -or $segment-ceq'..'){$dots++}
+   if($segment-match '\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|\z)'){$reserved++}
+   if($segment-cnotmatch '\A[A-Za-z0-9_][A-Za-z0-9_. ()-]*\z' -or $segment.EndsWith('.') -or
+      $segment.EndsWith(' ') -or $segment-match '\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|\z)'){$invalid++}
+  }
+  $rootKnown=$root-cin@('vc-include','sdk-ucrt','sdk-shared','sdk-um','sdk-winrt')
+  $rootPrefix=$rootKnown -and $path.StartsWith($roots[$root]+'\',[StringComparison]::OrdinalIgnoreCase)
+  $normalizedValid=$rootKnown -and $rootPrefix -and $tail.Length-gt0 -and $tail.Length-le180 -and $invalid-eq0
+  $fullPathEqual=$false;$canonicalLength=0;$declaration='NONE'
+  if($normalizedValid){
+   # Exact same fixed-root lexical candidate as the original downstream
+   # rule, only after all segment checks; no named or held filesystem access.
+   $candidate=$roots[$root]+'\'+$normalized;$canonicalLength=$candidate.Length
+   if($canonicalLength-le220){
+    $fullPathEqual=[IO.Path]::GetFullPath($candidate)-ceq$candidate
+    if($fullPathEqual){
+     foreach($h in $script:held){
+      if($h.row.role-cin@('sdk-um/dxcapi.h','sdk-um/d3d12shader.h','sdk-um/windows.h','sdk-winrt/wrl/client.h','sdk-um/d3dcommon.h') -and
+         [string]::Equals($h.path,$candidate,[StringComparison]::OrdinalIgnoreCase)){
+       if($declaration-cne'NONE'){return ,([ordered]@{diagnosticKnown=$false;scope='FIXED_METADATA_ONLY'})}
+       $declaration=$h.row.role
+      }
+     }
+    }
+   }
+  }
+  $parentClass=if($parent.StartsWith('P|',[StringComparison]::Ordinal)){'PROJECT'}elseif($parent.StartsWith('S|',[StringComparison]::Ordinal)){'STOCK'}else{'OTHER'}
+  return ,([ordered]@{diagnosticKnown=$true;scope='FAIL_ONLY_NO_ACCEPTANCE';root=$root;rootKnown=$rootKnown;rootPrefix=$rootPrefix;
+    lineOrdinal=$lineOrdinal;acceptedIncludeRows=$accepted;depth=$depth;parentClass=$parentClass;
+    pathLength=$path.Length;tailLength=$tail.Length;slashCount=$slash;backslashCount=$backslash;
+    firstForwardSlash=$first;lastForwardSlash=$last;oldForwardSlashAllowed=($root-ceq'sdk-ucrt');
+    tailStartsSeparator=($normalized.StartsWith('\',[StringComparison]::Ordinal));tailEndsSeparator=($normalized.EndsWith('\',[StringComparison]::Ordinal));
+    segmentCount=$segments.Count;invalidSegments=$invalid;dotSegments=$dots;reservedSegments=$reserved;
+    normalizedLexicalValid=$normalizedValid;canonicalLength=$canonicalLength;canonicalFullPathEqual=$fullPathEqual;knownDeclaration=$declaration})
+ }catch{return ,([ordered]@{diagnosticKnown=$false;scope='FIXED_METADATA_ONLY'})}
+}
 function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
  Need ($receipt.code-eq0 -and $receipt.stdout.Length-gt0 -and $receipt.stdout.Length-le2097152 -and
        $receipt.stdout-cnotmatch '[^\x09\x0a\x0d\x20-\x7e]') 'COMPILER_TEXT'
@@ -329,7 +378,7 @@ function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
  Need ($receipt.errBytes-eq0 -or $stderrName) 'COMPILER_STDERR'
  $lines=$receipt.stdout -split '\r?\n';Need ($lines.Length-le16384) 'INCLUDE_LINE_CAP'
  $stack=[string[]]::new(65);$stack[0]='P|'+$tu.spec[0]
- $depth=0;$names=[int]$stderrName;$count=0
+ $depth=0;$names=[int]$stderrName;$count=0;$lineOrdinal=0
  $stock=[Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
  $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
  $edges=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -339,6 +388,7 @@ function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
   'research/tile_rank/tile_postcompiler_receipt.hpp|research/tile_rank/tile_dxil_shape.hpp'
  )
  foreach($line in $lines){
+  $lineOrdinal++
   if($line-ceq''){continue}
   if($line-ceq$basename -or [string]::Equals($line,$tu.path,[StringComparison]::OrdinalIgnoreCase)){
    Need ($names-eq0 -and $count-eq0) 'TU_DIAGNOSTIC';$names++;continue
@@ -364,6 +414,9 @@ function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
    }
    Need ($matched-cne'') 'INCLUDE_UNKNOWN_STOCK'
    $tail=$path.Substring($roots[$matched].Length+1)
+   if(!($tail.Length-gt0 -and $tail.Length-le180 -and (!$tail.Contains('/') -or $matched-ceq'sdk-ucrt'))){
+    $script:result.includeRefusal=Observe-StockSeparator $matched $tail $path $lineOrdinal $count $next $parent
+   }
    Need ($tail.Length-gt0 -and $tail.Length-le180 -and (!$tail.Contains('/') -or $matched-ceq'sdk-ucrt')) 'STOCK_SEPARATOR'
    $tail=$tail.Replace('/','\')
    foreach($segment in $tail.Split([char]92)){
