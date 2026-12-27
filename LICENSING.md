@@ -835,3 +835,16 @@ This designation neither transfers title nor modifies historical or
 third-party terms. The report makes no product format, universal ratio,
 native device, OS-wide compression, commercial distribution, certification,
 signing or Store-submission claim.
+
+## Original nested-source consistency and declared registry controls
+
+Only newly authored, copyrightable original expression owned by Efstratios Mitridis in the following source and synthetic control files is designated under the existing owner-original terms, to the extent he holds the applicable rights:
+
+- `tools/ci/flitz_nested_source_consistency.py`
+- `tools/ci/test_flitz_nested_source_consistency.py`
+- `tools/ci/flitz_nested_source_registry.py`
+- `tools/ci/test_flitz_nested_source_registry.py`
+
+This designation excludes prior and third-party material, independently applicable terms, source identifiers, toolchains, datasets, services, historical grants, and combined works. These exact declared-source checks do not establish source authority, general YAML or workflow coverage, scanner acceptance, commercial title, product qualification, distribution, signing, Store approval or submission. Repository-specific plan metadata is subject to its independently applicable terms.
+
+The exact repository-specific metadata paths `tools/ci/nested_source_plans/registry.json` and `tools/ci/nested_source_plans/held_security_bootstrap.json` contain only the locally authored declared path and digest relation; their independently applicable terms are unchanged, and the same conditional original-only designation applies solely to copyrightable expression owned by Efstratios Mitridis in those paths. No right in the referenced workflow or bootstrap is created by recording their identities.

@@ -1,0 +1,1 @@
+{"plans":[{"bytes":1149,"plan":"tools/ci/nested_source_plans/held_security_bootstrap.json","sha256":"083966e3f4eb2943b89e47af8b34e078e9ad0254a47876877517d062a8ac4122","workflow":".github/workflows/flitz-security-coverage-receipt.yml"}],"repository":"strmt7/FlitzRAM","schema":"FLITZ_NESTED_SOURCE_REGISTRY_R1"}
