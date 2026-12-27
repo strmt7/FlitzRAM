@@ -608,3 +608,14 @@ Under the existing Flitz Noncommercial Source License 1.0 described above, Efstr
 - New complete-frame research section in `research/decimal_lane/distance_tail_stripe/README.md`
 
 This designation excludes existing or derivative material, dependencies, third-party and upstream works, interfaces, standard formats and algorithms as such, data, assets, previous grants and combined works. It neither transfers title nor modifies the historical or third-party terms and makes no commercial entitlement, device, signing, distribution, package or Store-submission claim.
+
+## Original complete significance-conditioned tail frame research
+
+Under the existing Flitz Noncommercial Source License 1.0 described above, Efstratios Mitridis makes available only the newly authored copyrightable original expression that he owns in the following exact development source paths and original research explanation:
+
+- `research/decimal_lane/tail_significance/tail_significance_frame.hpp`
+- `research/decimal_lane/tail_significance/tail_significance_frame_oracle.hpp`
+- `research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp`
+- New complete-frame research section in `research/decimal_lane/tail_significance/README.md`
+
+This designation excludes existing or derivative material, dependencies, third-party and upstream works, interfaces, standard formats and algorithms as such, data, assets, previous grants and combined works. It neither transfers title nor modifies the historical or third-party terms and makes no commercial entitlement, device, signing, distribution, package or Store-submission claim.

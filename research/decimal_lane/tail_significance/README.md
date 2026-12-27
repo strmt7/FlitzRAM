@@ -15,3 +15,15 @@ FLITZ_T21_Q_SIGNIFICANCE_TAIL_R1 kat=12 cap=12 strict=3 raw=9 directed=24 paired
 ```
 
 The exact stand-alone controls covered twelve frozen bit-exact synthetic cases, twelve capacity refusals, three strict row wins, nine raw choices and twenty-four paired directed malformed cases. This result is not a full-frame or natural-corpus measurement, comparative compression or speed claim, device execution, default codec, commercial distribution title, signing or Store qualification. In particular, a future Q full-frame attempt must retain P or its earlier incumbent unless the complete carrier is strictly smaller and exact independent cold restoration succeeds. No earlier source or grant is replaced.
+
+## Complete-frame research successor (T21-Q R1c)
+
+The independent five-row complete-frame experiment retains the same fixed phrase Plan and four unchanged generic rows. It introduces a distinct private carrier for the significance-conditioned striped tail. Its bounded 108-byte inner framing includes the 24-byte header, five 16-byte descriptors and a 4-byte checksum. Raw specialist mode declares the exact eligible bit-site count (not the generic raw-row zero-bit convention), and the conditioned arithmetic row is eligible only when strictly smaller than its raw tail. Complete candidates must strictly beat the incumbent; ties retain the old candidate. The earlier D and P wire grammars remain separate.
+
+The selected reference, independent oracle and test are the exact idempotent formatter outputs from the measured private controls. The selected full dependency closure includes the earlier published stripe and significance references/oracles and the independently selected stripe-frame reference/oracle; it is not the earlier unformatted closure. Both strict and ASan/UBSan C++20 compile/link/run completed successfully for all six direct calls across the two profiles, with the same exact ordered 34 dependency roles and the following marker:
+
+```
+FLITZ_T21_Q_SIGNIFICANCE_FRAME_R1 full_kat=4 strict=1 tie=1 retains=2 nooffer=8 old_reader=32 partial_raw=1 frame_refused=23 paired=46 admission_refused=6 corpus=NO device=NO
+```
+
+This covers four presealed synthetic full-frame vectors, strict/tie/retention, partial raw specialist, old-reader and refusal paths. It is not a measured natural-corpus compression improvement. No codec product integration, active formatter or scanning scope expansion, GPU/device execution, performance, signature, commercial rights or Store readiness is asserted.
