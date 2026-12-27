@@ -5,8 +5,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:authority='ADMITTED_COMPILE_ONLY'
-$script:expectedParent='ce78852cd0e8a02507ebb46b632bd9800543f5369efa5ceca3400987f2240d6c'
-$script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false}
+$script:expectedParent='f9be5192fb1a784630e761f909ee13949fda10bd2ffcda3a5ccf492d0cd0ec6a'
+$script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;objectRefusal=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
 $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -608,6 +608,66 @@ function Scratch-Observe($path,$mark){
  }
  return $n
 }
+# Finite failure-only COFF header observation. No raw prefix, path, symbol
+# name, section body or parser acceptance. Primary PE/COFF ordinary header20,
+# table entry40/symbol18; anonymous BigObj candidate header56/symbol20.
+function Observe-ObjectHeaderFailure($h,[byte[]]$first){
+ $wide=[byte[]]::new(56);$observation=$null;$cleared=$false
+ try{
+  $bytes=[long]$h.mark[0];$s=$h.stream
+  Need ([BitConverter]::IsLittleEndian -and $first.Length-eq20 -and $bytes-ge60 -and $bytes-le32MB -and
+        $s.Length-eq$bytes -and (Same $h.mark (Mark $h.path))) 'OBJECT_DIAG_HELD'
+  $s.Position=0;$s.ReadExactly($wide,0,$wide.Length)
+  $prefix=$true
+  for($i=0;$i-lt20;$i++){if($first[$i]-ne$wide[$i]){$prefix=$false}}
+  Need ($prefix -and $s.Position-eq56 -and $s.Length-eq$bytes) 'OBJECT_DIAG_PREFIX_REPEAT'
+  $machine=[BitConverter]::ToUInt16($wide,0);$sections=[BitConverter]::ToUInt16($wide,2)
+  $ptr=[long][BitConverter]::ToUInt32($wide,8);$symbols=[long][BitConverter]::ToUInt32($wide,12)
+  $optional=[BitConverter]::ToUInt16($wide,16);$characteristics=[BitConverter]::ToUInt16($wide,18)
+  $tableEnd=20L+[long]$optional+40L*[long]$sections
+  $symbolEnd=$ptr+18L*$symbols
+  $symAbsent=$ptr-eq0 -and $symbols-eq0
+  $symRange=$symAbsent -or ($ptr-ge$tableEnd -and $symbols-gt0 -and $ptr-le$bytes -and $symbolEnd-le$bytes)
+  $stringMin=$symAbsent -or ($symRange -and $symbolEnd+4L-le$bytes)
+  $ordinary=[ordered]@{machine=$machine;sections=$sections;optionalHeaderBytes=$optional;characteristics=$characteristics;
+    headerBytes=20;sectionEntryBytes=40;sectionTableEnd=$tableEnd;sectionTableWithin=($tableEnd-le$bytes);
+    oldMachineGood=($machine-eq34404);oldSectionCountGood=($sections-ge1 -and $sections-le96);
+    oldOptionalGood=($optional-eq0);oldTableWithin=(20L+40L*$sections-le$bytes);
+    symbolPointer=$ptr;symbolCount=$symbols;symbolEntryBytes=18;symbolTableEnd=$symbolEnd;symbolTableWithin=$symRange;
+    symbolsAbsent=$symAbsent;stringLengthMinimumWithin=$stringMin}
+  $anonymousPrefix=$machine-eq0 -and $sections-eq65535
+  $big=[ordered]@{anonymousPrefix=$anonymousPrefix;fieldsObserved=$false}
+  if($anonymousPrefix){
+   # Exact classification booleans only; no arbitrary UUID bytes in output.
+   $version=[BitConverter]::ToUInt16($wide,4);$bigMachine=[BitConverter]::ToUInt16($wide,6)
+   $class=[Convert]::ToHexString($wide,12,16)
+   $bigClass=$class-ceq'C7A1BAD1EEBAA94BAF20FAF66AA4DCB8'
+   $glClass=$class-ceq'38FEB30CA5D9AB4DAC9BD6B6222653C2'
+   $unusedZero=([BitConverter]::ToUInt32($wide,28)-eq0 -and [BitConverter]::ToUInt32($wide,32)-eq0 -and
+                 [BitConverter]::ToUInt32($wide,36)-eq0 -and [BitConverter]::ToUInt32($wide,40)-eq0)
+   $bigSections=[long][BitConverter]::ToUInt32($wide,44);$bigPtr=[long][BitConverter]::ToUInt32($wide,48)
+   $bigSymbols=[long][BitConverter]::ToUInt32($wide,52)
+   $bigEnd=56L+40L*$bigSections;$bigSymbolEnd=$bigPtr+20L*$bigSymbols
+   $bigAbsent=$bigPtr-eq0 -and $bigSymbols-eq0
+   $bigSymRange=$bigAbsent -or ($bigPtr-ge$bigEnd -and $bigSymbols-gt0 -and $bigPtr-le$bytes -and $bigSymbolEnd-le$bytes)
+   $big=[ordered]@{anonymousPrefix=$true;fieldsObserved=$true;version=$version;machine=$bigMachine;
+    exactBigObjClass=$bigClass;exactClGlClass=$glClass;unusedFieldsZero=$unusedZero;
+    headerBytes=56;sections=$bigSections;sectionEntryBytes=40;sectionTableEnd=$bigEnd;sectionTableWithin=($bigEnd-le$bytes);
+    symbolPointer=$bigPtr;symbolCount=$bigSymbols;symbolEntryBytes=20;symbolTableEnd=$bigSymbolEnd;symbolTableWithin=$bigSymRange;
+    symbolsAbsent=$bigAbsent;stringLengthMinimumWithin=($bigAbsent -or ($bigSymRange -and $bigSymbolEnd+4L-le$bytes))}
+  }
+  # Complete same-holder second strong hash and EOF, not a header-only
+  # digest or acceptance. Existing Hash caps already reserve two object reads.
+  Need ((Same $h.mark (Mark $h.path)) -and (Hash $s $bytes)-ceq$h.sha -and
+        $script:result.knownAuxClose -and (Same $h.mark (Mark $h.path))) 'OBJECT_DIAG_HELD_REPEAT'
+  $observation=[ordered]@{diagnosticKnown=$true;scope='FAIL_ONLY_NO_ACCEPTANCE';bytes=$bytes;sha256=$h.sha;
+     sameHeldFullHashRepeat=$true;exactEofRepeat=$true;headerPrefixRepeat=$prefix;knownAuxClose=$true;
+     ordinary=$ordinary;big=$big}
+ }catch{$observation=$null}
+ finally{try{[Array]::Clear($wide,0,$wide.Length);$cleared=$true}catch{}}
+ if($null-eq$observation -or !$cleared){return ,([ordered]@{diagnosticKnown=$false;scope='FIXED_METADATA_ONLY'})}
+ return ,$observation
+}
 function Object-Hold([string]$path){
  $mark=Mark $path
  Need ($mark[0]-ge60 -and $mark[0]-le32MB -and $script:paths.Add($path)) 'OBJECT_EXTENT'
@@ -616,6 +676,10 @@ function Object-Hold([string]$path){
  $h.sha=Hash $s $mark[0]
  $s.Position=0;$header=[byte[]]::new(20);$s.ReadExactly($header,0,20)
  $sections=[BitConverter]::ToUInt16($header,2)
+ if(!([BitConverter]::ToUInt16($header,0)-eq34404 -and $sections-ge1 -and $sections-le96 -and
+       [BitConverter]::ToUInt16($header,16)-eq0 -and (20L+40L*$sections)-le$mark[0])){
+  $script:result.objectRefusal=Observe-ObjectHeaderFailure $h $header
+ }
  Need ([BitConverter]::ToUInt16($header,0)-eq34404 -and $sections-ge1 -and $sections-le96 -and
        [BitConverter]::ToUInt16($header,16)-eq0 -and (20L+40L*$sections)-le$mark[0]) 'OBJECT_X64_COFF_HEADER'
  Need ((Same $mark (Mark $path)) -and (Hash $s $mark[0])-ceq$h.sha) 'OBJECT_REPEAT'
