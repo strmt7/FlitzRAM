@@ -1,0 +1,1052 @@
+name: RAM private CPU direct engineering and framework geometry
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/p0-private-cpu-exe-engineering.yml'
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-private-cpu-exe-engineering-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  engineering:
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 15
+    env:
+      FLITZ_EXPECTED_PARENT: 7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Checkout exact immutable original source graph
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Verify exact original PE and COFF selected metadata fixtures
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
+          $transportExpected='7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325'
+          $transportKnown=$false;$transportCode=78;$transportHeld=$null
+          function Transport-Need([bool]$ok,[string]$why){if(-not$ok){throw $why}}
+          function Transport-Mark([string]$path,[bool]$directory){
+            $item=Get-Item -LiteralPath $path -ErrorAction Stop
+            Transport-Need ($item.PSIsContainer-eq$directory -and ([long]$item.Attributes-band0x455640L)-eq0 -and
+              [string]::Equals($item.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'TRANSPORT_PATH'
+            [pscustomobject]@{bytes=if($directory){0L}else{[long]$item.Length};created=$item.CreationTimeUtc.Ticks;
+              write=if($directory){0L}else{$item.LastWriteTimeUtc.Ticks};attrs=[long]$item.Attributes}
+          }
+          function Transport-Same($a,$b){
+            return ($a.bytes-eq$b.bytes -and $a.created-eq$b.created -and $a.write-eq$b.write -and $a.attrs-eq$b.attrs)
+          }
+          function Transport-Pins([IO.FileStream]$held){
+            Transport-Need ($held.Length-eq61772L) 'TRANSPORT_EXTENT'
+            [byte[]]$bytes=[byte[]]::new(61772)
+            $held.Position=0;$held.ReadExactly($bytes,0,$bytes.Length)
+            Transport-Need ($held.ReadByte()-eq -1 -and $held.Length-eq$bytes.Length) 'TRANSPORT_EOF'
+            $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            Transport-Need ($sha-ceq'a8018b2e58eec3b78db09e4a450c968ea9769aaf4e991e9748a5b5c922c40690') 'TRANSPORT_PIN'
+            $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+            try{
+              $header=$transportUtf8.GetBytes('blob '+$bytes.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[char]0)
+              $hash.AppendData($header);$hash.AppendData($bytes)
+              $native=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
+            }finally{$hash.Dispose()}
+            Transport-Need ($native-ceq'61232a243420b2b492680a24eaecc5dc2394cf39fb767910a9e4fbefb3351446') 'TRANSPORT_NATIVE'
+            $source=$transportUtf8.GetString($bytes)
+            Transport-Need (-not$source.Contains([char]13) -and -not$source.StartsWith([string][char]0xfeff) -and
+                $transportUtf8.GetByteCount($source)-eq$bytes.Length) 'TRANSPORT_TEXT'
+            return $source
+          }
+          try{
+            Transport-Need ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+              $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and
+              $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+              $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:GITHUB_RUN_ID-cmatch'\A[1-9][0-9]{0,19}\z' -and
+              $env:REPOSITORY_PRIVATE-ceq'false' -and $env:FLITZ_EXPECTED_PARENT-ceq$transportExpected -and
+              $env:FLITZ_EVENT_BEFORE-ceq$transportExpected -and $env:FLITZ_EVENT_CREATED-ceq'false' -and
+              $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+              $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+              $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:FLITZ_EXPECTED_HEAD-cmatch'\A[a-f0-9]{64}\z' -and
+              $env:GITHUB_SHA-cne$transportExpected -and $env:GITHUB_SHA-ceq$env:FLITZ_EXPECTED_HEAD -and
+              $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and
+              $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/p0-private-cpu-exe-engineering.yml@refs/heads/main' -and
+              $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+              $env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+              [Environment]::OSVersion.Version.Build-eq26100) 'TRANSPORT_EVENT'
+            $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
+            Transport-Need ($root.Length-le160 -and $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase) -and
+              [string]::Equals($root,$env:GITHUB_WORKSPACE,[StringComparison]::OrdinalIgnoreCase)) 'TRANSPORT_ROOT'
+            $transportPath=[IO.Path]::Combine($root,'tools\ci\ram_private_cpu_exe_pe_pure.ps1')
+            $directory=[IO.Directory]::GetParent($transportPath)
+            $chains=[Collections.Generic.List[object]]::new()
+            for($i=0;$i-lt32 -and $null-ne$directory;$i++){
+              $chains.Add([pscustomobject]@{path=$directory.FullName;mark=(Transport-Mark $directory.FullName $true)})
+              $directory=$directory.Parent
+            }
+            Transport-Need ($null-eq$directory -and $chains.Count-ge3 -and $chains.Count-le32) 'TRANSPORT_CHAIN'
+            $mark=Transport-Mark $transportPath $false
+            Transport-Need ($mark.bytes-eq61772L) 'TRANSPORT_EXTENT'
+            $transportHeld=[IO.File]::Open($transportPath,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+            $canonical=Transport-Pins $transportHeld
+            $tokens=$null;$errors=$null
+            $ast=[System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+            Transport-Need ($errors.Count-eq0 -and $tokens.Count-gt0 -and $tokens.Count-le65536 -and
+                $ast.Extent.Text-ceq$canonical) 'TRANSPORT_AST'
+            Transport-Need (Transport-Same $mark (Transport-Mark $transportPath $false)) 'TRANSPORT_MARK'
+            Write-Host ('RAM_EXE_PE_PURE_SOURCE_TRANSPORT bytes={0} tokens={1} native_sha256=61232a243420b2b492680a24eaecc5dc2394cf39fb767910a9e4fbefb3351446 target=0' -f 61772,$tokens.Count)
+            $result=& ([ScriptBlock]::Create($canonical))
+            Transport-Need ($result-is[string] -and $result-ceq'RAM_EXE_PE_PURE PASS positive=3 refused=30 unchanged=33 compiler=NO linker=NO target=NO actual_file=NO') 'TRANSPORT_RESULT'
+            $transportCode=0;Write-Host $result
+            Transport-Need ((Transport-Pins $transportHeld)-ceq$canonical -and
+              (Transport-Same $mark (Transport-Mark $transportPath $false))) 'TRANSPORT_REPEAT'
+            foreach($entry in $chains){Transport-Need (Transport-Same $entry.mark (Transport-Mark $entry.path $true)) 'TRANSPORT_CHAIN_REPEAT'}
+          }catch{
+            $transportCode=78
+            $reason=$_.Exception.Message
+            if($reason-cmatch'\ATRANSPORT_[A-Z_]{1,32}\z'){Write-Host ('RAM_EXE_PE_PURE_SOURCE_TRANSPORT HOLD '+$reason)}
+            else{Write-Host ('RAM_EXE_PE_PURE_SOURCE_TRANSPORT HOLD class='+$_.Exception.GetType().Name)}
+          }finally{
+            try{if($null-ne$transportHeld){$transportHeld.Dispose();$transportKnown=$true}}catch{$transportCode=78}
+          }
+          if(-not$transportKnown){$transportCode=78}
+          Write-Host ('RAM_EXE_PE_PURE_SOURCE_FINAL rc={0} known_close={1}' -f $transportCode,[int]$transportKnown)
+          exit $transportCode
+      - name: Compile and link exact original private CPU engineering ingredients without launch
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
+          $transportExpected='7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325'
+          $transportKnown=$false;$transportCode=78;$transportHeld=$null
+          function Transport-Need([bool]$ok,[string]$why){if(-not$ok){throw $why}}
+          function Transport-Mark([string]$path,[bool]$directory){
+            $item=Get-Item -LiteralPath $path -ErrorAction Stop
+            Transport-Need ($item.PSIsContainer-eq$directory -and ([long]$item.Attributes-band0x455640L)-eq0 -and
+              [string]::Equals($item.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'TRANSPORT_PATH'
+            [pscustomobject]@{bytes=if($directory){0L}else{[long]$item.Length};created=$item.CreationTimeUtc.Ticks;
+              write=if($directory){0L}else{$item.LastWriteTimeUtc.Ticks};attrs=[long]$item.Attributes}
+          }
+          function Transport-Same($a,$b){
+            return ($a.bytes-eq$b.bytes -and $a.created-eq$b.created -and $a.write-eq$b.write -and $a.attrs-eq$b.attrs)
+          }
+          function Transport-Pins([IO.FileStream]$held){
+            Transport-Need ($held.Length-eq70293L) 'TRANSPORT_EXTENT'
+            [byte[]]$bytes=[byte[]]::new(70293)
+            $held.Position=0;$held.ReadExactly($bytes,0,$bytes.Length)
+            Transport-Need ($held.ReadByte()-eq -1 -and $held.Length-eq$bytes.Length) 'TRANSPORT_EOF'
+            $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            Transport-Need ($sha-ceq'a8f28397685caad31a393d89a5c25273659072bb4c306266e33171a0b59823e0') 'TRANSPORT_PIN'
+            $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+            try{
+              $header=$transportUtf8.GetBytes('blob '+$bytes.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[char]0)
+              $hash.AppendData($header);$hash.AppendData($bytes)
+              $native=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
+            }finally{$hash.Dispose()}
+            Transport-Need ($native-ceq'b317f7e6814440c1339c1dd933a647592d4263e0d5878b4bf2b76ea657a9847f') 'TRANSPORT_NATIVE'
+            $source=$transportUtf8.GetString($bytes)
+            Transport-Need (-not$source.Contains([char]13) -and -not$source.StartsWith([string][char]0xfeff) -and
+                $transportUtf8.GetByteCount($source)-eq$bytes.Length) 'TRANSPORT_TEXT'
+            return $source
+          }
+          try{
+            Transport-Need ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+              $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and
+              $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+              $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:GITHUB_RUN_ID-cmatch'\A[1-9][0-9]{0,19}\z' -and
+              $env:REPOSITORY_PRIVATE-ceq'false' -and $env:FLITZ_EXPECTED_PARENT-ceq$transportExpected -and
+              $env:FLITZ_EVENT_BEFORE-ceq$transportExpected -and $env:FLITZ_EVENT_CREATED-ceq'false' -and
+              $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+              $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+              $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:FLITZ_EXPECTED_HEAD-cmatch'\A[a-f0-9]{64}\z' -and
+              $env:GITHUB_SHA-cne$transportExpected -and $env:GITHUB_SHA-ceq$env:FLITZ_EXPECTED_HEAD -and
+              $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and
+              $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/p0-private-cpu-exe-engineering.yml@refs/heads/main' -and
+              $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+              $env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+              [Environment]::OSVersion.Version.Build-eq26100) 'TRANSPORT_EVENT'
+            $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
+            Transport-Need ($root.Length-le160 -and $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase) -and
+              [string]::Equals($root,$env:GITHUB_WORKSPACE,[StringComparison]::OrdinalIgnoreCase)) 'TRANSPORT_ROOT'
+            $transportPath=[IO.Path]::Combine($root,'tools\ci\ram_private_cpu_exe_engineering.ps1')
+            $directory=[IO.Directory]::GetParent($transportPath)
+            $chains=[Collections.Generic.List[object]]::new()
+            for($i=0;$i-lt32 -and $null-ne$directory;$i++){
+              $chains.Add([pscustomobject]@{path=$directory.FullName;mark=(Transport-Mark $directory.FullName $true)})
+              $directory=$directory.Parent
+            }
+            Transport-Need ($null-eq$directory -and $chains.Count-ge3 -and $chains.Count-le32) 'TRANSPORT_CHAIN'
+            $mark=Transport-Mark $transportPath $false
+            Transport-Need ($mark.bytes-eq70293L) 'TRANSPORT_EXTENT'
+            $transportHeld=[IO.File]::Open($transportPath,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+            $canonical=Transport-Pins $transportHeld
+            $tokens=$null;$errors=$null
+            $ast=[System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+            Transport-Need ($errors.Count-eq0 -and $tokens.Count-gt0 -and $tokens.Count-le65536 -and
+                $ast.Extent.Text-ceq$canonical) 'TRANSPORT_AST'
+            Transport-Need (Transport-Same $mark (Transport-Mark $transportPath $false)) 'TRANSPORT_MARK'
+            Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT bytes={0} tokens={1} native_sha256=b317f7e6814440c1339c1dd933a647592d4263e0d5878b4bf2b76ea657a9847f target=0' -f 70293,$tokens.Count)
+            $result=& ([ScriptBlock]::Create($canonical))
+            Transport-Need ($result-is[int] -and $result-in@(0,78)) 'TRANSPORT_RESULT'
+            $transportCode=$result
+            Transport-Need ((Transport-Pins $transportHeld)-ceq$canonical -and
+              (Transport-Same $mark (Transport-Mark $transportPath $false))) 'TRANSPORT_REPEAT'
+            foreach($entry in $chains){Transport-Need (Transport-Same $entry.mark (Transport-Mark $entry.path $true)) 'TRANSPORT_CHAIN_REPEAT'}
+          }catch{
+            $transportCode=78
+            $reason=$_.Exception.Message
+            if($reason-cmatch'\ATRANSPORT_[A-Z_]{1,32}\z'){Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT HOLD '+$reason)}
+            else{Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT HOLD class='+$_.Exception.GetType().Name)}
+          }finally{
+            try{if($null-ne$transportHeld){$transportHeld.Dispose();$transportKnown=$true}}catch{$transportCode=78}
+          }
+          if(-not$transportKnown){$transportCode=78}
+          Write-Host ('RAM_EXE_ENGINEERING_SOURCE_FINAL rc={0} known_close={1}' -f $transportCode,[int]$transportKnown)
+          exit $transportCode
+  framework_geometry:
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: {}
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 10
+    env:
+      FLITZ_EXPECTED_PARENT: 7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Verify exact original APPX geometry fixtures
+        shell: pwsh
+        env:
+          RAM_VCLIBS_B0_PURE_0: |
+            # Original exact small synthetic byte-geometry fixture only. No package or member body is accepted.
+            Set-StrictMode -Version Latest
+            $ErrorActionPreference='Stop'
+            function Require([bool]$ok,[string]$why){if(-not$ok){throw $why}}
+            # Original bounded APPX B0 geometry observer. No member inflation, extraction,
+            # payload CRC computation, signature trust, package activation or file outputs.
+            # Wire geometry reviewed against exact prior original private MakeAppx reader.
+            function Z-Range([byte[]]$raw,[long]$at,[long]$n){
+                Require ($at-ge0 -and $n-ge0 -and $at-le$raw.LongLength -and $n-le$raw.LongLength-$at) 'ZIP_RANGE'
+            }
+            function Z-U16([byte[]]$raw,[long]$at){Z-Range $raw $at 2;return [long][BitConverter]::ToUInt16($raw,[int]$at)}
+            function Z-U32([byte[]]$raw,[long]$at){Z-Range $raw $at 4;return [long][BitConverter]::ToUInt32($raw,[int]$at)}
+            function Z-U64([byte[]]$raw,[long]$at){
+                Z-Range $raw $at 8;$u=[BitConverter]::ToUInt64($raw,[int]$at)
+                Require ($u-le[UInt64][long]::MaxValue) 'ZIP_UNSIGNED_CAP'
+                return [long]$u
+            }
+            function Z-Name([byte[]]$raw,[long]$at,[long]$n){
+                Require ($n-ge1 -and $n-le240) 'ZIP_NAME_EXTENT';Z-Range $raw $at $n
+                for($i=0;$i-lt$n;$i++){Require ($raw[$at+$i]-ge32 -and $raw[$at+$i]-le126) 'ZIP_NAME_ASCII'}
+                $name=[Text.Encoding]::ASCII.GetString($raw,[int]$at,[int]$n)
+                if($name-ceq'[Content_Types].xml'){return $name}
+                Require ($name-cmatch'\A[A-Za-z0-9_][A-Za-z0-9_. /-]*\z') 'ZIP_NAME_SYNTAX'
+                foreach($part in $name.Split('/')){
+                    Require ($part-cmatch'\A[A-Za-z0-9_][A-Za-z0-9_. -]*\z' -and
+                        -not$part.EndsWith('.') -and -not$part.EndsWith(' ') -and
+                        $part-notmatch'\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|\z)') 'ZIP_NAME_SEGMENT'
+                }
+                return $name
+            }
+            function Z-Extra([byte[]]$raw,[long]$at,[long]$n,[long[]]$fields,[long[]]$widths,[int]$ordinal,[string]$context){
+                Require ($fields.Length-eq$widths.Length -and $fields.Length-in@(2,4) -and $n-ge0 -and $n-le16384) 'ZIP_EXTRA_EXTENT'
+                Z-Range $raw $at $n
+                $needed=0L
+                for($i=0;$i-lt$fields.Length;$i++){
+                    Require ($widths[$i]-in@(8L,4L)) 'ZIP_EXTRA_WIDTH'
+                    $sentinel=if($widths[$i]-eq8){4294967295L}else{65535L}
+                    if($fields[$i]-eq$sentinel){$needed+=$widths[$i]}
+                }
+                if($needed-eq0){
+                    if($n-ne0){
+                        $id=-1L;$declared=-1L
+                        if($n-ge4){$id=Z-U16 $raw $at;$declared=Z-U16 $raw ($at+2)}
+                        Write-Host ("RAM_VCLIBS_B0_EXTRA_SHAPE ordinal={0} context={1} id={2} length={3} total={4} needed=0" -f
+                            $ordinal,$context,$id,$declared,$n)
+                        throw 'ZIP_EXTRA_UNEXPECTED'
+                    }
+                    return ,$fields
+                }
+                Require ($n-ge4) 'ZIP_EXTRA_SHORT'
+                $id=Z-U16 $raw $at;$declared=Z-U16 $raw ($at+2)
+                if($id-ne1 -or $declared-ne$needed -or $n-ne4+$needed){
+                    Write-Host ("RAM_VCLIBS_B0_EXTRA_SHAPE ordinal={0} context={1} id={2} length={3} total={4} needed={5}" -f
+                        $ordinal,$context,$id,$declared,$n,$needed)
+                    throw 'ZIP_EXTRA_ZIP64'
+                }
+                $p=$at+4
+                for($i=0;$i-lt$fields.Length;$i++){
+                    $sentinel=if($widths[$i]-eq8){4294967295L}else{65535L}
+                    if($fields[$i]-ne$sentinel){continue}
+                    $fields[$i]=if($widths[$i]-eq8){Z-U64 $raw $p}else{Z-U32 $raw $p}
+                    $p+=$widths[$i]
+                }
+                Require ($p-eq$at+$n) 'ZIP_EXTRA_END'
+                return ,$fields
+            }
+            function Z-Terminal([byte[]]$raw){
+                Require ([BitConverter]::IsLittleEndian -and $raw.LongLength-ge22 -and $raw.LongLength-le134217728) 'ZIP_BODY_EXTENT'
+                $end=$raw.LongLength-22
+                Require ((Z-U32 $raw $end)-eq101010256L -and (Z-U16 $raw ($end+20))-eq0) 'ZIP_EOCD'
+                $disk=Z-U16 $raw ($end+4);$startDisk=Z-U16 $raw ($end+6)
+                $dn=Z-U16 $raw ($end+8);$n=Z-U16 $raw ($end+10);$size=Z-U32 $raw ($end+12);$at=Z-U32 $raw ($end+16)
+                $zeroDisks=$disk-eq0 -and $startDisk-eq0
+                Require ($zeroDisks -or ($disk-eq65535 -and $startDisk-eq65535)) 'ZIP_EOCD_DISK'
+                $locator=$end-20;$zip64=$false
+                if($locator-ge0 -and (Z-U32 $raw $locator)-eq117853008L){
+                    $zip64=$true;$z=Z-U64 $raw ($locator+8)
+                    Require ($z-ge0 -and $z-le$locator -and $locator-$z-eq56 -and
+                        (Z-U32 $raw ($locator+4))-eq0 -and (Z-U32 $raw ($locator+16))-eq1 -and
+                        (Z-U32 $raw $z)-eq101075792L -and (Z-U64 $raw ($z+4))-eq44 -and
+                        (Z-U16 $raw ($z+14))-eq45 -and ((Z-U16 $raw ($z+12))-band255L)-ge45 -and
+                        (Z-U32 $raw ($z+16))-eq0 -and (Z-U32 $raw ($z+20))-eq0) 'ZIP64_TERMINAL'
+                    $zn=Z-U64 $raw ($z+24);$zc=Z-U64 $raw ($z+32);$zs=Z-U64 $raw ($z+40);$za=Z-U64 $raw ($z+48)
+                    Require ($zn-eq$zc -and $dn-in@($zn,65535L) -and $n-in@($zc,65535L) -and
+                             $size-in@($zs,4294967295L) -and $at-in@($za,4294967295L)) 'ZIP64_SENTINEL'
+                    $n=$zc;$size=$zs;$at=$za;$end=$z
+                }else{
+                    Require ($zeroDisks -and $dn-eq$n -and $n-ne65535L -and
+                             $size-ne4294967295L -and $at-ne4294967295L) 'ZIP32_TERMINAL'
+                }
+                Require ($n-ge4 -and $n-le256 -and $size-ge46*$n -and $size-le1048576 -and
+                         $at-gt0 -and $at-le$end -and $size-eq$end-$at) 'ZIP_CENTRAL_GEOMETRY'
+                [pscustomobject]@{at=$at;end=$end;count=$n;bytes=$size;zip64=$zip64}
+            }
+            function Z-Entries([byte[]]$raw,$terminal){
+                $rows=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+                $caseNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+                $offsets=[Collections.Generic.Dictionary[long,object]]::new()
+                $at=[long]$terminal.at;$totalPlain=0L;$totalCompressed=0L
+                $footprints=@{'AppxManifest.xml'=1048576L;'AppxBlockMap.xml'=8388608L;'AppxSignature.p7x'=1048576L;'[Content_Types].xml'=1048576L}
+                for($i=0;$i-lt$terminal.count;$i++){
+                    Require ($terminal.end-$at-ge46 -and (Z-U32 $raw $at)-eq33639248L) 'ZIP_CENTRAL_RECORD'
+                    $made=Z-U16 $raw ($at+4);$version=Z-U16 $raw ($at+6);$flags=Z-U16 $raw ($at+8)
+                    $method=Z-U16 $raw ($at+10);$time=Z-U16 $raw ($at+12);$date=Z-U16 $raw ($at+14)
+                    $crc=Z-U32 $raw ($at+16);$compressed=Z-U32 $raw ($at+20);$plain=Z-U32 $raw ($at+24)
+                    $n=Z-U16 $raw ($at+28);$x=Z-U16 $raw ($at+30);$comment=Z-U16 $raw ($at+32)
+                    $disk=Z-U16 $raw ($at+34);$external=Z-U32 $raw ($at+38);$local=Z-U32 $raw ($at+42)
+                    if(-not($version-in@(10L,20L,45L) -and ($made-shr8)-in@(0L,3L,10L) -and $method-in@(0L,8L) -and
+                        ($flags-band(-bnot 0x0808L))-eq0 -and $comment-eq0 -and ($external-band16L)-eq0 -and
+                        (($made-shr8)-ne3 -or (($external-shr16)-band61440L)-in@(0L,32768L)) -and
+                        $n+$x-le$terminal.end-$at-46)){
+                        Write-Host ("RAM_VCLIBS_B0_CENTRAL_SHAPE ordinal={0} made={1} version={2} method={3} flags={4} name_bytes={5} extra_bytes={6} comment_bytes={7}" -f
+                            $i,$made,$version,$method,$flags,$n,$x,$comment)
+                        throw 'ZIP_CENTRAL_SHAPE'
+                    }
+                    $name=Z-Name $raw ($at+46) $n
+                    $size64=$compressed-eq4294967295L -or $plain-eq4294967295L
+                    $needs64=$size64 -or $local-eq4294967295L -or $disk-eq65535L
+                    $resolved=Z-Extra $raw ($at+46+$n) $x @($plain,$compressed,$local,$disk) @(8L,8L,8L,4L) $i 'CENTRAL'
+                    $plain=$resolved[0];$compressed=$resolved[1];$local=$resolved[2];$disk=$resolved[3]
+                    Require ($caseNames.Add($name) -and -not$rows.ContainsKey($name) -and -not$offsets.ContainsKey($local) -and
+                             $disk-eq0 -and $local-ge0 -and $local-lt$terminal.at -and
+                             $plain-ge0 -and $plain-le134217728 -and $compressed-ge0 -and $compressed-le$terminal.at -and
+                             (($method-eq0 -and $compressed-eq$plain) -or ($method-eq8 -and $compressed-gt0)) -and
+                             (-not$needs64 -or ($version-eq45 -and $terminal.zip64))) 'ZIP_CENTRAL_EXTENT'
+                    Require ($totalPlain-le(536870912L-$plain) -and $totalCompressed-le($terminal.at-$compressed)) 'ZIP_AGGREGATE'
+                    $totalPlain+=$plain;$totalCompressed+=$compressed
+                    foreach($foot in $footprints.Keys){
+                        if($name-ceq$foot){Require ($plain-gt0 -and $plain-le$footprints[$foot]) 'ZIP_FOOTPRINT_EXTENT'}
+                    }
+                    $row=[pscustomobject]@{name=$name;ordinal=$i;version=$version;flags=$flags;method=$method;time=$time;date=$date;
+                         crc=$crc;plain=$plain;compressed=$compressed;local=$local;size64=$size64;data=-1L;descriptor=0L}
+                    $rows.Add($name,$row);$offsets.Add($local,$row)
+                    $at+=46+$n+$x
+                }
+                Require ($at-eq$terminal.end -and $rows.Count-eq$terminal.count) 'ZIP_CENTRAL_ROSTER'
+                foreach($foot in $footprints.Keys){Require ($rows.ContainsKey($foot)) 'ZIP_FOOTPRINT_MISSING'}
+                $keys=[long[]]::new($offsets.Count);$offsets.Keys.CopyTo($keys,0);[Array]::Sort($keys)
+                Require ($keys[0]-eq0) 'ZIP_LOCAL_START'
+                $descriptorCount=0;$stored=0;$deflated=0
+                for($i=0;$i-lt$keys.Length;$i++){
+                    $r=$offsets[$keys[$i]];$at=$r.local
+                    $end=if($i+1-lt$keys.Length){$keys[$i+1]}else{$terminal.at}
+                    Require ($end-$at-ge30 -and (Z-U32 $raw $at)-eq67324752L -and
+                        (Z-U16 $raw ($at+4))-eq$r.version -and (Z-U16 $raw ($at+6))-eq$r.flags -and
+                        (Z-U16 $raw ($at+8))-eq$r.method -and (Z-U16 $raw ($at+10))-eq$r.time -and
+                        (Z-U16 $raw ($at+12))-eq$r.date) 'ZIP_LOCAL_SHAPE'
+                    $crc=Z-U32 $raw ($at+14);$compressed=Z-U32 $raw ($at+18);$plain=Z-U32 $raw ($at+22)
+                    $n=Z-U16 $raw ($at+26);$x=Z-U16 $raw ($at+28)
+                    $lh=30+$n+$x
+                    Require ($lh-le65536 -and $lh-le$end-$at -and (Z-Name $raw ($at+30) $n)-ceq$r.name) 'ZIP_LOCAL_NAME'
+                    $local64=$plain-eq4294967295L -or $compressed-eq4294967295L
+                    Require (-not$local64 -or ($r.version-eq45 -and $terminal.zip64)) 'ZIP_LOCAL_ZIP64'
+                    $resolved=Z-Extra $raw ($at+30+$n) $x @($plain,$compressed) @(8L,8L) $r.ordinal 'LOCAL'
+                    $plain=$resolved[0];$compressed=$resolved[1];$desc=($r.flags-band8L)-ne0
+                    if($desc){
+                        Require ($crc-in@(0L,$r.crc) -and $plain-in@(0L,$r.plain) -and
+                                 $compressed-in@(0L,$r.compressed)) 'ZIP_DESCRIPTOR_HEAD'
+                    }else{
+                        Require ($crc-eq$r.crc -and $plain-eq$r.plain -and $compressed-eq$r.compressed) 'ZIP_LOCAL_EXACT'
+                    }
+                    $start=$at+$lh
+                    Require ($r.compressed-le$end-$start) 'ZIP_LOCAL_OVERLAP'
+                    $tail=$start+$r.compressed
+                    if($desc){
+                        $wide=$local64 -or $r.size64
+                        $len=if($wide){20}else{12};$descBytes=$len
+                        if($end-$tail-eq$len+4){
+                            Require ((Z-U32 $raw $tail)-eq134695760L) 'ZIP_DESCRIPTOR_MAGIC'
+                            $tail+=4;$descBytes+=4
+                        }
+                        Require ($end-$tail-eq$len -and (Z-U32 $raw $tail)-eq$r.crc) 'ZIP_DESCRIPTOR_TAIL'
+                        if($wide){$one=Z-U64 $raw ($tail+4);$two=Z-U64 $raw ($tail+12)}
+                        else{$one=Z-U32 $raw ($tail+4);$two=Z-U32 $raw ($tail+8)}
+                        Require ($one-eq$r.compressed -and $two-eq$r.plain) 'ZIP_DESCRIPTOR_SIZE'
+                        $r.descriptor=$descBytes;$descriptorCount++
+                    }else{Require ($tail-eq$end) 'ZIP_LOCAL_GAP'}
+                    $r.data=$start
+                    if($r.method-eq0){$stored++}else{$deflated++}
+                }
+                Require ($stored+$deflated-eq$rows.Count) 'ZIP_METHOD_SUM'
+                [pscustomobject]@{rows=$rows;stored=$stored;deflated=$deflated;descriptors=$descriptorCount;
+                    totalPlain=$totalPlain;totalCompressed=$totalCompressed;terminal=$terminal}
+            }
+            function Observe-VCLibsGeometry([byte[]]$raw){
+                $terminal=Z-Terminal $raw
+                $layout=Z-Entries $raw $terminal
+                return $layout
+            }
+            
+            function Test-B0Digest([byte[]]$b){return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($b)).ToLowerInvariant()}
+            $synthetic=@'
+          RAM_VCLIBS_B0_PURE_1: |
+            {"cases":[{"bytes":480,"sha":"f3ea6f5f0077695181fb3f3a88cf8f5e89f542072a1b4c15b1897598ed1e18a6","hex":"504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b030414000008000009002151efa667ed04000000040000001000000041707078426c6f636b4d61702e786d6c44576a7d504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b03041400000000000900215125b4fc380600000006000000130000005b436f6e74656e745f54797065735d2e786d6c8295a8bbcee1504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b0102140014000008000009002151efa667ed040000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000063000000417070785369676e61747572652e703778504b010214001400000000000900215125b4fc3806000000060000001300000000000000000000000000970000005b436f6e74656e745f54797065735d2e786d6c504b05060000000004000400fc000000ce0000000000","geometry":{"zip64":false,"centralAt":206,"centralEnd":458,"centralBytes":252,"count":4,"stored":4,"deflated":0,"descriptors":0,"totalPlain":18,"totalCompressed":18},"rows":[{"name":"AppxManifest.xml","ordinal":0,"version":20,"flags":0,"method":0,"crc":928414202,"plain":3,"compressed":3,"local":0,"data":46,"descriptor":0,"localName":30,"localExtra":46,"descriptorAt":49,"central":206,"centralName":252,"centralExtra":268},{"name":"AppxBlockMap.xml","ordinal":1,"version":20,"flags":2048,"method":0,"crc":3982993135,"plain":4,"compressed":4,"local":49,"data":95,"descriptor":0,"localName":79,"localExtra":95,"descriptorAt":99,"central":268,"centralName":314,"centralExtra":330},{"name":"AppxSignature.p7x","ordinal":2,"version":20,"flags":0,"method":0,"crc":597515936,"plain":5,"compressed":5,"local":99,"data":146,"descriptor":0,"localName":129,"localExtra":146,"descriptorAt":151,"central":330,"centralName":376,"centralExtra":393},{"name":"[Content_Types].xml","ordinal":3,"version":20,"flags":0,"method":0,"crc":956085285,"plain":6,"compressed":6,"local":151,"data":200,"descriptor":0,"localName":181,"localExtra":200,"descriptorAt":206,"central":393,"centralName":439,"centralExtra":458}],"eocd":458},{"bytes":623,"sha":"09add5f3c20be2abc74d87bbad2ed9212422de3e10999c19fd31b537fed064a1","hex":"504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b0304140008080800090021510000000000000000000000001000000041707078426c6f636b4d61702e786d6c010400fbff44576a7d504b0708efa667ed0900000004000000504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b030414000800080009002151000000000000000000000000130000005b436f6e74656e745f54797065735d2e786d6c010600f9ff8295a8bbcee125b4fc380b00000006000000504b030414000000000009002151dc39b3ca07000000070000000b00000072756e74696d652e646c6ca1b4c7daed0013504b0102140014000000000009002151dc39b3ca07000000070000000b00000000000000000000000000f400000072756e74696d652e646c6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000078000000417070785369676e61747572652e703778504b0102140014000808080009002151efa667ed090000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b010214001400080008000900215125b4fc380b000000060000001300000000000000000000000000ac0000005b436f6e74656e745f54797065735d2e786d6c504b0506000000000500050035010000240100000000","geometry":{"zip64":false,"centralAt":292,"centralEnd":601,"centralBytes":309,"count":5,"stored":3,"deflated":2,"descriptors":2,"totalPlain":25,"totalCompressed":35},"rows":[{"name":"AppxManifest.xml","ordinal":3,"version":20,"flags":0,"method":0,"crc":928414202,"plain":3,"compressed":3,"local":0,"data":46,"descriptor":0,"localName":30,"localExtra":46,"descriptorAt":49,"central":474,"centralName":520,"centralExtra":536},{"name":"AppxBlockMap.xml","ordinal":2,"version":20,"flags":2056,"method":8,"crc":3982993135,"plain":4,"compressed":9,"local":49,"data":95,"descriptor":16,"localName":79,"localExtra":95,"descriptorAt":104,"central":412,"centralName":458,"centralExtra":474},{"name":"AppxSignature.p7x","ordinal":1,"version":20,"flags":0,"method":0,"crc":597515936,"plain":5,"compressed":5,"local":120,"data":167,"descriptor":0,"localName":150,"localExtra":167,"descriptorAt":172,"central":349,"centralName":395,"centralExtra":412},{"name":"[Content_Types].xml","ordinal":4,"version":20,"flags":8,"method":8,"crc":956085285,"plain":6,"compressed":11,"local":172,"data":221,"descriptor":12,"localName":202,"localExtra":221,"descriptorAt":232,"central":536,"centralName":582,"centralExtra":601},{"name":"runtime.dll","ordinal":0,"version":20,"flags":0,"method":0,"crc":3400743388,"plain":7,"compressed":7,"local":244,"data":285,"descriptor":0,"localName":274,"localExtra":285,"descriptorAt":292,"central":292,"centralName":338,"centralExtra":349}],"eocd":601},{"bytes":984,"sha":"c61772ed34db710b9cfd491284f46d7c367f887dc0be42eabc21e969d3b52d09","hex":"504b03042d00080008000900215100000000ffffffffffffffff10001400417070784d616e69666573742e786d6c0100100000000000000000000000000000000000010300fcff25384b504b0708fa79563708000000000000000300000000000000504b03042d000008000009002151efa667edffffffffffffffff1000140041707078426c6f636b4d61702e786d6c010010000400000000000000040000000000000044576a7d504b03042d00080008000900215100000000ffffffffffffffff11001400417070785369676e61747572652e7037780100100000000000000000000000000000000000010500faff6376899cafa05e9d230a000000000000000500000000000000504b03042d00000000000900215125b4fc38ffffffffffffffff130014005b436f6e74656e745f54797065735d2e786d6c01001000060000000000000006000000000000008295a8bbcee1504b03042d00080008000900215100000000ffffffffffffffff0b00140072756e74696d652e646c6c0100100000000000000000000000000000000000010700f8ffa1b4c7daed0013504b0708dc39b3ca0c000000000000000700000000000000504b01022d002d00000000000900215125b4fc38ffffffffffffffff13001c0000000000000000000000ffffffff5b436f6e74656e745f54797065735d2e786d6c01001800060000000000000006000000000000000901000000000000504b01022d002d000800080009002151a05e9d23ffffffffffffffff11001c0000000000000000000000ffffffff417070785369676e61747572652e7037780100180005000000000000000a00000000000000a800000000000000504b01022d002d000800080009002151fa795637ffffffffffffffff10001c0000000000000000000000ffffffff417070784d616e69666573742e786d6c01001800030000000000000008000000000000000000000000000000504b01022d002d000800080009002151dc39b3caffffffffffffffff0b001c0000000000000000000000ffffffff72756e74696d652e646c6c0100180007000000000000000c000000000000005401000000000000504b01022d002d000008000009002151efa667edffffffffffffffff10001c0000000000000000000000ffffffff41707078426c6f636b4d61702e786d6c01001800040000000000000004000000000000006200000000000000504b06062c000000000000002d002d00000000000000000005000000000000000500000000000000c101000000000000b501000000000000504b060700000000760300000000000001000000504b0506ffffffffffffffffffffffffffffffff0000","geometry":{"zip64":true,"centralAt":437,"centralEnd":886,"centralBytes":449,"count":5,"stored":2,"deflated":3,"descriptors":3,"totalPlain":25,"totalCompressed":40},"rows":[{"name":"AppxManifest.xml","ordinal":2,"version":45,"flags":8,"method":8,"crc":928414202,"plain":3,"compressed":8,"local":0,"data":66,"descriptor":24,"localName":30,"localExtra":46,"descriptorAt":74,"central":621,"centralName":667,"centralExtra":683},{"name":"AppxBlockMap.xml","ordinal":4,"version":45,"flags":2048,"method":0,"crc":3982993135,"plain":4,"compressed":4,"local":98,"data":164,"descriptor":0,"localName":128,"localExtra":144,"descriptorAt":168,"central":796,"centralName":842,"centralExtra":858},{"name":"AppxSignature.p7x","ordinal":1,"version":45,"flags":8,"method":8,"crc":597515936,"plain":5,"compressed":10,"local":168,"data":235,"descriptor":20,"localName":198,"localExtra":215,"descriptorAt":245,"central":530,"centralName":576,"centralExtra":593},{"name":"[Content_Types].xml","ordinal":0,"version":45,"flags":0,"method":0,"crc":956085285,"plain":6,"compressed":6,"local":265,"data":334,"descriptor":0,"localName":295,"localExtra":314,"descriptorAt":340,"central":437,"centralName":483,"centralExtra":502},{"name":"runtime.dll","ordinal":3,"version":45,"flags":8,"method":8,"crc":3400743388,"plain":7,"compressed":12,"local":340,"data":401,"descriptor":24,"localName":370,"localExtra":381,"descriptorAt":413,"central":711,"centralName":757,"centralExtra":768}],"eocd":962},{"bytes":556,"sha":"54f5ba0dd51ede2f4515c15e1fb5678517ab5b4ba92f7edaf9a3681a6b9fc1f5","hex":"504b030414000000000009002151fa795637030000000300000010000000417070784d616e69666573742e786d6c25384b504b030414000008000009002151efa667ed04000000040000001000000041707078426c6f636b4d61702e786d6c44576a7d504b030414000000000009002151a05e9d23050000000500000011000000417070785369676e61747572652e7037786376899caf504b03041400000000000900215125b4fc380600000006000000130000005b436f6e74656e745f54797065735d2e786d6c8295a8bbcee1504b0102140014000000000009002151fa7956370300000003000000100000000000000000000000000000000000417070784d616e69666573742e786d6c504b0102140014000008000009002151efa667ed040000000400000010000000000000000000000000003100000041707078426c6f636b4d61702e786d6c504b0102140014000000000009002151a05e9d230500000005000000110000000000000000000000000063000000417070785369676e61747572652e703778504b010214001400000000000900215125b4fc3806000000060000001300000000000000000000000000970000005b436f6e74656e745f54797065735d2e786d6c504b06062c000000000000002d002d00000000000000000004000000000000000400000000000000fc00000000000000ce00000000000000504b060700000000ca0100000000000001000000504b05060000000004000400fc000000ce0000000000","geometry":{"zip64":true,"centralAt":206,"centralEnd":458,"centralBytes":252,"count":4,"stored":4,"deflated":0,"descriptors":0,"totalPlain":18,"totalCompressed":18},"rows":[{"name":"AppxManifest.xml","ordinal":0,"version":20,"flags":0,"method":0,"crc":928414202,"plain":3,"compressed":3,"local":0,"data":46,"descriptor":0,"localName":30,"localExtra":46,"descriptorAt":49,"central":206,"centralName":252,"centralExtra":268},{"name":"AppxBlockMap.xml","ordinal":1,"version":20,"flags":2048,"method":0,"crc":3982993135,"plain":4,"compressed":4,"local":49,"data":95,"descriptor":0,"localName":79,"localExtra":95,"descriptorAt":99,"central":268,"centralName":314,"centralExtra":330},{"name":"AppxSignature.p7x","ordinal":2,"version":20,"flags":0,"method":0,"crc":597515936,"plain":5,"compressed":5,"local":99,"data":146,"descriptor":0,"localName":129,"localExtra":146,"descriptorAt":151,"central":330,"centralName":376,"centralExtra":393},{"name":"[Content_Types].xml","ordinal":3,"version":20,"flags":0,"method":0,"crc":956085285,"plain":6,"compressed":6,"local":151,"data":200,"descriptor":0,"localName":181,"localExtra":200,"descriptorAt":206,"central":393,"centralName":439,"centralExtra":458}],"eocd":534}],"mutations":[{"case":0,"at":458,"n":4,"value":"0","reason":"ZIP_EOCD","bytes":480,"sha":"a506658ab140e5a1609483a97e93823c35a7a4930ba8a469a562131dd3c59c93"},{"case":0,"at":478,"n":2,"value":"1","reason":"ZIP_EOCD","bytes":480,"sha":"bec7124373ddb71de56f440850668619348081b0e7c3612c0102aae068317932"},{"case":0,"at":462,"n":2,"value":"2","reason":"ZIP_EOCD_DISK","bytes":480,"sha":"7bdc86d4bea4a25b52d7d0717c9b6bfa0e3c99acfdee9a245b8614e0005ce383"},{"case":0,"at":466,"n":2,"value":"3","reason":"ZIP32_TERMINAL","bytes":480,"sha":"c91c7760a2d504159267f0ef095b7d6ec52e9972a5a6c4ba4cdf28ddda0211d5"},{"case":0,"at":468,"n":2,"value":"65535","reason":"ZIP32_TERMINAL","bytes":480,"sha":"a9221fa742db226557a12b745af88ceb60ed9106e7420fd9f3d233c8d8941be8"},{"case":0,"at":470,"n":4,"value":"251","reason":"ZIP_CENTRAL_GEOMETRY","bytes":480,"sha":"12fdffa0aa5e0bfa3ef692fe22f427a99c1e96da719b95a17eee47c4bd9fb0f5"},{"case":0,"at":206,"n":4,"value":"0","reason":"ZIP_CENTRAL_RECORD","bytes":480,"sha":"28410aeca84aa45e8997fb5b5023bcc9d15b2218c8445da423f7659b1caab4e2"},{"case":0,"at":212,"n":2,"value":"63","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"232b9f46dd0bbb0812e728579a5174b302b98b681b19f05e64e5b73acca34a95"},{"case":0,"at":214,"n":2,"value":"1","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"568924350f2945baf5d4ac58253d78dca3e13096ccecbbb445fa6934ff70eae4"},{"case":0,"at":216,"n":2,"value":"99","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"e8487c1ec86f106762b852693738d29bf7037217e3c7221a9bb79602072a5c1a"},{"case":0,"at":238,"n":2,"value":"1","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"6b36766faa70a98f25781660db9286182740ece16f814645d093a8aed6fb129e"},{"case":0,"at":244,"n":4,"value":"16","reason":"ZIP_CENTRAL_SHAPE","bytes":480,"sha":"73fbba7e97fc216476fb28d1145f07adefe7851b063647aae5605b4b8ce56fc5"},{"case":0,"at":252,"n":1,"value":"255","reason":"ZIP_NAME_ASCII","bytes":480,"sha":"450bc00bef696ce292a68c6959043c49b7dfa928e033b2b590f318508e086fb8"},{"case":0,"at":252,"n":1,"value":"46","reason":"ZIP_NAME_SYNTAX","bytes":480,"sha":"c74c514df3ad6826241924a8bf553a20bc4afaa953961cef6892f69313387602"},{"case":0,"at":240,"n":2,"value":"1","reason":"ZIP_CENTRAL_EXTENT","bytes":480,"sha":"5f1e43e3d6daa420c792cbd4eb2177dd609efe8234a74430e7e5b1fc1c2a0250"},{"case":0,"at":230,"n":4,"value":"4","reason":"ZIP_CENTRAL_EXTENT","bytes":480,"sha":"678c6acc72454f3a51d47b0fcb221f043872b7c3d7a5aa1b7e2af415c6fc4d10"},{"case":0,"at":248,"n":4,"value":"49","reason":"ZIP_CENTRAL_EXTENT","bytes":480,"sha":"72560469235844e20d88f0d408426f19bda41df510bcfe17dfcafc7633b93bdd"},{"case":0,"at":252,"n":1,"value":"66","reason":"ZIP_FOOTPRINT_MISSING","bytes":480,"sha":"72e4e5b5794863fd3297dcbb1198ea610d7e69ac7c0497fb10ae07ff48ea1d3f"},{"case":0,"at":0,"n":4,"value":"0","reason":"ZIP_LOCAL_SHAPE","bytes":480,"sha":"026a9dac570eab0ad8473b6ca386c0f56a545e0f123507f148581a98ed9cccd9"},{"case":0,"at":8,"n":2,"value":"8","reason":"ZIP_LOCAL_SHAPE","bytes":480,"sha":"e480a2a3ee4e9e7602aa213293bd4d0db088903864ffcf9f3a215673c7fe63ed"},{"case":0,"at":30,"n":1,"value":"66","reason":"ZIP_LOCAL_NAME","bytes":480,"sha":"26ac0f076169cf1e19c99cb7786032e71a17d8d8f2bb054eeae673d0be06647d"},{"case":0,"at":14,"n":4,"value":"0","reason":"ZIP_LOCAL_EXACT","bytes":480,"sha":"7d2c86e8d63b8daf4c64c188798cef1991570e5ff0b1d7db43da2555ccfc996c"},{"case":1,"at":63,"n":4,"value":"123","reason":"ZIP_DESCRIPTOR_HEAD","bytes":623,"sha":"ae7e7bcae7e19ff09fa996627d2246dee717f211357c3f0c129cd7567fc0aecc"},{"case":1,"at":104,"n":4,"value":"0","reason":"ZIP_DESCRIPTOR_MAGIC","bytes":623,"sha":"c0f7eeaa73a892c9c60716510daf070a2431db5d16ad1829b1acf1c8ad3f4617"},{"case":1,"at":108,"n":4,"value":"0","reason":"ZIP_DESCRIPTOR_TAIL","bytes":623,"sha":"b9f525f87363f8d583f9fb9a7ec4e9d136b3da11cdffa0e3f94f2ea037718dbb"},{"case":1,"at":112,"n":4,"value":"1","reason":"ZIP_DESCRIPTOR_SIZE","bytes":623,"sha":"5669dc2621fd8b6b475b934532e5526d6a61cfbd778dfc44d105ccb20e84bf02"},{"case":2,"at":890,"n":8,"value":"45","reason":"ZIP64_TERMINAL","bytes":984,"sha":"d078a07cf84d6f0b02dfdb07a9daee2350f0dddce622e29a8482c4cff9f72cf3"},{"case":2,"at":958,"n":4,"value":"2","reason":"ZIP64_TERMINAL","bytes":984,"sha":"0d777e2f4034817ff27d03945bab56cd9882e308c79f188e8a34dec8a3061bdb"},{"case":2,"at":972,"n":2,"value":"7","reason":"ZIP64_SENTINEL","bytes":984,"sha":"be389ddad8ad477e6df036e7d14688a9b22f5aaecc609a2db58715f8c3a4baec"},{"case":2,"at":683,"n":2,"value":"2","reason":"ZIP_EXTRA_ZIP64","bytes":984,"sha":"7a2f94bae25a3d050373c69e9fb6e40e5cad79eaf726cc7868e2f683715972e2"},{"case":2,"at":685,"n":2,"value":"23","reason":"ZIP_EXTRA_ZIP64","bytes":984,"sha":"60c542f2bd69f67f7a4256f89fcd9c842e0f5f7948002504e5f85052fd44fcac"},{"case":2,"at":48,"n":2,"value":"15","reason":"ZIP_EXTRA_ZIP64","bytes":984,"sha":"ef1ffaed97652b6aaacc3e146db7075a2f3c45256e98ab21858b9286bd11d4a8"},{"case":2,"at":82,"n":8,"value":"1","reason":"ZIP_DESCRIPTOR_SIZE","bytes":984,"sha":"5d1e83aacc91323d29b1f9bcbe36c98e15bcae1b2f44d856011e0c77d37000cb"}]}
+            '@ | ConvertFrom-Json -AsHashtable
+            $good=0;$bad=0;$unchanged=0;$rows=0;$compared=0
+            foreach($fixture in $synthetic.cases){
+                [byte[]]$wire=[Convert]::FromHexString($fixture.hex)
+                Require ($wire.LongLength-eq$fixture.bytes -and (Test-B0Digest $wire)-ceq$fixture.sha) 'TEST_INPUT'
+                $actual=Observe-VCLibsGeometry $wire
+                $g=$fixture.geometry;$t=$actual.terminal
+                Require ($t.zip64-eq$g.zip64 -and $t.at-eq$g.centralAt -and $t.end-eq$g.centralEnd -and
+                         $t.bytes-eq$g.centralBytes -and $t.count-eq$g.count -and $actual.rows.Count-eq$g.count -and
+                         $actual.stored-eq$g.stored -and $actual.deflated-eq$g.deflated -and
+                         $actual.descriptors-eq$g.descriptors -and $actual.totalPlain-eq$g.totalPlain -and
+                         $actual.totalCompressed-eq$g.totalCompressed) 'TEST_GEOMETRY'
+                foreach($wanted in $fixture.rows){
+                    Require ($actual.rows.ContainsKey($wanted.name)) 'TEST_NAME'
+                    $got=$actual.rows[$wanted.name]
+                    foreach($key in @('name','ordinal','version','flags','method','crc','plain','compressed','local','data','descriptor')){
+                        Require ($got.$key-ceq$wanted[$key]) 'TEST_ROW'
+                    }
+                    $rows++
+                }
+                Require ((Test-B0Digest $wire)-ceq$fixture.sha) 'TEST_MUTATED'
+                $good++;$unchanged++;$compared+=$wire.LongLength
+            }
+            foreach($edit in $synthetic.mutations){
+                [byte[]]$wire=[Convert]::FromHexString($synthetic.cases[$edit.case].hex)
+                $v=[UInt64]::Parse($edit.value,[Globalization.CultureInfo]::InvariantCulture)
+                for($i=0;$i-lt$edit.n;$i++){$wire[$edit.at+$i]=[byte]($v-band255);$v=$v-shr8}
+                Require ($v-eq0 -and $wire.LongLength-eq$edit.bytes -and (Test-B0Digest $wire)-ceq$edit.sha) 'TEST_EDIT'
+                $reason='';$result=$null
+                try{$result=Observe-VCLibsGeometry $wire}catch{$reason=$_.Exception.Message}
+                Require ($null-eq$result -and $reason-ceq$edit.reason) ('TEST_REFUSAL_'+$bad+'_EXPECTED_'+$edit.reason+'_OBSERVED_'+$reason)
+                Require ((Test-B0Digest $wire)-ceq$edit.sha) 'TEST_MUTATED'
+                $bad++;$unchanged++;$compared+=$wire.LongLength
+            }
+            Require ($good-eq4 -and $bad-eq33 -and $unchanged-eq37 -and $rows-eq18 -and $compared-eq22583) 'TEST_TOTAL'
+            Write-Host "RAM_VCLIBS_B0_PURE_R1 state=PASS positive=$good refused=$bad unchanged=$unchanged rows=$rows compared=$compared decoded_crc=UNASSESSED package=NO native=NO"
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $utf8 = [Text.UTF8Encoding]::new($false,$true)
+          function Canonical-Body([string]$name,[int]$lf,[string]$lfSha,[int]$crlf,[string]$crlfSha){
+            $body = [Environment]::GetEnvironmentVariable($name)
+            if ($null -eq $body -or $body.Length -gt 32766) { throw 'TRANSPORT_EXTENT' }
+            $bytes = $utf8.GetBytes($body)
+            $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            if ($bytes.Length -eq $lf -and $sha -ceq $lfSha) { return $body }
+            if ($bytes.Length -eq $crlf -and $sha -ceq $crlfSha) {
+              return $body.Replace(([string][char]13+[string][char]10),[string][char]10)
+            }
+            throw 'TRANSPORT_PIN'
+          }
+          try {
+            $part0 = Canonical-Body 'RAM_VCLIBS_B0_PURE_0' 11572 '4ae00a12e7cfc259255d9e4e6f851e90a758e383a9ab1e587c9fba80a94c1923' 11764 '1f59d1e751a0e1db62c4c03ae2699a66d5e2f313cf80a3bc0c6403783ceccdac'
+            $part1 = Canonical-Body 'RAM_VCLIBS_B0_PURE_1' 18360 'eb7fd13ceae24bda52ad18af8836ebbce8ce3cf79db61d8e82e527d10be20a3e' 18397 '8d5f6ee153a405cbd6c3e70d8241607a996f2e389a83217c9e9213a5c40378f5'
+            $canonical = $part0 + $part1
+            $whole = $utf8.GetBytes($canonical)
+            $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
+            if ($whole.Length -ne 29932 -or $wholeSha -cne '532c0cdfe8b2a754a328e7e915bb6c03e234ea2f3a48bf50755205fba60ab5b8') { throw 'TRANSPORT_JOIN' }
+            $tokens = $null
+            $errors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 65536 -or $ast.Extent.Text -cne $canonical) { throw 'TRANSPORT_AST' }
+            Write-Host ('RAM_VCLIBS_B0_PURE_TRANSPORT source_bytes={0} tokens={1} target=0' -f 29932,$tokens.Count)
+            $result = & ([ScriptBlock]::Create($canonical))
+            if ($null -ne $result) { throw 'TRANSPORT_RESULT' }
+            exit 0
+          } catch {
+            $reason = $_.Exception.Message
+            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32}|TEST_[A-Z_]{1,32})\z') { Write-Host ('RAM_VCLIBS_B0_PURE_TRANSPORT HOLD '+$reason) }
+            else { Write-Host ('RAM_VCLIBS_B0_PURE_TRANSPORT HOLD class='+$_.Exception.GetType().Name) }
+            exit 78
+          }
+      - name: Observe exact held retail framework raw geometry without decoding
+        shell: pwsh
+        env:
+          RAM_VCLIBS_B0_0: |
+            # Original VCLibs Desktop x64 Stage B0 held raw APPX geometry only.
+            # Shared exact lifetime helpers derive from original qualified Stage A.
+            # No member decoding, payload CRC, SDK/tool acquisition, compiler, signer, target or installation.
+            Set-StrictMode -Version Latest
+            $ErrorActionPreference='Stop'
+            $ProgressPreference='SilentlyContinue'
+            $script:utf8=[Text.UTF8Encoding]::new($false,$true)
+            $script:authority='ADMITTED_STOCK_GEOMETRY_ONLY'
+            $script:expectedParent='7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325'
+            function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
+            function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
+            function Path-Mark([string]$path,[bool]$directory){
+                $f=Get-Item -LiteralPath $path -ErrorAction Stop
+                Require ($f.PSIsContainer -eq $directory -and ([long]$f.Attributes -band 0x455640L) -eq 0) 'PATH_CLASS'
+                Require ([string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'PATH_NAME'
+                if($directory){return [pscustomobject]@{bytes=0L;created=$f.CreationTimeUtc.Ticks;write=0L;attrs=[long]$f.Attributes}}
+                [pscustomobject]@{bytes=[long]$f.Length;created=$f.CreationTimeUtc.Ticks;write=$f.LastWriteTimeUtc.Ticks;attrs=[long]$f.Attributes}
+            }
+            function Same-Mark($a,$b){
+                $a.bytes-eq$b.bytes -and $a.created-eq$b.created -and $a.write-eq$b.write -and $a.attrs-eq$b.attrs
+            }
+            function Dir-Chain([string]$path){
+                $p=[IO.Path]::GetFullPath($path)
+                Require ($p.Length -le 240 -and $p -cmatch '\A[A-Za-z]:\\' -and [string]::Equals($p,$path,[StringComparison]::OrdinalIgnoreCase)) 'DIRECTORY_PATH'
+                $all=[Collections.Generic.List[object]]::new()
+                for($i=0;$i -lt 32;$i++){
+                    $all.Add([pscustomobject]@{path=$p;mark=(Path-Mark $p $true)})
+                    $parent=[IO.Directory]::GetParent($p)
+                    if($null-eq$parent){return ,$all.ToArray()}
+                    $p=$parent.FullName
+                }
+                throw 'DIRECTORY_CAP'
+            }
+            function Repeat-Chains($chains){
+                foreach($r in $chains){Require (Same-Mark $r.mark (Path-Mark $r.path $true)) 'DIRECTORY_REPEAT'}
+            }
+            
+            function Held-Digest($r){
+                $stream=$r.stream;$extent=$r.mark.bytes
+                Require ($extent -gt 0 -and $extent -le $r.cap -and $stream.Length-eq$extent -and
+                         (Same-Mark $r.mark (Path-Mark $r.path $false))) 'HELD_GEOMETRY'
+                Require ($script:hashes -lt 8 -and $script:hashBytes -le (310485168L-$extent)) 'HASH_CAP'
+                $script:hashes++;$script:hashBytes+=$extent
+                $stream.Position=0;$buf=[byte[]]::new(65536)
+                $hash=$null;$script:auxClosed=$false
+                try{
+                    $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+                    $left=$extent
+                    while($left -gt 0){
+                        $take=[int][Math]::Min($left,$buf.Length)
+                        $stream.ReadExactly($buf,0,$take);$hash.AppendData($buf,0,$take);$left-=$take
+                    }
+                    Require ($stream.ReadByte()-eq -1 -and $stream.Length-eq$extent) 'HELD_EOF'
+                    $digest=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
+                }finally{
+                    $cleared=$false;$hashClosed=$false
+                    try{[Array]::Clear($buf,0,$buf.Length);$cleared=$true}catch{}
+                    try{if($null-ne$hash){$hash.Dispose();$hashClosed=$true}}catch{}
+                    if($cleared -and $hashClosed){$script:auxClosed=$true}
+                }
+                Require $script:auxClosed 'AUXILIARY_RETIRE'
+                Require (Same-Mark $r.mark (Path-Mark $r.path $false)) 'HELD_REPEAT_MARK'
+                return $digest
+            }
+            function Open-Role([string]$role,[string]$path,[long]$cap,[long]$bytes=0,[string]$sha=''){
+                Require ($script:held.Count -lt 4 -and $cap -gt 0 -and $cap -le 134217728L) 'ROLE_CAP'
+                $m=Path-Mark $path $false
+                Require ($m.bytes -gt 0 -and $m.bytes -le $cap -and (($bytes -eq 0 -and $sha-ceq'') -or ($m.bytes -eq $bytes -and $sha-cmatch'\A[a-f0-9]{64}\z'))) 'ROLE_EXTENT'
+                $r=[pscustomobject]@{role=$role;path=$path;mark=$m;cap=$cap;stream=$null;sha=''}
+                Require ($script:firstBytes -le (155242584L-$m.bytes) -and $script:paths.Add($path)) 'ROLE_AGGREGATE'
+                $script:firstBytes+=$m.bytes
+                $script:held.Add($r);$script:owned.Add($r)
+                $script:openKnown=$false
+                $r.stream=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+                $script:openKnown=$true
+                $r.sha=Held-Digest $r
+                if($bytes -gt 0){Require ($r.sha -ceq $sha) 'ROLE_PIN'}
+                $class=if($bytes-gt0){'PRIOR_EXACT'}else{'OBSERVED_NOT_PRIOR_PINNED'}
+                Write-Host ("RAM_VCLIBS_HELD_ROLE role={0} bytes={1} sha256={2} class={3}" -f $role,$m.bytes,$r.sha,$class)
+                return $r
+            }
+            function Repeat-Roles{
+                foreach($r in $script:held){Require ((Held-Digest $r) -ceq $r.sha) 'ROLE_REPEAT'}
+            }
+            
+            # Exact bounded Extension SDK root-attribute observation; no raw XML transport.
+            function Parse-SdkManifestStream([IO.Stream]$stream,[long]$extent,[string]$expectedSha){
+                Require ($null-ne$stream -and $stream.CanRead -and $stream.CanSeek -and $extent-gt0 -and
+                         $extent-le1048576L -and $stream.Length-eq$extent -and
+                         $expectedSha-cmatch'\A[a-f0-9]{64}\z') 'XML_EXTENT'
+                $stream.Position=0
+                $raw=[byte[]]::new([int]$extent)
+                $script:auxClosed=$false
+                try{
+                    $stream.ReadExactly($raw,0,$raw.Length)
+                    Require ($stream.ReadByte()-eq -1 -and $stream.Length-eq$extent -and
+                             (Sha $raw)-ceq$expectedSha) 'XML_BODY_JOIN'
+                    $offset=0;$encodingClass='UTF8';$decoder=[Text.UTF8Encoding]::new($false,$true)
+                    if($raw.Length-ge3 -and $raw[0]-eq239 -and $raw[1]-eq187 -and $raw[2]-eq191){
+                        $offset=3
+                    }elseif($raw.Length-ge2 -and $raw[0]-eq255 -and $raw[1]-eq254){
+                        $offset=2;$encodingClass='UTF16LE';$decoder=[Text.UnicodeEncoding]::new($false,$false,$true)
+                    }elseif($raw.Length-ge2 -and $raw[0]-eq254 -and $raw[1]-eq255){
+                        $offset=2;$encodingClass='UTF16BE';$decoder=[Text.UnicodeEncoding]::new($true,$false,$true)
+                    }
+                    Require ($raw.Length-gt$offset) 'XML_ENCODING_EXTENT'
+                    $xml=$decoder.GetString($raw,$offset,$raw.Length-$offset)
+                    Require ($xml.Length-gt0 -and $xml.Length-le1048576 -and $xml.IndexOf([char]0)-lt0 -and
+                             $xml.IndexOf([char]38)-lt0) 'XML_RAW_ENTITY_OR_NUL'
+                }finally{
+                    try{[Array]::Clear($raw,0,$raw.Length);$script:auxClosed=$true}catch{}
+                }
+                Require $script:auxClosed 'XML_RAW_RETIRE'
+                $settings=[Xml.XmlReaderSettings]::new()
+                $settings.DtdProcessing=[Xml.DtdProcessing]::Prohibit
+                $settings.XmlResolver=$null
+                $settings.CloseInput=$false
+                $settings.CheckCharacters=$true
+                $settings.ConformanceLevel=[Xml.ConformanceLevel]::Document
+                $settings.MaxCharactersInDocument=1048576L
+                $settings.MaxCharactersFromEntities=1L
+                $reader=$null;$xmlInput=$null;$script:auxClosed=$false
+                $identity=$null;$roots=0;$elements=0;$nodes=0
+                try{
+                    $xmlInput=[IO.StringReader]::new($xml)
+                    $reader=[Xml.XmlReader]::Create($xmlInput,$settings)
+                    while($reader.Read()){
+                        $nodes++;Require ($nodes-le16384 -and $reader.Depth-le16) 'XML_NODES'
+                        if($reader.NodeType-eq[Xml.XmlNodeType]::XmlDeclaration){
+                            $declared=$reader.GetAttribute('encoding')
+                            if($null-ne$declared){
+                                $declared=$declared.ToUpperInvariant()
+                                Require (($encodingClass-ceq'UTF8' -and $declared-ceq'UTF-8') -or
+                                    ($encodingClass-ceq'UTF16LE' -and $declared-cin@('UTF-16','UTF-16LE')) -or
+                                    ($encodingClass-ceq'UTF16BE' -and $declared-cin@('UTF-16','UTF-16BE'))) 'XML_ENCODING_DECLARATION'
+                            }
+                        }elseif($reader.NodeType-eq[Xml.XmlNodeType]::Element){
+                            $elements++;Require ($elements-le4096 -and $reader.AttributeCount-le64 -and
+                                $reader.NamespaceURI-ceq'' -and $reader.Prefix-ceq'') 'XML_ELEMENT'
+                            $isRoot=$reader.Depth-eq0
+                            if($isRoot){
+                                $roots++;Require ($roots-eq1 -and $reader.LocalName-ceq'FileList') 'XML_ROOT'
+                            }
+                            if($reader.MoveToFirstAttribute()){
+                                do{
+                                    Require ($reader.NamespaceURI-ceq'' -and $reader.Prefix-ceq'' -and
+                                        $reader.Value.Length-le65536) 'XML_ATTRIBUTE'
+                                    if($reader.LocalName-ceq'FrameworkIdentity-Retail'){
+                                        Require ($isRoot -and $null-eq$identity -and $reader.Value.Length-le1024) 'XML_IDENTITY_COUNT'
+                                        $identity=$reader.Value
+                                    }
+                                }while($reader.MoveToNextAttribute())
+                                Require ($reader.MoveToElement()) 'XML_ATTRIBUTE_RETIRE'
+                            }
+                        }elseif($reader.NodeType-eq[Xml.XmlNodeType]::DocumentType -or
+                            $reader.NodeType-eq[Xml.XmlNodeType]::EntityReference -or
+                            $reader.NodeType-eq[Xml.XmlNodeType]::ProcessingInstruction){
+                            throw 'XML_NODE_CLASS'
+                        }
+                    }
+                    Require ($roots-eq1 -and $null-ne$identity -and $stream.Position-eq$extent -and
+                        $stream.Length-eq$extent) 'XML_FINAL'
+                }finally{
+                    $readerClosed=$false;$inputClosed=$false
+                    try{if($null-ne$reader){$reader.Dispose();$readerClosed=$true}}catch{}
+                    try{if($null-ne$xmlInput){$xmlInput.Dispose();$inputClosed=$true}}catch{}
+                    if($readerClosed -and $inputClosed){$script:auxClosed=$true}
+                }
+                Require $script:auxClosed 'XML_AUXILIARY_RETIRE'
+                Require ($stream.CanRead -and $stream.Length-eq$extent) 'XML_INPUT_STILL_HELD'
+                $pattern="\AName *= *Microsoft[.]VCLibs[.]140[.]00[.]UWPDesktop *, *MinVersion *= *((?:0|[1-9][0-9]{0,4})(?:[.](?:0|[1-9][0-9]{0,4})){3}) *, *Publisher *= *'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' *\z"
+                $m=[Text.RegularExpressions.Regex]::Match($identity,$pattern,
+                    [Text.RegularExpressions.RegexOptions]::CultureInvariant,[TimeSpan]::FromMilliseconds(100))
+                Require ($m.Success -and $m.Groups.Count-eq2) 'IDENTITY_GRAMMAR'
+                $parts=$m.Groups[1].Value.Split('.')
+                Require ($parts.Length-eq4) 'IDENTITY_VERSION_PARTS'
+                $v=[string[]]::new(4)
+                for($i=0;$i-lt4;$i++){
+                    [UInt16]$u=0
+                    Require ([UInt16]::TryParse($parts[$i],[Globalization.NumberStyles]::None,
+                        [Globalization.CultureInfo]::InvariantCulture,[ref]$u)) 'IDENTITY_VERSION_VALUE'
+                    $v[$i]=$u.ToString([Globalization.CultureInfo]::InvariantCulture)
+                }
+                [pscustomobject]@{name='Microsoft.VCLibs.140.00.UWPDesktop';version=($v-join'.');
+                    publisherClass='DOCUMENTED_LITERAL_ONLY';encodingClass=$encodingClass;nodes=$nodes;elements=$elements}
+            }
+            
+            # Original bounded APPX B0 geometry observer. No member inflation, extraction,
+            # payload CRC computation, signature trust, package activation or file outputs.
+            # Wire geometry reviewed against exact prior original private MakeAppx reader.
+            function Z-Range([byte[]]$raw,[long]$at,[long]$n){
+                Require ($at-ge0 -and $n-ge0 -and $at-le$raw.LongLength -and $n-le$raw.LongLength-$at) 'ZIP_RANGE'
+            }
+            function Z-U16([byte[]]$raw,[long]$at){Z-Range $raw $at 2;return [long][BitConverter]::ToUInt16($raw,[int]$at)}
+            function Z-U32([byte[]]$raw,[long]$at){Z-Range $raw $at 4;return [long][BitConverter]::ToUInt32($raw,[int]$at)}
+            function Z-U64([byte[]]$raw,[long]$at){
+                Z-Range $raw $at 8;$u=[BitConverter]::ToUInt64($raw,[int]$at)
+                Require ($u-le[UInt64][long]::MaxValue) 'ZIP_UNSIGNED_CAP'
+                return [long]$u
+            }
+            function Z-Name([byte[]]$raw,[long]$at,[long]$n){
+                Require ($n-ge1 -and $n-le240) 'ZIP_NAME_EXTENT';Z-Range $raw $at $n
+                for($i=0;$i-lt$n;$i++){Require ($raw[$at+$i]-ge32 -and $raw[$at+$i]-le126) 'ZIP_NAME_ASCII'}
+                $name=[Text.Encoding]::ASCII.GetString($raw,[int]$at,[int]$n)
+                if($name-ceq'[Content_Types].xml'){return $name}
+                Require ($name-cmatch'\A[A-Za-z0-9_][A-Za-z0-9_. /-]*\z') 'ZIP_NAME_SYNTAX'
+                foreach($part in $name.Split('/')){
+                    Require ($part-cmatch'\A[A-Za-z0-9_][A-Za-z0-9_. -]*\z' -and
+                        -not$part.EndsWith('.') -and -not$part.EndsWith(' ') -and
+                        $part-notmatch'\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|\z)') 'ZIP_NAME_SEGMENT'
+                }
+                return $name
+            }
+            function Z-Extra([byte[]]$raw,[long]$at,[long]$n,[long[]]$fields,[long[]]$widths,[int]$ordinal,[string]$context){
+                Require ($fields.Length-eq$widths.Length -and $fields.Length-in@(2,4) -and $n-ge0 -and $n-le16384) 'ZIP_EXTRA_EXTENT'
+                Z-Range $raw $at $n
+                $needed=0L
+                for($i=0;$i-lt$fields.Length;$i++){
+                    Require ($widths[$i]-in@(8L,4L)) 'ZIP_EXTRA_WIDTH'
+                    $sentinel=if($widths[$i]-eq8){4294967295L}else{65535L}
+                    if($fields[$i]-eq$sentinel){$needed+=$widths[$i]}
+                }
+                if($needed-eq0){
+                    if($n-ne0){
+                        $id=-1L;$declared=-1L
+                        if($n-ge4){$id=Z-U16 $raw $at;$declared=Z-U16 $raw ($at+2)}
+                        Write-Host ("RAM_VCLIBS_B0_EXTRA_SHAPE ordinal={0} context={1} id={2} length={3} total={4} needed=0" -f
+                            $ordinal,$context,$id,$declared,$n)
+                        throw 'ZIP_EXTRA_UNEXPECTED'
+                    }
+                    return ,$fields
+                }
+                Require ($n-ge4) 'ZIP_EXTRA_SHORT'
+                $id=Z-U16 $raw $at;$declared=Z-U16 $raw ($at+2)
+                if($id-ne1 -or $declared-ne$needed -or $n-ne4+$needed){
+                    Write-Host ("RAM_VCLIBS_B0_EXTRA_SHAPE ordinal={0} context={1} id={2} length={3} total={4} needed={5}" -f
+                        $ordinal,$context,$id,$declared,$n,$needed)
+                    throw 'ZIP_EXTRA_ZIP64'
+                }
+                $p=$at+4
+                for($i=0;$i-lt$fields.Length;$i++){
+                    $sentinel=if($widths[$i]-eq8){4294967295L}else{65535L}
+                    if($fields[$i]-ne$sentinel){continue}
+                    $fields[$i]=if($widths[$i]-eq8){Z-U64 $raw $p}else{Z-U32 $raw $p}
+                    $p+=$widths[$i]
+                }
+                Require ($p-eq$at+$n) 'ZIP_EXTRA_END'
+                return ,$fields
+            }
+            function Z-Terminal([byte[]]$raw){
+                Require ([BitConverter]::IsLittleEndian -and $raw.LongLength-ge22 -and $raw.LongLength-le134217728) 'ZIP_BODY_EXTENT'
+                $end=$raw.LongLength-22
+                Require ((Z-U32 $raw $end)-eq101010256L -and (Z-U16 $raw ($end+20))-eq0) 'ZIP_EOCD'
+                $disk=Z-U16 $raw ($end+4);$startDisk=Z-U16 $raw ($end+6)
+                $dn=Z-U16 $raw ($end+8);$n=Z-U16 $raw ($end+10);$size=Z-U32 $raw ($end+12);$at=Z-U32 $raw ($end+16)
+                $zeroDisks=$disk-eq0 -and $startDisk-eq0
+                Require ($zeroDisks -or ($disk-eq65535 -and $startDisk-eq65535)) 'ZIP_EOCD_DISK'
+                $locator=$end-20;$zip64=$false
+                if($locator-ge0 -and (Z-U32 $raw $locator)-eq117853008L){
+                    $zip64=$true;$z=Z-U64 $raw ($locator+8)
+                    Require ($z-ge0 -and $z-le$locator -and $locator-$z-eq56 -and
+                        (Z-U32 $raw ($locator+4))-eq0 -and (Z-U32 $raw ($locator+16))-eq1 -and
+                        (Z-U32 $raw $z)-eq101075792L -and (Z-U64 $raw ($z+4))-eq44 -and
+                        (Z-U16 $raw ($z+14))-eq45 -and ((Z-U16 $raw ($z+12))-band255L)-ge45 -and
+                        (Z-U32 $raw ($z+16))-eq0 -and (Z-U32 $raw ($z+20))-eq0) 'ZIP64_TERMINAL'
+                    $zn=Z-U64 $raw ($z+24);$zc=Z-U64 $raw ($z+32);$zs=Z-U64 $raw ($z+40);$za=Z-U64 $raw ($z+48)
+                    Require ($zn-eq$zc -and $dn-in@($zn,65535L) -and $n-in@($zc,65535L) -and
+                             $size-in@($zs,4294967295L) -and $at-in@($za,4294967295L)) 'ZIP64_SENTINEL'
+                    $n=$zc;$size=$zs;$at=$za;$end=$z
+                }else{
+                    Require ($zeroDisks -and $dn-eq$n -and $n-ne65535L -and
+                             $size-ne4294967295L -and $at-ne4294967295L) 'ZIP32_TERMINAL'
+                }
+                Require ($n-ge4 -and $n-le256 -and $size-ge46*$n -and $size-le1048576 -and
+                         $at-gt0 -and $at-le$end -and $size-eq$end-$at) 'ZIP_CENTRAL_GEOMETRY'
+                [pscustomobject]@{at=$at;end=$end;count=$n;bytes=$size;zip64=$zip64}
+            }
+            function Z-Entries([byte[]]$raw,$terminal){
+                $rows=[Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+                $caseNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+                $offsets=[Collections.Generic.Dictionary[long,object]]::new()
+                $at=[long]$terminal.at;$totalPlain=0L;$totalCompressed=0L
+                $footprints=@{'AppxManifest.xml'=1048576L;'AppxBlockMap.xml'=8388608L;'AppxSignature.p7x'=1048576L;'[Content_Types].xml'=1048576L}
+                for($i=0;$i-lt$terminal.count;$i++){
+                    Require ($terminal.end-$at-ge46 -and (Z-U32 $raw $at)-eq33639248L) 'ZIP_CENTRAL_RECORD'
+                    $made=Z-U16 $raw ($at+4);$version=Z-U16 $raw ($at+6);$flags=Z-U16 $raw ($at+8)
+                    $method=Z-U16 $raw ($at+10);$time=Z-U16 $raw ($at+12);$date=Z-U16 $raw ($at+14)
+                    $crc=Z-U32 $raw ($at+16);$compressed=Z-U32 $raw ($at+20);$plain=Z-U32 $raw ($at+24)
+                    $n=Z-U16 $raw ($at+28);$x=Z-U16 $raw ($at+30);$comment=Z-U16 $raw ($at+32)
+                    $disk=Z-U16 $raw ($at+34);$external=Z-U32 $raw ($at+38);$local=Z-U32 $raw ($at+42)
+                    if(-not($version-in@(10L,20L,45L) -and ($made-shr8)-in@(0L,3L,10L) -and $method-in@(0L,8L) -and
+                        ($flags-band(-bnot 0x0808L))-eq0 -and $comment-eq0 -and ($external-band16L)-eq0 -and
+                        (($made-shr8)-ne3 -or (($external-shr16)-band61440L)-in@(0L,32768L)) -and
+                        $n+$x-le$terminal.end-$at-46)){
+                        Write-Host ("RAM_VCLIBS_B0_CENTRAL_SHAPE ordinal={0} made={1} version={2} method={3} flags={4} name_bytes={5} extra_bytes={6} comment_bytes={7}" -f
+                            $i,$made,$version,$method,$flags,$n,$x,$comment)
+                        throw 'ZIP_CENTRAL_SHAPE'
+                    }
+                    $name=Z-Name $raw ($at+46) $n
+                    $size64=$compressed-eq4294967295L -or $plain-eq4294967295L
+                    $needs64=$size64 -or $local-eq4294967295L -or $disk-eq65535L
+                    $resolved=Z-Extra $raw ($at+46+$n) $x @($plain,$compressed,$local,$disk) @(8L,8L,8L,4L) $i 'CENTRAL'
+                    $plain=$resolved[0];$compressed=$resolved[1];$local=$resolved[2];$disk=$resolved[3]
+                    Require ($caseNames.Add($name) -and -not$rows.ContainsKey($name) -and -not$offsets.ContainsKey($local) -and
+                             $disk-eq0 -and $local-ge0 -and $local-lt$terminal.at -and
+                             $plain-ge0 -and $plain-le134217728 -and $compressed-ge0 -and $compressed-le$terminal.at -and
+                             (($method-eq0 -and $compressed-eq$plain) -or ($method-eq8 -and $compressed-gt0)) -and
+                             (-not$needs64 -or ($version-eq45 -and $terminal.zip64))) 'ZIP_CENTRAL_EXTENT'
+                    Require ($totalPlain-le(536870912L-$plain) -and $totalCompressed-le($terminal.at-$compressed)) 'ZIP_AGGREGATE'
+                    $totalPlain+=$plain;$totalCompressed+=$compressed
+                    foreach($foot in $footprints.Keys){
+                        if($name-ceq$foot){Require ($plain-gt0 -and $plain-le$footprints[$foot]) 'ZIP_FOOTPRINT_EXTENT'}
+                    }
+                    $row=[pscustomobject]@{name=$name;ordinal=$i;version=$version;flags=$flags;method=$method;time=$time;date=$date;
+                         crc=$crc;plain=$plain;compressed=$compressed;local=$local;size64=$size64;data=-1L;descriptor=0L}
+                    $rows.Add($name,$row);$offsets.Add($local,$row)
+                    $at+=46+$n+$x
+                }
+                Require ($at-eq$terminal.end -and $rows.Count-eq$terminal.count) 'ZIP_CENTRAL_ROSTER'
+                foreach($foot in $footprints.Keys){Require ($rows.ContainsKey($foot)) 'ZIP_FOOTPRINT_MISSING'}
+                $keys=[long[]]::new($offsets.Count);$offsets.Keys.CopyTo($keys,0);[Array]::Sort($keys)
+                Require ($keys[0]-eq0) 'ZIP_LOCAL_START'
+                $descriptorCount=0;$stored=0;$deflated=0
+                for($i=0;$i-lt$keys.Length;$i++){
+                    $r=$offsets[$keys[$i]];$at=$r.local
+                    $end=if($i+1-lt$keys.Length){$keys[$i+1]}else{$terminal.at}
+                    Require ($end-$at-ge30 -and (Z-U32 $raw $at)-eq67324752L -and
+                        (Z-U16 $raw ($at+4))-eq$r.version -and (Z-U16 $raw ($at+6))-eq$r.flags -and
+                        (Z-U16 $raw ($at+8))-eq$r.method -and (Z-U16 $raw ($at+10))-eq$r.time -and
+                        (Z-U16 $raw ($at+12))-eq$r.date) 'ZIP_LOCAL_SHAPE'
+                    $crc=Z-U32 $raw ($at+14);$compressed=Z-U32 $raw ($at+18);$plain=Z-U32 $raw ($at+22)
+                    $n=Z-U16 $raw ($at+26);$x=Z-U16 $raw ($at+28)
+                    $lh=30+$n+$x
+                    Require ($lh-le65536 -and $lh-le$end-$at -and (Z-Name $raw ($at+30) $n)-ceq$r.name) 'ZIP_LOCAL_NAME'
+                    $local64=$plain-eq4294967295L -or $compressed-eq4294967295L
+                    Require (-not$local64 -or ($r.version-eq45 -and $terminal.zip64)) 'ZIP_LOCAL_ZIP64'
+                    $resolved=Z-Extra $raw ($at+30+$n) $x @($plain,$compressed) @(8L,8L) $r.ordinal 'LOCAL'
+                    $plain=$resolved[0];$compressed=$resolved[1];$desc=($r.flags-band8L)-ne0
+                    if($desc){
+                        Require ($crc-in@(0L,$r.crc) -and $plain-in@(0L,$r.plain) -and
+                                 $compressed-in@(0L,$r.compressed)) 'ZIP_DESCRIPTOR_HEAD'
+                    }else{
+                        Require ($crc-eq$r.crc -and $plain-eq$r.plain -and $compressed-eq$r.compressed) 'ZIP_LOCAL_EXACT'
+                    }
+                    $start=$at+$lh
+                    Require ($r.compressed-le$end-$start) 'ZIP_LOCAL_OVERLAP'
+                    $tail=$start+$r.compressed
+                    if($desc){
+                        $wide=$local64 -or $r.size64
+                        $len=if($wide){20}else{12};$descBytes=$len
+                        if($end-$tail-eq$len+4){
+                            Require ((Z-U32 $raw $tail)-eq134695760L) 'ZIP_DESCRIPTOR_MAGIC'
+                            $tail+=4;$descBytes+=4
+                        }
+                        Require ($end-$tail-eq$len -and (Z-U32 $raw $tail)-eq$r.crc) 'ZIP_DESCRIPTOR_TAIL'
+                        if($wide){$one=Z-U64 $raw ($tail+4);$two=Z-U64 $raw ($tail+12)}
+                        else{$one=Z-U32 $raw ($tail+4);$two=Z-U32 $raw ($tail+8)}
+                        Require ($one-eq$r.compressed -and $two-eq$r.plain) 'ZIP_DESCRIPTOR_SIZE'
+                        $r.descriptor=$descBytes;$descriptorCount++
+                    }else{Require ($tail-eq$end) 'ZIP_LOCAL_GAP'}
+                    $r.data=$start
+                    if($r.method-eq0){$stored++}else{$deflated++}
+                }
+                Require ($stored+$deflated-eq$rows.Count) 'ZIP_METHOD_SUM'
+                [pscustomobject]@{rows=$rows;stored=$stored;deflated=$deflated;descriptors=$descriptorCount;
+                    totalPlain=$totalPlain;totalCompressed=$totalCompressed;terminal=$terminal}
+            }
+            function Observe-VCLibsGeometry([byte[]]$raw){
+                $terminal=Z-Terminal $raw
+                $layout=Z-Entries $raw $terminal
+                return $layout
+            }
+            
+            function B0-NameClass([string]$name){
+                switch -CaseSensitive ($name){
+                    'AppxManifest.xml' {'MANIFEST';break}
+                    'AppxBlockMap.xml' {'BLOCKMAP';break}
+                    'AppxSignature.p7x' {'SIGNATURE';break}
+                    '[Content_Types].xml' {'CONTENT_TYPES';break}
+                    'msvcp140.dll' {'MSVCP140';break}
+                    'msvcp140_1.dll' {'MSVCP140_1';break}
+                    'msvcp140_2.dll' {'MSVCP140_2';break}
+                    'msvcp140_atomic_wait.dll' {'MSVCP140_ATOMIC_WAIT';break}
+                    'msvcp140_codecvt_ids.dll' {'MSVCP140_CODECVT_IDS';break}
+                    'vcruntime140.dll' {'VCRUNTIME140';break}
+                    'vcruntime140_1.dll' {'VCRUNTIME140_1';break}
+                    'concrt140.dll' {'CONCRT140';break}
+                    'vcomp140.dll' {'VCOMP140';break}
+                    default {'OTHER'}
+                }
+            }
+            $script:layout=$null;$script:bodyHash=0;$script:bodyBytes=0L
+            $script:held=[Collections.Generic.List[object]]::new()
+            $script:owned=[Collections.Generic.List[object]]::new()
+            $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            $script:hashes=0;$script:hashBytes=0L;$script:firstBytes=0L
+            $script:openKnown=$true;$script:auxClosed=$true;$script:closed=$false
+            $script:watch=[Diagnostics.Stopwatch]::StartNew()
+            $script:phase='UNADMITTED';$decision=78
+            try{
+                Require ($script:authority-ceq'ADMITTED_STOCK_GEOMETRY_ONLY') 'AUTHORITY_UNADMITTED'
+                $script:phase='EVENT'
+                Require ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+                    $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and
+                    $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+                    $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:GITHUB_RUN_ID-cmatch'\A[1-9][0-9]{0,19}\z' -and
+                    $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+                    $env:REPOSITORY_PRIVATE-ceq'false' -and $env:FLITZ_EXPECTED_PARENT-ceq$script:expectedParent -and
+                    $env:FLITZ_EVENT_BEFORE-ceq$script:expectedParent -and $env:FLITZ_EVENT_CREATED-ceq'false' -and
+          RAM_VCLIBS_B0_1: |
+                    $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+                    $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+                    $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:FLITZ_EXPECTED_HEAD-cmatch'\A[a-f0-9]{64}\z' -and
+                    $env:GITHUB_SHA-cne$script:expectedParent -and $env:GITHUB_SHA-ceq$env:FLITZ_EXPECTED_HEAD -and
+                    $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and
+                    $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/p0-private-cpu-exe-engineering.yml@refs/heads/main') 'EVENT_GATE'
+                Require ($env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+                    [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                    [Environment]::OSVersion.Version.Build-eq26100) 'IMAGE_GATE'
+                $script:phase='SHELL'
+                $pw='C:\Program Files\PowerShell\7'
+                Require ([string]::Equals($PSHOME,$pw,[StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals([Environment]::ProcessPath,[IO.Path]::Combine($pw,'pwsh.exe'),[StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals([Management.Automation.PSObject].Assembly.Location,[IO.Path]::Combine($pw,'System.Management.Automation.dll'),[StringComparison]::OrdinalIgnoreCase)) 'SHELL_PATH'
+                $chains=[Collections.Generic.List[object]]::new()
+                foreach($r in (Dir-Chain $pw)){$chains.Add($r)}
+                $ps=Open-Role 'PWSH' (Join-Path $pw 'pwsh.exe') 1048576L 301344L 'd654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734'
+                $sma=Open-Role 'SMA' (Join-Path $pw 'System.Management.Automation.dll') 33554432L 19674936L 'f650c1e47a91991bb2abea37f1cbd3bc73c17d28c096d91f25896f37e0c34fcf'
+                Require ($ps-is[pscustomobject] -and $sma-is[pscustomobject] -and $script:firstBytes-eq19976280L) 'SHELL_ROSTER'
+                $script:phase='SDK_MANIFEST'
+                $root='C:\Program Files (x86)\Microsoft SDKs\Windows Kits\10\ExtensionSDKs\Microsoft.VCLibs.Desktop\14.0'
+                $manPath=Join-Path $root 'SDKManifest.xml'
+                foreach($r in (Dir-Chain $root)){$chains.Add($r)}
+                $manifest=Open-Role 'SDK_MANIFEST' $manPath 1048576L 1470L 'd32ef58f8b59c0a5410ceb400ea16b69018b091bde9a586c6d2b9c70005e7ef7'
+                Require ($manifest-is[pscustomobject]) 'MANIFEST_ROLE'
+                $typed=Parse-SdkManifestStream $manifest.stream $manifest.mark.bytes $manifest.sha
+                Require ($typed-is[pscustomobject] -and $typed.version-ceq'14.0.33728.0' -and (Same-Mark $manifest.mark (Path-Mark $manifest.path $false))) 'MANIFEST_REPEAT'
+                Write-Host ("RAM_VCLIBS_SDK_IDENTITY name={0} min_version={1} publisher={2} encoding={3} nodes={4} elements={5} manifest_hash_join=1" -f
+                    $typed.name,$typed.version,$typed.publisherClass,$typed.encodingClass,$typed.nodes,$typed.elements)
+                $script:phase='FRAMEWORK_BODY'
+                $appDir=Join-Path $root 'Appx\Retail\x64'
+                $frameworkPath=Join-Path $appDir 'Microsoft.VCLibs.x64.14.00.Desktop.appx'
+                foreach($r in (Dir-Chain $appDir)){$chains.Add($r)}
+                Require ($chains.Count-gt0 -and $chains.Count-le96) 'DIRECTORY_ROSTER'
+                $framework=Open-Role 'FRAMEWORK_APPX' $frameworkPath 134217728L 6757465L '077a3d1a5d0622bd3004dca85f5e192d6e98ec79b83d4aa06766759ea6c09c3d'
+                Require ($framework-is[pscustomobject] -and $script:held.Count-eq4 -and $script:hashes-eq4 -and
+                    $script:firstBytes-eq26735215L) 'STOCK_ROSTER'
+                $script:phase='RAW_GEOMETRY'
+                Require ($framework.mark.bytes-eq6757465L -and $framework.stream.Length-eq$framework.mark.bytes -and
+                         (Same-Mark $framework.mark (Path-Mark $framework.path $false))) 'BODY_PREFLIGHT'
+                [byte[]]$raw=[byte[]]::new([int]$framework.mark.bytes)
+                $script:auxClosed=$false
+                try{
+                    $framework.stream.Position=0
+                    $framework.stream.ReadExactly($raw,0,$raw.Length)
+                    Require ($framework.stream.ReadByte()-eq -1 -and $framework.stream.Length-eq$framework.mark.bytes -and
+                        (Sha $raw)-ceq$framework.sha -and (Same-Mark $framework.mark (Path-Mark $framework.path $false))) 'BODY_JOIN'
+                    $script:bodyHash=1;$script:bodyBytes=$raw.LongLength
+                    $script:layout=Observe-VCLibsGeometry $raw
+                    Require ($script:layout-is[pscustomobject] -and $script:layout.rows.Count-eq$script:layout.terminal.count) 'BODY_GEOMETRY'
+                }finally{
+                    try{[Array]::Clear($raw,0,$raw.Length);$script:auxClosed=$true}catch{}
+                }
+                Require ($script:auxClosed -and $script:bodyHash-eq1 -and $script:bodyBytes-eq6757465L) 'BODY_RETIRE'
+                $script:phase='REPEAT'
+                Repeat-Roles;Repeat-Chains $chains
+                Require ($script:hashes-eq8 -and $script:hashBytes-eq(2L*$script:firstBytes) -and
+                    $script:watch.ElapsedMilliseconds-lt180000) 'FINAL_REPEAT'
+                $decision=0
+            }catch{
+                Write-Host ("FLITZ_RAM_VCLIBS_B0_R1 HOLD phase={0} geometry=0 member_decode=0 compiler=0 target=0 install=0" -f $script:phase)
+                $reason=$_.Exception.Message
+                if($reason-cmatch'\A[A-Z_]{1,48}\z'){Write-Host ('RAM_VCLIBS_REASON '+$reason)}
+                else{Write-Host ('RAM_VCLIBS_EXCEPTION_CLASS '+$_.Exception.GetType().Name)}
+            }finally{
+                $script:closed=$script:openKnown -and $script:auxClosed
+                for($i=$script:owned.Count-1;$i-ge0;$i--){
+                    try{
+                        $owned=$script:owned[$i].stream
+                        if($null-eq$owned){$script:closed=$false;continue}
+                        $script:owned[$i].stream=$null
+                        $owned.Dispose()
+                    }catch{$decision=78;$script:closed=$false}
+                }
+            }
+            if($decision-eq0 -and $script:closed){
+                $l=$script:layout
+                # Only metadata of a completely closed layout may be emitted here.
+                foreach($r in ($l.rows.Values|Sort-Object -Property ordinal)){
+                    $nameHash=Sha ($script:utf8.GetBytes($r.name))
+                    $class=B0-NameClass $r.name
+                    Write-Host ("RAM_VCLIBS_B0_ROW ordinal={0} role={1} name_sha256={2} version={3} flags={4} method={5} plain={6} compressed={7} crc32_header={8:x8} local={9} data={10} descriptor={11}" -f
+                        $r.ordinal,$class,$nameHash,$r.version,$r.flags,$r.method,$r.plain,$r.compressed,$r.crc,$r.local,$r.data,$r.descriptor)
+                }
+                Write-Host ("FLITZ_RAM_VCLIBS_B0_R1 PASS roles=4 hashes=8 bytes={0} hash_bytes={1} body_hashes=1 body_bytes={2} geometry=1 zip64={3} central_at={4} central_bytes={5} rows={6} stored={7} deflated={8} descriptors={9} plain_total={10} compressed_total={11} repeat=1 known_managed_retire=1 member_decode=0 decoded_crc=UNASSESSED signer=UNASSESSED runtime=UNASSESSED rights=UNASSESSED store=UNASSESSED checkout=0 download=0 compiler=0 install=0" -f
+                    $script:firstBytes,$script:hashBytes,$script:bodyBytes,[int]$l.terminal.zip64,$l.terminal.at,$l.terminal.bytes,$l.rows.Count,$l.stored,$l.deflated,$l.descriptors,$l.totalPlain,$l.totalCompressed)
+                return 0
+            }
+            Write-Host ("RAM_VCLIBS_B0_FINAL HOLD known_managed_retire={0}" -f [int]$script:closed)
+            return 78
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          $utf8 = [Text.UTF8Encoding]::new($false,$true)
+          function Canonical-Body([string]$name,[int]$lf,[string]$lfSha,[int]$crlf,[string]$crlfSha){
+            $body = [Environment]::GetEnvironmentVariable($name)
+            if ($null -eq $body -or $body.Length -gt 32766) { throw 'TRANSPORT_EXTENT' }
+            $bytes = $utf8.GetBytes($body)
+            $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+            if ($bytes.Length -eq $lf -and $sha -ceq $lfSha) { return $body }
+            if ($bytes.Length -eq $crlf -and $sha -ceq $crlfSha) {
+              return $body.Replace(([string][char]13+[string][char]10),[string][char]10)
+            }
+            throw 'TRANSPORT_PIN'
+          }
+          try {
+            $part0 = Canonical-Body 'RAM_VCLIBS_B0_0' 23961 '5cd7bc4e015dc3eed23fa2580ee2513c9999ad22e11d536d129ab4af5258a2d9' 24370 'a7e7fe5c66b389a870a6e3346117d3637ed2a392ba0ec4f7d0541e1545f78b05'
+            $part1 = Canonical-Body 'RAM_VCLIBS_B0_1' 6834 '11f28f896aae7641c64ceb9aeafb73445d9d571aa314c6f4d94ff28152d2e2ce' 6924 '45d3ce5922328fa9e8e8e6d70cf9e5ef6346501b7b9dcafc0ebead7f9b61e331'
+            $canonical = $part0 + $part1
+            $whole = $utf8.GetBytes($canonical)
+            $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
+            if ($whole.Length -ne 30795 -or $wholeSha -cne '86fdd2e46820939fd078fe01e424afd5d3aaab5823b93a38928459c1ff0b6c9b') { throw 'TRANSPORT_JOIN' }
+            $tokens = $null
+            $errors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -ne 0 -or $tokens.Count -le 0 -or $tokens.Count -gt 65536 -or $ast.Extent.Text -cne $canonical) { throw 'TRANSPORT_AST' }
+            Write-Host ('RAM_VCLIBS_B0_TRANSPORT source_bytes={0} tokens={1} target=0' -f 30795,$tokens.Count)
+            $result = & ([ScriptBlock]::Create($canonical))
+            if ($result -isnot [int] -or $result -notin @(0,78)) { throw 'TRANSPORT_RESULT' }
+            exit $result
+          } catch {
+            $reason = $_.Exception.Message
+            if ($reason -cmatch '\A(?:TRANSPORT_[A-Z_]{1,32}|FIXTURE_[A-Z_]{1,32}|TEST_[A-Z_]{1,32})\z') { Write-Host ('RAM_VCLIBS_B0_TRANSPORT HOLD '+$reason) }
+            else { Write-Host ('RAM_VCLIBS_B0_TRANSPORT HOLD class='+$_.Exception.GetType().Name) }
+            exit 78
+          }

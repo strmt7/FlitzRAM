@@ -1059,3 +1059,26 @@ qualify commercial rights, runtime compatibility, native ABI, paid feature,
 Store installation or system-wide memory. SDKs, tools, stock bodies,
 third-party notices, inherited expression, data and combined works remain
 outside this newly authored original-expression scope.
+
+## Private direct CPU engineering and bounded framework geometry
+
+Under the existing root `LICENSE`, newly authored original workflow,
+transport, engineering metadata parser and synthetic fixture expression
+owned by Efstratios Mitridis in `.github/workflows/p0-private-cpu-exe-engineering.yml`,
+`tools/ci/ram_private_cpu_exe_pe_pure.ps1` and
+`tools/ci/ram_private_cpu_exe_engineering.ps1`
+is designated only to the extent he holds the applicable rights. The identified
+earlier FlitzRAM and FlitzFS P2 helper and original reference lineage retain
+prior and independent terms; this statement does not determine title or change
+those grants. Separate finite owner-selected direct-parent engineering and
+stock geometry jobs use exact existing hosted tools, fixed original source
+and file-body relations, and original inert synthetic fixtures. The two engineering PowerShell sources
+are held by their exact body and native blob identities before in-memory
+invocation; the separate framework job has no checkout. An engineering
+object/link/PE observation, or a framework container geometry observation,
+does not establish a target launch, complete PE or archive validity, member
+load or selection, publisher trust, decoded CRC, SDK/runtime redistribution
+rights, owner licensing entitlement, Store installation, commercial readiness
+or system-wide memory capability. No stock or other third-party code or
+package body is redistributed here, and third-party notices, inherited
+expression, data and combined works remain outside this new original scope.

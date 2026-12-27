@@ -257,3 +257,8 @@ research/private_app_cpu/build_graph/test_ram_private_cpu_graph.py text eol=lf
 
 # Finite owner-selected original direct CPU executable stock and framework observation.
 .github/workflows/p0-private-cpu-exe-stock.yml text eol=lf
+
+# Finite owner-selected original direct CPU engineering and retail framework geometry.
+.github/workflows/p0-private-cpu-exe-engineering.yml text eol=lf
+tools/ci/ram_private_cpu_exe_pe_pure.ps1 text eol=lf
+tools/ci/ram_private_cpu_exe_engineering.ps1 text eol=lf
