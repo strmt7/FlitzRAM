@@ -1,0 +1,378 @@
+name: RAM R7a hosted stock DXIL declarations only
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flitz-ram-r7a-dxil-stock-metadata.yml'
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-r7a-dxil-stock-metadata-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stock-only:
+    if: ${{ github.actor == 'strmt7' && github.triggering_actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '15eb4fcac20f6f4b4075352bd268068017cab0f4c3da0fec62aaac69ea218592' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 7
+    env:
+      FLITZ_EXPECTED_PARENT: 15eb4fcac20f6f4b4075352bd268068017cab0f4c3da0fec62aaac69ea218592
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Observe fixed installed stock DXIL declarations and body identities
+        shell: pwsh
+        env:
+          FLITZ_R7A_STOCK_BODY: |
+            # Original R7a hosted stock-only header/PE metadata prelude; no executable
+            # or compiler child, DXC loader, COM, GPU, install or package rights claim.
+            # Prior original Stock-Access exact source retained from the WARP stock role
+            # observer. Exact single current-parent owner event only; no checkout.
+            Set-StrictMode -Version Latest
+            $ErrorActionPreference='Stop'
+            $ProgressPreference='SilentlyContinue'
+            $script:authority='ADMITTED_STOCK_ONLY'
+            $script:expectedParent='15eb4fcac20f6f4b4075352bd268068017cab0f4c3da0fec62aaac69ea218592'
+            $script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;loader=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false}
+            $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
+            $script:held=[Collections.Generic.List[object]]::new()
+            $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            $script:getSig=$null
+            $script:psRoot='C:\Program Files\PowerShell\7'
+            $oldModulePath=$env:PSModulePath
+            $modulePathChanged=$false
+            $PSModuleAutoLoadingPreference='None'
+            function Need([bool]$ok,[string]$reason){if(!$ok){$script:result.predicate=$reason;throw [InvalidOperationException]::new('fixed R7a stock predicate')}}
+            function Stock-Access([IO.FileSystemInfo]$f,[string]$role){
+                $script:result.accessRole=$role
+                $acl=[IO.FileSystemAclExtensions]::GetAccessControl($f)
+                $owner=$acl.GetOwner([Security.Principal.SecurityIdentifier]).Value
+                $ti='S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
+                $trusted=@('S-1-5-18','S-1-5-32-544',$ti)
+                Need ($owner -cin $trusted) 'stock role owner'
+                $rules=$acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])
+                Need ($rules.Count -gt 0 -and $rules.Count -le 128) 'bounded stock ACL rules'
+                for($ordinal=0;$ordinal -lt $rules.Count;$ordinal++){
+                    $rule=$rules[$ordinal]
+                    if($rule.AccessControlType -eq [Security.AccessControl.AccessControlType]::Allow -and $rule.IdentityReference.Value -cnotin $trusted){
+                        $mask=[long]$rule.FileSystemRights -band 0x500d0156L
+                        if($mask -ne 0){
+                            $sid=$rule.IdentityReference.Value
+                            $current=[Security.Principal.WindowsIdentity]::GetCurrent()
+                            try{$isCurrent=$null -ne $current.User -and $sid -ceq $current.User.Value}finally{$current.Dispose()}
+                            $category=if($isCurrent){'CURRENT_PRINCIPAL'}
+                            elseif($sid -ceq 'S-1-5-32-545'){'BUILTIN_USERS'}
+                            elseif($sid -ceq 'S-1-5-11'){'AUTHENTICATED_USERS'}
+                            elseif($sid -ceq 'S-1-1-0'){'EVERYONE'}
+                            elseif($sid -ceq 'S-1-15-2-1'){'APPLICATION_PACKAGES'}
+                            elseif($sid -ceq 'S-1-15-2-2'){'RESTRICTED_APP_PACKAGES'}
+                            elseif($sid -ceq 'S-1-3-0'){'CREATOR_OWNER'}
+                            elseif($sid -ceq 'S-1-3-1'){'CREATOR_GROUP'}
+                            else{'OTHER_NON_STOCK'}
+                            $inherit=[int]$rule.InheritanceFlags
+                            $propagate=[int]$rule.PropagationFlags
+                            $directory=$f -is [IO.DirectoryInfo]
+                            $observation=[ordered]@{
+                                role=$role;ordinal=$ordinal;ruleCount=$rules.Count;
+                                category=$category;currentPrincipal=$isCurrent;writeLikeMask=$mask;
+                                inherited=[bool]$rule.IsInherited;directory=$directory;
+                                inheritanceFlags=$inherit;propagationFlags=$propagate
+                            }
+                            # A CREATOR_OWNER inherit-only placeholder does not control
+                            # access to this attached directory (Microsoft ACE_HEADER
+                            # and ACE inheritance rules). No exception for files, mapped
+                            # creator SIDs, effective ACEs or any other principal. All
+                            # selected files retain the original independent check.
+                            if($directory -and $sid -ceq 'S-1-3-0' -and !$isCurrent -and
+                                $inherit -cin @(1,2,3) -and $propagate -cin @(2,3)){
+                                Need ($script:nonEffectiveCreatorOwner.Count -lt 64) 'bounded non-effective directory placeholder receipts'
+                                $script:nonEffectiveCreatorOwner.Add($observation)
+                                continue
+                            }
+                            $script:result.deniedAccess=$observation
+                            Need $false 'no untrusted stock write-like allow ACE'
+                        }
+                    }
+                }
+                $sec=[Security.AccessControl.AccessControlSections]::Owner -bor [Security.AccessControl.AccessControlSections]::Group -bor [Security.AccessControl.AccessControlSections]::Access
+                $sddl=$acl.GetSecurityDescriptorSddlForm($sec)
+                Need ($sddl.Length -gt 0 -and $sddl.Length -le 16384) 'bounded stock ACL'
+                return ,([ordered]@{owner=$owner;sha256=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($sddl))).ToLowerInvariant()})
+            }
+
+            function Chain([string]$path){
+                Need ($path.Length-le220 -and $path-cmatch '\A[A-Za-z]:\\' -and [IO.Path]::GetFullPath($path)-ceq$path) 'FIXED_PATH'
+                $ancestors=[Collections.Generic.List[string]]::new()
+                $parent=[IO.Directory]::GetParent($path)
+                while($null-ne$parent){
+                    Need ($ancestors.Count-lt16) 'ANCESTOR_CAP'
+                    $ancestors.Add($parent.FullName);$parent=$parent.Parent
+                }
+                for($i=$ancestors.Count-1;$i-ge0;$i--){
+                    $d=[IO.DirectoryInfo]::new($ancestors[$i]);$d.Refresh()
+                    Need ($d.Exists -and ([long]$d.Attributes-band 0x455640L)-eq0 -and
+                          [string]::Equals($d.FullName,$ancestors[$i],[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_ANCESTOR'
+                }
+            }
+            function Mark([string]$path){
+                Chain $path
+                $f=[IO.FileInfo]::new($path);$f.Refresh()
+                Need ($f.Exists -and ([long]$f.Attributes-band 0x455640L)-eq0 -and
+                      [string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_LEAF'
+                return ,@($f.Length,$f.CreationTimeUtc.Ticks,$f.LastWriteTimeUtc.Ticks,[long]$f.Attributes)
+            }
+            function Same($left,$right){
+                $left.Count-eq4 -and $right.Count-eq4 -and ($left -join ':')-ceq($right -join ':')
+            }
+            function Hash([IO.FileStream]$s,[long]$bytes){
+                Need ($bytes-gt0 -and $bytes-le32MB -and $s.Length-eq$bytes -and
+                      $script:result.hashCalls-lt36 -and $script:result.hashBytes-le(162081374L-$bytes)) 'EXACT_HELD_EXTENT'
+                $script:result.hashCalls++;$script:result.hashBytes+=$bytes
+                $s.Position=0
+                $buffer=[byte[]]::new(65536)
+                $hash=$null;$script:result.knownAuxClose=$false
+                try{
+                    $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+                    $left=$bytes
+                    while($left-gt0){
+                        $take=[int][Math]::Min($left,$buffer.Length)
+                        $s.ReadExactly($buffer,0,$take);$hash.AppendData($buffer,0,$take);$left-=$take
+                    }
+                    Need ($s.Position-eq$bytes -and $s.ReadByte()-eq -1 -and $s.Length-eq$bytes) 'EXACT_HELD_EOF'
+                    $digest=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
+                }finally{
+                    $cleared=$false;$retired=$false
+                    try{[Array]::Clear($buffer,0,$buffer.Length);$cleared=$true}catch{}
+                    try{if($null-ne$hash){$hash.Dispose();$retired=$true}}catch{}
+                    if($cleared -and $retired){$script:result.knownAuxClose=$true}
+                }
+                Need $script:result.knownAuxClose 'EXACT_HASH_AUX_RETIRE'
+                return $digest
+            }
+            function Access([string]$path,[string]$role,[string]$owner,[string]$acl){
+                Chain $path
+                $f=[IO.FileInfo]::new($path)
+                $a=Stock-Access $f $role
+                Need ($a.owner-ceq$owner -and $a.sha256-ceq$acl) 'PRIOR_OR_FIXED_PROTECTED_FILE_ACL'
+            }
+            function CommandIdentity([string]$qualified,[string]$name,[string]$module,[string]$dll){
+                $found=@(Microsoft.PowerShell.Core\Get-Command -Name $qualified -ErrorAction Stop)
+                Need ($found.Count -eq 1 -and $found[0] -is [System.Management.Automation.CmdletInfo] -and $found[0].Name -ceq $name -and $found[0].ModuleName -ceq $module) 'exact stock cmdlet identity'
+                $c=$found[0]
+                Need ([string]::Equals($c.ImplementingType.Assembly.Location,[IO.Path]::Combine($script:psRoot,$dll),[StringComparison]::OrdinalIgnoreCase)) 'exact stock cmdlet implementation'
+                return $c
+            }
+            function Hold($spec,$roots,[bool]$prior){
+                $name=$spec[0];$base=$spec[1];$relative=$spec[2]
+                $path=[IO.Path]::Combine($roots[$base],$relative)
+                $script:result.phase='stock-leaf';$script:result.accessRole=$name
+                Need ($script:held.Count-lt18 -and $script:paths.Add($path)) 'FIXED_DISTINCT_ROLE_CAP'
+                $mark=Mark $path
+                $n=[long]$mark[0]
+                Need ($n-gt0 -and $n-le32MB -and (!$prior -or $n-eq$spec[3])) 'FIXED_LENGTH'
+                if(!$prior){Need ($n-le4MB) 'NEW_HEADER_CAP'}
+                Need ($script:result.reservedBytes-le(81040687L-$n)) 'TOTAL_RESERVED_CAP'
+                $script:result.reservedBytes+=$n
+                Access $path $name $spec[5] $spec[6]
+                $s=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+                try{
+                    $sha=Hash $s $n
+                    Need ((Same $mark (Mark $path)) -and (!$prior -or $sha-ceq$spec[4])) 'FIXED_STRONG'
+                    $ver=if($spec[7]-cne''){
+                        [Diagnostics.FileVersionInfo]::GetVersionInfo($path).FileVersion
+                    }else{''}
+                    Need ($ver-ceq$spec[7]) 'FIXED_VERSION'
+                    # Known signed body joined to exact prior signer identity. The present
+                    # Authenticode result is separate from rights or runtime loader proof.
+                    if($spec[8]-cne''){
+                        Need ($null-ne$script:getSig) 'QUALIFIED_SECURITY_CMDLET'
+                        $sig=& $script:getSig -LiteralPath $path
+                        Need ($sig-is[System.Management.Automation.Signature] -and $sig.Status-eq[System.Management.Automation.SignatureStatus]::Valid -and $null-ne$sig.SignerCertificate -and $sig.SignerCertificate.RawData.Length-gt0 -and $sig.SignerCertificate.RawData.Length-le16384) 'KNOWN_SIGNER_PRESENT'
+                        $leaf=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($sig.SignerCertificate.RawData)).ToLowerInvariant()
+                        Need ($leaf-ceq$spec[8]) 'EXACT_PRIOR_SIGNER'
+                    }
+                    $row=[ordered]@{role=$name;bytes=$n;sha256=$sha;prior=$prior;owner=$spec[5];aclSha256=$spec[6];version=$ver;signer=$spec[8];repeat=$false;retired=$false}
+                    $script:held.Add([pscustomobject]@{path=$path;mark=$mark;stream=$s;row=$row;closeAttempted=$false})
+                }catch{$s.Dispose();throw}
+            }
+            $known=@(
+                @('engine/pwsh.exe','engine','pwsh.exe',301344L,'d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','7.6.11.500',''),
+                @('engine/System.Management.Automation.dll','engine','System.Management.Automation.dll',19674936L,'f650c1e47a91991bb2abea37f1cbd3bc73c17d28c096d91f25896f37e0c34fcf','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','7.6.11.500',''),
+                @('engine/Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1','engine','Modules\Microsoft.PowerShell.Security\Microsoft.PowerShell.Security.psd1',15415L,'fcf6ceab40a322289e03dbbf5ec67b66f0d1e28b3fa36c17d24aba58cf0fb1e0','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','',''),
+                @('engine/Microsoft.PowerShell.Security.dll','engine','Microsoft.PowerShell.Security.dll',345888L,'d74f408d35e40acbecdd44901ec9cf203ad7ecfc8bf11d4fbf8918a7f08f1651','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','7.6.11.500',''),
+                @('engine/Modules/Microsoft.PowerShell.Security/Security.types.ps1xml','engine','Modules\Microsoft.PowerShell.Security\Security.types.ps1xml',20149L,'0f6fbb5936c00f2dd5a572158c8bc6984037ad0b88d11a342dbf9156e7c0f871','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','',''),
+                @('compiler-bin/cl.exe','compiler-bin','cl.exe',784232L,'d8c46a127d398eba987caecda686ec54f8563774535d364a784aaffac7daadee','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','19.52.37032.0','d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed'),
+                @('compiler-bin/c1xx.dll','compiler-bin','c1xx.dll',12583264L,'b81dee743af12f5447d091b132a15613e3ab28aeae69b3c16c708101a7926691','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','19.52.37032.0','c30b441672c82883d92eddac6d24cb57e9960bda4486c7fb5865e74157f35850'),
+                @('compiler-bin/c2.dll','compiler-bin','c2.dll',12683576L,'edec5bd39cd78cf31137e7a387f94753dc69b5a1ed5a16725a61aa1bfbe67580','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','19.52.37032.0','d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed'),
+                @('compiler-bin/mspdbcore.dll','compiler-bin','mspdbcore.dll',1528632L,'b0c5a6f7ada4aa2e282d6107970b466051493297525aeddb5a0dbb8ab302f496','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0','d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed'),
+                @('compiler-bin/mspdbsrv.exe','compiler-bin','mspdbsrv.exe',230752L,'bcc707840095d405d50117fcdf7a885b43959299e578caae3103fc7ae16a3e6b','S-1-5-32-544','8b57ef3015261271da18ca01bde32d5686736106a4a345cb08e6bc2093275c23','14.52.37032.0','d33927e4dda9b91def9f8ed282549a49217ed8cacf54577a690963cbc5eff3ed'),
+                @('sdk-bin/dxc.exe','sdk-bin','dxc.exe',278440L,'073a5d88b2643622905677ef463d1ca3d4dcc7ae4a8295431d36377a57e599d8','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','1.9.2602.17','0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb'),
+                @('sdk-bin/dxcompiler.dll','sdk-bin','dxcompiler.dll',14261232L,'495033935c058fc6d318ac257afdfa910795bf41b7e5ba905a0e7191dc8bd4fa','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','1.9.2602.17','f2540c63525e9566ffbbe630b860674a115ce2ce14dd8399ed53c376c920912f'),
+                @('sdk-bin/dxil.dll','sdk-bin','dxil.dll',1503656L,'db108ffef7bcecb984bdccf2b4725719d65b2ce7f1ebc40019dbe6c5a7016e09','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','1.9.2602.17','0ba22e4765f7a160178ec90535c37f024916fbce0d9da63118d69662b5fed7eb'),
+                @('sdk-um/d3dcommon.h','sdk-um','d3dcommon.h',51955L,'1eae450a81bc357709f07feb724ca5813dde3c3fd8bb44f603f2172ae9e43b04','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','','')
+            )
+            # Direct top-level declaration leaves are distinct. These are prospective
+            # fixed stock locations, not previously observed; no fallback or search.
+            $new=@(
+                @('sdk-um/dxcapi.h','sdk-um','dxcapi.h',0L,'','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','',''),
+                @('sdk-um/d3d12shader.h','sdk-um','d3d12shader.h',0L,'','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','',''),
+                @('sdk-um/windows.h','sdk-um','Windows.h',0L,'','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','',''),
+                @('sdk-winrt/wrl/client.h','sdk-winrt','wrl\client.h',0L,'','S-1-5-18','240cb608f43e53449d5cc872ad0e8093377d2ccfa8bb8a04de2bdce5b0c2891e','','')
+            )
+            $roots=@{
+                'engine'=$script:psRoot
+                'compiler-bin'='C:\Program Files\Microsoft Visual Studio\18\Enterprise\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64'
+                'sdk-bin'='C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64'
+                'sdk-um'='C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um'
+                'sdk-winrt'='C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\winrt'
+            }
+            function Root-Access($roots){
+                $fixed=@(
+                    @('compiler-bin','S-1-5-32-544','1d257a0e0a24d1ce8b31a5dfd12dff169d1304bba654b57ca8950845f8d651f2'),
+                    @('sdk-bin','S-1-5-18','52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767'),
+                    @('sdk-um','S-1-5-18','52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767'),
+                    @('sdk-winrt','S-1-5-18','52b8277d44877e0515f42a033473ef75491917bc9ea53704ba16698e06a33767')
+                )
+                foreach($r in $fixed){
+                    $path=$roots[$r[0]];Chain ([IO.Path]::Combine($path,'closed-role'))
+                    $d=[IO.DirectoryInfo]::new($path)
+                    $a=Stock-Access $d $r[0]
+                    Need ($a.owner-ceq$r[1] -and $a.sha256-ceq$r[2]) 'FIXED_PROTECTED_ROOT'
+                }
+            }
+            try{
+                Need ($script:authority-ceq'ADMITTED_STOCK_ONLY') 'AUTHORITY_UNADMITTED'
+                $script:result.phase='owner-event'
+                Need ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+                      $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and
+                      $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+                      $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:GITHUB_RUN_ID-cmatch '\A[1-9][0-9]{0,19}\z' -and
+                      $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+                      $env:REPOSITORY_PRIVATE-ceq'false' -and $env:FLITZ_EXPECTED_PARENT-ceq$script:expectedParent -and
+                      $env:FLITZ_EVENT_BEFORE-ceq$script:expectedParent -and $env:FLITZ_EVENT_CREATED-ceq'false' -and
+                      $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+                      $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+                      $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:FLITZ_EXPECTED_HEAD-cmatch '\A[a-f0-9]{64}\z' -and
+                      $env:GITHUB_SHA-cne$script:expectedParent -and $env:GITHUB_SHA-ceq$env:FLITZ_EXPECTED_HEAD -and
+                      $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and $env:GITHUB_JOB-ceq'stock-only' -and
+                      $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/flitz-ram-r7a-dxil-stock-metadata.yml@refs/heads/main') 'EXACT_EVENT_GATE'
+                $script:result.phase='image'
+                Need ($env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+                      [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                      [Environment]::OSVersion.Version.Build-eq26100 -and [Environment]::Is64BitProcess -and
+                      $PSVersionTable.PSVersion.ToString()-ceq'7.6.11' -and
+                      $ExecutionContext.SessionState.LanguageMode.ToString()-ceq'FullLanguage' -and
+                      [string]::Equals($PSHOME,$roots['engine'],[StringComparison]::OrdinalIgnoreCase)) 'EXACT_IMAGE_GATE'
+                Root-Access $roots
+                # Hold the five exact engine/Security bodies before importing the known
+                # stock metadata provider. Loaded engine paths are observed separately.
+                $script:result.phase='stock-engine'
+                $proc=[Diagnostics.Process]::GetCurrentProcess()
+                try{Need ($proc.Id-eq$PID -and [string]::Equals($proc.MainModule.FileName,[IO.Path]::Combine($script:psRoot,'pwsh.exe'),[StringComparison]::OrdinalIgnoreCase)) 'EXACT_LOADED_ENGINE_PATH'}finally{$proc.Dispose()}
+                Need ([string]::Equals([System.Management.Automation.Language.Parser].Assembly.Location,[IO.Path]::Combine($script:psRoot,'System.Management.Automation.dll'),[StringComparison]::OrdinalIgnoreCase)) 'EXACT_LOADED_SMA_PATH'
+                for($i=0;$i-lt5;$i++){
+                    $spec=$known[$i]
+                    Need ($spec[1]-ceq'engine' -and $spec[8]-ceq'') 'EXACT_ENGINE_ORDER'
+                    Hold $spec $roots $true
+                }
+                Need ($script:held.Count-eq5) 'EXACT_ENGINE_HELD'
+                $script:result.phase='stock-signature-cmdlet'
+                $env:PSModulePath=[IO.Path]::Combine($script:psRoot,'Modules');$modulePathChanged=$true
+                $import=CommandIdentity 'Microsoft.PowerShell.Core\Import-Module' 'Import-Module' 'Microsoft.PowerShell.Core' 'System.Management.Automation.dll'
+                $securityManifest=[IO.Path]::Combine($script:psRoot,'Modules\Microsoft.PowerShell.Security\Microsoft.PowerShell.Security.psd1')
+                & $import -Name $securityManifest -Scope Local -ErrorAction Stop
+                $script:getSig=CommandIdentity 'Microsoft.PowerShell.Security\Get-AuthenticodeSignature' 'Get-AuthenticodeSignature' 'Microsoft.PowerShell.Security' 'Microsoft.PowerShell.Security.dll'
+                Need ($PSModuleAutoLoadingPreference-ceq'None' -and $env:PSModulePath-ceq[IO.Path]::Combine($script:psRoot,'Modules')) 'EXACT_MODULE_RESOLUTION'
+                for($i=5;$i-lt$known.Count;$i++){
+                    $spec=$known[$i];Need ($spec[1]-cne'engine') 'EXACT_NONENGINE_ORDER'
+                    Hold $spec $roots $true
+                }
+                foreach($spec in $new){Hold $spec $roots $false}
+                Need ($script:held.Count-eq18 -and $script:paths.Count-eq18 -and $script:result.hashCalls-eq18 -and
+                      $script:result.hashBytes-eq$script:result.reservedBytes -and
+                      $script:result.reservedBytes-gt64263471L -and $script:result.reservedBytes-le81040687L) 'EXACT_STOCK_ROSTER'
+                $script:result.phase='held-repeat'
+                foreach($h in $script:held){
+                    Need ((Same $h.mark (Mark $h.path)) -and (Hash $h.stream $h.row.bytes)-ceq$h.row.sha256) 'HELD_REPEAT'
+                    Access $h.path $h.row.role $h.row.owner $h.row.aclSha256
+                    $h.row.repeat=$true
+                }
+                Need ($script:result.hashCalls-eq36 -and $script:result.hashBytes-eq(2L*$script:result.reservedBytes) -and
+                      $script:result.knownAuxClose) 'EXACT_REPEAT_ROSTER'
+                $script:result.phase='known-close'
+                for($i=$script:held.Count-1;$i-ge0;$i--){
+                    $h=$script:held[$i];$h.closeAttempted=$true;$h.stream.Dispose();$h.row.retired=$true
+                }
+                $script:result.knownClose=$true
+                foreach($h in $script:held){
+                    Need (Same $h.mark (Mark $h.path)) 'POST_CLOSE_REPEAT'
+                    Access $h.path $h.row.role $h.row.owner $h.row.aclSha256
+                }
+                Root-Access $roots
+                $script:result.postClose=$true
+                $rows=[Collections.Generic.List[object]]::new()
+                foreach($h in $script:held){$rows.Add($h.row)}
+                $script:result.rows=$rows.ToArray()
+                $script:result.phase='complete';$script:result.state='STOCK_METADATA_ONLY'
+            }catch{
+                if($script:result.predicate-ceq'NONE'){$script:result.predicate='UNEXPECTED_STOCK_ERROR'}
+                $script:result.state='HOLD'
+            }finally{
+                # No successor on unknown. Stop even if a close/postclose observation fails.
+                # Bounded disposal only of each own still-live source read holder.
+                for($i=$script:held.Count-1;$i-ge0;$i--){
+                    $h=$script:held[$i]
+                    if(!$h.closeAttempted){$h.closeAttempted=$true;try{$h.stream.Dispose();$h.row.retired=$true}catch{}}
+                    # Never retry a close whose direct result is unknown.
+                }
+                if($modulePathChanged){$env:PSModulePath=$oldModulePath;$modulePathChanged=$false}
+                [Console]::WriteLine([System.Text.Json.JsonSerializer]::Serialize([object]$script:result,[Collections.Specialized.OrderedDictionary],[System.Text.Json.JsonSerializerOptions]::new()))
+            }
+            if($script:result.state-ceq'STOCK_METADATA_ONLY' -and $script:result.knownClose -and $script:result.postClose){return 0}
+            return 78
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $utf8=[Text.UTF8Encoding]::new($false,$true)
+          $body=[Environment]::GetEnvironmentVariable('FLITZ_R7A_STOCK_BODY')
+          if($null-eq$body -or $body.Length-gt32766){
+            [Console]::WriteLine('R7A_STOCK_TRANSPORT HOLD extent')
+            exit 78
+          }
+          $bytes=$utf8.GetBytes($body)
+          $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
+          if($bytes.Length-eq22676 -and $sha-ceq'bfc76122c2e3cb166b86da647ae33c01bdcec444430f20698338465c281e92dd'){
+            $canonical=$body
+          }elseif($bytes.Length-eq22982 -and $sha-ceq'58ba8c7b113ca04c8f2b580f05d4ca5c58a3b7c7e9007418bda7fe02e8757806'){
+            $canonical=$body.Replace(([string][char]13+[string][char]10),[string][char]10)
+          }else{
+            [Console]::WriteLine('R7A_STOCK_TRANSPORT HOLD pin')
+            exit 78
+          }
+          $tokens=$null;$errors=$null
+          $ast=[System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
+          if($errors.Count-ne0 -or $tokens.Count-le0 -or $tokens.Count-gt12000 -or $ast.Extent.Text-cne$canonical){
+            [Console]::WriteLine('R7A_STOCK_TRANSPORT HOLD syntax')
+            exit 78
+          }
+          [Console]::WriteLine(('R7A_STOCK_TRANSPORT source_bytes={0} tokens={1} checkout=0 compiler=0 target=0' -f 22676,$tokens.Count))
+          try{
+            $decision=& ([ScriptBlock]::Create($canonical))
+            if($decision-isnot[int] -or $decision-notin@(0,78)){
+              [Console]::WriteLine('R7A_STOCK_TRANSPORT HOLD result')
+              exit 78
+            }
+            exit $decision
+          }catch{
+            [Console]::WriteLine('R7A_STOCK_TRANSPORT HOLD actor')
+            exit 78
+          }

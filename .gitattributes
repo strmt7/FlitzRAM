@@ -290,3 +290,4 @@ include/flitz/commerce/store_feature_policy.hpp text eol=lf
 tests/store_feature_policy_tests.cpp text eol=lf
 tests/commerce/CMakeLists.txt text eol=lf
 docs/STORE_ENTITLEMENT_READINESS.md text eol=lf
+.github/workflows/flitz-ram-r7a-dxil-stock-metadata.yml text eol=lf
