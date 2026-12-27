@@ -159,3 +159,9 @@ research/decimal_lane/t21_a_new_chronology_comparison.md text eol=lf
 research/decimal_lane/adaptive_context/gpu_shape/adaptive_probability_shader.hlsl text eol=lf
 research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger.hpp text eol=lf
 research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger_tests.cpp text eol=lf
+
+# Optional original standalone distance-tail stripe research.
+research/decimal_lane/distance_tail_stripe/README.md text eol=lf
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe.hpp text eol=lf
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe_oracle.hpp text eol=lf
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe_tests.cpp text eol=lf
