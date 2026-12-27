@@ -24,6 +24,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "include/flitz/commerce/store_feature_policy.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "include/flitz/research/aead_envelope_preflight.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -814,6 +820,12 @@
       "mode": "100644",
       "kind": "CXX_TU",
       "disposition": "UNASSESSED"
+    },
+    {
+      "path": "tests/store_feature_policy_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
     }
   ],
   "direct_roles": [
@@ -876,5 +888,5 @@
       ]
     }
   ],
-  "scope": "7 portable direct CPU TUs; same prof/no CMake/DB. UNASSESSED: self-residency; WARP/DXC; Store entitlement; fresh ingest; stock CNG; AEAD struct-only; A8 dedup; lane/lag; R9 postcompile; B portable auth/GUI VM; R7 tile-rank HLSL/2h; CPU harness h/2t; GUI worker br./t; unbuilt Win32 h/UI; adapt-context4h/3t; dist-class4h/2t; GPU adapt shape h/t,HLSL,ledger h/t; tail-stripe/signif.4h/2t each; dataset/file/Linux br. h/t each; SL/CR4h/2t each; surrogate3h/1t; tagged4h/2t; hybrid h/3t; OM h/t. Git native separate"
+  "scope": "7 portable direct CPU TUs; same prof/no CMake/DB. UNASSESSED: self-residency; WARP/DXC; Store ent./feature h/t; fresh ingest; stock CNG; AEAD struct-only; A8 dedup; lane/lag; R9 postcompile; B portable auth/GUI VM; R7 tile-rank HLSL/2h; CPU harness h/2t; GUI worker br./t; unbuilt Win32 h/UI; adapt-context4h/3t; dist-class4h/2t; GPU adapt shape h/t,HLSL,ledger h/t; tail-stripe/signif.4h/2t each; dataset/file/Linux br. h/t each; SL/CR4h/2t each; surrogate3h/1t; tagged4h/2t; hybrid h/3t; OM h/t. Git native sep"
 }

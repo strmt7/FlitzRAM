@@ -1116,3 +1116,24 @@ independently applicable notices remain unchanged.
 ### Shared retail source-evidence boundary and component-notice controls
 
 The newly authored original adaptations and controls in `tools/ci/flitz_license_provenance.py`, `tools/ci/test_flitz_license_provenance.py`, `tools/ci/flitz_retail_source_map.py`, `tools/ci/test_flitz_retail_source_map.py`, `tools/ci/flitz_retail_artifact_evidence.py`, and `tools/ci/test_flitz_retail_artifact_evidence.py` remain subject to the applicable owner-original source terms only to the extent those rights are held. These controls distinguish the exact earlier and mixed source-grant layouts, retain applicable historical grants, and require the separately reviewed LZ4 and Zstandard component-notice roles where applicable. The vendor notice text and vendor rights are not owner-original expressions. No ownership, commercial right, fee clearance, customer licence, source or binary distribution, tool invocation, activation or release authority follows from this evidence.
+
+### Shared proposed Store feature-admission controls
+
+The original source in `include/flitz/commerce/store_feature_policy.hpp`
+and `tests/store_feature_policy_tests.cpp`, and the newly appended original
+standalone control target in `tests/commerce/CMakeLists.txt`, are within the
+Flitz noncommercial source-license scope only to the extent the applicable
+copyright owner controls the relevant original expression. This does not
+replace or revoke any earlier grant, change any third-party terms, or assert
+title to any other incorporated work. The controls classify proposed new
+feature initiation and keep existing-data access, integrity, recovery, export,
+cancellation and safe retirement free of entitlement checks. They use synthetic
+fixture identifiers only; they do not activate any feature, implement a Store
+catalog or customer license, confer commercial/binary/distribution rights,
+permit system-wide RAM or unqualified volume/driver access, perform a purchase,
+or qualify a package/Store submission. A separate reviewed product and customer
+rights decision is required.
+
+### Shared Store entitlement readiness plan
+
+The newly authored original text in `docs/STORE_ENTITLEMENT_READINESS.md` is subject to the applicable owner-original source terms only to the extent those rights are held. The cited Microsoft platform documentation and API identifiers are references, not imported implementation or a redistributed licence grant. This scope notice does not change any earlier grant or third-party terms and does not create a retail customer licence, Store catalogue, submission, sale, entitlement, or authorization to perform any of those actions.

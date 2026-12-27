@@ -284,3 +284,9 @@ tools/ci/ram_owned_hybrid_cmake_alternative.py text eol=lf
 research/decimal_lane/origin_motif/origin_motif.hpp text eol=lf
 research/decimal_lane/origin_motif/origin_motif_tests.cpp text eol=lf
 research/decimal_lane/origin_motif/README.md text eol=lf
+
+# Shared original Store feature-policy controls and entitlement readiness plan.
+include/flitz/commerce/store_feature_policy.hpp text eol=lf
+tests/store_feature_policy_tests.cpp text eol=lf
+tests/commerce/CMakeLists.txt text eol=lf
+docs/STORE_ENTITLEMENT_READINESS.md text eol=lf
