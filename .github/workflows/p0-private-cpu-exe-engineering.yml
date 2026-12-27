@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   engineering:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'c0c7152cbbd4bcf7e21ff9e2c7b5fb98349ed5f44768fb95f7ecdb6498355706' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025-vs2026
     timeout-minutes: 15
     env:
-      FLITZ_EXPECTED_PARENT: 7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325
+      FLITZ_EXPECTED_PARENT: c0c7152cbbd4bcf7e21ff9e2c7b5fb98349ed5f44768fb95f7ecdb6498355706
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -45,7 +45,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325'
+          $transportExpected='c0c7152cbbd4bcf7e21ff9e2c7b5fb98349ed5f44768fb95f7ecdb6498355706'
           $transportKnown=$false;$transportCode=78;$transportHeld=$null
           function Transport-Need([bool]$ok,[string]$why){if(-not$ok){throw $why}}
           function Transport-Mark([string]$path,[bool]$directory){
@@ -137,7 +137,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325'
+          $transportExpected='c0c7152cbbd4bcf7e21ff9e2c7b5fb98349ed5f44768fb95f7ecdb6498355706'
           $transportKnown=$false;$transportCode=78;$transportHeld=$null
           function Transport-Need([bool]$ok,[string]$why){if(-not$ok){throw $why}}
           function Transport-Mark([string]$path,[bool]$directory){
@@ -156,14 +156,14 @@ jobs:
             $held.Position=0;$held.ReadExactly($bytes,0,$bytes.Length)
             Transport-Need ($held.ReadByte()-eq -1 -and $held.Length-eq$bytes.Length) 'TRANSPORT_EOF'
             $sha=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
-            Transport-Need ($sha-ceq'a8f28397685caad31a393d89a5c25273659072bb4c306266e33171a0b59823e0') 'TRANSPORT_PIN'
+            Transport-Need ($sha-ceq'cefea6e5b0d63a5e276e0d20e4787f48affc581018348aeff7bfe26c56a15fed') 'TRANSPORT_PIN'
             $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
             try{
               $header=$transportUtf8.GetBytes('blob '+$bytes.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[char]0)
               $hash.AppendData($header);$hash.AppendData($bytes)
               $native=[Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()
             }finally{$hash.Dispose()}
-            Transport-Need ($native-ceq'b317f7e6814440c1339c1dd933a647592d4263e0d5878b4bf2b76ea657a9847f') 'TRANSPORT_NATIVE'
+            Transport-Need ($native-ceq'430c12ef9f1c430787871055dc2b92474ea2b2b93e22c6faa638e3a2dbb9994c') 'TRANSPORT_NATIVE'
             $source=$transportUtf8.GetString($bytes)
             Transport-Need (-not$source.Contains([char]13) -and -not$source.StartsWith([string][char]0xfeff) -and
                 $transportUtf8.GetByteCount($source)-eq$bytes.Length) 'TRANSPORT_TEXT'
@@ -205,7 +205,7 @@ jobs:
             Transport-Need ($errors.Count-eq0 -and $tokens.Count-gt0 -and $tokens.Count-le65536 -and
                 $ast.Extent.Text-ceq$canonical) 'TRANSPORT_AST'
             Transport-Need (Transport-Same $mark (Transport-Mark $transportPath $false)) 'TRANSPORT_MARK'
-            Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT bytes={0} tokens={1} native_sha256=b317f7e6814440c1339c1dd933a647592d4263e0d5878b4bf2b76ea657a9847f target=0' -f 70293,$tokens.Count)
+            Write-Host ('RAM_EXE_ENGINEERING_SOURCE_TRANSPORT bytes={0} tokens={1} native_sha256=430c12ef9f1c430787871055dc2b92474ea2b2b93e22c6faa638e3a2dbb9994c target=0' -f 70293,$tokens.Count)
             $result=& ([ScriptBlock]::Create($canonical))
             Transport-Need ($result-is[int] -and $result-in@(0,78)) 'TRANSPORT_RESULT'
             $transportCode=$result
@@ -224,12 +224,12 @@ jobs:
           Write-Host ('RAM_EXE_ENGINEERING_SOURCE_FINAL rc={0} known_close={1}' -f $transportCode,[int]$transportKnown)
           exit $transportCode
   framework_geometry:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'c0c7152cbbd4bcf7e21ff9e2c7b5fb98349ed5f44768fb95f7ecdb6498355706' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: {}
     runs-on: windows-2025-vs2026
     timeout-minutes: 10
     env:
-      FLITZ_EXPECTED_PARENT: 7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325
+      FLITZ_EXPECTED_PARENT: c0c7152cbbd4bcf7e21ff9e2c7b5fb98349ed5f44768fb95f7ecdb6498355706
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -522,7 +522,7 @@ jobs:
             $ProgressPreference='SilentlyContinue'
             $script:utf8=[Text.UTF8Encoding]::new($false,$true)
             $script:authority='ADMITTED_STOCK_GEOMETRY_ONLY'
-            $script:expectedParent='7e359be4af82afb6447afe5d4482ad5659b6dac015c782c4f4e51bd22e8ae325'
+            $script:expectedParent='c0c7152cbbd4bcf7e21ff9e2c7b5fb98349ed5f44768fb95f7ecdb6498355706'
             function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
             function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
             function Path-Mark([string]$path,[bool]$directory){
@@ -923,7 +923,7 @@ jobs:
                     $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
                     $env:REPOSITORY_PRIVATE-ceq'false' -and $env:FLITZ_EXPECTED_PARENT-ceq$script:expectedParent -and
                     $env:FLITZ_EVENT_BEFORE-ceq$script:expectedParent -and $env:FLITZ_EVENT_CREATED-ceq'false' -and
-          RAM_VCLIBS_B0_1: |
+          RAM_VCLIBS_B0_1: |2
                     $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
                     $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
                     $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:FLITZ_EXPECTED_HEAD-cmatch'\A[a-f0-9]{64}\z' -and
@@ -1030,12 +1030,12 @@ jobs:
             throw 'TRANSPORT_PIN'
           }
           try {
-            $part0 = Canonical-Body 'RAM_VCLIBS_B0_0' 23961 '5cd7bc4e015dc3eed23fa2580ee2513c9999ad22e11d536d129ab4af5258a2d9' 24370 'a7e7fe5c66b389a870a6e3346117d3637ed2a392ba0ec4f7d0541e1545f78b05'
+            $part0 = Canonical-Body 'RAM_VCLIBS_B0_0' 23961 '9047a1fb9be4d048ab8aaa1907b5f1a62e8769f32d5eede29498fd3f2be87b3e' 24370 '97ce5f00b559a4e698b6c0e4bdfa6e289dee346172d23c227e679d3ae913e3aa'
             $part1 = Canonical-Body 'RAM_VCLIBS_B0_1' 6834 '11f28f896aae7641c64ceb9aeafb73445d9d571aa314c6f4d94ff28152d2e2ce' 6924 '45d3ce5922328fa9e8e8e6d70cf9e5ef6346501b7b9dcafc0ebead7f9b61e331'
             $canonical = $part0 + $part1
             $whole = $utf8.GetBytes($canonical)
             $wholeSha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($whole)).ToLowerInvariant()
-            if ($whole.Length -ne 30795 -or $wholeSha -cne '86fdd2e46820939fd078fe01e424afd5d3aaab5823b93a38928459c1ff0b6c9b') { throw 'TRANSPORT_JOIN' }
+            if ($whole.Length -ne 30795 -or $wholeSha -cne 'b090d48db0046f32b1522d4e2100f02ca6a9c4680fe8c18a5755472e81c50fa8') { throw 'TRANSPORT_JOIN' }
             $tokens = $null
             $errors = $null
             $ast = [System.Management.Automation.Language.Parser]::ParseInput($canonical,[ref]$tokens,[ref]$errors)
