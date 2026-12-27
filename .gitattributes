@@ -333,3 +333,7 @@ tools/ci/ram_r7a_terminal_pure_stock.ps1 text eol=lf
 tools/ci/ram_r7a_terminal_schema.ps1 text eol=lf
 tools/ci/ram_r7a_terminal_schema_tests.ps1 text eol=lf
 .github/workflows/flitz-ram-r7a-terminal-schema-pure.yml text eol=lf
+
+# Shared original complete-price reference and caller contract.
+research/decimal_lane/lag_context/lc_full_plan_compare_reference.hpp text eol=lf
+research/decimal_lane/lag_context/lc_full_plan_sink_contract_tests.cpp text eol=lf

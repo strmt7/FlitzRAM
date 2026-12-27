@@ -97,3 +97,51 @@ same strict/sanitizer warning profiles. No external codec is invoked by these
 synthetic fixtures.
 
 The original research reference forms remain independently licensed according to their respective repository provenance. This report does not change any grant or imply rights to third-party material. No supplier body, executable, user file or generated compressed packet is distributed here.
+
+## Maintained complete-price reference and caller contract
+
+The fixed synthetic comparison now uses a shared original research reference.
+Only the exact original comparator implementation is factored from the prior
+test translation unit. Its complete prior Plan, RP, RPL and LC candidate
+ordering, strict earlier tie, source recipes, price and cold checks are
+unchanged. The separately authored synchronous private body-sink callback
+observes only already verified old and selected complete bodies while they are
+alive. The caller must serialize the callback, keep the source immutable and
+discard any private staged data if it fails or the source/body repeat refuses.
+No borrowed view survives the callback.
+
+| Exact selected role | Bytes | SHA-256 | Git SHA-1 | Git SHA-256 |
+| --- | ---: | --- | --- | --- |
+| `research/decimal_lane/lag_context/lc_full_plan_compare_reference.hpp` | 25982 | `82efb27a0fee2620993491d72f17b945eb8db9ca42d17e2d528e6e043ef293fb` | `2d443075c20f5ca6816a47f3f986010fd3fc64e3` | `a114ffc6c3baf0b1405f88dd7f49e7fd52e09cfe214eb5b3b7d833e28d8e8396` |
+| `research/decimal_lane/lag_context/lc_full_plan_compare_tests.cpp` | 11496 | `9b3f6a8b028043c70a2d3a02e1d65c509cd29f4b6e6a7a19d40e63f07251a632` | `aea2452e58ef52e5d9a00319ebda7fda268f4c8f` | `1e5a876b40cbce925c7f06a1f8b78e6b3f560b585a24c626be9bc829f06447ec` |
+| `research/decimal_lane/lag_context/lc_full_plan_sink_contract_tests.cpp` | 5399 | `88cef67fe532c04248da11eb6983850abea801fb1e4dc74cdf47a972a6321fb8` | `1a37a69d589428a7d90be5b3e71254aa84888b92` | `5dc237749ce8e1c4020427b17a19c4bad969b045d05e516038c5c36103de573a` |
+
+For the refactored fixed-twelve regression, the same previously documented
+compiler flags/include order apply, with the shared header newly included.
+Its exact source closure is 60 unique roles (ordered MMD 59 and 5). The
+separate `lc_full_plan_sink_contract_tests.cpp` uses that same include-root
+order and the same exact `src/core/rans_block.cpp` second translation unit;
+its independent source closure also has 60 roles. The separate caller test
+covers null/nonnull pair refusal, a callback throwing after private staging,
+a directed mutation of only the fixture's own valid nonconst source followed
+by post-source repeat refusal, and one successful sole caller publication.
+Both refusal cases retain the exact protected destination. This is not a
+claim that an arbitrary hostile callback is safe, nor a native retention,
+system RAM, full producer, timing or device result.
+
+The selected formatting regression on the same protected GCC 14.2.0-19
+route completed six compile, four link and four standalone run directs
+naturally with zero return codes and zero stderr. Both strict and
+ASan/UBSan fixed-twelve outputs were exactly 31,282 bytes with SHA-256
+`b3020c4154dccab455301e10bdf60456a444912a81a6671f52b89f15d114f724`,
+byte-identical to the earlier frozen result. Both separate sink-contract
+outputs were exactly 157 bytes with SHA-256
+`604c4b5ce3ed9fc33b9de770784449e1eff4059837dac5e9952723bdfa78f56d`,
+also byte-identical to their prior original-source checks. The same 61
+physical selected-stage source bodies repeated exactly after testing; the
+two independent target closures each remained 60. Leak checking was not
+assessed because the managed ptrace environment does not support LSan.
+No source or threshold was retuned, and no new metric was substituted.
+The original source and metric records above remain historical evidence. The new shared header and caller test remain explicitly unassessed
+in the restricted ordinary selected Clang source route. Neither the source
+refactor nor its tests change a product/default or distribute supplier bodies.

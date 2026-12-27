@@ -1274,3 +1274,26 @@ license texts remain unchanged. The source does not invoke a compiler,
 linker, target, validator, device or installer; it does not qualify a full
 runtime dependency graph, redistribution right, driver, signing, Store
 submission, release or product activation.
+
+### Shared original complete-price reference and caller contract
+
+The newly authored original expression in the exact paths below and the
+newly authored corresponding research description are within the applicable
+owner-original source terms only to the extent those rights are held.
+
+- `research/decimal_lane/lag_context/lc_full_plan_compare_reference.hpp`
+- `research/decimal_lane/lag_context/lc_full_plan_compare_tests.cpp`
+- `research/decimal_lane/lag_context/lc_full_plan_sink_contract_tests.cpp`
+- `research/decimal_lane/t21_lc_fixed_synthetic_full_plan_comparison.md`
+
+The factored prior comparator and its existing reference dependencies retain
+their independently applicable original, historical and third-party terms.
+Immutable ZIP donor identities already recorded in the historical report are
+references only; no donor body, supplier body, generated packet or external
+corpus is copied or distributed here. No new grant or commercial title is
+asserted, and all prior notices and license texts remain unchanged. The
+synchronous private callback fixture and exact fixed-twelve regression do
+not activate a product/default, native RAM residency, system-wide memory,
+GPU, Store, commercial distribution, driver, signing or release. The two
+new conventional roles remain explicitly UNASSESSED in the restricted
+ordinary selected Clang source route.
