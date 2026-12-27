@@ -279,3 +279,8 @@ tools/ci/ram_vclibs_runtime_metadata_pure.ps1 text eol=lf
 .github/workflows/flitz-ram-vclibs-b1a-pure.yml text eol=lf
 tools/ci/ram_owned_hybrid_cmake_alternative.py text eol=lf
 .github/workflows/flitz-ram-owned-hybrid-cmake-alternative.yml text eol=lf
+
+# Original standalone literal-origin motif reference and test; no active carrier.
+research/decimal_lane/origin_motif/origin_motif.hpp text eol=lf
+research/decimal_lane/origin_motif/origin_motif_tests.cpp text eol=lf
+research/decimal_lane/origin_motif/README.md text eol=lf
