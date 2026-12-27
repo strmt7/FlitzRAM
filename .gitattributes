@@ -165,3 +165,9 @@ research/decimal_lane/distance_tail_stripe/README.md text eol=lf
 research/decimal_lane/distance_tail_stripe/distance_tail_stripe.hpp text eol=lf
 research/decimal_lane/distance_tail_stripe/distance_tail_stripe_oracle.hpp text eol=lf
 research/decimal_lane/distance_tail_stripe/distance_tail_stripe_tests.cpp text eol=lf
+
+# Optional original standalone significance-conditioned tail research.
+research/decimal_lane/tail_significance/README.md text eol=lf
+research/decimal_lane/tail_significance/tail_significance_reference.hpp text eol=lf
+research/decimal_lane/tail_significance/tail_significance_oracle.hpp text eol=lf
+research/decimal_lane/tail_significance/tail_significance_tests.cpp text eol=lf

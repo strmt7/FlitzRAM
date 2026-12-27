@@ -577,3 +577,14 @@ Only the newly authored, copyrightable original expression owned by Efstratios M
 - `research/decimal_lane/distance_tail_stripe/distance_tail_stripe_tests.cpp`
 
 Existing or derived expression, independently applicable grants, technical standards and interfaces, earlier source and notices, third-party tools and runtimes, and combined-work title remain unaffected. The standalone synthetic research does not activate a product or default, distribute a corpus or encoded frame, qualify a complete frame, GPU, performance, native runtime, commercial distribution, signing or Store authority.
+
+### Original standalone significance-conditioned distance-tail research
+
+Only the newly authored, copyrightable original expression owned by Efstratios Mitridis in the following exact paths is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent the project owner holds the applicable rights:
+
+- `research/decimal_lane/tail_significance/README.md`
+- `research/decimal_lane/tail_significance/tail_significance_reference.hpp`
+- `research/decimal_lane/tail_significance/tail_significance_oracle.hpp`
+- `research/decimal_lane/tail_significance/tail_significance_tests.cpp`
+
+Existing or derived expression, independently applicable grants, technical standards and interfaces, earlier source and notices, third-party tools and runtimes, and combined-work title remain unaffected. The standalone synthetic research does not activate a product or default, distribute a corpus or encoded frame, qualify a complete frame, GPU, performance, native runtime, commercial distribution, signing or Store authority.
