@@ -5,8 +5,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:authority='ADMITTED_COMPILE_ONLY'
-$script:expectedParent='0d43cdd06fe1705a89f309bbf986ec261e0f1555cac59c50f18a7ac0af29d5e5'
-$script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;object=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false}
+$script:expectedParent='ce78852cd0e8a02507ebb46b632bd9800543f5369efa5ceca3400987f2240d6c'
+$script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
 $script:held=[Collections.Generic.List[object]]::new()
 $script:paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -369,6 +369,39 @@ function Observe-StockSeparator([string]$root,[string]$tail,[string]$path,[int]$
     normalizedLexicalValid=$normalizedValid;canonicalLength=$canonicalLength;canonicalFullPathEqual=$fullPathEqual;knownDeclaration=$declaration})
  }catch{return ,([ordered]@{diagnosticKnown=$false;scope='FIXED_METADATA_ONLY'})}
 }
+# Measured ce788 exact one slash alias for the directly included held WRL
+# declaration only. No other winrt slash, root, parent, spelling or path opens.
+function Fixed-WinrtClientAlias([string]$matched,[string]$tail,[string]$path,[int]$depth,[string]$parent,$diag,[int]$used){
+ if($used-ne0 -or $matched-cne'sdk-winrt' -or $tail-cne'wrl/client.h' -or $depth-ne2 -or
+    $parent-cne'P|research/tile_rank/tile_native_validator.hpp' -or
+    $path-cne($roots['sdk-winrt']+'\wrl/client.h')){return $false}
+ if($null-eq$diag -or !$diag.diagnosticKnown -or $diag.root-cne'sdk-winrt' -or !$diag.rootKnown -or !$diag.rootPrefix -or
+    $diag.pathLength-ne78 -or $diag.tailLength-ne12 -or $diag.slashCount-ne1 -or $diag.backslashCount-ne0 -or
+    $diag.firstForwardSlash-ne3 -or $diag.lastForwardSlash-ne3 -or $diag.depth-ne2 -or $diag.parentClass-cne'PROJECT' -or
+    $diag.segmentCount-ne2 -or $diag.invalidSegments-ne0 -or $diag.dotSegments-ne0 -or $diag.reservedSegments-ne0 -or
+    $diag.tailStartsSeparator -or $diag.tailEndsSeparator -or !$diag.normalizedLexicalValid -or
+    $diag.canonicalLength-ne78 -or !$diag.canonicalFullPathEqual -or $diag.knownDeclaration-cne'sdk-winrt/wrl/client.h'){return $false}
+ $canonical=$roots['sdk-winrt']+'\wrl\client.h'
+ if([IO.Path]::GetFullPath($canonical)-cne$canonical){return $false}
+ $parentPath='research/tile_rank/tile_native_validator.hpp'
+ if(!$script:project.ContainsKey($parentPath)){return $false}
+ $p=$script:project[$parentPath]
+ if($null-eq$p.stream -or $p.closeAttempted -or $p.retired -or $p.spec[0]-cne$parentPath -or
+    $p.stream.Length-ne$p.spec[1] -or !(Same $p.mark (Mark $p.path))){return $false}
+ $known=$null
+ foreach($h in $script:held){
+  if($h.row.role-ceq'sdk-winrt/wrl/client.h'){
+   if($null-ne$known){return $false}
+   $known=$h
+  }
+ }
+ if($null-eq$known -or $null-eq$known.stream -or $known.closeAttempted -or $known.row.retired -or !$known.row.repeat -or
+    $known.row.bytes-ne29168L -or $known.row.sha256-cne'54c957337ddc301feab79147966051436208ae00ab0d2bfab31bf2cdbcda5bb3' -or
+    $known.stream.Length-ne29168L -or ![string]::Equals($known.path,$canonical,[StringComparison]::OrdinalIgnoreCase) -or
+    !(Same $known.mark (Mark $known.path))){return $false}
+ Access $known.path $known.row.role $known.row.owner $known.row.aclSha256
+ return $true
+}
 function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
  Need ($receipt.code-eq0 -and $receipt.stdout.Length-gt0 -and $receipt.stdout.Length-le2097152 -and
        $receipt.stdout-cnotmatch '[^\x09\x0a\x0d\x20-\x7e]') 'COMPILER_TEXT'
@@ -378,7 +411,7 @@ function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
  Need ($receipt.errBytes-eq0 -or $stderrName) 'COMPILER_STDERR'
  $lines=$receipt.stdout -split '\r?\n';Need ($lines.Length-le16384) 'INCLUDE_LINE_CAP'
  $stack=[string[]]::new(65);$stack[0]='P|'+$tu.spec[0]
- $depth=0;$names=[int]$stderrName;$count=0;$lineOrdinal=0
+ $depth=0;$names=[int]$stderrName;$count=0;$lineOrdinal=0;$fixedWinrtAliasCount=0
  $stock=[Collections.Generic.Dictionary[string,string]]::new([StringComparer]::OrdinalIgnoreCase)
  $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
  $edges=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -414,10 +447,17 @@ function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
    }
    Need ($matched-cne'') 'INCLUDE_UNKNOWN_STOCK'
    $tail=$path.Substring($roots[$matched].Length+1)
-   if(!($tail.Length-gt0 -and $tail.Length-le180 -and (!$tail.Contains('/') -or $matched-ceq'sdk-ucrt'))){
-    $script:result.includeRefusal=Observe-StockSeparator $matched $tail $path $lineOrdinal $count $next $parent
+   # Preserve the original separator predicate for every old accepted shape.
+   $separatorGood=($tail.Length-gt0 -and $tail.Length-le180 -and (!$tail.Contains('/') -or $matched-ceq'sdk-ucrt'))
+   if(!$separatorGood){
+    $diag=Observe-StockSeparator $matched $tail $path $lineOrdinal $count $next $parent
+    if(Fixed-WinrtClientAlias $matched $tail $path $next $parent $diag $fixedWinrtAliasCount){
+     $fixedWinrtAliasCount++;$script:result.includeAliasCount=$fixedWinrtAliasCount
+     $diag['scope']='MEASURED_FIXED_ALIAS';$diag['acceptedAlias']=$true
+     $script:result.includeAlias=$diag;$separatorGood=$true
+    }else{$script:result.includeRefusal=$diag}
    }
-   Need ($tail.Length-gt0 -and $tail.Length-le180 -and (!$tail.Contains('/') -or $matched-ceq'sdk-ucrt')) 'STOCK_SEPARATOR'
+   Need $separatorGood 'STOCK_SEPARATOR'
    $tail=$tail.Replace('/','\')
    foreach($segment in $tail.Split([char]92)){
     Need ($segment-cmatch '\A[A-Za-z0-9_][A-Za-z0-9_. ()-]*\z' -and !$segment.EndsWith('.') -and !$segment.EndsWith(' ') -and
