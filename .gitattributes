@@ -323,3 +323,7 @@ research/tile_rank/tile_native_validator_link_only.cpp text eol=lf
 tools/ci/ram_native_link_wire_metadata.ps1 text eol=lf
 tools/ci/ram_r7a_dxil_link_only.ps1 text eol=lf
 .github/workflows/flitz-ram-r7a-dxil-native-link.yml text eol=lf
+
+# Original A6-LC portable outer wire geometry research controls.
+research/self_residency/a6_wire_geometry.hpp text eol=lf
+research/self_residency/a6_wire_geometry_tests.cpp text eol=lf

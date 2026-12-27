@@ -343,3 +343,49 @@ current private working set. All paired values, extrema and exact medians
 are reported separately; negative values are retained. The default does
 not launch the generated witness. No whole-OS memory reduction, GPU,
 throughput or Smart App Control qualification is inferred.
+
+## A6-LC portable outer wire geometry (A6a)
+
+This separate original research component does not change the earlier A5/A6
+native witness or a product default. `a6_wire_geometry.hpp` implements a
+portable 64-byte `FLTRSR01` research header and a bounded 16-byte directory
+entry, a typed metadata-only inspection, strict complete/page-rounded price
+controls and a single-owner borrowed immutable reader. The reader admits
+all slots cold, then checks the directory and touched frames before staged
+publication. Caller-owned bytes and the expected digest roster must remain
+alive, immutable and serialized. A private scratch pair is exactly 131,072
+bytes; there is no retained packet or per-slot heap index in this reader.
+No external decoder is accepted by the standalone fixture; injected failing
+or incorrect decoders and inert compressed metadata controls must refuse.
+
+The closed synthetic fixture `a6_wire_geometry_tests.cpp` uses four exact raw
+frame identities, three packed regions (11 rows), 13 full/cross-boundary reads,
+two inert compressed metadata controls, 38 equivalent directed refusals and
+19 additional dirty/alias/cancellation/injected-decoder refusals. Six strict
+page-price controls keep the previous representation on ties and never rescue
+an unadmitted predecessor. The exact native-size geometry maximum is
+16,797,696 bytes, not a measured retained allocation. The portable strict
+C++20 and ASan/UBSan fixture result is identical, with 400 checks; leak checking
+is not included because the managed test platform does not qualify it. No
+compression codec, compressed-frame acceptance, natural corpus, native
+process, GPU, system-memory counter or device measurement is implied.
+
+Reproduce the standalone source fixture with a separately qualified C++20
+compiler, exact two-source include closure and strict warnings. The original
+verified Linux engineering command used GCC 14.2.0 with `-std=c++20 -Wall
+-Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror -O2` and
+an independent ASan/UBSan run. The two chosen formatted source bodies have
+SHA-256 `48e9dfc36cc7c727ffb2a6abe62a2a1142004198f85883296638c111e8313927` and
+`96343c834c9b5a3825dc38ab9fd8d82702aef5477bde1d76b85c523fe8dadbc2`; the selected strict and ASan/UBSan regression independently returned natural
+zero and the same exact stdout SHA-256
+`fd3b417bf44a9909c94586055094622fde8ee86131436dd2717a3e0fb37d6eef`.
+This does not qualify any Windows
+loader/runtime or redistribution rights.
+
+A future A6-LC experiment separates producer and retention evidence: exact
+preproduced complete old/LC envelopes, independently verified against the
+original synthetic fixture, may be consumed by an application-owned native
+witness only after the actual decoder and process/stock gates. The complete
+producer encoder's named allocation cap remains unproved. Native private
+commit and private working set are distinct self-only measurements; no
+sum, whole-OS memory reduction or AMD acceleration claim is made here.

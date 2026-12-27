@@ -1234,3 +1234,22 @@ execution, validator/loader/device qualification, runtime entitlement,
 commercial distribution, driver, signing, Store submission or release.
 The new conventional anchor remains UNASSESSED in the restricted ordinary
 selected Clang route.
+
+### Original A6-LC portable outer wire geometry research
+
+The newly authored original expression in the exact paths below and the
+newly authored corresponding research description are within the applicable
+owner-original source terms only to the extent those rights are held.
+
+- `research/self_residency/a6_wire_geometry.hpp`
+- `research/self_residency/a6_wire_geometry_tests.cpp`
+
+The standalone fixture uses only authored synthetic control bytes and the
+standard SHA-256 and CRC32C algorithms. No supplier body or external corpus
+is copied, no new grant or commercial title is asserted, and all prior
+original, historical and third-party notices and license texts remain
+unchanged. The portable geometry does not activate a codec or product
+default, native RAM residency, GPU, system-wide memory compressor, Store,
+commercial distribution, driver, signing or release. Both new conventional
+roles remain explicitly UNASSESSED in the restricted ordinary selected
+Clang source route.
