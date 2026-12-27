@@ -468,6 +468,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/owned_dataset_session.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/owned_dataset_session_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/ram_private_cpu_gui_win32.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
@@ -672,5 +684,5 @@
       ]
     }
   ],
-  "scope": "7 portable direct CPU TUs; same profile/no CMake/DB. Other UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh-owner ingest; stock CNG; AEAD structural standalone; A8 dedup; lane/lag; R9 postcompiler; B portable authority/GUI view-model; R7 tile-rank shader/2h; CPU harness h/2TU; GUI worker bridge/test; unbuilt Win32 h/UI TU; adaptive-context 4h/3test; distance-class 4h/2test; GPU-shaped adaptive h/test+HLSL+ledger h/test; tail-stripe/tail-significance each 4h/2t. Native Git separate."
+  "scope": "7 portable direct CPU TUs; same profile/no CMake/DB. Other UNASSESSED: self-residency; software WARP/DXC; Store entitlement; fresh-owner ingest; stock CNG; AEAD structural standalone; A8 dedup; lane/lag; R9 postcompiler; B portable authority/GUI view-model; R7 tile-rank shader/2h; CPU harness h/2TU; GUI worker bridge/t; unbuilt Win32 h/UI TU; adaptive-context 4h/3t; distance-class 4h/2t; GPU-shaped adaptive h/t+HLSL+ledger h/t; tail-stripe/tail-significance each 4h/2t; dataset h/test. Native Git separate."
 }

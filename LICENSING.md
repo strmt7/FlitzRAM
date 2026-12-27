@@ -619,3 +619,21 @@ Under the existing Flitz Noncommercial Source License 1.0 described above, Efstr
 - New complete-frame research section in `research/decimal_lane/tail_significance/README.md`
 
 This designation excludes existing or derivative material, dependencies, third-party and upstream works, interfaces, standard formats and algorithms as such, data, assets, previous grants and combined works. It neither transfers title nor modifies the historical or third-party terms and makes no commercial entitlement, device, signing, distribution, package or Store-submission claim.
+
+## Original explicit app-owned volatile dataset controls
+
+Under the existing Flitz Noncommercial Source License 1.0 described above,
+Efstratios Mitridis makes available only the newly authored copyrightable
+original expression that he owns in the following exact development source
+paths and original research explanation:
+
+- `research/private_app_cpu/owned_dataset_session.hpp`
+- `research/private_app_cpu/owned_dataset_session_tests.cpp`
+- New explicit app-owned volatile dataset section in `research/private_app_cpu/README.md`
+
+This designation excludes existing or derivative material, dependencies,
+third-party and upstream works, interfaces, standard formats and algorithms
+as such, data, assets, previous grants and combined works. It neither
+transfers title nor modifies historical or third-party terms and makes no
+commercial entitlement, system-memory, signing, distribution, package or
+Store-submission claim.

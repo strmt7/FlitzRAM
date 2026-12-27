@@ -181,3 +181,7 @@ research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_tests.cpp 
 research/decimal_lane/tail_significance/tail_significance_frame.hpp text eol=lf
 research/decimal_lane/tail_significance/tail_significance_frame_oracle.hpp text eol=lf
 research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp text eol=lf
+
+# Optional original explicit app-owned dataset controls.
+research/private_app_cpu/owned_dataset_session.hpp text eol=lf
+research/private_app_cpu/owned_dataset_session_tests.cpp text eol=lf

@@ -34,3 +34,44 @@ The separate `ram_private_cpu_worker_win32.hpp` is a source-only Windows x64/ARM
 ## Private native owner UI candidate (G2b, source only)
 
 The original `ram_private_cpu_gui_win32.cpp` is a private Windows x64/ARM64 owner UI candidate layered over the existing G1 model and G2a worker bridge. Its separate owner guards and fixed Run, Cancel, Close and Status controls queue only finite intents; the worker does not own window handles. The bounded owner message slice, sticky unknown state, known retirement/close gate and exact own window destruction are reviewed source contracts, not actual Windows results. The fixed four authored synthetic rows remain the only work input. No native compiler, link, UI, thread, package or device execution has qualified this candidate. No default target, system RAM replacement, owner-data access, signing, Store submission or distribution is authorized. The prior portable strict and sanitizer proof is preserved; native stock, loader, lifecycle, runtime and rights require separate exact evidence.
+
+## Explicit app-owned volatile dataset session (R1a)
+
+The original `owned_dataset_session.hpp` provides a bounded user-mode dataset
+interface over the existing anchored adaptive arena. An application can supply
+arbitrary valid caller-owned immutable bytes, from one byte through 16 MiB,
+incrementally or by one convenience replacement call. Each 64 KiB candidate
+chunk is cold-read and compared, including its zero-padded final tail. A
+complete accepted transaction publishes one new generation only; prior data
+remains intact on refusal, cancellation or abort. Opaque tickets bind the
+live owner birth, attempt and base generation. Exact retained, staging and
+scratch quotas are enforced before publication. Raw fallback is allowed if
+it fits the explicit retained quota.
+
+Ready generations support bounded cross-chunk random reads and a whole-output
+export staged privately before modifying caller output. A close retires only
+this session's volatile owned data. Cancellation is cooperative between
+bounded operations and is not retroactive after a complete commit. The
+session itself has no file path, driver, native API, shared storage, external
+provider, device or persistent format. It does not compress another
+application's memory, alter Windows memory management, or increase system RAM.
+
+The separate `owned_dataset_session_tests.cpp` used five fixed authored
+synthetic fixture rows, not an actual owner's data. Original and selected
+formatted source each passed genuine independent strict C++20 and separate
+ASan/UBSan controls with the same 243-byte complete marker (SHA256
+`4b3c2ff6f45bb38f38f4877514b8a09603381d4c145f309886cfadda56e4376b`).
+The selected controls completed 38 positives, 47 refusals, 171 checks,
+seven complete exports and seven directed reads, comparing 524,322 bytes.
+The five sequential fixture rows total 327,688 logical bytes and 97,512
+named retained bytes; these are neither simultaneous live RAM nor a general
+compression ratio, RSS or working-set measurement. On the observed compiler
+ABI, session and arena objects were 120 and 16 bytes, and exact named write
+and read scratch were 399,776 and 208,896 bytes. Both profiles listed six
+exact local source dependencies. No leak-sanitizer, GPU, Windows, file I/O,
+timing or Store qualification is claimed.
+
+The existing synthetic GUI, worker and default build boundaries remain
+unchanged. A user-selected file bridge, native worker/UI integration, runtime
+and commercial-delivery rights, package identity/signing and Smart App Control
+are separate future qualification. See the [licensing scope](../../LICENSING.md).
