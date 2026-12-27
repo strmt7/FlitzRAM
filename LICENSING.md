@@ -1253,3 +1253,24 @@ default, native RAM residency, GPU, system-wide memory compressor, Store,
 commercial distribution, driver, signing or release. Both new conventional
 roles remain explicitly UNASSESSED in the restricted ordinary selected
 Clang source route.
+
+### Original R7a fixed terminal receipt synthetic qualification
+
+The newly authored original expression in the exact paths below is within
+the applicable owner-original source terms only to the extent those rights
+are held.
+
+- `tools/ci/ram_r7a_terminal_pure_stock.ps1`
+- `tools/ci/ram_r7a_terminal_schema.ps1`
+- `tools/ci/ram_r7a_terminal_schema_tests.ps1`
+- `.github/workflows/flitz-ram-r7a-terminal-schema-pure.yml`
+
+Previously authored original engineering and custody logic retain their prior
+scope and independently applicable terms. The finite hosted fixture uses
+only authored synthetic receipt-shaped data and existing stock PowerShell
+and .NET APIs. No supplier body is copied, no new grant or commercial title
+is asserted, and all prior original, historical and third-party notices and
+license texts remain unchanged. The source does not invoke a compiler,
+linker, target, validator, device or installer; it does not qualify a full
+runtime dependency graph, redistribution right, driver, signing, Store
+submission, release or product activation.

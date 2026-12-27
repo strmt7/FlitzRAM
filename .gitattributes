@@ -327,3 +327,9 @@ tools/ci/ram_r7a_dxil_link_only.ps1 text eol=lf
 # Original A6-LC portable outer wire geometry research controls.
 research/self_residency/a6_wire_geometry.hpp text eol=lf
 research/self_residency/a6_wire_geometry_tests.cpp text eol=lf
+
+# Original R7a fixed terminal receipt synthetic qualification.
+tools/ci/ram_r7a_terminal_pure_stock.ps1 text eol=lf
+tools/ci/ram_r7a_terminal_schema.ps1 text eol=lf
+tools/ci/ram_r7a_terminal_schema_tests.ps1 text eol=lf
+.github/workflows/flitz-ram-r7a-terminal-schema-pure.yml text eol=lf
