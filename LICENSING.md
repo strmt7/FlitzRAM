@@ -637,3 +637,21 @@ as such, data, assets, previous grants and combined works. It neither
 transfers title nor modifies historical or third-party terms and makes no
 commercial entitlement, system-memory, signing, distribution, package or
 Store-submission claim.
+
+## Original causal semantic-literal research controls
+
+Under the existing Flitz Noncommercial Source License 1.0 described above,
+Efstratios Mitridis makes available only the newly authored copyrightable
+original expression that he owns in the following exact research paths:
+
+- `research/decimal_lane/semantic_literal/semantic_literal_reference.hpp`
+- `research/decimal_lane/semantic_literal/semantic_literal_oracle.hpp`
+- `research/decimal_lane/semantic_literal/semantic_literal_tests.cpp`
+- `research/decimal_lane/semantic_literal/README.md`
+
+This designation excludes existing or derivative material, dependencies,
+third-party and upstream works, interfaces, standard formats and algorithms
+as such, data, assets, previous grants and combined works. It neither
+transfers title nor modifies historical or third-party terms and makes no
+commercial entitlement, product format, distribution or Store-submission
+claim.

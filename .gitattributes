@@ -185,3 +185,9 @@ research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp text e
 # Optional original explicit app-owned dataset controls.
 research/private_app_cpu/owned_dataset_session.hpp text eol=lf
 research/private_app_cpu/owned_dataset_session_tests.cpp text eol=lf
+
+# Optional original causal semantic literal controls.
+research/decimal_lane/semantic_literal/semantic_literal_reference.hpp text eol=lf
+research/decimal_lane/semantic_literal/semantic_literal_oracle.hpp text eol=lf
+research/decimal_lane/semantic_literal/semantic_literal_tests.cpp text eol=lf
+research/decimal_lane/semantic_literal/README.md text eol=lf
