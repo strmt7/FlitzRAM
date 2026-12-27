@@ -659,3 +659,19 @@ claim.
 Original local desktop MSIX source-profile fixtures (conditional owner-only original expression)
 
 The original new common files tools/ci/flitz_store_local_msix_profile.py and tools/ci/test_flitz_store_local_msix_profile.py describe a narrow synthetic local desktop package manifest and CFAPI declaration relation. The bounded XML helper lineage comes from the existing FlitzFS tools/store_manifest_eligibility.py and its prior terms are preserved. To the extent the copyright holder owns the new original expression, its existing project-license terms apply to that original expression only. No Microsoft sample, executable, package, dependency, driver, signing certificate, codec, publisher mark, Store entitlement, user data or third-party rights are granted or relicensed by this notice. No runtime, package validation, compliance, redistribution title, free certification or Store approval is asserted.
+
+## Original fixed27 distance-tail comparison research report
+
+Under the existing Flitz Noncommercial Source License 1.0, Efstratios Mitridis
+makes available only the newly authored copyrightable original expression that
+he owns in the following exact research documentation path:
+
+- `research/decimal_lane/t21_pq_distance_tail_comparison.md`
+
+This designation excludes existing or derivative material, dependencies,
+third-party and upstream works, interfaces, standard formats and algorithms
+as such, data, assets, previous grants and combined works. It neither
+transfers title nor modifies historical or third-party terms and makes no
+commercial entitlement, product format, distribution, certification or Store
+claim. The historical cohort-specific negative comparison does not imply a
+new accepted compressed carrier or a universal compression result.

@@ -191,3 +191,6 @@ research/decimal_lane/semantic_literal/semantic_literal_reference.hpp text eol=l
 research/decimal_lane/semantic_literal/semantic_literal_oracle.hpp text eol=lf
 research/decimal_lane/semantic_literal/semantic_literal_tests.cpp text eol=lf
 research/decimal_lane/semantic_literal/README.md text eol=lf
+
+# Original fixed27 distance-tail negative comparison report.
+research/decimal_lane/t21_pq_distance_tail_comparison.md text eol=lf
