@@ -107,6 +107,12 @@ function Read-Coff([byte[]]$raw){
     W-Intervals $ranges
     Require ($null-ne$directive -and $directive.Length-gt0 -and
              $directive-cnotmatch'[^\x09\x20-\x7e]') 'COFF_DIRECTIVE_TEXT'
+    # Exact measured inert directive body only; no UUID archive is admitted.
+    # The same bytes must independently appear in the separately compiled anchor.
+    $directiveSha=(Sha ($script:utf8.GetBytes($directive)))
+    $measuredUuidBody=($script:ordinal-in@(1,2) -and $directive.Length-eq459 -and
+                       $directiveSha-ceq'e19a731012593ca7323d95fcec65815592386e639b8eaec56ca843e8101a4b04')
+    $measuredUuidSeen=0
     $tokens=[Collections.Generic.List[object]]::new();$pos=0
     $pattern='\G[ \t]*[/\-]([A-Za-z]+):(?:"([^"]+)"|([^ \t"]+))'
     while($pos-lt$directive.Length){
@@ -119,12 +125,17 @@ function Read-Coff([byte[]]$raw){
         $kind=$m.Groups[1].Value.ToUpperInvariant()
         $value=if($m.Groups[2].Success){$m.Groups[2].Value}else{$m.Groups[3].Value}
         Require ($value.Length-gt0 -and $value.Length-le512) 'COFF_DIRECTIVE_VALUE'
+        $measuredUuid=$false
         if($kind-ceq'DEFAULTLIB'){
             $lib=$value.ToLowerInvariant()
-            if($lib.EndsWith('.lib',[StringComparison]::Ordinal)){$lib=$lib.Substring(0,$lib.Length-4)}
-            # Failure-only replay: original seven-name strict predicate below
-            # remains byte-identical. Fixed diagnostic labels never admit a library.
-            if($lib-cnotin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32','user32')){
+            $hasLib=$lib.EndsWith('.lib',[StringComparison]::Ordinal)
+            if($hasLib){$lib=$lib.Substring(0,$lib.Length-4)}
+            $measuredUuid=($measuredUuidBody -and $tokens.Count-in@(9,10) -and $lib-ceq'uuid' -and
+                           $value.Length-eq8 -and $hasLib -and $m.Groups[2].Success)
+            if($measuredUuid){$measuredUuidSeen++}
+            # Failure-only replay: generic seven-name list retained, with only
+            # the exact measured inert UUID body above. Diagnostic labels never admit a library.
+            if($lib-cnotin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32','user32') -and !$measuredUuid){
                 $script:defaultlibCandidate=$null
                 try{
                     $classes=@{
@@ -192,7 +203,7 @@ function Read-Coff([byte[]]$raw){
                         heldRepeat=$false;objectCloseKnown=$false;objectPostClose=$false;objectRole='NONE';objectBytes=0L;objectSha256=''}
                 }catch{$script:defaultlibCandidate=$null}
             }
-            Require ($lib-cin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32','user32')) 'COFF_DEFAULTLIB'
+            Require (($lib-cin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32','user32')) -or $measuredUuid) 'COFF_DEFAULTLIB'
         }elseif($kind-ceq'FAILIFMISMATCH'){
             Require ($value-cmatch'\A[A-Za-z0-9_]+=[A-Za-z0-9_+.-]+\z') 'COFF_MISMATCH'
         }elseif($kind-ceq'INCLUDE'){
@@ -200,10 +211,32 @@ function Read-Coff([byte[]]$raw){
         }elseif($kind-ceq'ALTERNATENAME'){
             Require ($value-cmatch'\A[A-Za-z0-9_@$?.-]+=[A-Za-z0-9_@$?.-]+\z') 'COFF_ALTERNATE'
         }else{throw 'COFF_DIRECTIVE_CLASS'}
-        $tokens.Add([pscustomobject]@{kind=$kind;value=$value});$pos+=$m.Length
+        $tokens.Add([pscustomobject]@{kind=$kind;value=$value;quoted=$m.Groups[2].Success;measuredUuid=$measuredUuid});$pos+=$m.Length
     }
     Require ($tokens.Count-gt0) 'COFF_DIRECTIVE_EMPTY'
-    [pscustomobject]@{sections=$count;directiveBytes=$directive.Length;directiveSha=(Sha ($script:utf8.GetBytes($directive)));directives=$tokens.ToArray()}
+    if($measuredUuidBody){
+        Require ($tokens.Count-eq13 -and $measuredUuidSeen-eq2) 'COFF_MEASURED_UUID_COUNT'
+        $expected=@{3=@('msvcprt',7,$false);9=@('uuid',8,$true);10=@('uuid',8,$true);
+                    11=@('msvcrt',6,$false);12=@('oldnames',8,$false)}
+        $defaultCount=0;$mismatchCount=0;$alternateCount=0
+        for($i=0;$i-lt$tokens.Count;$i++){
+            $t=$tokens[$i]
+            if($t.kind-ceq'DEFAULTLIB'){
+                Require ($expected.ContainsKey($i)) 'COFF_MEASURED_UUID_ORDINAL'
+                $spec=$expected[$i];$name=$t.value.ToLowerInvariant()
+                $suffix=$name.EndsWith('.lib',[StringComparison]::Ordinal)
+                if($suffix){$name=$name.Substring(0,$name.Length-4)}
+                Require ($name-ceq$spec[0] -and $t.value.Length-eq$spec[1] -and $suffix-eq$spec[2] -and
+                         $t.quoted -and $t.measuredUuid-eq($i-in@(9,10))) 'COFF_MEASURED_UUID_ROW'
+                $defaultCount++
+            }elseif($t.kind-ceq'FAILIFMISMATCH'){$mismatchCount++}
+            elseif($t.kind-ceq'ALTERNATENAME'){$alternateCount++}
+            else{throw 'COFF_MEASURED_UUID_CLASS'}
+        }
+        Require ($defaultCount-eq5 -and $mismatchCount-eq7 -and $alternateCount-eq1) 'COFF_MEASURED_UUID_ROSTER'
+    }else{Require ($measuredUuidSeen-eq0) 'COFF_MEASURED_UUID_SCOPE'}
+    [pscustomobject]@{sections=$count;directiveBytes=$directive.Length;directiveSha=$directiveSha;
+        inertUuidCount=$measuredUuidSeen;directives=$tokens.ToArray()}
 }
 function Pe-Map($pe,[long]$rva,[long]$n){
     Require ($rva-gt0 -and $rva-le4294967295L -and $n-gt0 -and $n-le4294967296L-$rva) 'PE_RVA_EXTENT'
@@ -422,16 +455,21 @@ function Validator-Coff($raw,[bool]$core){
              $symbolEnd-le$raw.LongLength -and ($symbolEnd+4L)-le$raw.LongLength) 'VALIDATOR_COFF_ORDINARY'
     $coff=Read-Coff $raw
     Require ($coff.sections-eq$sections) 'VALIDATOR_COFF_SECTION_JOIN'
-    foreach($directive in $coff.directives){
+    for($i=0;$i-lt$coff.directives.Count;$i++){
+        $directive=$coff.directives[$i]
         if($directive.kind-ceq'DEFAULTLIB'){
             $lib=$directive.value.ToLowerInvariant()
             if($lib.EndsWith('.lib',[StringComparison]::Ordinal)){$lib=$lib.Substring(0,$lib.Length-4)}
-            Require ($lib-cin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32')) 'VALIDATOR_COFF_FIXED_DEFAULTLIB'
+            $inertUuid=($coff.inertUuidCount-eq2 -and $coff.directiveBytes-eq459 -and
+                        $coff.directiveSha-ceq'e19a731012593ca7323d95fcec65815592386e639b8eaec56ca843e8101a4b04' -and $coff.directives.Count-eq13 -and
+                        $i-in@(9,10) -and $directive.measuredUuid -and $lib-ceq'uuid')
+            Require (($lib-cin@('msvcprt','msvcrt','vcruntime','oldnames','ucrt','kernel32')) -or $inertUuid) 'VALIDATOR_COFF_FIXED_DEFAULTLIB'
         }
     }
     [pscustomobject]@{sections=$sections;optional=$optional;characteristics=$characteristics;sectionEnd=$tableEnd;
         symbolPointer=$ptr;symbolCount=$symbols;symbolEnd=$symbolEnd;stringLengthMinimumWithin=$true;
         directiveBytes=$coff.directiveBytes;directiveSha=$coff.directiveSha;directiveTokens=$coff.directives.Count;
+        inertUuidDirectiveCount=$coff.inertUuidCount;
         scope='TARGETED_ORDINARY_COFF_DIRECTIVES_ONLY'}
 }
 function Validator-Pe([byte[]]$raw){

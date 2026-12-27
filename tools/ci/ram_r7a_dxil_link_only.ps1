@@ -6,7 +6,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $script:authority='ADMITTED_LINK_ONLY'
-$script:expectedParent='bd8f4db9a65aa3982e9ebf9e82c84b8962884aa55fab6088aae3dea8fda29a47'
+$script:expectedParent='244b341112db69989a4d0ab916472c8e3c2d7ff90a65559ceb71796e6c33f180'
 $script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;compiler=$false;compilerAttempted=$false;compilerDirect=$null;compileRows=@();directOwnerRetire=$null;linkAttempted=$false;linkDirect=$null;generated=@();pe=$null;linkTrace=$null;mapAnchors=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;includeAliasCount=0;includeAlias=$null;object=$null;objectRefusal=$null;coffDefaultlibRefusal=$null;link=$false;validator=$false;loader=$false;target=$false;device=$false;rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownHashAuxClose=$false;knownWireAuxClose=$false}
 $script:defaultlibCandidate=$null;$script:defaultlibObject=$null
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
@@ -949,7 +949,8 @@ try{
            '/OPT:NOREF','/OPT:NOICF','/MANIFEST:EMBED',"/MANIFESTUAC:level='asInvoker' uiAccess='false'",'/SUBSYSTEM:CONSOLE','/VERBOSE:LIB',
            ('/MAP:'+$mapPath),('/OUT:'+$exePath),$script:outputs[0].path,$script:outputs[1].path)
     foreach($h in $libraries){$argv+=@($h.path)}
-    Need ($argv.Count-eq25 -and $libraries.Count-eq6 -and $script:directCount-eq2) 'FIXED_LINK_ARGV'
+    Need ($argv.Count-eq25 -and $libraries.Count-eq6 -and $script:directCount-eq2 -and
+          $argv[4]-ceq'/NODEFAULTLIB' -and ($libraryNames-join ',')-ceq'MSVCPRT,MSVCRT,VCRUNTIME,OLDNAMES,UCRT,KERNEL32_LIB') 'FIXED_LINK_ARGV'
     $script:result.phase='link-direct';$script:result.linkAttempted=$true
     $direct=Invoke-Fixed $linkRole.path $argv $scratch $fixedEnv 120000 8388608
     $script:result.linkDirect=Direct-Receipt $direct
