@@ -421,3 +421,8 @@ docs/README.md text eol=lf
 research/decimal_lane/context_rank/cr_joint_residual_reference.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_residual_oracle.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_residual_tests.cpp text eol=lf
+
+# Original one-event hosted stock observation source (no download/tool execution).
+tools/ci/ram_fixed3_hosted_stock_inventory.py text eol=lf
+tools/ci/test_ram_fixed3_hosted_stock_inventory.py text eol=lf
+.github/workflows/flitz-ram-fixed3-hosted-stock-observation.yml text eol=lf

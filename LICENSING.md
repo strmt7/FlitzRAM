@@ -1492,3 +1492,22 @@ previous notices and grants; no immutable FlitzZip reference source or
 private historical data is copied, bundled or reclassified. No existing
 licence, rights, production format, default dispatch, combined commercial
 rights, driver, native device or Store authority is changed.
+
+### Original fixed hosted stock observation source infrastructure
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt),
+Efstratios Mitridis designates only newly authored copyrightable original
+expression he owns in these exact engineering source roles:
+
+- [`tools/ci/ram_fixed3_hosted_stock_inventory.py`](tools/ci/ram_fixed3_hosted_stock_inventory.py)
+- [`tools/ci/test_ram_fixed3_hosted_stock_inventory.py`](tools/ci/test_ram_fixed3_hosted_stock_inventory.py)
+- [`.github/workflows/flitz-ram-fixed3-hosted-stock-observation.yml`](.github/workflows/flitz-ram-fixed3-hosted-stock-observation.yml)
+
+The designation is confined to owner-held original expression, including the
+same exact actor and inert test source transport within the workflow. It
+neither copies nor grants rights over hosted tool binaries, system headers,
+vendor libraries, legal texts, operating systems, external build services or
+any third-party material. Prior notices and independently granted rights are
+unchanged. This fixed no-download observation design does not establish
+execution, full dependency closure, analysis coverage, product or commercial
+rights, Store certification or native device authority.
