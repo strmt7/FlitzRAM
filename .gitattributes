@@ -600,3 +600,9 @@ research/private_app_cpu/common_block_store/snapshot_delta_v1_tests.cpp text eol
 # Original R7c fixed two held JSON selected-target declaration metadata controls (exact LF).
 .github/workflows/flitz-ram-r7c-selected-target-declaration-metadata.yml text eol=lf
 tools/ci/ram_r7c_selected_target_declaration_metadata.ps1 text eol=lf
+
+# Original common CMake lint source route and hash-only tool metadata (LF).
+.github/workflows/flitz-cmake-lint.yml text eol=lf
+.github/requirements/requirements-cmake-lint-linux.txt text eol=lf
+tools/ci/flitz_cmake_lint_route.py text eol=lf
+tools/ci/test_flitz_cmake_lint_route.py text eol=lf
