@@ -1,0 +1,220 @@
+name: RAM R7a fixed prior stock PE declaration relation (inert partial)
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flitz-ram-r7a-inert-pe-stock-graph.yml'
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-r7a-inert-pe-stock-graph-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fixed-inert-stock-graph:
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'd9bd5a01ab14619ce3af96052413f75b1e6adfd0323d5695f36ae68b9d26662f' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 12
+    env:
+      FLITZ_EXPECTED_PARENT: d9bd5a01ab14619ce3af96052413f75b1e6adfd0323d5695f36ae68b9d26662f
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Checkout exact immutable R7a fixed inert stock graph sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Observe fixed held prior-stock PE declaration graph only, without native tools
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
+          $transportExpected='d9bd5a01ab14619ce3af96052413f75b1e6adfd0323d5695f36ae68b9d26662f'
+          $transportHeld=[Collections.Generic.List[object]]::new()
+          $transportKnown=$false;$transportPost=$false;$transportCode=78;$transportPredicate='NONE';$transportOpenUnknown=$false
+          $transportPhase='PREFLIGHT';$transportClass='NONE';$transportInner='NONE'
+          function T-ExceptionClass($exceptionValue){
+              if($null-eq$exceptionValue){return 'NONE'}
+              if($exceptionValue-is[System.Text.Json.JsonException]){return 'JSON'}
+              if($exceptionValue-is[System.NotSupportedException]){return 'NOT_SUPPORTED'}
+              if($exceptionValue-is[System.Management.Automation.MethodInvocationException]){return 'PS_METHOD'}
+              if($exceptionValue-is[System.Management.Automation.RuntimeException]){return 'PS_RUNTIME'}
+              if($exceptionValue-is[System.InvalidOperationException]){return 'INVALID_OPERATION'}
+              if($exceptionValue-is[System.ArgumentException]){return 'ARGUMENT'}
+              if($exceptionValue-is[System.UnauthorizedAccessException]){return 'ACCESS'}
+              if($exceptionValue-is[System.IO.IOException]){return 'IO'}
+              if($exceptionValue-is[System.OverflowException]){return 'OVERFLOW'}
+              if($exceptionValue-is[System.OutOfMemoryException]){return 'MEMORY'}
+              if($exceptionValue-is[System.NullReferenceException]){return 'NULL_REFERENCE'}
+              return 'OTHER'
+          }
+          function T-Need([bool]$ok,[string]$reason){if(!$ok){$script:transportPredicate=$reason;throw [InvalidOperationException]::new('fixed R7a N1Q stock transport predicate')}}
+          function T-Mark([string]$path){
+           T-Need ($path.Length-le220 -and $path-cmatch '\A[A-Za-z]:\\' -and [IO.Path]::GetFullPath($path)-ceq$path) 'FIXED_PATH'
+           $ancestors=[Collections.Generic.List[string]]::new()
+           $parent=[IO.Directory]::GetParent($path)
+           while($null-ne$parent){
+            T-Need ($ancestors.Count-lt16) 'ANCESTOR_CAP'
+            $ancestors.Add($parent.FullName);$parent=$parent.Parent
+           }
+           for($i=$ancestors.Count-1;$i-ge0;$i--){
+            $d=[IO.DirectoryInfo]::new($ancestors[$i]);$d.Refresh()
+            T-Need ($d.Exists -and ([long]$d.Attributes-band 0x455640L)-eq0 -and
+                    [string]::Equals($d.FullName,$ancestors[$i],[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_ANCESTOR'
+           }
+           $f=[IO.FileInfo]::new($path);$f.Refresh()
+           T-Need ($f.Exists -and ([long]$f.Attributes-band 0x455640L)-eq0 -and
+                   [string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_LEAF'
+           return ,@($f.Length,$f.CreationTimeUtc.Ticks,$f.LastWriteTimeUtc.Ticks,[long]$f.Attributes)
+          }
+          function T-Text([string]$s,[int]$bytes){$s.Length-gt0 -and $s[0]-ne[char]0xfeff -and $s.IndexOf([char]13)-lt0 -and $transportUtf8.GetByteCount($s)-eq$bytes}
+          function T-Pins($holder){
+           $held=$holder.stream;$spec=$holder.spec
+           T-Need ($null-ne$held -and !$holder.closeAttempted -and $held.Length-eq$spec[2] -and $spec[2]-gt0 -and $spec[2]-le131072L) 'SOURCE_EXTENT'
+           $raw=[byte[]]::new([int]$spec[2]);$hash=$null;$hashClosed=$false
+           try{
+            $held.Position=0;$held.ReadExactly($raw,0,$raw.Length)
+            T-Need ($held.Position-eq$raw.Length -and $held.ReadByte()-eq -1 -and $held.Length-eq$raw.Length) 'SOURCE_EOF'
+            T-Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($raw)).ToLowerInvariant()-ceq$spec[3]) 'STRONG_PIN'
+            $hash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+            $hash.AppendData($transportUtf8.GetBytes('blob '+$raw.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[string][char]0));$hash.AppendData($raw)
+            T-Need ([Convert]::ToHexString($hash.GetHashAndReset()).ToLowerInvariant()-ceq$spec[4]) 'NATIVE_PIN'
+            $source=$transportUtf8.GetString($raw)
+            T-Need (T-Text $source $raw.Length) 'SOURCE_TEXT'
+           }finally{
+            $rawCleared=$false
+            try{[Array]::Clear($raw,0,$raw.Length);$rawCleared=$true}catch{}
+            try{if($null-ne$hash){$hash.Dispose();$hashClosed=$true}}catch{}
+           }
+           T-Need ($rawCleared -and $hashClosed -and ((T-Mark $holder.path)-join ':')-ceq($holder.mark-join ':')) 'HASH_CLOSE_AND_MARK'
+           return $source
+          }
+          function T-Repeat {
+           foreach($h in $transportHeld){
+            T-Need ((T-Pins $h)-ceq$h.source) 'SOURCE_REPEAT'
+           }
+          }
+          function T-Parse([string]$body,[int]$tokenLimit){
+           $tokens=$null;$errors=$null
+           $ast=[System.Management.Automation.Language.Parser]::ParseInput($body,[ref]$tokens,[ref]$errors)
+           T-Need ($null-ne$ast -and $errors.Count-eq0 -and $tokens.Count-gt0 -and $tokens.Count-le$tokenLimit) 'AST'
+           return [pscustomobject]@{ast=$ast;tokens=$tokens.Count}
+          }
+          $transportSpec=@(
+           @('stock','tools\ci\ram_r7a_inert_pe_stock_graph_actor.ps1',36081L,'b913a0459b9dbfd0d5fcf549ba8c3324c4797dac815cbf5ce084b6d492fc8914','fd21bea1e4a60be95689fe559b65457f07e83fe6664fc878e5c2ca57626fffcc'),
+           @('n0','tools\ci\ram_r7a_dxil_loader_metadata.ps1',10693L,'637364cd71cb01afc80afb1aeb7fb21a566be62793cc42a8b3d9b3df7a96c71e','195248731b1dc244fe18cd404f4ede02df9c6ea84e2174135ab86257677f4092'),
+           @('n0-fixture','tools\ci\ram_r7a_dxil_loader_metadata_tests.ps1',5958L,'67e15f1e876153f96e7d1c05201764c7578292da290a8dbc63a7cef1b77906ce','8746a598d1f58e0d48cc9aa2107e02357237895375c074a86a6eeb02c1fac3ae'),
+           @('pe','tools\ci\ram_r7a_inert_pe_candidate_wire.ps1',17400L,'1633a57592185b2c6d4e636952169b47089a4673f39f014850190bf10a4f746a','c5d3e0db37b566d08ab9be4fcc3c33064e3833b294a74d7dff1d0b86d5748217'),
+           @('graph','tools\ci\ram_r7a_inert_pe_candidate_graph.ps1',11448L,'466b0a4bba759b0e466b72838a3cd58a04991b96ad8a04d09ba31ba809444535','a83f04a6c8c6ee2403bb653ebda130e9b01cb8f6f9b5464c6f6b1a0b4ef237b2'),
+           @('partial','tools\ci\ram_r7a_inert_pe_partial_graph.ps1',10670L,'35c6d809593c5a385154433d6ad1c2db0411c243f6b42c8e06a0609ce126225b','d61ebaafdc9b64d2c05da4ed23f693767d253086b03c5acdc7be77f800ff5726')
+          )
+          try{
+           T-Need ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+            $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and $env:GITHUB_ACTOR-ceq'strmt7' -and
+            $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:REPOSITORY_PRIVATE-ceq'false' -and
+            $env:FLITZ_EXPECTED_PARENT-ceq$transportExpected -and $env:FLITZ_EVENT_BEFORE-ceq$transportExpected -and
+            $env:FLITZ_EVENT_CREATED-ceq'false' -and $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+            $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+            $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:GITHUB_SHA-cmatch '\A[a-f0-9]{64}\z' -and
+            $env:GITHUB_SHA-cne$transportExpected -and $env:FLITZ_EXPECTED_HEAD-ceq$env:GITHUB_SHA -and
+            $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and $env:GITHUB_JOB-ceq'fixed-inert-stock-graph' -and
+            $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/flitz-ram-r7a-inert-pe-stock-graph.yml@refs/heads/main' -and
+            $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+            $env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and [Environment]::OSVersion.Version.Build-eq26100) 'EVENT'
+           $lf=$transportUtf8.GetString([byte[]]@(10,65,10));$bom=$transportUtf8.GetString([byte[]]@(239,187,191,65));$cr=$transportUtf8.GetString([byte[]]@(65,13,10))
+           T-Need ((T-Text $lf 3) -and !(T-Text $bom 4) -and !(T-Text $cr 3) -and !(T-Text $lf 2) -and !(T-Text '' 0)) 'TEXT_CONTROL'
+           $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
+           T-Need ($root.Length-le160 -and $root-ceq$env:GITHUB_WORKSPACE -and $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase)) 'SOURCE_ROOT'
+           foreach($spec in $transportSpec){
+            T-Need ($transportHeld.Count-lt6 -and $spec[0]-cin@('stock','n0','n0-fixture','pe','graph','partial')) 'FIXED_ROLE'
+            $path=$root+'\'+$spec[1];$mark=T-Mark $path
+            T-Need ($mark[0]-eq$spec[2]) 'MARK_EXTENT'
+            $h=[pscustomobject]@{spec=$spec;path=$path;mark=$mark;stream=$null;source='';closeAttempted=$false;known=$false;post=$false}
+            $transportHeld.Add($h);$transportOpenUnknown=$true
+            $h.stream=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+            $transportOpenUnknown=$false
+            $h.source=T-Pins $h
+           }
+           T-Need ($transportHeld.Count-eq6 -and $transportHeld[0].spec[0]-ceq'stock' -and
+                   $transportHeld[1].spec[0]-ceq'n0' -and $transportHeld[2].spec[0]-ceq'n0-fixture' -and
+                   $transportHeld[3].spec[0]-ceq'pe' -and $transportHeld[4].spec[0]-ceq'graph' -and
+                   $transportHeld[5].spec[0]-ceq'partial') 'EXACT_ROSTER'
+           T-Repeat
+           $stock=T-Parse $transportHeld[0].source 50000
+           $n0=T-Parse $transportHeld[1].source 24000
+           $n0fixture=T-Parse $transportHeld[2].source 24000
+           $pe=T-Parse $transportHeld[3].source 24000
+           $graph=T-Parse $transportHeld[4].source 24000
+           $partial=T-Parse $transportHeld[5].source 24000
+           T-Need ($null-eq$stock.ast.ParamBlock -and $null-eq$n0.ast.ParamBlock -and
+                   $null-eq$n0fixture.ast.ParamBlock -and $null-eq$pe.ast.ParamBlock -and
+                   $null-eq$graph.ast.ParamBlock -and $null-eq$partial.ast.ParamBlock) 'FIXED_SCRIPT_PARAMETERS'
+           $lf=[string][char]10
+           $combined=$transportHeld[1].source+$lf+$transportHeld[2].source+$lf+$transportHeld[3].source+$lf+$transportHeld[4].source+$lf+$transportHeld[5].source+$lf+$transportHeld[0].source
+           $combinedRaw=$transportUtf8.GetBytes($combined)
+           try{
+            T-Need ($combinedRaw.Length-eq92255 -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($combinedRaw)).ToLowerInvariant()-ceq'f72f3dc80bf7fb164796036ff975e417ce8d7f77e6c4c73c289acb324706b40a') 'COMBINED_PIN'
+           }finally{[Array]::Clear($combinedRaw,0,$combinedRaw.Length)}
+           $whole=T-Parse $combined 80000
+           $total=0L
+           foreach($h in $transportHeld){$total+=$h.mark[0]}
+           T-Need ($total-eq92250L) 'SOURCE_TOTAL'
+           [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_TRANSPORT roles=6 source_bytes={0} stock_tokens={1} n0_tokens={2} n0_fixture_tokens={3} pe_tokens={4} graph_tokens={5} partial_tokens={6} combined_tokens={7} text_controls=5 ast_errors=0' -f $total,$stock.tokens,$n0.tokens,$n0fixture.tokens,$pe.tokens,$graph.tokens,$partial.tokens,$whole.tokens))
+           $block=[ScriptBlock]::Create($combined)
+           $transportPhase='ACTOR_CALL'
+           $rc=& $block
+           $transportPhase='ACTOR_RESULT'
+           T-Need ($rc-is[int] -and ($rc-eq0 -or $rc-eq78)) 'ACTOR_RESULT'
+           $transportPhase='SOURCE_REPEAT'
+           T-Repeat
+           $transportPhase='ACTOR_RESULT'
+           T-Need ($rc-eq0) 'ACTOR_RESULT'
+           $transportCode=0
+          }catch{
+           if($transportPredicate-ceq'NONE'){$transportPredicate='UNEXPECTED'}
+           $transportCode=78
+           try{$transportClass=T-ExceptionClass $_.Exception;$transportInner=T-ExceptionClass $_.Exception.InnerException}
+           catch{$transportClass='DIAGNOSTIC_UNKNOWN';$transportInner='DIAGNOSTIC_UNKNOWN'}
+          }finally{
+           for($i=$transportHeld.Count-1;$i-ge0;$i--){
+            $h=$transportHeld[$i]
+            if($null-ne$h.stream -and !$h.closeAttempted){
+             $h.closeAttempted=$true
+             try{$h.stream.Dispose();$h.known=$true}catch{$transportPredicate='CLOSE_UNKNOWN';$transportCode=78}
+            }
+           }
+           $known=0;$post=0
+           foreach($h in $transportHeld){
+            if($h.known){
+             $known++
+             try{$h.post=((T-Mark $h.path)-join ':')-ceq($h.mark-join ':')}catch{$h.post=$false}
+             if($h.post){$post++}
+            }
+           }
+           $transportKnown=(!$transportOpenUnknown -and $transportHeld.Count-eq6 -and $known-eq6)
+           $transportPost=($transportKnown -and $post-eq6)
+          }
+          if($transportCode-ne0 -or !$transportKnown -or !$transportPost){
+           $safePredicate=if($transportPredicate-cmatch'\A[A-Z_]{1,64}\z'){$transportPredicate}else{'OTHER'}
+           [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_TRANSPORT_HOLD phase={0} predicate={1} class={2} inner={3} known_close={4} postclose={5}' -f
+               $transportPhase,$safePredicate,$transportClass,$transportInner,[int]$transportKnown,[int]$transportPost))
+          }
+          [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_TRANSPORT_RESULT rc={0} predicate={1} known_close={2} postclose={3}' -f $transportCode,$transportPredicate,[int]$transportKnown,[int]$transportPost))
+          if($transportCode-eq0 -and $transportKnown -and $transportPost){exit 0}
+          exit 78

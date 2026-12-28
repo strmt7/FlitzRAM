@@ -373,3 +373,7 @@ research/private_app_cpu/owned_hybrid_facade/owned_hybrid_facade_gate.hpp text e
 research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.cpp text eol=lf
 research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.hpp text eol=lf
 research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api_tests.cpp text eol=lf
+
+# Original R7a N1Q fixed prior-stock inert partial relation.
+tools/ci/ram_r7a_inert_pe_stock_graph_actor.ps1 text eol=lf
+.github/workflows/flitz-ram-r7a-inert-pe-stock-graph.yml text eol=lf
