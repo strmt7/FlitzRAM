@@ -20,7 +20,7 @@ jobs:
       github.repository == 'strmt7/FlitzRAM' &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+      github.event.before == 'd00564b6b44effafaf0c208efbf29c0bc0c0cb3f5125f97d5710908d3fc3b2e0' &&
       github.event.after == github.sha &&
       github.workflow_sha == github.sha &&
       github.actor == 'strmt7' &&
@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 8
     permissions: {}
     env:
-      FLITZ_STORE_S0_PARENT: "0000000000000000000000000000000000000000000000000000000000000000"
+      FLITZ_STORE_S0_PARENT: "d00564b6b44effafaf0c208efbf29c0bc0c0cb3f5125f97d5710908d3fc3b2e0"
     steps:
       - name: Admit exact owner singleton public push
         shell: pwsh
