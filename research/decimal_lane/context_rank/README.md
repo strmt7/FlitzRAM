@@ -115,3 +115,49 @@ No historical body, private dataset, benchmark driver or selected packet is
 published. No held-out natural result, current stock superiority, speed,
 GPU/device or default/product promotion is claimed. Existing prior formats
 and dispatch remain unchanged.
+
+## Original causal full-output literal history (CR-JL)
+
+This isolated CPU research adds a causal binary literal representation that
+trains on every previously reconstructed byte, including match copies,
+without coding copied bytes or using future distance/literal information.
+The primary dense and independent packed-pair models each contain 196,862
+count pairs (787,448 bytes). Named standalone 1,840,125 and complete-frame
+5,528,056 bytes are conservative selected-array accounting, not RSS or timing.
+The private `FZCRJL01` carrier retains the canonical CR-JS schedule and
+distance declarations with strict literal-row savings and a strict complete
+price including the same outer 64-byte charge. Ties retain the incumbent.
+The independent dynamic cold restores exact source and distance plane.
+
+The selected seven formatted original files passed isolated stock GCC 14.2
+C++20 strict warnings and ASan/UBSan with identical prior directed outputs:
+standalone 224 bytes, SHA-256 `8dd1ab70c36b7df65eab5371993c5562560a4c0a7476aab11892b0aa87c36ed2`,
+and complete-frame 262 bytes, SHA-256 `1e3b2539aade5a659374e1577333cee795c504baf48e3ad548a1e67c6b337e45`.
+LeakSanitizer was disabled for the managed host limitation. The standalone
+fixture covers nine exact directed cases (201,159 logical bytes, 67,878
+payload bytes), 535,264 literal decisions and 1,074,008 copy-training
+decisions. The complete-frame fixture covers five plus three strict
+synthetic offers, two no-offers, one literal-price tie, 30 malformed and
+two finish controls, 74 total directed refusals and exact independent
+cold restoration; valid altered data is not authentication. Exact ordered
+quoted dependency closures are four and 35 roles, respectively. The 29
+prior frame donor roles are seven existing RAM distance/adaptive originals,
+four existing CR-JS original headers and the same 18 immutable FlitzZip
+roles listed in the preceding CR-JS section. No FlitzZip donor source is
+copied or distributed by this enrollment. Reproduction requires separately
+authorized private exact source overlay and independent C++20 directed
+test translation units, with the prior adaptive/context-rank and original
+codec reference include roots. Existing notices and donor permissions remain
+unchanged.
+
+A separate private non-blind regression on the same 24 historical first-party
+whole roles (410,937 logical bytes), preserving the exact prior strongest
+Plan and CR-JS carrier, reduced the complete aggregate from 104,872 to
+103,530 bytes (1,342 bytes, 1.28%). All 24 rows won, but none by at least 2%.
+The aggregate remains larger than the historical same-role Zstd 102,701
+and XZ 102,856 byte receipts; those are not fresh stock measurements.
+No row beat both historical stock prices. No historical body, private
+benchmark driver, packet or dataset is published. No held-out natural
+result, current stock superiority, speed, GPU/device or default/product
+promotion is established. Existing prior formats and dispatch remain
+unchanged.

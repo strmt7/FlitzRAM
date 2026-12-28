@@ -6,7 +6,7 @@
 </p>
 
 <!-- BEGIN FLITZ BADGES -->
-[![License: Flitz Noncommercial Source License 1.0; see licensing scope](https://img.shields.io/static/v1?label=License&message=Flitz%20Noncommercial%201.0&color=orange&style=flat)](LICENSING.md)
+[![License scope: see applicable terms](https://img.shields.io/static/v1?label=License&message=Scope&color=orange&style=flat)](LICENSING.md)
 [![Windows checks](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-owned-buffer-controls.yml?branch=main&event=workflow_dispatch&label=Windows%20checks&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-owned-buffer-controls.yml)
 [![Code scanning](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-codeql-source.yml?branch=main&event=workflow_dispatch&label=Code%20scanning&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-codeql-source.yml)
 [![Lint](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-workflow-lint.yml?branch=main&event=push&label=Lint&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-workflow-lint.yml)

@@ -385,3 +385,12 @@ research/decimal_lane/context_rank/cr_joint_schedule_frame_tests.cpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_schedule_oracle.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_schedule_reference.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_schedule_tests.cpp text eol=lf
+
+# Original private causal literal history research (CR-JL).
+research/decimal_lane/context_rank/cr_jl_oracle.hpp text eol=lf
+research/decimal_lane/context_rank/cr_jl_reference.hpp text eol=lf
+research/decimal_lane/context_rank/cr_jl_tests.cpp text eol=lf
+research/decimal_lane/context_rank/cr_jl_types.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_literal_frame.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_literal_frame_oracle.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_literal_frame_tests.cpp text eol=lf
