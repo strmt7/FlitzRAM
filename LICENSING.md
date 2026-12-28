@@ -1709,3 +1709,16 @@ Only the original copyrightable expression owned by Efstratios Mitridis in the e
 ### Original fixed hosted managed Store SDK/compiler stock metadata precursor source
 
 Only the original copyrightable expression owned by Efstratios Mitridis in the exact workflow `.github/workflows/flitz-store-native-stock-s0-managed-metadata.yml`, including the original embedded managed read-only metadata and inert native source transport portions, is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent he holds the applicable rights. Earlier grants and independently applicable source lineage remain intact. This designation does not cover Microsoft, Windows, GitHub, PowerShell, Roslyn, SDK/projected headers, tools, runtime software, APIs, specifications, reports or third-party portions. Dormant source enrollment neither loads or compiles the embedded native source, acquires or launches a compiler, proves native file/SDK dependency identity or rights, queries a Store account/license, performs purchase or entitlement, installs, signs, distributes, certifies or submits an application. A separately authorized exact-host metadata observation is required, with native stock/API qualification and any eventual Store use kept distinct.
+
+### Original R7c inert native-input controls, prospective host and fixed SDK metadata
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source roles:
+
+- [`research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp`](research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp)
+- [`research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp`](research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp)
+- [`research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp`](research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp)
+- [`research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp`](research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp)
+- [`tools/ci/ram_r7c_native_stock_headers.ps1`](tools/ci/ram_r7c_native_stock_headers.ps1)
+- [`.github/workflows/flitz-ram-r7c-native-stock-headers.yml`](.github/workflows/flitz-ram-r7c-native-stock-headers.yml)
+
+The narrow existing standalone CMake, research README and exact source-policy enrollment and pin derivatives are designated only to the extent they consist of newly authored owner-held original expression. The earlier original scalar fixture, HLSL, SHA and R7a source provenance, all prior notices, independently applicable grants and third-party rights remain unchanged. No supplier code, Windows or SDK header or binary, compiler, driver, runtime, specification, private corpus, previously granted right or prospective compiled shader body is reclassified. The generated compiled-input role is absent; the dormant fixed SDK headers route is source-only and does not acquire or redistribute any supplier body. The separate portable declaration controls and prospective native host source establish neither native compilation, hardware execution, GPU capability, physical or system-wide memory, product/default integration, commercial binary title, D3D12/FXC/driver approval or Store authority.

@@ -517,3 +517,11 @@ research/tile_rank/hardware_r7c/README.md text eol=lf
 # Original fixed no-invocation hosted metadata carriers (exact LF).
 .github/workflows/flitz-ram-clang-containment-stock-metadata.yml text eol=lf
 .github/workflows/flitz-store-native-stock-s0-managed-metadata.yml text eol=lf
+
+# Original R7c inert native-input, prospective host and fixed SDK metadata (exact LF).
+research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp text eol=lf
+research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp text eol=lf
+research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp text eol=lf
+research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp text eol=lf
+tools/ci/ram_r7c_native_stock_headers.ps1 text eol=lf
+.github/workflows/flitz-ram-r7c-native-stock-headers.yml text eol=lf

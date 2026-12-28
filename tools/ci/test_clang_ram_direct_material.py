@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 213)
+        self.assertEqual(record["unassessed_roles"], 217)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -409,6 +409,12 @@ class DirectMaterialTests(unittest.TestCase):
             "research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp": "CXX_TU",
             "research/tile_rank/authority/tile_native_authority.hpp": "CXX_HEADER",
             "research/tile_rank/authority/tile_native_authority_tests.cpp": "CXX_TU",
+            "research/tile_rank/hardware_r7c/tile_r7c_fixture.hpp": "CXX_HEADER",
+            "research/tile_rank/hardware_r7c/tile_r7c_fixture_tests.cpp": "CXX_TU",
+            "research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp": "CXX_TU",
+            "research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp": "CXX_HEADER",
+            "research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp": "CXX_TU",
+            "research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp": "CXX_HEADER",
             "research/tile_rank/tile_dispatch_ledger.hpp": "CXX_HEADER",
             "research/tile_rank/tile_dxil_shape.hpp": "CXX_HEADER",
             "research/tile_rank/tile_native_validator.hpp": "CXX_HEADER",
@@ -423,10 +429,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 225)
+        self.assertEqual(len(observed), 229)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 99, "CXX_HEADER": 122, "HLSL": 4},
+            {"CXX_TU": 101, "CXX_HEADER": 124, "HLSL": 4},
         )
         for before, after, kind in (
             ("include/flitz/commerce/store_feature_policy.hpp", "include/flitz/commerce/foreign_store_feature_0.cpp", "CXX_TU"),
@@ -556,6 +562,12 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/self_residency/a6_wire_geometry_tests.cpp", "research/self_residency/foreign_a6a_role_1.hpp", "CXX_HEADER"),
             ("research/tile_rank/tile_postcompiler_receipt.hpp", "research/tile_rank/foreign_receipt.cpp", "CXX_TU"),
             ("research/tile_rank/tile_postcompiler_receipt_tests.cpp", "research/tile_rank/foreign_receipt.hpp", "CXX_HEADER"),
+            ("research/tile_rank/hardware_r7c/tile_r7c_fixture.hpp", "research/tile_rank/hardware_r7c/foreign_r7c_0.cpp", "CXX_TU"),
+            ("research/tile_rank/hardware_r7c/tile_r7c_fixture_tests.cpp", "research/tile_rank/hardware_r7c/foreign_r7c_1.hpp", "CXX_HEADER"),
+            ("research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp", "research/tile_rank/hardware_r7c/foreign_r7c_2.hpp", "CXX_HEADER"),
+            ("research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp", "research/tile_rank/hardware_r7c/foreign_r7c_3.cpp", "CXX_TU"),
+            ("research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp", "research/tile_rank/hardware_r7c/foreign_r7c_4.hpp", "CXX_HEADER"),
+            ("research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp", "research/tile_rank/hardware_r7c/foreign_r7c_5.cpp", "CXX_TU"),
         ):
             wrong_kind_count = copy.deepcopy(self.policy)
             row = next(row for row in wrong_kind_count["conventional"] if row["path"] == before)
@@ -693,6 +705,12 @@ class DirectMaterialTests(unittest.TestCase):
             "research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp",
             "research/tile_rank/authority/tile_native_authority.hpp",
             "research/tile_rank/authority/tile_native_authority_tests.cpp",
+            "research/tile_rank/hardware_r7c/tile_r7c_fixture.hpp",
+            "research/tile_rank/hardware_r7c/tile_r7c_fixture_tests.cpp",
+            "research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp",
+            "research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp",
+            "research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp",
+            "research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp",
             "research/tile_rank/tile_dispatch_ledger.hpp",
             "research/tile_rank/tile_dxil_shape.hpp",
             "research/tile_rank/tile_native_validator.hpp",
@@ -720,7 +738,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 213)
+        self.assertEqual(len(unassessed), 217)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

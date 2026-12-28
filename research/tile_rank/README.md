@@ -179,7 +179,8 @@ This distinct one-event stock-observation route requires the exact previously me
 
 ### R7c fixed tiny scalar and stage geometry controls
 
-The separate [R7c portable scalar fixture](hardware_r7c/README.md) fixes eight
+The separate [R7c portable controls](hardware_r7c/README.md) include a scalar
+fixture that fixes eight
 invented integer cases from an independently specified stable rank oracle,
 with the existing HLSL unchanged and inert. The direct GNU strict and
 ASan/UBSan correctness witness checks all 112 role and eight control
@@ -188,3 +189,11 @@ modeled readback bytes and nine refusal controls. It executes no compiler
 for HLSL, native device or provider. The optional physical SM5.1 FXC/D3D12
 hardware path and current stock/rights/device/queue qualification are
 separate future gates, not an accepted backend or a system RAM result.
+
+The independently fixed eight inert DXBC declaration controls pass direct
+GNU strict and ASan/UBSan checks of exact extent, order, digest, declaration
+shape and finite refusal geometry. The separate prospective native host and
+owner source does not contain a generated compiled-input role or qualify a
+Windows compiler, loader, GPU or physical resource; the dormant fixed SDK
+metadata source requires its own separate exact event. There is no native
+CMake, product/default or device route in these portable controls.

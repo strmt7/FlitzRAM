@@ -1296,6 +1296,30 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/tile_rank/tile_dispatch_ledger.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -1428,5 +1452,5 @@
       ]
     }
   ],
-  "scope": "7 CPU TU;fixed/noCMake/DB;UNASSESSED:self-res+A6;WARP/DXC;Store3h/3t;ingest;stockCNG;AEADstruct-only;A8dedup;lane/lag;R9postcompile;Bport.auth/GUIVM;R7tile HLSL/3h/t;CPU harnessh/2t;GUIworker br/t;unbuilt Win32h/UI;adapt-context4h/3t;dist-class4h/2t;GPU adapt shapeh/t,HLSL,ledgerh/t;tail-stripe/signif4h/2t ea.;dataset/file/Linux br h/t ea.;SL4h/2t;CR+JS+JL+JT+JR22h/10t;surrogate3h/t;tagged4h/2t;hybridh/3t+facade2h/2t;OMh/t;RP/RPL5h/3t;R7ah/2t;LC3h/3t;R7bh/t;native sep;clean10h/5t;V3+ds6h/5t;BC3h/3t;R7ch/t"
+  "scope": "7 CPU TU;fixed/noCMake/DB;UNASSESSED:self-res+A6;WARP/DXC;Store3h/3t;ingest;stockCNG;AEADstruct-only;A8dedup;lane/lag;R9postcompile;Bport.auth/GUIVM;R7tile HLSL/3h/t;CPU harnessh/2t;GUIworker br/t;unbuilt Win32h/UI;adapt-context4h/3t;dist-class4h/2t;GPU adapt shapeh/t,HLSL,ledgerh/t;tail-stripe/signif4h/2t ea.;dataset/file/Linux br h/t ea.;SL4h/2t;CR+JS+JL+JT+JR22h/10t;surrogate3h/t;tagged4h/2t;hybridh/3t+facade2h/2t;OMh/t;RP/RPL5h/3t;R7ah/2t;LC3h/3t;R7bh/t;native sep;clean10h/5t;V3+ds6h/5t;BC3h/3t;R7c3h/3t"
 }

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Original standalone portable R7c fixed tiny scalar correctness only.
+# Original standalone portable R7c scalar and inert native-input correctness only.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
 file(REAL_PATH "${source_dir}/../../.." repo_root)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
@@ -70,31 +70,39 @@ require_exact_role("research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.
     "a8674defbd19a3b5844d5347af5ad4194b38a0c205cea64d3280956e4277553d")
 require_exact_role("research/tile_rank/tile_rank_shader.hlsl" 16628
     "54cff934f27854e41280f410a03df72f8eb6c986c5492c0c76e62c0f212c6b99")
+require_exact_role("research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp" 5474
+    "d24081139bdc95bb8f2fe823e0aae87baecfb78faa54dbb00a442c7f9c72e08b")
+require_exact_role("research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp" 6295
+    "e06efe61242534721456355a1b7ba3edf605682a41e4cebdf2a0359dd71dd94f")
 # The HLSL role is exact inert context, not a compilation input.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-add_executable(flitz_ram_r7c_portable_scalar_controls tile_r7c_fixture_tests.cpp)
-target_compile_features(flitz_ram_r7c_portable_scalar_controls PRIVATE cxx_std_20)
-set_target_properties(flitz_ram_r7c_portable_scalar_controls PROPERTIES
-    CXX_EXTENSIONS OFF INTERPROCEDURAL_OPTIMIZATION FALSE RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
-target_compile_options(flitz_ram_r7c_portable_scalar_controls PRIVATE
-    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror -fno-lto)
-target_link_options(flitz_ram_r7c_portable_scalar_controls PRIVATE -fno-lto)
-if(FLITZ_RAM_R7C_PORTABLE_SCALAR_SANITIZERS)
-    target_compile_options(flitz_ram_r7c_portable_scalar_controls PRIVATE -O1 -g
-        -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -fno-pie)
-    target_link_options(flitz_ram_r7c_portable_scalar_controls PRIVATE
-        -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie)
-else()
-    target_compile_options(flitz_ram_r7c_portable_scalar_controls PRIVATE -O2)
-endif()
+function(add_original_control target source test_name)
+    add_executable("${target}" "${source}")
+    target_compile_features("${target}" PRIVATE cxx_std_20)
+    set_target_properties("${target}" PROPERTIES
+        CXX_EXTENSIONS OFF INTERPROCEDURAL_OPTIMIZATION FALSE RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+    target_compile_options("${target}" PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror -fno-lto)
+    target_link_options("${target}" PRIVATE -fno-lto)
+    if(FLITZ_RAM_R7C_PORTABLE_SCALAR_SANITIZERS)
+        target_compile_options("${target}" PRIVATE -O1 -g
+            -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all -fno-pie)
+        target_link_options("${target}" PRIVATE
+            -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie)
+    else()
+        target_compile_options("${target}" PRIVATE -O2)
+    endif()
+    add_test(NAME "${test_name}" COMMAND "$<TARGET_FILE:${target}>")
+    set_tests_properties("${test_name}" PROPERTIES
+        WORKING_DIRECTORY "${binary_dir}" TIMEOUT 120 LABELS correctness)
+    if(FLITZ_RAM_R7C_PORTABLE_SCALAR_SANITIZERS)
+        set_tests_properties("${test_name}" PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+    endif()
+endfunction()
 enable_testing()
-add_test(NAME flitz_ram_r7c_portable_scalar_correctness
-    COMMAND "$<TARGET_FILE:flitz_ram_r7c_portable_scalar_controls>")
-set_tests_properties(flitz_ram_r7c_portable_scalar_correctness PROPERTIES
-    WORKING_DIRECTORY "${binary_dir}" TIMEOUT 120 LABELS correctness)
-if(FLITZ_RAM_R7C_PORTABLE_SCALAR_SANITIZERS)
-    set_tests_properties(flitz_ram_r7c_portable_scalar_correctness PROPERTIES
-        ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
-endif()
+add_original_control(flitz_ram_r7c_portable_scalar_controls tile_r7c_fixture_tests.cpp
+    flitz_ram_r7c_portable_scalar_correctness)
+add_original_control(flitz_ram_r7c_native_input_inert_controls tile_r7c_native_input_tests.cpp
+    flitz_ram_r7c_native_input_inert_correctness)
 # No install, package, supplier download, native/physical, product/default or device target.
 # Direct source actual is observed; CMake/compiler integration remains unqualified.

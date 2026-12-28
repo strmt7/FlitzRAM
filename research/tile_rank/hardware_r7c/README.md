@@ -1,4 +1,4 @@
-# Original R7c tiny portable stable-rank fixture
+# Original R7c tiny portable stable-rank and inert manifest fixtures
 
 This standalone original C++20 scalar and buffer geometry witness is
 independent of the existing tile HLSL scan algorithm. It uses only invented
@@ -32,10 +32,27 @@ The separate CMake route is OFF unless explicitly selected. Its path checks are
 lexical preflight only; a separately qualified outer physical distinctness and
 source/tool custody proof is required before invocation. It requires fresh
 external build, exact separately admitted GNU14.2/Ninja/link/archive tooling,
-all four exact source/context roles, one original correctness executable and
-one test. GNU strict and separate ASan/UBSan are prospective CMake configurations,
+all six exact source/context roles, two original correctness executables and
+two tests. GNU strict and separate ASan/UBSan are prospective CMake configurations,
 not actual CMake/CTest evidence. Windows is blocked before project until a
 separate physical launcher and native route are qualified.
+
+The separate original native-input manifest controls use eight invented inert
+52-byte DXBC declaration shapes and independent SHA-256 identities. The strict
+and ASan/UBSan direct source witness (also repeated after guarded formatting)
+completed naturally with the exact three translated source roles, no compiler
+or runtime diagnostics and identical 148-byte output marker SHA-256
+`c465e2c530a41a9839b27a654bd5ae6f32ec055196bd4218da7ac4790609da7b`.
+All eight identities and 18 shape, eight admission and two lookup refusals
+passed. This bounded shape/extent/order/digest contract is not full shader
+validation, self-authentication, compiler provenance or device authority;
+the invented declarations contain no executable shader program.
+
+The separate native host and owner source roles are prospective only.
+Their generated first-party compiled shader input translation unit is absent.
+No native host target is included in this standalone CMake route; the source
+does not qualify a Windows compiler, GPU dispatch, runtime loader, physical
+resource, signing, Store or commercial distribution.
 
 The later physical SM5.1 FXC/D3D12 path must separately qualify exact current
 installed tool and rights, GPU adapter/capabilities, closed resource geometry,
