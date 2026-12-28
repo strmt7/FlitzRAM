@@ -9,7 +9,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
 $script:authority='ADMITTED_N1Q_STOCK'
-$script:expectedParent='a9f4e3ad4372a75b5caabaf8de05cea349fc0667e58836a70f9ef1bc7373ba27'
+$script:expectedParent='811671d0c8795bad3a5989bbd03bf4791f7994a1f0b1ba8765c68f62078b745b'
 $script:result=[ordered]@{phase='admission';predicate='NONE';accessRole='NONE';deniedAccess=$null;
  hashCalls=0;hashBytes=0L;knownHashAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
@@ -24,7 +24,7 @@ $script:candidateRows=[Collections.Generic.List[object]]::new()
 $script:candidateImports=0L;$script:candidateExports=0L
 $script:graph=$null;$script:graphDigest='NONE';$script:graphHashKnown=$false
 $script:aliasProbeActive=$false;$script:aliasIntervalCall=0;$script:aliasDiagnostic=$null
-$script:aliasOwners=$null;$script:aliasPe=$null;$script:aliasOwnerKnown=$false;$script:aliasRelation=$null
+$script:aliasOwners=$null;$script:aliasPe=$null;$script:aliasOwnerKnown=$false;$script:aliasRelation=$null;$script:aliasBinding=$null
 $script:getSig=$null;$moduleChanged=$false;$moduleKnown=$false;$oldModulePath=$env:PSModulePath
 $script:processMetadataKnown=$false
 $script:certCalls=0;$script:certKnown=0;$script:certAuxKnown=$false
@@ -346,18 +346,18 @@ function N1QD-RecordAlias($ranges,[long]$cap,[long[]]$starts,[long[]]$ends,[int]
 # Actor-private finite optional-table ownership relation. The already-held
 # PE data is borrowed only while the exact role guard is active. No output
 # includes any address, path, raw value or symbol/name text.
-function N1QD-AddOptionalOwner($pe,$interval,[int]$descriptor,[int]$field,[long]$iat,[long]$int,[string]$module,$symbols){
+function N1QD-AddOptionalOwner($pe,$interval,[int]$descriptor,[int]$field,[long]$iat,[long]$int,[string]$module,$symbols,[long]$timestamp){
     if(!$script:aliasProbeActive -or !$script:aliasOwnerKnown){return}
     try{
         if($null-eq$script:aliasOwners -or $script:aliasOwners.Count-ge512 -or
            $descriptor-lt1 -or $descriptor-gt256 -or $field-cnotin@(5,6) -or
-           $interval.kind-cne'delay-iat' -or $symbols.Length-lt1 -or $symbols.Length-gt16384){throw [InvalidOperationException]::new('PRIVATE_OWNER_SHAPE')}
+           $interval.kind-cne'delay-iat' -or $timestamp-lt0 -or $timestamp-gt4294967295L -or $symbols.Length-lt1 -or $symbols.Length-gt16384){throw [InvalidOperationException]::new('PRIVATE_OWNER_SHAPE')}
         $extent=$interval.end-$interval.start
         if($extent-ne8L*($symbols.Length+1L) -or $extent-le0){throw [InvalidOperationException]::new('PRIVATE_OWNER_EXTENT')}
         if($null-eq$script:aliasPe){$script:aliasPe=$pe}
         if(![object]::ReferenceEquals($script:aliasPe,$pe)){throw [InvalidOperationException]::new('PRIVATE_OWNER_PE')}
         $script:aliasOwners.Add([ordered]@{range=$interval;descriptor=$descriptor;field=$field;
-            iat=$iat;int=$int;module=$module;symbols=$symbols})
+            iat=$iat;int=$int;module=$module;symbols=$symbols;timestampZero=($timestamp-eq0)})
     }catch{$script:aliasOwnerKnown=$false}
 }
 function N1QD-WordPair($pe,$map,[long]$slot){
@@ -426,6 +426,23 @@ function N1QD-RecordOptionalRelation($ranges,$base){
         leftIatEqual=$lat;rightIatEqual=$rat;leftIntEqual=$lint;rightIntEqual=$rint;
         symbolPairs=$symbols;sameSymbol=$sameSymbol;sameKind=$sameKind;bothTerminal=$bothTerm;terminalMismatch=$termMismatch
     }
+    # Diagnostic-only exact observed pair. Full optional BIAT extents, not active IAT/INT.
+    # Preserve the earlier relation even if this additional scalar observation fails.
+    try{
+        if($l.descriptor-ne1 -or $r.descriptor-ne2 -or $l.field-ne5 -or $r.field-ne5 -or
+           $l.module-ceq$r.module -or $ln-ne20 -or $rn-ne3 -or $ls-ne3 -or $rs-ne0 -or
+           $n-ne3 -or !$lTerm -or !$rTerm -or $zeros-ne3 -or $nonzeros-ne0 -or $sameUnderlying-ne3 -or
+           $lat-ne0 -or $rat-ne1 -or $lint-ne0 -or $rint-ne1 -or
+           $symbols-ne2 -or $sameSymbol-ne0 -or $sameKind-ne0 -or $bothTerm-ne0 -or $termMismatch-ne1){return}
+        $lz=0L;$rz=0L
+        for($i=0L;$i-lt$ln;$i++){if(N1QD-PairZero (N1QD-WordPair $pe $lo $i)){$lz++}}
+        for($i=0L;$i-lt$rn;$i++){if(N1QD-PairZero (N1QD-WordPair $pe $ro $i)){$rz++}}
+        $script:aliasBinding=[ordered]@{
+            leftTimestampZero=$l.timestampZero;rightTimestampZero=$r.timestampZero;
+            leftSlots=$ln;rightSlots=$rn;leftZero=$lz;rightZero=$rz;
+            leftNonzero=($ln-$lz);rightNonzero=($rn-$rz)
+        }
+    }catch{$script:aliasBinding=$null}
 }
 # Exact original import parser with one diagnostic-only owner capture.
 function N1P-Imports($pe) {
@@ -480,7 +497,7 @@ function N1P-Imports($pe) {
                             (N0-U32 $pe.raw ($m.at+$th.extent-4))-eq0) 'N1_DELAY_IAT_TERMINAL'
                         N1P-Ranged $ranges $fields[$j] $th.extent 'delay-iat'
                         if($script:aliasProbeActive){
-                            N1QD-AddOptionalOwner $pe ($ranges[$ranges.Count-1]) ($i+1) $j $iat $int $mod.name $th.symbols
+                            N1QD-AddOptionalOwner $pe ($ranges[$ranges.Count-1]) ($i+1) $j $iat $int $mod.name $th.symbols $fields[7]
                         }
                     }
                 }
@@ -539,13 +556,13 @@ function Observe-FixedCandidate([int]$index){
    $h.sha-ceq'7c04e298bf478b5081d2d4305f933c9b7006e778a83a91ba80f757d4b62ecf7d' -and
    $script:rawCalls-eq4 -and $script:rawBytes-eq18330800L)
   if($script:aliasProbeActive){
-   $script:aliasIntervalCall=0;$script:aliasDiagnostic=$null;$script:aliasRelation=$null
+   $script:aliasIntervalCall=0;$script:aliasDiagnostic=$null;$script:aliasRelation=$null;$script:aliasBinding=$null
    $script:aliasOwners=$null;$script:aliasPe=$null;$script:aliasOwnerKnown=$false
    try{$script:aliasOwners=[Collections.Generic.List[object]]::new();$script:aliasOwnerKnown=$true}catch{}
   }
   try{$row=N1P-Inspect $raw $h.role $module}finally{
    $script:aliasProbeActive=$false
-   try{if($null-ne$script:aliasOwners){$script:aliasOwners.Clear()}}catch{$script:aliasRelation=$null}
+   try{if($null-ne$script:aliasOwners){$script:aliasOwners.Clear()}}catch{$script:aliasRelation=$null;$script:aliasBinding=$null}
    finally{$script:aliasOwners=$null;$script:aliasPe=$null;$script:aliasOwnerKnown=$false}
   }
   Need ($row.role-ceq$h.role -and $row.bytes-eq$h.bytes -and
@@ -868,6 +885,13 @@ if($code-ne0 -and $script:result.predicate-ceq'N1_RANGE_ALIAS' -and $null-ne$scr
    $r.symbolPairs,$r.sameSymbol,$r.sameKind,$r.bothTerminal,$r.terminalMismatch))
  }else{
   [Console]::WriteLine('RAM_R7A_N1Q_STOCK_OPTIONAL_RELATION unavailable=1 predicate_sticky=1')
+ }
+ if($null-ne$script:aliasBinding){
+  $b=$script:aliasBinding
+  [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_BIAT_BINDING raw_ordinal=4 left_descriptor=1 right_descriptor=2 field=5 left_timestamp_zero={0} right_timestamp_zero={1} left_slots={2} right_slots={3} left_zero={4} right_zero={5} left_nonzero={6} right_nonzero={7} predicate_sticky=1' -f
+   [int]$b.leftTimestampZero,[int]$b.rightTimestampZero,$b.leftSlots,$b.rightSlots,$b.leftZero,$b.rightZero,$b.leftNonzero,$b.rightNonzero))
+ }else{
+  [Console]::WriteLine('RAM_R7A_N1Q_STOCK_BIAT_BINDING unavailable=1 predicate_sticky=1')
  }
 }
 [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_HOLD phase={0} predicate={1} stock_ordinal={2} pure={3} holders={4} hashes={5} raw_roles={6} known_close={7} postclose={8} module_restored={9} cert_calls={10} cert_known={11} cert_last={12} graph_hash_close={13} loader=NO factory=NO native=NO target=NO device=NO' -f

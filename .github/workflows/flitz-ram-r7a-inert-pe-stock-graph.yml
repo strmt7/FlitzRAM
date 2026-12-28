@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   fixed-inert-stock-graph:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'a9f4e3ad4372a75b5caabaf8de05cea349fc0667e58836a70f9ef1bc7373ba27' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '811671d0c8795bad3a5989bbd03bf4791f7994a1f0b1ba8765c68f62078b745b' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025-vs2026
     timeout-minutes: 12
     env:
-      FLITZ_EXPECTED_PARENT: a9f4e3ad4372a75b5caabaf8de05cea349fc0667e58836a70f9ef1bc7373ba27
+      FLITZ_EXPECTED_PARENT: 811671d0c8795bad3a5989bbd03bf4791f7994a1f0b1ba8765c68f62078b745b
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -45,7 +45,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
-          $transportExpected='a9f4e3ad4372a75b5caabaf8de05cea349fc0667e58836a70f9ef1bc7373ba27'
+          $transportExpected='811671d0c8795bad3a5989bbd03bf4791f7994a1f0b1ba8765c68f62078b745b'
           $transportHeld=[Collections.Generic.List[object]]::new()
           $transportKnown=$false;$transportPost=$false;$transportCode=78;$transportPredicate='NONE';$transportOpenUnknown=$false
           $transportPhase='PREFLIGHT';$transportClass='NONE';$transportInner='NONE'
@@ -82,7 +82,7 @@ jobs:
            $line=-1L;$emptyName=-1
            try{
             if($failure-is[System.Management.Automation.ErrorRecord] -and $null-ne$failure.InvocationInfo){
-             $line=T-DiagInt $failure.InvocationInfo.ScriptLineNumber 1893L
+             $line=T-DiagInt $failure.InvocationInfo.ScriptLineNumber 1917L
              $name=$failure.InvocationInfo.ScriptName
              if($name-is[string]){$emptyName=[int]($name.Length-eq0)}
             }
@@ -397,7 +397,7 @@ jobs:
            return [pscustomobject]@{ast=$ast;tokens=$tokens.Count}
           }
           $transportSpec=@(
-           @('stock','tools\ci\ram_r7a_inert_pe_stock_graph_actor.ps1',51733L,'bd98e651e6af9344c45ec09a62aab8cc439374a87ca8294665f9e1ce3cd032bf','57ab4ed10fb51e2a47cefc4571bb71dcba074e25296da20e90f0c6a26a1682c7'),
+           @('stock','tools\ci\ram_r7a_inert_pe_stock_graph_actor.ps1',53641L,'cadcc60c4a87274682508e8feab7430e4bfd62f7a398bd137871e40c642ef7ec','2db7eb0ac3e2b5dc63be605dc82cab6d4363c5d3e2f3704c5da88545c3361024'),
            @('n0','tools\ci\ram_r7a_dxil_loader_metadata.ps1',10693L,'637364cd71cb01afc80afb1aeb7fb21a566be62793cc42a8b3d9b3df7a96c71e','195248731b1dc244fe18cd404f4ede02df9c6ea84e2174135ab86257677f4092'),
            @('n0-fixture','tools\ci\ram_r7a_dxil_loader_metadata_tests.ps1',5958L,'67e15f1e876153f96e7d1c05201764c7578292da290a8dbc63a7cef1b77906ce','8746a598d1f58e0d48cc9aa2107e02357237895375c074a86a6eeb02c1fac3ae'),
            @('pe','tools\ci\ram_r7a_inert_pe_candidate_wire.ps1',17400L,'1633a57592185b2c6d4e636952169b47089a4673f39f014850190bf10a4f746a','c5d3e0db37b566d08ab9be4fcc3c33064e3833b294a74d7dff1d0b86d5748217'),
@@ -449,12 +449,12 @@ jobs:
            $combined=$transportHeld[1].source+$lf+$transportHeld[2].source+$lf+$transportHeld[3].source+$lf+$transportHeld[4].source+$lf+$transportHeld[5].source+$lf+$transportHeld[0].source
            $combinedRaw=$transportUtf8.GetBytes($combined)
            try{
-            T-Need ($combinedRaw.Length-eq107907 -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($combinedRaw)).ToLowerInvariant()-ceq'404ef9439b7fc28c3206ffb238f84d36304cfe4d947d2bb95fc5f68ab8f9378d') 'COMBINED_PIN'
+            T-Need ($combinedRaw.Length-eq109815 -and [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($combinedRaw)).ToLowerInvariant()-ceq'076547d4eb8bde1c43485c8eea837f9e556eaba4ddd2eff4c0702b45c082b7da') 'COMBINED_PIN'
            }finally{[Array]::Clear($combinedRaw,0,$combinedRaw.Length)}
            $whole=T-Parse $combined 80000
            $total=0L
            foreach($h in $transportHeld){$total+=$h.mark[0]}
-           T-Need ($total-eq107902L) 'SOURCE_TOTAL'
+           T-Need ($total-eq109810L) 'SOURCE_TOTAL'
            [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_TRANSPORT roles=6 source_bytes={0} stock_tokens={1} n0_tokens={2} n0_fixture_tokens={3} pe_tokens={4} graph_tokens={5} partial_tokens={6} combined_tokens={7} text_controls=5 ast_errors=0' -f $total,$stock.tokens,$n0.tokens,$n0fixture.tokens,$pe.tokens,$graph.tokens,$partial.tokens,$whole.tokens))
            $block=[ScriptBlock]::Create($combined)
            $transportPhase='ACTOR_CALL'
