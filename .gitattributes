@@ -567,3 +567,9 @@ research/tile_rank/hardware_r7c/test_pe_embedded_range_plan.cpp text eol=lf
 # Original R7c hosted PowerShell fixed JSON declaration metadata-only source (exact LF).
 tools/ci/ram_r7c_native_signature_json_declarations.ps1 text eol=lf
 .github/workflows/flitz-ram-r7c-native-signature-json-declarations.yml text eol=lf
+
+# Original private-app indexed common V1 block store controls (exact LF).
+research/private_app_cpu/common_block_store/block_store_v1.cpp text eol=lf
+research/private_app_cpu/common_block_store/block_store_v1.hpp text eol=lf
+research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp text eol=lf
+research/private_app_cpu/common_block_store/block_store_v1_tests.cpp text eol=lf

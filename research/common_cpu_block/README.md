@@ -86,3 +86,48 @@ corpus performance, native Windows, device/GPU parity, product promotion
 and commercial binary rights remain unassessed. A separate fixed synthetic
 wall-time diagnostic does not establish production latency or an enterprise
 benchmark.
+
+## Explicit private-app indexed V1 block store
+
+The separate owner in `research/private_app_cpu/common_block_store` uses the
+unchanged common V1 encoder and reader. It holds up to 256 independent
+nonempty blocks, each at most 65,536 logical bytes. One sorted sparse batch
+of up to eight puts or erases verifies each new complete wire and performs
+a full cold decode before an atomic generation change; existing untouched
+slots retain their exact prior wire and revision. The explicit recovery route
+copies an admitted existing V1 wire only after full cold decode against
+separately supplied expected metadata. It is not authentication or a new
+format. Caller reads use full private cold scratch before slice publication.
+The source is volatile and private to the application, not system-wide RAM
+compression, a volume, driver, native provider or durable recovery mechanism.
+
+The named retained allowance is 64 KiB plus exact owned wire extents
+(maximum 16,859,136 bytes). The conservative named write cap is 48,787,640
+bytes; recovery 27,580,732 and read 27,055,932 bytes. The fixed slot table,
+borrowed range, ordering, generation, try-lock, retained and stage limits,
+allocation failure and cooperative monotonic cancellation controls are
+separate from allocator overhead and physical resident memory. A failed
+transaction leaves the old owner unchanged, and refused read/export leaves
+caller output unchanged. Consistency checks do not promise immunity to
+physical corruption or concurrent invalid caller writes.
+
+Direct GNU 14.2 strict and separate ASan/UBSan normal and fixture-only
+profiles used nine frozen invented inputs (80,987 logical bytes, ordinary
+complete raw envelope 81,563, unchanged direct selection 68,837 bytes).
+All stored wires matched the existing direct encoder; normal controls
+observed seven commits, twelve whole and twelve slice restores, 47 exports
+and 62 refusals; the isolated probe observed nine commits, fourteen whole
+and fourteen slice restores, 62 exports and 80 refusals including eleven
+precisely injected own-allocation failures, deterministic busy and final-stop
+controls. Outputs were identical between strict and ASan/UBSan for each
+profile. This is a fixed synthetic correctness result, not a representative
+compression benchmark, RSS, system/device or speed claim.
+
+Select `FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV` in the same separately admitted standalone
+GNU profile to add the four exact source roles, two independently compiled
+owner libraries and two test executables. The allocation/stop/busy probe
+macro is admitted only by the explicitly isolated probe library and its own
+test executable. No private codec profile macro enters the owner/test
+translation units. Existing targets and all default dispatch remain
+unchanged. CMake/archive invocation and the Windows physical launcher remain
+unqualified; no product, GPU, commercial binary grant or Store claim.

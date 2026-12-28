@@ -35,6 +35,8 @@ option(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS
     "Select separate GNU ASan/UBSan controls" OFF)
 option(FLITZ_RAM_ENABLE_COMMON_CPU_BLOCK_FAST_NOMATCH_DEV
     "Admit separate explicit V1 no-match correctness controls" OFF)
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV
+    "Admit separate private-app indexed common V1 block store correctness" OFF)
 if(NOT CMAKE_GENERATOR STREQUAL "Ninja"
    OR NOT "${CMAKE_GENERATOR_PLATFORM}" STREQUAL ""
    OR NOT "${CMAKE_GENERATOR_TOOLSET}" STREQUAL ""
@@ -264,6 +266,50 @@ if(FLITZ_RAM_ENABLE_COMMON_CPU_BLOCK_FAST_NOMATCH_DEV)
         set_tests_properties(flitz_ram_common_cpu_block_v1_fast_nomatch_correctness PROPERTIES
             ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
     endif()
+endif()
+# Separate explicit original private-app volatile indexed store; no device or product route.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+        message(FATAL_ERROR "Private indexed V1 store controls require separately observed GNU correctness.")
+    endif()
+    require_exact_role("research/private_app_cpu/common_block_store/block_store_v1.hpp" 4636
+        "132100e887c7e5c19b6bbac49a9fd4abc1cb0d4d6e6c173f2d5b5b8fc64030e7")
+    require_exact_role("research/private_app_cpu/common_block_store/block_store_v1.cpp" 18784
+        "ed22be1d86aac3629d23d2a8d36d995d7f867240f92f2860cae751b5bd372d37")
+    require_exact_role("research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp" 752
+        "106770c15115a0ce281aa5caa25b9ad6e1f6c776045972a2120eb734cbe7a690")
+    require_exact_role("research/private_app_cpu/common_block_store/block_store_v1_tests.cpp" 22884
+        "29c35d3e15224521ab5684d385ccde0b629dae90cc09eaa4c5031b335e0adb99")
+    set(store_dir "${repo_root}/research/private_app_cpu/common_block_store")
+    add_library(flitz_ram_private_v1_store_normal STATIC "${store_dir}/block_store_v1.cpp")
+    add_library(flitz_ram_private_v1_store_probe STATIC "${store_dir}/block_store_v1.cpp")
+    target_link_libraries(flitz_ram_private_v1_store_normal PRIVATE flitz_ram_common_cpu_block_v1)
+    target_link_libraries(flitz_ram_private_v1_store_probe PRIVATE flitz_ram_common_cpu_block_v1)
+    target_compile_definitions(flitz_ram_private_v1_store_probe PRIVATE FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1)
+    add_executable(flitz_ram_private_v1_store_normal_controls "${store_dir}/block_store_v1_tests.cpp")
+    add_executable(flitz_ram_private_v1_store_probe_controls "${store_dir}/block_store_v1_tests.cpp")
+    target_link_libraries(flitz_ram_private_v1_store_normal_controls PRIVATE flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
+    target_link_libraries(flitz_ram_private_v1_store_probe_controls PRIVATE flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1)
+    target_compile_definitions(flitz_ram_private_v1_store_probe_controls PRIVATE FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1)
+    foreach(store_target IN ITEMS flitz_ram_private_v1_store_normal flitz_ram_private_v1_store_probe)
+        block_compile_profile(${store_target})
+        set_target_properties(${store_target} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${binary_dir}")
+    endforeach()
+    foreach(store_target IN ITEMS flitz_ram_private_v1_store_normal_controls flitz_ram_private_v1_store_probe_controls)
+        block_compile_profile(${store_target})
+        set_target_properties(${store_target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+        target_link_options(${store_target} PRIVATE -fno-lto)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            target_link_options(${store_target} PRIVATE -fsanitize=address,undefined
+                -fno-sanitize-recover=all -no-pie)
+        endif()
+        add_test(NAME ${store_target} COMMAND "$<TARGET_FILE:${store_target}>")
+        set_tests_properties(${store_target} PROPERTIES
+            WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            set_tests_properties(${store_target} PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+        endif()
+    endforeach()
 endif()
 # No install, package, external dependency, product/default or device target.
 # Direct three-TU correctness is separately observed; CMake/archive are not yet qualified.
