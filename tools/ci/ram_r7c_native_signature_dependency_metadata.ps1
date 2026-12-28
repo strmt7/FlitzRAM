@@ -5,8 +5,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
-$script:authority='DORMANT_METADATA_ONLY'
-$script:expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
+$script:authority='ADMITTED_METADATA_ONLY'
+$script:expectedParent='110851a919aab5c599c94702f2f36d73f82f14191e7c13640f108acf721bd121'
 $script:stockCap=11534336L
 $script:result=[ordered]@{
  state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false
