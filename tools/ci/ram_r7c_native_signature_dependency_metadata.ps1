@@ -5,12 +5,12 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
-$script:authority='ADMITTED_METADATA_ONLY'
-$script:expectedParent='40af42b0ca219ff9d44c804626ed8ddf9b00a21ca0f19309e3644319f2877b47'
+$script:authority='DORMANT_METADATA_ONLY'
+$script:expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
 $script:stockCap=11534336L
 $script:result=[ordered]@{
  state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false
- acquireUnknown=$false;closeUnknown=$false;accessRole='NONE';deniedAccess=$null
+ acquireUnknown=$false;closeUnknown=$false;accessRole='NONE';deniedAccess=$null;firstLeafDiagnostic=$null
  reservedBytes=0L;hashBytes=0L;hashCalls=0;stockRoles=0;knownAuxClose=$false;auxSlotEmpty=$false
  jsonReads=0;jsonReadBytes=0L;jsonBodyHashes=0;peReads=0;peReadBytes=0L
  hostContext=$null;fileId='UNASSESSED';hardLinks='UNASSESSED';rights='UNASSESSED'
@@ -175,11 +175,70 @@ function Chain([string]$path){
               [string]::Equals($d.FullName,$ancestors[$i],[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_ANCESTOR'
     }
 }
+function Leaf-Failure-Shape([string]$status,$exists,$attributes,[string]$link,[string]$relation){
+    if($exists-isnot[bool]){return ,([ordered]@{class='DIAGNOSTIC_SHAPE_UNKNOWN'})}
+    if($status-cne'ATTRIBUTES'){
+        if($status-cnotin@('FILE_NOT_FOUND','DIRECTORY_NOT_FOUND','ACCESS_DENIED','PATH_ARGUMENT','PATH_TOO_LONG','IO_OTHER','OTHER') -or
+           $null-ne$attributes -or $link-cne'UNASSESSED' -or $relation-cne'UNASSESSED'){
+            return ,([ordered]@{class='DIAGNOSTIC_SHAPE_UNKNOWN'})
+        }
+        return ,([ordered]@{class=$status;fileExists=$exists;directory=$null;reparse=$null;blocked=$null;link=$link;relation=$relation})
+    }
+    if($attributes-isnot[IO.FileAttributes] -or $link-cnotin@('NONE','PRESENT','UNASSESSED') -or
+       $relation-cnotin@('EXACT','CASE_ONLY','OTHER','UNASSESSED')){
+        return ,([ordered]@{class='DIAGNOSTIC_SHAPE_UNKNOWN'})
+    }
+    $bits=[long]$attributes
+    if($bits-lt0 -or $bits-gt0x7fffffffL){return ,([ordered]@{class='DIAGNOSTIC_SHAPE_UNKNOWN'})}
+    $directory=($bits-band0x10L)-ne0;$reparse=($bits-band0x400L)-ne0;$blocked=($bits-band0x455640L)-ne0
+    $class=if($reparse){'REPARSE_POINT'}elseif($directory){'DIRECTORY'}elseif($blocked){'BLOCKED_ATTRIBUTES'}
+        elseif(!$exists){'FILEINFO_DISAGREES'}elseif($link-ceq'PRESENT'){'LINK_VALUE'}
+        elseif($relation-ceq'OTHER'){'PATH_RELATION'}elseif($link-ceq'NONE' -and $relation-cin@('EXACT','CASE_ONLY')){'ORDINARY_POINT'}
+        else{'PARTIAL_METADATA'}
+    return ,([ordered]@{class=$class;fileExists=$exists;directory=$directory;reparse=$reparse;blocked=$blocked;link=$link;relation=$relation})
+}
+function Observe-FirstLeafFailure([string]$path,[IO.FileInfo]$f){
+    # One fixed leaf only, after admitted ancestor metadata and original predicate failure.
+    # No stream, name enumeration, link resolution, fallback path or acceptance.
+    $exists=$f.Exists
+    try{$attributes=[IO.File]::GetAttributes($path)}
+    catch{
+        $t=$_.Exception.GetBaseException().GetType()
+        $status=if($t-eq[IO.FileNotFoundException]){'FILE_NOT_FOUND'}
+            elseif($t-eq[IO.DirectoryNotFoundException]){'DIRECTORY_NOT_FOUND'}
+            elseif($t-eq[UnauthorizedAccessException]){'ACCESS_DENIED'}
+            elseif($t-eq[ArgumentException] -or $t-eq[NotSupportedException]){'PATH_ARGUMENT'}
+            elseif($t-eq[IO.PathTooLongException]){'PATH_TOO_LONG'}
+            elseif($t-eq[IO.IOException]){'IO_OTHER'}else{'OTHER'}
+        return ,(Leaf-Failure-Shape $status $exists $null 'UNASSESSED' 'UNASSESSED')
+    }
+    if($attributes-isnot[IO.FileAttributes]){return ,([ordered]@{class='DIAGNOSTIC_SHAPE_UNKNOWN'})}
+    $bits=[long]$attributes;$link='UNASSESSED';$relation='UNASSESSED'
+    if($exists -and ($bits-band0x455650L)-eq0){
+        $link=if($null-eq$f.LinkTarget){'NONE'}else{'PRESENT'}
+        $relation=if([string]::Equals($f.FullName,$path,[StringComparison]::Ordinal)){'EXACT'}
+            elseif([string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)){'CASE_ONLY'}else{'OTHER'}
+    }
+    return ,(Leaf-Failure-Shape 'ATTRIBUTES' $exists $attributes $link $relation)
+}
 function Mark([string]$path){
     Chain $path
     $f=[IO.FileInfo]::new($path);$f.Refresh()
-    Need ($f.Exists -and ([long]$f.Attributes-band 0x455640L)-eq0 -and $null-eq$f.LinkTarget -and
-          [string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_LEAF'
+    try{
+        Need ($f.Exists -and ([long]$f.Attributes-band 0x455640L)-eq0 -and $null-eq$f.LinkTarget -and
+              [string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_LEAF'
+    }catch{
+        if($script:result.predicate-ceq'ORDINARY_LEAF' -and $script:result.phase-ceq'stock-engine' -and
+           $script:result.accessRole-ceq'engine/Microsoft.Security.Extensions.dll' -and $script:held.Count-eq0 -and
+           $script:result.reservedBytes-eq0 -and $script:result.hashCalls-eq0 -and
+           !$script:acquireUnknown -and !$script:earlyCloseUnknown -and !$script:unknownDirect -and
+           $null-eq$script:result.firstLeafDiagnostic -and
+           [string]::Equals($path,[IO.Path]::Combine($script:psRoot,'Microsoft.Security.Extensions.dll'),[StringComparison]::Ordinal)){
+            try{$script:result.firstLeafDiagnostic=Observe-FirstLeafFailure $path $f}
+            catch{$script:result.firstLeafDiagnostic=[ordered]@{class='UNEXPECTED_DIAGNOSTIC'}}
+        }
+        throw
+    }
     return ,@($f.Length,$f.CreationTimeUtc.Ticks,$f.LastWriteTimeUtc.Ticks,[long]$f.Attributes)
 }
 function Same($left,$right){
