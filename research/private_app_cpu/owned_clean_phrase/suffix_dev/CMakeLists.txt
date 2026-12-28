@@ -1,0 +1,84 @@
+cmake_minimum_required(VERSION 3.25)
+
+# Independent original exact suffix proof correctness only. No product defaults.
+file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
+file(REAL_PATH "${source_dir}/../../../.." repo_root)
+file(REAL_PATH "${source_dir}/.." phrase_dir)
+file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
+string(FIND "${binary_dir}/" "${repo_root}/" inside_repo)
+if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR
+   OR NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL source_dir
+   OR NOT CMAKE_CURRENT_BINARY_DIR STREQUAL binary_dir
+   OR inside_repo EQUAL 0)
+    message(FATAL_ERROR "Select this standalone source and a fresh canonical external build.")
+endif()
+
+option(FLITZ_RAM_ENABLE_CLEAN_SUFFIX_PROOF_DEV "Admit separate original exact suffix proof controls" OFF)
+if(NOT FLITZ_RAM_ENABLE_CLEAN_SUFFIX_PROOF_DEV)
+    message(FATAL_ERROR "Explicit standalone development opt-in required; not a product mode.")
+endif()
+project(FlitzRamOwnedCleanSuffixProofDev LANGUAGES CXX)
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
+   OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
+   OR NOT CMAKE_CXX_COMPILER_VERSION VERSION_EQUAL "14.2.0"
+   OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8
+   OR NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$"
+   OR CMAKE_CONFIGURATION_TYPES
+   OR NOT CMAKE_BUILD_TYPE STREQUAL ""
+   OR NOT CMAKE_CXX_FLAGS STREQUAL ""
+   OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+    message(FATAL_ERROR "Select the separately qualified x64 GNU 14.2.0 direct profile, no default build flags or LTO.")
+endif()
+option(FLITZ_RAM_CLEAN_SUFFIX_PROOF_SANITIZERS "Select separate ASan/UBSan controls" OFF)
+
+function(require_exact_role name extent digest)
+    set(path "${phrase_dir}/${name}")
+    file(REAL_PATH "${path}" canonical)
+    if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
+       OR NOT EXISTS "${path}" OR IS_DIRECTORY "${path}")
+        message(FATAL_ERROR "Exact original ordinary source role required.")
+    endif()
+    file(SIZE "${path}" observed_extent)
+    file(SHA256 "${path}" observed_digest)
+    if(NOT observed_extent EQUAL extent OR NOT observed_digest STREQUAL digest)
+        message(FATAL_ERROR "Original source role changed; requalification required.")
+    endif()
+endfunction()
+
+require_exact_role("owned_phrase_primitives.hpp" 22031
+    "c8eb8a0e838a71aa3d61a08b4f669f8c2af4cdd24dd345a58e4ba9cfd620a7aa")
+require_exact_role("owned_suffix_proof.hpp" 10296
+    "cdde013cc2b6560e7c6d91ab137cd128771066593daf40e2340f0c0927bec234")
+require_exact_role("owned_suffix_proof_test_helper.hpp" 1659
+    "f72b39648347201574d2828bbb1c6af545fee4942e89be57322201ac24f3b30d")
+require_exact_role("owned_suffix_proof_tests.cpp" 12942
+    "8060e7387746fe0d897193ebfc920ca5c693278059c6bc9646e826b37342ae82")
+require_exact_role("owned_v2_sha256.hpp" 4031
+    "a8674defbd19a3b5844d5347af5ad4194b38a0c205cea64d3280956e4277553d")
+
+add_executable(flitz_ram_owned_clean_suffix_proof_controls
+    "${phrase_dir}/owned_suffix_proof_tests.cpp")
+target_compile_features(flitz_ram_owned_clean_suffix_proof_controls PRIVATE cxx_std_20)
+set_target_properties(flitz_ram_owned_clean_suffix_proof_controls PROPERTIES
+    CXX_EXTENSIONS OFF
+    INTERPROCEDURAL_OPTIMIZATION FALSE
+    RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+target_compile_options(flitz_ram_owned_clean_suffix_proof_controls PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror -fno-lto)
+target_link_options(flitz_ram_owned_clean_suffix_proof_controls PRIVATE -fno-lto)
+if(FLITZ_RAM_CLEAN_SUFFIX_PROOF_SANITIZERS)
+    target_compile_options(flitz_ram_owned_clean_suffix_proof_controls PRIVATE
+        -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    target_link_options(flitz_ram_owned_clean_suffix_proof_controls PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all)
+else()
+    target_compile_options(flitz_ram_owned_clean_suffix_proof_controls PRIVATE -O2)
+endif()
+
+# Original fixed directed synthetic fixtures; no codecs, owner, corpus, device,
+# product, install or package target. CMake invocation is separately qualified.
+enable_testing()
+add_test(NAME owned_clean_suffix_proof_controls
+    COMMAND "$<TARGET_FILE:flitz_ram_owned_clean_suffix_proof_controls>")
+set_tests_properties(owned_clean_suffix_proof_controls
+    PROPERTIES WORKING_DIRECTORY "${binary_dir}" TIMEOUT 120 LABELS correctness)

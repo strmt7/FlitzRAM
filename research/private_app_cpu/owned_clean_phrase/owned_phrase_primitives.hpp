@@ -196,7 +196,7 @@ static_assert(sizeof(Key) == 8U);
     return {static_cast<std::uint16_t>(distance), static_cast<std::uint16_t>(best),
             static_cast<std::uint16_t>(examined), static_cast<std::uint16_t>(charged)};
 }
-[[nodiscard]] inline std::uint64_t verify(View source, std::span<const Match> rows, std::uint64_t cap) {
+[[nodiscard]] inline std::uint64_t verify_geometry(View source, std::span<const Match> rows, std::uint64_t cap) {
     require(extent(source.size()) && rows.size() == source.size(), Fault::graph_extent);
     require(cap <= verify_max, Fault::graph_budget);
     std::uint64_t bytes = 0U;
@@ -212,6 +212,10 @@ static_assert(sizeof(Key) == 8U);
         }
     }
     require(bytes <= cap, Fault::graph_budget);
+    return bytes;
+}
+[[nodiscard]] inline std::uint64_t verify(View source, std::span<const Match> rows, std::uint64_t cap) {
+    const auto bytes = verify_geometry(source, rows, cap);
     for (std::size_t i = 0U; i < rows.size(); ++i)
         for (std::size_t j = 0U; j < rows[i].length; ++j)
             require(source[i + j] == source[i - rows[i].distance + j], Fault::graph_source);
@@ -448,13 +452,18 @@ inline void restore(std::size_t n, std::size_t c, const Lanes& lanes, Mutable ou
     require(result.work.candidates <= max_candidates && result.work.comparisons <= max_comparisons, Fault::graph_work);
     return result;
 }
-[[nodiscard]] inline Plan minimum_raw_lane_plan(View source, std::span<const Match> rows, ParseAdmission admitted) {
+namespace detail {
+// The fixed default and separate exact development proof share only this
+// post-admission Plan construction. No runtime-selected provider.
+template <class Proof>
+[[nodiscard]] inline Plan plan_with_proof(View source, std::span<const Match> rows, ParseAdmission admitted,
+                                          Proof proof) {
     const auto n = source.size();
     require(detail::extent(n) && rows.size() == n, Fault::graph_extent);
     const auto named = 2U * detail::cell_count(n + 1U) * sizeof(detail::Cell) + 2U * n * sizeof(std::uint32_t) +
                        (n / kMinMatch) * sizeof(Phrase) + 8192U;
     require(named <= plan_named_max && named <= admitted.named_bytes, Fault::plan_budget);
-    const auto verified = detail::verify(source, rows, admitted.max_verified_bytes);
+    const auto verified = proof(source, rows, admitted.max_verified_bytes);
     const auto selected = detail::optimize(n, rows);
     Plan result{{}, selected.price, named, verified};
     result.phrases.reserve(n / kMinMatch);
@@ -470,6 +479,10 @@ inline void restore(std::size_t n, std::size_t c, const Lanes& lanes, Mutable ou
     price += n - p + detail::run_width(n - p);
     require(price == result.raw_lane_price && result.phrases.size() <= n / kMinMatch, Fault::plan_price);
     return result;
+}
+}  // namespace detail
+[[nodiscard]] inline Plan minimum_raw_lane_plan(View source, std::span<const Match> rows, ParseAdmission admitted) {
+    return detail::plan_with_proof(source, rows, admitted, detail::verify);
 }
 [[nodiscard]] inline Lanes pack_raw_lanes(View source, const Plan& plan, LaneAdmission admitted) {
     const auto s = detail::sizes(source, plan, admitted);

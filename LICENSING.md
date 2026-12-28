@@ -1583,3 +1583,14 @@ controlled by its copyright holder. Publisher names, identifiers,
 measurements and primary-reference links do not change the terms of any
 third-party component or earlier grant. No external driver software is
 included, adopted or approved for distribution by this documentation.
+
+### Original independent exact suffix/LCP phrase proof controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source roles:
+
+- [`research/private_app_cpu/owned_clean_phrase/owned_suffix_proof.hpp`](research/private_app_cpu/owned_clean_phrase/owned_suffix_proof.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_suffix_proof_test_helper.hpp`](research/private_app_cpu/owned_clean_phrase/owned_suffix_proof_test_helper.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_suffix_proof_tests.cpp`](research/private_app_cpu/owned_clean_phrase/owned_suffix_proof_tests.cpp)
+- [`research/private_app_cpu/owned_clean_phrase/suffix_dev/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/suffix_dev/CMakeLists.txt)
+
+The exact shared old geometry and post-proof Plan factoring in `research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp` and exact prior CMake role-pin changes designate only newly authored owner-held original expression to the extent those rights are held; all prior expression, notices, provenance and independently applicable grants remain unchanged. The separate suffix order, adjacent LCP and exact hierarchical range proof uses no external implementation, corpus or third-party component. No commercial binary rights, runtime/default adoption, GPU, physical memory, native driver, system-wide compression or Store authority is established.
