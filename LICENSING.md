@@ -1562,3 +1562,14 @@ Only owner-held newly authored original explicit dependency-profile alias change
 - [`research/decimal_lane/context_rank/cr_joint_tail_frame_tests.cpp`](research/decimal_lane/context_rank/cr_joint_tail_frame_tests.cpp)
 
 The independently authored clean bounded phrase/wire primitives and selected original RAM JS/JL/JT research carriers require no external application-header closure in the explicit V3 development compilation. The absent compile profile retains the existing legacy source route; unrelated source terms and earlier grants remain unchanged. The original SHA/header recurrence and V2 inert legacy geometry test donor preserve their prior provenance. No external FlitzZip application source, AGPL-covered donor header, corpus, third-party implementation, compiler, platform or service material is copied or relicensed. This conditional designation does not establish commercial binary rights, default/production integration, physical memory, native device/driver, system-wide compression or Store authority.
+
+### Original explicit clean app-owned V3 dataset lifecycle controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact roles:
+
+- [`research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.hpp`](research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.hpp)
+- [`research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.cpp`](research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.cpp)
+- [`research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_tests.cpp`](research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_tests.cpp)
+- [`research/private_app_cpu/owned_v3_dataset/CMakeLists.txt`](research/private_app_cpu/owned_v3_dataset/CMakeLists.txt)
+
+The original opaque ticket, bounded dataset owner and generation controls use the existing exact owner-original clean V3 app-owned block API. Previously authored expression, provenance, notices and independently applicable grants remain unchanged. The separate standalone build controls derive from the existing original opt-in development route; no external application donor, third-party implementation, corpus, compiler, platform or service material is copied or relicensed. This conditional owner-held original-source designation does not establish commercial binary rights, default or production integration, physical memory, native device/driver, system-wide compression or Store authority.

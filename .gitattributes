@@ -447,3 +447,9 @@ research/private_app_cpu/owned_v3/owned_v3_owner_tests.cpp text eol=lf
 research/private_app_cpu/owned_v3/owned_v3_record_tests.cpp text eol=lf
 research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp text eol=lf
 research/private_app_cpu/owned_v3/CMakeLists.txt text eol=lf
+
+# Original explicitly opt-in clean V3 dataset/ticket lifecycle (exact LF).
+research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.hpp text eol=lf
+research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.cpp text eol=lf
+research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_tests.cpp text eol=lf
+research/private_app_cpu/owned_v3_dataset/CMakeLists.txt text eol=lf
