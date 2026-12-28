@@ -585,3 +585,8 @@ research/private_app_cpu/common_block_store/snapshot_manifest_v1.cpp text eol=lf
 research/private_app_cpu/common_block_store/snapshot_manifest_v1.hpp text eol=lf
 research/private_app_cpu/common_block_store/snapshot_manifest_v1_test_probe.hpp text eol=lf
 research/private_app_cpu/common_block_store/snapshot_manifest_v1_tests.cpp text eol=lf
+
+# Original R7c selected-target asset declaration synthetic controls (exact LF).
+.github/workflows/flitz-ram-r7c-selected-target-declaration-neutral.yml text eol=lf
+tools/ci/ram_r7c_selected_target_declaration.ps1 text eol=lf
+tools/ci/ram_r7c_selected_target_declaration_neutral.ps1 text eol=lf
