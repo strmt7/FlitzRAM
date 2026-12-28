@@ -3,7 +3,9 @@
 No CMake, compile database, product object, link, execution, GPU analysis,
 raw artifact export or repository-clean inference. The current native SHA256
 Git commit/tree and all 225 enrolled conventional roles are observed; seven
-existing direct CPU TUs and their exact 12 local source roles only are selected.
+existing direct CPU TUs and their exact 12 local source roles are the unchanged
+default. A distinct owner-pulse frontier0 selects seven other pinned CPU TUs
+and 28 local-source candidate roles; actual dependency equality is mandatory.
 """
 
 from __future__ import annotations
@@ -528,8 +530,396 @@ def observe_current(source, head, env, policy_raw, material):
     return result, bodies
 
 
-def stage_material(stage, selected, bodies):
-    need(not os.path.lexists(stage) and len(selected) == 12 and set(selected) <= set(bodies))
+PROFILE_DIRECT = "ram-direct7-v1"
+PROFILE_FRONTIER0 = "ram-direct-frontier0-v1"
+# Exact seven separately selected CPU TUs and their literal local-source
+# candidate closure. These pins do not assert compiler-observed dependencies,
+# title, or broader coverage; actual -M and current material must still join.
+FRONTIER0_PINS = (
+    (
+        "research/adaptive_page/adaptive_page.hpp",
+        "CXX_HEADER",
+        "SELECTED_DIRECT",
+        "100644",
+        12501,
+        "66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8",
+        "e2b1df5a1988b23729718d82b203d9e0736b09d03122e06435373b430f6266a9",
+    ),
+    (
+        "research/adaptive_page/arena_ingest_contract_tests.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        12350,
+        "40eb6425366cb1ace9f876e1ecdb1afd92feab9a890444004095faf433ae8215",
+        "1d7f1e779568b51354ec0b72fd4a8266be71c082461acbfafcf09bc853cd6faa",
+    ),
+    (
+        "research/adaptive_page/arena_ingest_fixture.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        4160,
+        "05a71c9e2d7ee4f02e6f729e2345c3797646558fe023bcaeb8d12e35f753b0ad",
+        "7d1c5b8e44c464e5d83613e1df8c4da4124a7ab7de21cfab419217a86b130d47",
+    ),
+    (
+        "research/adaptive_page/owned_adaptive_arena.hpp",
+        "CXX_HEADER",
+        "SELECTED_DIRECT",
+        "100644",
+        13064,
+        "2851f2a9956775551936722f00d269736035df136949e99829c88cd921ab4f78",
+        "d67ac631ffd10c3319004c95217249637b531a978c4609e20816f886a251cf79",
+    ),
+    (
+        "research/adaptive_page/owned_adaptive_buffer.hpp",
+        "CXX_HEADER",
+        "SELECTED_DIRECT",
+        "100644",
+        13051,
+        "5802df0fc9d52a094521f831e35ee3710d2bbee4b9406ce51106fe118ca4586b",
+        "cec30b6693aa1afd4bdfac9a5f2952f70fe691ffee2958fb72e45ea7f100f79d",
+    ),
+    (
+        "research/adaptive_page/owned_adaptive_ingest.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        15481,
+        "7e38a898378d7b1aee97f8efe5c91529d99aa55329c6bc886cef47d74aa05a73",
+        "f163059199cae64e1524fc72e913a9950d462b4fe9439a60a5316a951ae2d4cd",
+    ),
+    (
+        "research/adaptive_page/owned_adaptive_ingest_contract.cpp",
+        "CXX_TU",
+        "UNASSESSED",
+        "100644",
+        6850,
+        "5e21da6a04af5ae9cb9312ac742c6f57288f6a39849a7a61b154fdc26c94ed5d",
+        "2f41798f65ed42586e9d30f2c7e69cfeff7437169a024db956e511ae4f2385ae",
+    ),
+    (
+        "research/adaptive_page/owned_adaptive_page.hpp",
+        "CXX_HEADER",
+        "SELECTED_DIRECT",
+        "100644",
+        122892,
+        "5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd",
+        "d1b07efc71f41c3245512486535a74951f7f872673ce01aba77ed7273775898e",
+    ),
+    (
+        "research/common_cpu_block/block_codec_v1.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        3194,
+        "4f141e3f81a536f1ab9c6c5969e69758e8d1ac2bc55883c8608578b6fd771dbe",
+        "bf49ec46d0591f331bd946991e1625e3698860a21952ffd1f7a1e4a5e00eda4f",
+    ),
+    (
+        "research/common_cpu_block/block_codec_v1_public_consumer.cpp",
+        "CXX_TU",
+        "UNASSESSED",
+        "100644",
+        570,
+        "35404f3d3cb29b8d8694aa489be1e490aaed1e21598e5329595d66297fc838eb",
+        "17b200015c8c9430efa444e30303d97cdb8589c162886427a61b7082715ee59c",
+    ),
+    (
+        "research/decimal_lane/adaptive_context/adaptive_context_oracle.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        8623,
+        "3bd7c03ced28c426d79825a7c0524b01f21dafafa47c945238728f420feb48fa",
+        "8192ba81c672b07f8171ff423832ceaee3209a5fc87d19e633fe91bb1ddc3b00",
+    ),
+    (
+        "research/decimal_lane/adaptive_context/adaptive_context_reference.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        12733,
+        "50f78e3cb3cd75c565a781cab3207ef5433b2b7d672f05e6eb2c2fb6b7340e3b",
+        "d4064749dc04d91160684ce8be26b1514033b672c76634a9ddebf5d9bb863614",
+    ),
+    (
+        "research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp",
+        "CXX_TU",
+        "UNASSESSED",
+        "100644",
+        7360,
+        "b388e9b6570bd67f819c5bb5ed3bbfc0537c0979ab3e558f8a89214916ac5f3e",
+        "88bace1a721c3b980aa6c5ba9b4cfe1a979b172687df999f73172deb21049d60",
+    ),
+    (
+        "research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        24356,
+        "6e264f0879737ca9a3ee366e0b50260deec24b566a7112e34af3ce69f645811f",
+        "0a4b7644440ed714245559486b7c1ee3f513d000667289fd01078e6dcd6e12a5",
+    ),
+    (
+        "research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger_tests.cpp",
+        "CXX_TU",
+        "UNASSESSED",
+        "100644",
+        32109,
+        "4fb8ad33679001f0da426201fd8a02c4ffbde0f5d91f8bbf54165bdfe093b8b5",
+        "0f6bcb9a4969254edd4c43c3d7a71b3ddbd50c7515389778771fb4f0541f12ac",
+    ),
+    (
+        "research/decimal_lane/byte_rank_permutation/byte_rank_frame.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        7140,
+        "7daf09d71dc0971aeaf8f07f51d58c20941210a6fa5cfea0eeed80e753b62417",
+        "d885067110390a654a17c6b495975416a41194892c17abec28d24300789a5b9b",
+    ),
+    (
+        "research/decimal_lane/byte_rank_permutation/byte_rank_oracle.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        12103,
+        "f430e350632bf756c27c4ff6d21cd45b30ed07638fd1a2c4702de28453d90f98",
+        "5f95669429f187e45691d4468467bd699d68f417c63be62cac77798273008584",
+    ),
+    (
+        "research/decimal_lane/byte_rank_permutation/byte_rank_permutation.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        9221,
+        "28a6952ea38603dd24a471f0732beb50ef722c94133cff6d78d12c3d06dc56c6",
+        "2e164069655adff8710023d927b7dc25ca5b00c87c60572adf5a6691aa345c5e",
+    ),
+    (
+        "research/decimal_lane/byte_rank_permutation/byte_rank_tests.cpp",
+        "CXX_TU",
+        "UNASSESSED",
+        "100644",
+        36326,
+        "32ef11dd6456ce991b64769507623b0a5e45b87fe36942e218600f1713308d5e",
+        "15623e3301f7548cdd343a240bad7c813a6cede3e40d5e848ce7eda3aed1ef5a",
+    ),
+    (
+        "research/decimal_lane/context_rank/context_rank_oracle.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        12302,
+        "a73e03dd90074ee96255c77852af45619d378ea64d17ec934ac9e1a99ab9d1c3",
+        "9c248ca1a158b33fc1d732f13bd5bb9b1b82c0a55d9fc69fc85fb5cfbbc83bdf",
+    ),
+    (
+        "research/decimal_lane/context_rank/context_rank_reference.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        15402,
+        "b12de86c4eaccb9c9565152076715a7a15ab3f2e31d926319eba2366404ad5a2",
+        "449deeb512eb8b23126d5475cf9056d50bc8b816f4d9576db6b4cd122e297a3a",
+    ),
+    (
+        "research/decimal_lane/context_rank/context_rank_tests.cpp",
+        "CXX_TU",
+        "UNASSESSED",
+        "100644",
+        12963,
+        "6b5d89181e07f56fb1b0a74bf64482b9b2c7e374525b3594d28995f86f1fbc47",
+        "6adead69305e18973177993fc364c9cc5b175868c8ba8dd4ddaa87c846fc5b4b",
+    ),
+    (
+        "research/decimal_lane/context_rank/cr_jl_oracle.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        16867,
+        "f8c4de6038ecd04def57cae534dd03bf226981d128b78ba7fbd39062a7890627",
+        "5c4592dad3ca8f029594a2a4fffe4ddf364294c3fe01a062fedba924a84f01e7",
+    ),
+    (
+        "research/decimal_lane/context_rank/cr_jl_reference.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        16576,
+        "0a02a766ab47697089be0a8257287a8171c74a096cd7a6af5646e80bc815e6b2",
+        "859e337c8350a6c0d56a0f463ba645da47934ebf61cec186f26366a40a44f56e",
+    ),
+    (
+        "research/decimal_lane/context_rank/cr_jl_tests.cpp",
+        "CXX_TU",
+        "UNASSESSED",
+        "100644",
+        19038,
+        "426d8d83bdc59d92dd80554d12d024e414079dce2b685dc6920290ba032a17c1",
+        "f02a981f0b806f11ad36c42fc6bfc91dbdca667afd4155cd86472b5a282cbcde",
+    ),
+    (
+        "research/decimal_lane/context_rank/cr_jl_types.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        1579,
+        "2dd255743f43df0829cea98c5f6f7d8a72c53c4537b5059cd71f4072c3cd1c65",
+        "26bf9ad8df58681be6b2544357375f4a56d14b669083c90f82dbcf63322f2024",
+    ),
+    (
+        "research/decimal_lane/tagged_context/tagged_context_oracle.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        11164,
+        "b5c630b3a1f9e18ff6b04ed8694f701a8c9b54da20d27800c127137de733ae90",
+        "b1159c0c7b8f9004fbd41e704baf0613094ddd95fc781f0a9e0669a97c2523ae",
+    ),
+    (
+        "research/decimal_lane/tagged_context/tagged_context_reference.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        11214,
+        "41eb3a9de6db89ea737977146b8f0e4b2e327abd8b7c7d9d601ce303416d97de",
+        "6e8bc30f5e261e90a4e3c531bd8d81df8a18c99e32df8ad408d21097d69ed399",
+    ),
+)
+FRONTIER0_LOCAL = (
+    (
+        "research/adaptive_page/owned_adaptive_ingest_contract.cpp",
+        (
+            "research/adaptive_page/owned_adaptive_ingest_contract.cpp",
+            "research/adaptive_page/adaptive_page.hpp",
+            "research/adaptive_page/arena_ingest_contract_tests.hpp",
+            "research/adaptive_page/arena_ingest_fixture.hpp",
+            "research/adaptive_page/owned_adaptive_arena.hpp",
+            "research/adaptive_page/owned_adaptive_buffer.hpp",
+            "research/adaptive_page/owned_adaptive_ingest.hpp",
+            "research/adaptive_page/owned_adaptive_page.hpp",
+        ),
+    ),
+    (
+        "research/common_cpu_block/block_codec_v1_public_consumer.cpp",
+        (
+            "research/common_cpu_block/block_codec_v1_public_consumer.cpp",
+            "research/common_cpu_block/block_codec_v1.hpp",
+        ),
+    ),
+    (
+        "research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp",
+        (
+            "research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp",
+            "research/decimal_lane/adaptive_context/adaptive_context_reference.hpp",
+        ),
+    ),
+    (
+        "research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger_tests.cpp",
+        (
+            "research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger_tests.cpp",
+            "research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger.hpp",
+        ),
+    ),
+    (
+        "research/decimal_lane/byte_rank_permutation/byte_rank_tests.cpp",
+        (
+            "research/decimal_lane/byte_rank_permutation/byte_rank_tests.cpp",
+            "research/decimal_lane/adaptive_context/adaptive_context_oracle.hpp",
+            "research/decimal_lane/adaptive_context/adaptive_context_reference.hpp",
+            "research/decimal_lane/byte_rank_permutation/byte_rank_frame.hpp",
+            "research/decimal_lane/byte_rank_permutation/byte_rank_oracle.hpp",
+            "research/decimal_lane/byte_rank_permutation/byte_rank_permutation.hpp",
+            "research/decimal_lane/tagged_context/tagged_context_oracle.hpp",
+            "research/decimal_lane/tagged_context/tagged_context_reference.hpp",
+        ),
+    ),
+    (
+        "research/decimal_lane/context_rank/context_rank_tests.cpp",
+        (
+            "research/decimal_lane/context_rank/context_rank_tests.cpp",
+            "research/decimal_lane/context_rank/context_rank_oracle.hpp",
+            "research/decimal_lane/context_rank/context_rank_reference.hpp",
+        ),
+    ),
+    (
+        "research/decimal_lane/context_rank/cr_jl_tests.cpp",
+        (
+            "research/decimal_lane/context_rank/cr_jl_tests.cpp",
+            "research/decimal_lane/context_rank/cr_jl_oracle.hpp",
+            "research/decimal_lane/context_rank/cr_jl_reference.hpp",
+            "research/decimal_lane/context_rank/cr_jl_types.hpp",
+        ),
+    ),
+)
+FRONTIER0_ROLES = 28
+FRONTIER0_BYTES = 471189
+
+
+def frontier0_selected(manifest):
+    """Select fixed pins only from the independently authenticated material.
+
+    The caller must retain the existing full material.selected_material and
+    current native/checkout reobservation. This pure join alone is not that
+    authority and does not execute a compiler.
+    """
+    need(type(manifest) is dict and all(type(key) is str for key in manifest))
+    rows = manifest.get("source_roles")
+    need(type(rows) is list and FRONTIER0_ROLES <= len(rows) <= 768)
+    fields = ("path", "kind", "disposition", "mode", "bytes", "sha256", "git_sha256")
+    expect = {row[0]: dict(zip(fields, row, strict=True)) for row in FRONTIER0_PINS}
+    need(
+        len(expect) == FRONTIER0_ROLES
+        and sum(row["bytes"] for row in expect.values()) == FRONTIER0_BYTES
+        and len(FRONTIER0_LOCAL) == 7
+        and set(expect) == {path for _, local in FRONTIER0_LOCAL for path in local}
+    )
+    out, seen = {}, set()
+    for row in rows:
+        need(type(row) is dict and all(type(key) is str for key in row) and set(row) == set(fields))
+        need(all(type(row[name]) is str for name in fields if name != "bytes") and type(row["bytes"]) is int)
+        path = row["path"]
+        need(path not in seen)
+        seen.add(path)
+        if path in expect:
+            need(row == expect[path])
+            out[path] = row
+    need(set(out) == set(expect))
+    return out
+
+
+def frontier0_profile(basis):
+    need(
+        type(basis) in (tuple, list)
+        and all(type(value) is str for value in basis)
+        and tuple(basis) == ("-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O2")
+    )
+    return [
+        {"source": source, "basis": list(basis), "local_dependencies": list(local)} for source, local in FRONTIER0_LOCAL
+    ]
+
+
+def selected_profile(profile):
+    need(type(profile) is str and profile in (PROFILE_DIRECT, PROFILE_FRONTIER0))
+    return profile
+
+
+def frontier0_exact_selected(selected):
+    need(type(selected) is dict and all(type(key) is str for key in selected))
+    admitted = frontier0_selected({"source_roles": list(selected.values())})
+    need(set(selected) == set(admitted) and all(selected[key] is admitted[key] for key in admitted))
+    return True
+
+
+def stage_material(stage, selected, bodies, *, profile=PROFILE_DIRECT):
+    selected_profile(profile)
+    if profile == PROFILE_DIRECT:
+        need(not os.path.lexists(stage) and len(selected) == 12 and set(selected) <= set(bodies))
+    else:
+        need(not os.path.lexists(stage) and frontier0_exact_selected(selected) and set(selected) <= set(bodies))
     stage.mkdir(mode=0o700)
     for name, row in sorted(selected.items()):
         raw = bodies[name]
@@ -566,24 +956,43 @@ def check_staged(stage, selected, bodies):
     need(seen_files == set(selected) and seen_dirs == expected_dirs)
 
 
-def direct_plan(manifest, selected, basis, compiler, stage, reports):
+def direct_plan(manifest, selected, basis, compiler, stage, reports, *, profile=PROFILE_DIRECT):
+    selected_profile(profile)
+    if profile == PROFILE_FRONTIER0:
+        need(type(basis) in (tuple, list) and all(type(value) is str for value in basis))
     need(tuple(basis) == ("-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O2"))
-    need(
-        isinstance(compiler, Path)
-        and compiler.is_absolute()
-        and isinstance(stage, Path)
-        and stage.is_absolute()
-        and isinstance(reports, Path)
-        and reports.is_absolute()
-        and not stage.is_relative_to(reports)
-        and not reports.is_relative_to(stage)
-        and len(selected) == 12
-        and len(manifest["direct_profile"]) == 7
-    )
-    need(all(re.fullmatch(r"research/adaptive_page/[A-Za-z0-9._-]{1,120}", name) for name in selected))
+    if profile == PROFILE_DIRECT:
+        need(
+            isinstance(compiler, Path)
+            and compiler.is_absolute()
+            and isinstance(stage, Path)
+            and stage.is_absolute()
+            and isinstance(reports, Path)
+            and reports.is_absolute()
+            and not stage.is_relative_to(reports)
+            and not reports.is_relative_to(stage)
+            and len(selected) == 12
+            and len(manifest["direct_profile"]) == 7
+        )
+        need(all(re.fullmatch(r"research/adaptive_page/[A-Za-z0-9._-]{1,120}", name) for name in selected))
+        rows = manifest["direct_profile"]
+    else:
+        need(
+            isinstance(compiler, Path)
+            and compiler.is_absolute()
+            and isinstance(stage, Path)
+            and stage.is_absolute()
+            and isinstance(reports, Path)
+            and reports.is_absolute()
+            and not stage.is_relative_to(reports)
+            and not reports.is_relative_to(stage)
+            and frontier0_exact_selected(selected)
+            and selected == frontier0_selected(manifest)
+        )
+        rows = frontier0_profile(basis)
     out = []
     used = set()
-    for ordinal, row in enumerate(manifest["direct_profile"]):
+    for ordinal, row in enumerate(rows):
         need(row["basis"] == list(basis) and row["source"] in selected)
         source = row["source"]
         local = row["local_dependencies"]
@@ -611,7 +1020,7 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports):
                 "relative": source,
                 "source": str(unit_path),
                 "directory": str(stage),
-                "target": "ram-direct-cpu-selected",
+                "target": "ram-direct-cpu-selected" if profile == PROFILE_DIRECT else "ram-direct-cpu-frontier0",
                 "object": str(work / "never-built.o"),
                 "report": str(report),
                 "work": str(work),
@@ -721,7 +1130,25 @@ def calibration_receipt(temporary, run_id, head, material_raw, calibration, push
     return raw, receipt, root, files, compiler
 
 
-def analyze_selected(plan, work, stage, selected, bodies, llvm_root, llvm_files, banner, env, dep, sarif, calibration):
+def analyze_selected(
+    plan,
+    work,
+    stage,
+    selected,
+    bodies,
+    llvm_root,
+    llvm_files,
+    banner,
+    env,
+    dep,
+    sarif,
+    calibration,
+    *,
+    profile=PROFILE_DIRECT,
+):
+    selected_profile(profile)
+    if profile == PROFILE_FRONTIER0:
+        need(frontier0_exact_selected(selected))
     analysis_checkpoint("analysis-initialize")
     project = {name: {"bytes": row["bytes"], "sha256": row["sha256"]} for name, row in selected.items()}
     llvm = {
@@ -859,7 +1286,12 @@ def analyze_selected(plan, work, stage, selected, bodies, llvm_root, llvm_files,
         routed_total += len(entries)
         routes.extend(entries[: max(0, 256 - len(routes))])
         print(
-            f"CLANG_RAM_DIRECT_UNIT ordinal={unit['ordinal']} selected=7 state={joined['state']} "
+            (
+                "CLANG_RAM_DIRECT_UNIT "
+                if profile == PROFILE_DIRECT
+                else f"CLANG_RAM_DIRECT_FRONTIER_UNIT profile={profile} "
+            )
+            + f"ordinal={unit['ordinal']} selected=7 state={joined['state']} "
             f"findings={summary['findings']} local_roles={len(local)}",
             flush=True,
         )
@@ -910,6 +1342,8 @@ def main():
         and "GH_TOKEN" not in env0
         and "GITHUB_TOKEN" not in env0
     )
+    profile = selected_profile(env0.get("FLITZ_RAM_DIRECT_PROFILE", PROFILE_DIRECT))
+    need(profile == PROFILE_DIRECT or env0["GITHUB_EVENT_NAME"] == "push")
     head, run_id = env0["GITHUB_SHA"], env0["GITHUB_RUN_ID"]
     need(
         re.fullmatch(r"[a-f0-9]{64}", head)
@@ -972,6 +1406,8 @@ def main():
     manifest, bodies = observe_current(source, head, env, policy_raw, material)
     material_checkpoint("material-select")
     selected = material.selected_material(manifest, policy_raw, head, manifest["tree"])
+    if profile == PROFILE_FRONTIER0:
+        selected = frontier0_selected(manifest)
     material_checkpoint("material-receipt-cap")
     material_raw = material.canonical_json(manifest)
     need(0 < len(material_raw) <= material.MAX_MATERIAL_RECEIPT_BYTES)
@@ -991,6 +1427,13 @@ def main():
             "native_sha256=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
             flush=True,
         )
+        if profile == PROFILE_FRONTIER0:
+            print(
+                f"CLANG_RAM_DIRECT_FRONTIER_MATERIAL profile={profile} selected_tu=7 "
+                f"local_roles={len(selected)} full_roles={len(manifest['source_roles'])} "
+                "dependency_graph=UNASSESSED analyzer=NO upload=NO",
+                flush=True,
+            )
         return 0
     material_checkpoint("material-previous-receipt")
     previous = read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0]
@@ -1007,17 +1450,31 @@ def main():
     need(re.fullmatch(r"clang version 23\.1\.8(?: [\x20-\x7e]+)?", banner))
     PHASE = "selected-stage"
     stage = work / "source"
-    stage_material(stage, selected, bodies)
-    plan = direct_plan(manifest, selected, material.BASIS, clang, stage, work / "reports")
+    stage_material(stage, selected, bodies, profile=profile)
+    plan = direct_plan(manifest, selected, material.BASIS, clang, stage, work / "reports", profile=profile)
     save(work / "private-plan.json", plan)
     PHASE = "analysis"
     observed, completed, findings, held, routes, total = analyze_selected(
-        plan, work, stage, selected, bodies, llvm_root, llvm_files, banner, env, dep, sarif, calibration
+        plan,
+        work,
+        stage,
+        selected,
+        bodies,
+        llvm_root,
+        llvm_files,
+        banner,
+        env,
+        dep,
+        sarif,
+        calibration,
+        profile=profile,
     )
     PHASE = "final-custody"
     again, second_bodies = observe_current(source, head, env, policy_raw, material)
     material.verify_reobservation(previous, again)
     need(again == manifest and second_bodies == bodies)
+    if profile == PROFILE_FRONTIER0:
+        need(frontier0_selected(again) == selected)
     need(read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0] == previous)
     need(read_role(policy_path, POLICY[0])[0] == policy_raw)
     for name, module in modules.items():
@@ -1033,14 +1490,19 @@ def main():
     save(
         work / "private-summary.json",
         {
-            "schema": "FLITZ_RAM_CLANG_DIRECT_REPORT_R2",
+            "schema": (
+                "FLITZ_RAM_CLANG_DIRECT_REPORT_R2"
+                if profile == PROFILE_DIRECT
+                else "FLITZ_RAM_CLANG_DIRECT_FRONTIER_REPORT_R1"
+            ),
+            **({"profile": profile, "containment": "UNASSESSED"} if profile == PROFILE_FRONTIER0 else {}),
             "source": head,
             "tree": manifest["tree"],
             "material": identity(previous),
             "calibration": identity(calibration_raw),
-            "selected_roles": 12,
+            "selected_roles": len(selected),
             "selected_tu": 7,
-            "unassessed_roles": 213,
+            "unassessed_roles": len(manifest["source_roles"]) - len(selected),
             "observed": observed,
             "units": completed,
             "findings": findings,
@@ -1057,9 +1519,14 @@ def main():
         MAX_ANALYSIS_RECEIPTS,
     )
     print(
-        "CLANG_RAM_DIRECT_FIRST_PARTY_ROUTES "
+        (
+            "CLANG_RAM_DIRECT_FIRST_PARTY_ROUTES "
+            if profile == PROFILE_DIRECT
+            else "CLANG_RAM_DIRECT_FRONTIER_FIRST_PARTY_ROUTES "
+        )
         + json.dumps(
             {
+                **({"profile": profile} if profile == PROFILE_FRONTIER0 else {}),
                 "total": total,
                 "retained": len(routes),
                 "omitted": total - len(routes),
@@ -1071,13 +1538,23 @@ def main():
         ),
         flush=True,
     )
-    print(
-        f"CLANG_RAM_DIRECT_ANALYSIS state={'HOLD' if held else 'OBSERVED'} selected_tu=7 "
-        f"completed={len(completed)} selected_roles=12 unassessed_roles=213 producer_findings={findings} "
-        f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
-        "upload=NO repository_coverage=UNASSESSED",
-        flush=True,
-    )
+    if profile == PROFILE_DIRECT:
+        print(
+            f"CLANG_RAM_DIRECT_ANALYSIS state={'HOLD' if held else 'OBSERVED'} selected_tu=7 "
+            f"completed={len(completed)} selected_roles=12 unassessed_roles=213 producer_findings={findings} "
+            f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
+            "upload=NO repository_coverage=UNASSESSED",
+            flush=True,
+        )
+    else:
+        print(
+            f"CLANG_RAM_DIRECT_FRONTIER_ANALYSIS profile={profile} state={'HOLD' if held else 'OBSERVED'} "
+            f"selected_tu=7 completed={len(completed)} local_roles={len(selected)} "
+            f"outside_local_roles={len(manifest['source_roles']) - len(selected)} producer_findings={findings} "
+            f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
+            "containment=UNASSESSED upload=NO repository_coverage=UNASSESSED",
+            flush=True,
+        )
     return 78 if held else 0
 
 

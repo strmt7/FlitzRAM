@@ -52,8 +52,7 @@ class DirectRunnerTests(unittest.TestCase):
 
         def commit(parents):
             return (
-                "tree " + newer + "\n" + "".join("parent " + p + "\n" for p in parents)
-                + author + committer + "new\n"
+                "tree " + newer + "\n" + "".join("parent " + p + "\n" for p in parents) + author + committer + "new\n"
             ).encode("ascii")
 
         current = commit([before])
@@ -62,15 +61,22 @@ class DirectRunnerTests(unittest.TestCase):
         diff = b"".join(p.encode("ascii") + b"\0" for p in paths)
         event = {
             "repository": {"full_name": calibration.PULSE_REPO, "private": False, "visibility": "public"},
-            "ref": "refs/heads/main", "before": before, "after": head,
-            "created": False, "deleted": False, "forced": False,
-            "commits": [{"id": head, "distinct": True}], "head_commit": {"id": head, "distinct": True},
+            "ref": "refs/heads/main",
+            "before": before,
+            "after": head,
+            "created": False,
+            "deleted": False,
+            "forced": False,
+            "commits": [{"id": head, "distinct": True}],
+            "head_commit": {"id": head, "distinct": True},
         }
+
         def encoded(value):
             return json.dumps(value, separators=(",", ":")).encode("ascii")
 
-        self.assertEqual(calibration.pulse_event(encoded(event), head, before),
-                         {"head": head, "before": before, "commits": 1})
+        self.assertEqual(
+            calibration.pulse_event(encoded(event), head, before), {"head": head, "before": before, "commits": 1}
+        )
         expected = {"head": head, "before": before, "tree": newer, "before_tree": tree, "changed": list(paths)}
         self.assertEqual(calibration.pulse_join(current, previous, head, before, tree, diff), expected)
         reordered = b"".join(p.encode("ascii") + b"\0" for p in reversed(paths))
@@ -78,9 +84,15 @@ class DirectRunnerTests(unittest.TestCase):
         for key, value in (
             ("repository", {"full_name": "other/repo", "private": False, "visibility": "public"}),
             ("repository", {"full_name": calibration.PULSE_REPO, "private": True, "visibility": "private"}),
-            ("ref", "refs/heads/another"), ("before", "3" * 64), ("after", "3" * 64),
-            ("created", True), ("deleted", True), ("forced", True), ("forced", 0),
-            ("commits", []), ("commits", [event["commits"][0]] * 2),
+            ("ref", "refs/heads/another"),
+            ("before", "3" * 64),
+            ("after", "3" * 64),
+            ("created", True),
+            ("deleted", True),
+            ("forced", True),
+            ("forced", 0),
+            ("commits", []),
+            ("commits", [event["commits"][0]] * 2),
             ("head_commit", {"id": head, "distinct": False}),
         ):
             with self.subTest(key=key), self.assertRaises(calibration.CalibrationHold):
@@ -88,8 +100,13 @@ class DirectRunnerTests(unittest.TestCase):
         for raw in (b"", b"[]", b'{"a":1,"a":2}', b'{"a":NaN}', b"\xff"):
             with self.subTest(raw=raw), self.assertRaises(calibration.CalibrationHold):
                 calibration.pulse_event(raw, head, before)
-        for bad in (diff[:-1], diff + b"foreign.py\0", diff + paths[0].encode("ascii") + b"\0",
-                    diff[len(paths[0]) + 1:], diff + b"\0"):
+        for bad in (
+            diff[:-1],
+            diff + b"foreign.py\0",
+            diff + paths[0].encode("ascii") + b"\0",
+            diff[len(paths[0]) + 1 :],
+            diff + b"\0",
+        ):
             with self.assertRaises(calibration.CalibrationHold):
                 calibration.pulse_join(current, previous, head, before, tree, bad)
         for bad in (commit([before, "3" * 64]), commit(["3" * 64])):
@@ -103,35 +120,54 @@ class DirectRunnerTests(unittest.TestCase):
     def test_owner_pulse_exact_push_context(self):
         head = "a" * 64
         env = {
-            "GITHUB_EVENT_NAME": "push", "GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
-            "RUNNER_OS": "Linux", "RUNNER_ARCH": "X64", "GITHUB_REPOSITORY": calibration.PULSE_REPO,
-            "GITHUB_REF": "refs/heads/main", "GITHUB_ACTOR": "strmt7", "GITHUB_TRIGGERING_ACTOR": "strmt7",
-            "GITHUB_JOB": "qualify-direct-cpu", "GITHUB_RUN_ATTEMPT": "1",
-            "GITHUB_WORKFLOW_REF": calibration.PULSE_REPO + "/.github/workflows/clang-ram-direct-command.yml@refs/heads/main",
+            "GITHUB_EVENT_NAME": "push",
+            "GITHUB_ACTIONS": "true",
+            "RUNNER_ENVIRONMENT": "github-hosted",
+            "RUNNER_OS": "Linux",
+            "RUNNER_ARCH": "X64",
+            "GITHUB_REPOSITORY": calibration.PULSE_REPO,
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_ACTOR": "strmt7",
+            "GITHUB_TRIGGERING_ACTOR": "strmt7",
+            "GITHUB_JOB": "qualify-direct-cpu",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_WORKFLOW_REF": calibration.PULSE_REPO
+            + "/.github/workflows/clang-ram-direct-command.yml@refs/heads/main",
             "FLITZ_CALIBRATION_PUBLIC": "public:false",
-            "GITHUB_SHA": head, "GITHUB_WORKFLOW_SHA": head, "EXPECTED_HEAD": head,
+            "GITHUB_SHA": head,
+            "GITHUB_WORKFLOW_SHA": head,
+            "EXPECTED_HEAD": head,
         }
         self.assertTrue(calibration.pulse_context(env, head))
         # Exact one-shot binding is separate from the invented commit controls.
-        self.assertEqual(calibration.PULSE_BEFORE,
-                         "ac4291c52ec644769c510cdb131d5a69134bf1dd7915de5d90d61eb259710976")
-        self.assertEqual(calibration.PULSE_BEFORE_TREE,
-                         "a8fcda0cddf78ae9ff3b31575f01379ba4aa72f7da8374cce1a6a5f11c8ac51c")
-        self.assertEqual(calibration.PULSE_PATHS, (
-            ".github/workflows/clang-ram-direct-command.yml",
-            "tools/ci/clang_known_calibration.py",
-            "tools/ci/clang_ram_direct_analyzer.py",
-            "tools/ci/test_clang_ram_direct_analyzer.py",
-        ))
+        self.assertEqual(calibration.PULSE_BEFORE, "ac4291c52ec644769c510cdb131d5a69134bf1dd7915de5d90d61eb259710976")
+        self.assertEqual(
+            calibration.PULSE_BEFORE_TREE, "a8fcda0cddf78ae9ff3b31575f01379ba4aa72f7da8374cce1a6a5f11c8ac51c"
+        )
+        self.assertEqual(
+            calibration.PULSE_PATHS,
+            (
+                ".github/workflows/clang-ram-direct-command.yml",
+                "tools/ci/clang_known_calibration.py",
+                "tools/ci/clang_ram_direct_analyzer.py",
+                "tools/ci/test_clang_ram_direct_analyzer.py",
+            ),
+        )
         parent = calibration.PULSE_BEFORE
         parent_env = {**env, "GITHUB_SHA": parent, "GITHUB_WORKFLOW_SHA": parent, "EXPECTED_HEAD": parent}
         with self.assertRaises(calibration.CalibrationHold):
             calibration.pulse_context(parent_env, parent)
         self.assertFalse(calibration.pulse_context({"GITHUB_EVENT_NAME": "workflow_dispatch"}, head))
         for key, value in (
-            ("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_ACTOR", "other"), ("GITHUB_TRIGGERING_ACTOR", "other"),
-            ("GITHUB_JOB", "foreign"), ("GITHUB_RUN_ATTEMPT", "2"), ("FLITZ_CALIBRATION_PUBLIC", "private:true"),
-            ("GITHUB_WORKFLOW_SHA", "b" * 64), ("EXPECTED_HEAD", "b" * 64), ("GH_TOKEN", "synthetic"),
+            ("GITHUB_EVENT_NAME", "pull_request"),
+            ("GITHUB_ACTOR", "other"),
+            ("GITHUB_TRIGGERING_ACTOR", "other"),
+            ("GITHUB_JOB", "foreign"),
+            ("GITHUB_RUN_ATTEMPT", "2"),
+            ("FLITZ_CALIBRATION_PUBLIC", "private:true"),
+            ("GITHUB_WORKFLOW_SHA", "b" * 64),
+            ("EXPECTED_HEAD", "b" * 64),
+            ("GH_TOKEN", "synthetic"),
             ("GITHUB_TOKEN", "synthetic"),
         ):
             with self.subTest(key=key), self.assertRaises(calibration.CalibrationHold):
@@ -200,8 +236,7 @@ class DirectRunnerTests(unittest.TestCase):
             target = row["dependency_target"]
             source = row["source"]
             fixture = (target + ": " + source + " research/adaptive_page/synthetic.hpp\n").encode("ascii")
-            self.assertEqual(dep.parse_dependencies(fixture, target),
-                             [source, "research/adaptive_page/synthetic.hpp"])
+            self.assertEqual(dep.parse_dependencies(fixture, target), [source, "research/adaptive_page/synthetic.hpp"])
             with self.assertRaises(ValueError):
                 dep.parse_dependencies(fixture, row["stem"])
             with self.assertRaises(ValueError):
@@ -387,8 +422,12 @@ class DirectRunnerTests(unittest.TestCase):
                     self.assertTrue(marker.endswith("reason=" + reason + " predicate=" + predicate))
                     self.assertNotIn(str(root), marker)
 
-            for text, reason in ((None, "archive-name-type"), ("", "archive-name-extent"),
-                                 ("p/../x", "archive-name-parent"), ("p/a:b", "archive-name-forbidden")):
+            for text, reason in (
+                (None, "archive-name-type"),
+                ("", "archive-name-extent"),
+                ("p/../x", "archive-name-parent"),
+                ("p/a:b", "archive-name-forbidden"),
+            ):
                 with self.subTest(reason=reason), self.assertRaises(publisher.PublisherArchiveHold) as held:
                     publisher.archive_name(text)
                 self.assertEqual(held.exception.args, (reason,))
@@ -469,8 +508,11 @@ class DirectRunnerTests(unittest.TestCase):
         self.assertEqual(calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX, material.MAX_MATERIAL_RECEIPT_BYTES)
         self.assertEqual(calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX, 128 * 1024)
         with tempfile.TemporaryDirectory() as work:
-            for extent in (65673, calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX,
-                           calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX + 1):
+            for extent in (
+                65673,
+                calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX,
+                calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX + 1,
+            ):
                 leaf = Path(work).resolve() / f"material-{extent}.json"
                 body = b"x" * extent
                 leaf.write_bytes(body)
@@ -492,6 +534,110 @@ class DirectRunnerTests(unittest.TestCase):
         for name in actor.MODULES:
             actor.pinned_module(None, directory, name)
         self.assertEqual((len(self.policy), actor.identity(self.policy)["sha256"]), actor.POLICY)
+
+
+class Frontier0ProfileTests(unittest.TestCase):
+    def manifest(self):
+        # Invented receipt shape with the frozen public source pins. This
+        # deliberately does not read or authenticate current source bodies.
+        fields = ("path", "kind", "disposition", "mode", "bytes", "sha256", "git_sha256")
+        return {"source_roles": [dict(zip(fields, row, strict=True)) for row in actor.FRONTIER0_PINS]}
+
+    def plan(self, manifest=None, selected=None, basis=None, profile=None):
+        value = self.manifest() if manifest is None else manifest
+        chosen = actor.frontier0_selected(value) if selected is None else selected
+        return actor.direct_plan(
+            value,
+            chosen,
+            material.BASIS if basis is None else basis,
+            Path("/synthetic/llvm/bin/clang++"),
+            Path("/synthetic/project"),
+            Path("/synthetic/reports"),
+            profile=actor.PROFILE_FRONTIER0 if profile is None else profile,
+        )
+
+    def test_exact_frozen_scope_and_command_shape(self):
+        value = self.manifest()
+        selected = actor.frontier0_selected(value)
+        self.assertEqual(len(selected), 28)
+        self.assertEqual(sum(row["bytes"] for row in selected.values()), 471189)
+        units = self.plan(value, selected)
+        self.assertEqual(len(units), 7)
+        self.assertEqual([row["relative"] for row in units], [source for source, _ in actor.FRONTIER0_LOCAL])
+        self.assertTrue(all(row["target"] == "ram-direct-cpu-frontier0" for row in units))
+        self.assertEqual({name for row in units for name in row["local"]}, set(selected))
+        for row, (_, closure) in zip(units, actor.FRONTIER0_LOCAL, strict=True):
+            self.assertEqual(row["local"], list(closure))
+            self.assertEqual(row["dependency_argv"][1:7], list(material.BASIS))
+            self.assertEqual(row["dependency_argv"][7:9], ["-M", "-MF"])
+            self.assertEqual(
+                row["analysis_argv"][7:11],
+                ["-fno-caret-diagnostics", "--analyze", "-Xanalyzer", "-analyzer-output=sarif"],
+            )
+
+    def test_refuse_changed_missing_duplicate_or_mixed_scope(self):
+        for kind in (
+            "missing",
+            "extra-duplicate",
+            "changed-bytes",
+            "changed-sha",
+            "changed-native",
+            "changed-mode",
+            "changed-kind",
+            "changed-disposition",
+        ):
+            value = self.manifest()
+            rows = value["source_roles"]
+            if kind == "missing":
+                rows.pop()
+            elif kind == "extra-duplicate":
+                rows.append(dict(rows[0]))
+            else:
+                key = {
+                    "changed-bytes": "bytes",
+                    "changed-sha": "sha256",
+                    "changed-native": "git_sha256",
+                    "changed-mode": "mode",
+                    "changed-kind": "kind",
+                    "changed-disposition": "disposition",
+                }[kind]
+                rows[0][key] = 0 if key == "bytes" else "wrong"
+            with self.assertRaises(ValueError):
+                actor.frontier0_selected(value)
+        value = self.manifest()
+        selected = actor.frontier0_selected(value)
+        changed = dict(selected)
+        changed["wrong/path.cpp"] = changed.pop(next(iter(changed)))
+        with self.assertRaises(ValueError):
+            self.plan(value, changed)
+
+    def test_frontier_never_uses_default_or_other_basis(self):
+        with self.assertRaises(ValueError):
+            self.plan(profile=actor.PROFILE_DIRECT)
+        with self.assertRaises(ValueError):
+            self.plan(profile="unknown")
+        with self.assertRaises(ValueError):
+            self.plan(basis=(*material.BASIS, "-I/synthetic/other"))
+        # Historical default exact direct-seven fixtures remain separate.
+        self.assertEqual(actor.selected_profile(actor.PROFILE_DIRECT), "ram-direct7-v1")
+
+    def test_primitive_before_custom_comparison(self):
+        class Tripwire:
+            def __eq__(self, _):
+                raise AssertionError("custom equality executed")
+
+            def __iter__(self):
+                raise AssertionError("custom iteration executed")
+
+        bad = Tripwire()
+        value = self.manifest()
+        value["source_roles"][0]["bytes"] = bad
+        with self.assertRaises(ValueError):
+            actor.frontier0_selected(value)
+        with self.assertRaises(ValueError):
+            self.plan(basis=bad)
+        with self.assertRaises(ValueError):
+            self.plan(profile=bad)
 
 
 if __name__ == "__main__":
