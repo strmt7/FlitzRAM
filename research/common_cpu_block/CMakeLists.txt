@@ -42,6 +42,11 @@ option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
     message(FATAL_ERROR "Snapshot correctness requires the explicit private indexed V1 store profile.")
 endif()
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DELTA_DEV
+    "Admit separate private-app V1 sparse snapshot delta correctness" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DELTA_DEV AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV)
+    message(FATAL_ERROR "Delta correctness requires the explicit private V1 snapshot profile.")
+endif()
 option(FLITZ_RAM_ENABLE_STABLE_RADIX_GRAPH_DEV
     "Admit separate original stable radix predecessor and graph controls" OFF)
 if(NOT CMAKE_GENERATOR STREQUAL "Ninja"
@@ -418,6 +423,63 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV)
             WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
         if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
             set_tests_properties(${snapshot_target} PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+        endif()
+    endforeach()
+endif()
+# Separate explicit original private-app incremental snapshot delta; not persistence or a device.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DELTA_DEV)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+        message(FATAL_ERROR "Private V1 snapshot delta controls require separately observed GNU correctness.")
+    endif()
+    require_exact_role("research/private_app_cpu/common_block_store/snapshot_delta_v1.hpp" 3973
+        "05b4042f87513c09256f278b0143803a6f66bdd00e5c901fbb624ea2222badd5")
+    require_exact_role("research/private_app_cpu/common_block_store/snapshot_delta_v1_test_probe.hpp" 615
+        "bfa46670378db7238ecda5eae5de37d45a5e647433ed772f96ffd5b5327e1061")
+    require_exact_role("research/private_app_cpu/common_block_store/snapshot_delta_v1.cpp" 24476
+        "b448badc35167aadb137a61651f94a13f10d606169f6c6b43b8b5e8908114e00")
+    require_exact_role("research/private_app_cpu/common_block_store/snapshot_delta_v1_tests.cpp" 53169
+        "11d66328197095516614919aecf4cdf39d5e09d8b927dd8c1c03e8d127cd8451")
+    add_library(flitz_ram_private_v1_delta_normal STATIC "${store_dir}/snapshot_delta_v1.cpp")
+    add_library(flitz_ram_private_v1_delta_probe STATIC "${store_dir}/snapshot_delta_v1.cpp")
+    target_link_libraries(flitz_ram_private_v1_delta_normal PRIVATE
+        flitz_ram_private_v1_snapshot_normal flitz_ram_private_v1_store_normal
+        flitz_ram_common_cpu_block_v1)
+    target_link_libraries(flitz_ram_private_v1_delta_probe PRIVATE
+        flitz_ram_private_v1_snapshot_probe flitz_ram_private_v1_store_probe
+        flitz_ram_common_cpu_block_v1)
+    target_compile_definitions(flitz_ram_private_v1_delta_probe PRIVATE
+        FLITZ_PRIVATE_V1_DELTA_TEST_PROBE=1)
+    add_executable(flitz_ram_private_v1_delta_normal_controls
+        "${store_dir}/snapshot_delta_v1_tests.cpp")
+    add_executable(flitz_ram_private_v1_delta_probe_controls
+        "${store_dir}/snapshot_delta_v1_tests.cpp")
+    target_link_libraries(flitz_ram_private_v1_delta_normal_controls PRIVATE
+        flitz_ram_private_v1_delta_normal flitz_ram_private_v1_snapshot_normal
+        flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
+    target_link_libraries(flitz_ram_private_v1_delta_probe_controls PRIVATE
+        flitz_ram_private_v1_delta_probe flitz_ram_private_v1_snapshot_probe
+        flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1)
+    target_compile_definitions(flitz_ram_private_v1_delta_probe_controls PRIVATE
+        FLITZ_PRIVATE_V1_DELTA_TEST_PROBE=1 FLITZ_PRIVATE_V1_SNAPSHOT_TEST_PROBE=1)
+    foreach(delta_target IN ITEMS flitz_ram_private_v1_delta_normal
+        flitz_ram_private_v1_delta_probe)
+        block_compile_profile(${delta_target})
+        set_target_properties(${delta_target} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${binary_dir}")
+    endforeach()
+    foreach(delta_target IN ITEMS flitz_ram_private_v1_delta_normal_controls
+        flitz_ram_private_v1_delta_probe_controls)
+        block_compile_profile(${delta_target})
+        set_target_properties(${delta_target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+        target_link_options(${delta_target} PRIVATE -fno-lto)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            target_link_options(${delta_target} PRIVATE -fsanitize=address,undefined
+                -fno-sanitize-recover=all -no-pie)
+        endif()
+        add_test(NAME ${delta_target} COMMAND "$<TARGET_FILE:${delta_target}>")
+        set_tests_properties(${delta_target} PROPERTIES
+            WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            set_tests_properties(${delta_target} PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
         endif()
     endforeach()
 endif()

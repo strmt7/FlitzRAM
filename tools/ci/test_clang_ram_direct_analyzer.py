@@ -496,11 +496,11 @@ class DirectRunnerTests(unittest.TestCase):
         ):
             self.assertEqual(len(actor.MATERIAL_POINTS), len(set(actor.MATERIAL_POINTS)))
             for point in actor.MATERIAL_POINTS:
-                actor.material_checkpoint(point, 246)
-                self.assertTrue(actor.analysis_hold_marker().endswith(f"predicate={point} ordinal=246"))
+                actor.material_checkpoint(point, 250)
+                self.assertTrue(actor.analysis_hold_marker().endswith(f"predicate={point} ordinal=250"))
             actor.material_checkpoint("private synthetic detail", True)
             self.assertTrue(actor.analysis_hold_marker().endswith("predicate=unclassified ordinal=-1"))
-            actor.material_checkpoint("material-source-match", 247)
+            actor.material_checkpoint("material-source-match", 251)
             self.assertTrue(actor.analysis_hold_marker().endswith("predicate=material-source-match ordinal=-1"))
             self.assertNotIn("private synthetic detail", actor.analysis_hold_marker())
 

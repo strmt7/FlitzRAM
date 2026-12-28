@@ -203,3 +203,63 @@ by default; all existing application and default
 dispatch remain unchanged.
 CMake/archive invocation and the Windows physical launcher remain
 unqualified; no product, GPU, commercial binary grant or Store claim.
+
+## Explicit private-app sparse V1 snapshot delta
+
+The separate portable V1 snapshot delta ingredient compares two admitted
+whole snapshots, with independent expected metadata and strictly
+increasing descriptive origin generation. A 384-byte header binds the
+exact old and new snapshot headers; ordered 144-byte change rows describe
+a full changed wire (PUT), a changed revision over the same exact wire
+(REVISE), or an existing occupied slot's removal (ERASE). Unchanged
+slots are omitted, including those whose cumulative output payload
+offset moves. Whole wire equality is checked directly rather than
+assuming digest equality. A complete delta is offered only when it is
+strictly smaller than the complete new snapshot; equality is no offer.
+
+Apply preflights the exact geometry and sorted changes, forms a complete
+new snapshot in bounded private staging, checks the existing manifest
+and replays the canonical delta against the rebuilt bytes before
+publishing caller output. The separate fresh-owner recovery route
+requires full existing cold decode and complete owner checks after
+that canonical replay. An independently supplied expected header is
+consistency evidence, not authentication or proof of a shared owner.
+Cancellation or a failure leaves the caller output unchanged and
+returns no partial owner. These controls describe an application-private
+incremental snapshot/recovery ingredient, not disk persistence or system
+RAM compression.
+
+All borrowed input bytes and private staging are charged; the
+conservative named encode/apply cap is 50,741,631 bytes, and complete
+fresh-owner recovery is capped at 77,863,099 bytes, including the
+separately bounded existing cold restore. These are storage-accounting
+limits, not RSS or guaranteed residency. The format does not replace
+the existing common V1 block wire or portable snapshot manifest,
+and there are no OS, filesystem, native provider or device effects.
+
+Direct GNU 14.2 strict normal and fixture-only controls used 21 frozen
+invented pairs and 57 malformed deltas. Ten complete strict delta offers,
+six no-offers and five invalid pair shapes were verified; the offer
+subset totals 281,168 full result manifest bytes and 58,628 delta bytes.
+Nine complete fresh cold restores succeeded and one structurally valid,
+fully self-consistent corrupted logical digest was refused by the
+cold reader, demonstrating why structural apply is not authentication.
+Each profile independently read/exported 283 whole restored blocks;
+normal and probe observed 232/239 typed refusals, respectively, and
+the isolated probe included four precisely injected private allocation
+failures, as well as late-stop controls. Strict and separate ASan/UBSan
+outputs were identical within each profile. This is a fixed synthetic
+correctness result, not a representative compression or speed benchmark
+or physical residency/leak-sanitizer/GPU qualification.
+
+Select `FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DELTA_DEV` only with the
+explicit private V1 snapshot and indexed store GNU profiles.
+The four exact additional source roles build two isolated delta libraries
+and two test executables. The delta probe macro is private to the probe
+library and its test executable; the snapshot probe macro is additionally
+enabled only for the probe delta test and existing snapshot probe library.
+The existing common private codec macro does not enter the new source.
+The new option is OFF by default, previous targets and all application
+dispatch remain unchanged. CMake/archive invocation and the Windows
+physical launcher remain unqualified; no product, GPU, commercial binary
+grant or Store claim.
