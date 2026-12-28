@@ -1813,3 +1813,28 @@ Only the original copyrightable expression owned by Efstratios Mitridis in the e
 ### Original common CMake lint developer verification route
 
 Only the newly authored copyrightable original expression owned by Efstratios Mitridis in the exact source `tools/ci/flitz_cmake_lint_route.py`, `tools/ci/test_flitz_cmake_lint_route.py`, and `.github/workflows/flitz-cmake-lint.yml` is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent he holds the applicable rights. The hash-only `.github/requirements/requirements-cmake-lint-linux.txt` records the separately licensed cmakelang 0.6.13 GPLv3 development tool and six 1.17.0 MIT dependency, not a relicensing, incorporation, supplier redistribution or commercial product grant. Their original notices, all earlier source attribution, independent grants, tool and service terms, and third-party rights remain unchanged. The source route uses explicit default lint configuration and an immutable tracked source roster, with conservative full scope when a push base cannot be proved; no new finding suppression or removal of existing developer tooling is authorized. Dormant source enrollment is not actual linter installation or execution, source style qualification, whole-repository security or native build coverage, product or Store qualification, signing, release, commercial distribution, or paid service authority. A later exact standard public hosted qualification must be authorized separately.
+
+### Shared workflow YAML security audit
+
+The original Flitz workflow `.github/workflows/flitz-workflow-security.yml` and its
+original admission and synthetic-test sources `tools/ci/flitz_zizmor_scope.py`
+and `tools/ci/test_flitz_zizmor_scope.py` are covered by the same conditional
+first-party Flitz terms as the other original project files, to the extent
+that the contributors own the necessary rights. This statement does not
+replace or expand any third-party grant or claim ownership of supplier code.
+
+The unchanged `.github/requirements/requirements-zizmor-linux.txt` is the
+shared pinned supplier requirement used by original Flitz CI. zizmor 1.33.1
+is developed independently and licensed under its upstream MIT license:
+<https://github.com/zizmorcore/zizmor/blob/v1.33.1/LICENSE>. The workflow
+admits only the pinned public Linux x86-64 wheel and retains its exact MIT
+notice in the wheel; the installed executable must match the admitted wheel
+member before the isolated hosted workflow audit. No zizmor source, executable,
+wheel, dependencies, or notices are incorporated into a Flitz product or
+redistributed by this enrollment. The exact upstream grants remain intact.
+
+The workflow uses the public-repository GitHub code-scanning upload action
+only to publish the scanner's unchanged, admitted workflow-YAML SARIF.
+It does not run CodeQL, suppress or dismiss findings, or assert whole-product
+coverage. Hosted tool execution, publisher acceptance and actual scan coverage
+are independently evidenced; source enrollment alone is not that evidence.
