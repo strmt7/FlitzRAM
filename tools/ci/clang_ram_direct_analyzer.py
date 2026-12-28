@@ -37,8 +37,8 @@ GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
 POLICY = (41297, "4d97623a65f33b766a91d0d8f7c6cfea2c2f4677752f2e7d6bda5066df39c507")
 MODULES = {
-    "clang_ram_direct_material": (15465, "2be2c85c9d0b896375636be1d8da2f2380187b63a57ad0968d8488e2bae75053"),
-    "clang_known_calibration": (58559, "abc9859a5072ac6c2dd92da806d6b9aa2e3bf0558ad3f729c4a89222179d8dc3"),
+    "clang_ram_direct_material": (15682, "ff61cb40956aa5329a85554eccc8c6cfcc9454024e61edb080701b9c0da130ab"),
+    "clang_known_calibration": (58654, "911c513c856a0670cfa79aa028c8388c0b61e6fbb82b9aa8f935249ab1275fc0"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -112,8 +112,51 @@ def analysis_checkpoint(predicate, unit=-1, item=-1):
     ANALYSIS_DEPENDENCY = item if type(item) is int and 0 <= item < 16384 else -1
 
 
+MATERIAL_POINTS = (
+    "material-stock-git",
+    "material-head",
+    "material-object-format",
+    "material-commit-read",
+    "material-commit-tree",
+    "material-tree-read",
+    "material-tree-parse",
+    "material-tree-verify",
+    "material-policy",
+    "material-roster",
+    "material-attributes-read",
+    "material-attributes-parse",
+    "material-source-eol",
+    "material-source-role",
+    "material-source-native",
+    "material-source-checkout",
+    "material-source-match",
+    "material-observe",
+    "material-repeat",
+    "material-select",
+    "material-receipt-cap",
+    "material-write",
+    "material-file-repeat",
+    "material-module-repeat",
+    "material-policy-repeat",
+    "material-previous-receipt",
+    "material-reobservation",
+)
+MATERIAL_PREDICATE = "unclassified"
+MATERIAL_ORDINAL = -1
+
+
+def material_checkpoint(predicate, ordinal=-1):
+    # Diagnostic only, closed labels and bounded internal policy row ordinal.
+    global MATERIAL_PREDICATE, MATERIAL_ORDINAL
+    MATERIAL_PREDICATE = predicate if type(predicate) is str and predicate in MATERIAL_POINTS else "unclassified"
+    MATERIAL_ORDINAL = ordinal if type(ordinal) is int and 0 <= ordinal < 217 else -1
+
+
 def analysis_hold_marker():
     marker = f"CLANG_RAM_DIRECT_ANALYSIS state=HOLD phase={PHASE} repository_coverage=UNASSESSED"
+    if PHASE == "material":
+        material_checkpoint(MATERIAL_PREDICATE, MATERIAL_ORDINAL)
+        marker += f" predicate={MATERIAL_PREDICATE} ordinal={MATERIAL_ORDINAL}"
     if PHASE == "analysis":
         # Revalidate typed exports even if a caller changes diagnostic state.
         analysis_checkpoint(ANALYSIS_PREDICATE, ANALYSIS_UNIT, ANALYSIS_DEPENDENCY)
@@ -419,6 +462,7 @@ def pinned_module(module, source_dir, name):
 
 def observe_current(source, head, env, policy_raw, material):
     deadline = time.monotonic() + 120
+    material_checkpoint("material-stock-git")
     git_initial = fixed_host_tool(GIT)
 
     def read(args, cap, data=None):
@@ -427,37 +471,55 @@ def observe_current(source, head, env, policy_raw, material):
         need(time.monotonic() < deadline)
         return result
 
+    material_checkpoint("material-head")
     need(read(["rev-parse", "--verify", "HEAD"], 128) == (head + "\n").encode("ascii"))
+    material_checkpoint("material-object-format")
     need(read(["rev-parse", "--show-object-format=storage"], 32) == b"sha256\n")
+    material_checkpoint("material-commit-read")
     commit_raw = read(["cat-file", "commit", head], material.MAX_COMMIT_BYTES)
+    material_checkpoint("material-commit-tree")
     tree = material.commit_tree(commit_raw, head)
+    material_checkpoint("material-tree-read")
     tree_raw = read(["ls-tree", "-r", "-t", "-z", "--full-tree", tree], material.MAX_TREE_BYTES)
+    material_checkpoint("material-tree-parse")
     native = material.parse_rows(tree_raw)
+    material_checkpoint("material-tree-verify")
     material.verify_tree(native, tree)
+    material_checkpoint("material-policy")
     policy = material.enrollment(policy_raw)
+    material_checkpoint("material-roster")
     names = [row["path"] for row in policy["conventional"]]
     need(
         {name for name, row in native.items() if row["role"] == "blob" and material.kind_for(name) is not None}
         == set(names)
     )
+    material_checkpoint("material-attributes-read")
     attr_raw = read(
         ["check-attr", "-z", "--stdin", *ATTRS],
         128 * 1024,
         ("\0".join(names) + "\0").encode("ascii"),
     )
+    material_checkpoint("material-attributes-parse")
     checked = attributes(attr_raw, names)
     bodies = {}
     total = 0
-    for name in names:
+    for ordinal, name in enumerate(names):
+        material_checkpoint("material-source-eol", ordinal)
         need(checked[name]["eol"] in ("lf", "unspecified"))
+        material_checkpoint("material-source-role", ordinal)
         row = native[name]
         need(row["mode"] == "100644" and row["role"] == "blob")
+        material_checkpoint("material-source-native", ordinal)
         raw = read(["cat-file", "blob", row["oid"]], material.MAX_SOURCE_BYTES)
+        material_checkpoint("material-source-checkout", ordinal)
         actual, _ = read_role(source / name, material.MAX_SOURCE_BYTES)
+        material_checkpoint("material-source-match", ordinal)
         need(raw == actual and len(raw) > 0 and total + len(raw) <= material.MAX_SOURCE_TOTAL)
         total += len(raw)
         bodies[name] = raw
+    material_checkpoint("material-observe")
     result = material.observe_material(policy_raw, head, commit_raw, tree_raw, bodies)
+    material_checkpoint("material-repeat")
     need(
         read(["rev-parse", "--verify", "HEAD"], 128) == (head + "\n").encode("ascii")
         and read(["ls-tree", "-r", "-t", "-z", "--full-tree", tree], material.MAX_TREE_BYTES) == tree_raw
@@ -908,14 +970,20 @@ def main():
     }
     PHASE = "material"
     manifest, bodies = observe_current(source, head, env, policy_raw, material)
+    material_checkpoint("material-select")
     selected = material.selected_material(manifest, policy_raw, head, manifest["tree"])
+    material_checkpoint("material-receipt-cap")
     material_raw = material.canonical_json(manifest)
     need(0 < len(material_raw) <= material.MAX_MATERIAL_RECEIPT_BYTES)
     if sys.argv[1] == "material":
+        material_checkpoint("material-write")
         write(work / "material.json", material_raw)
+        material_checkpoint("material-file-repeat")
         need(read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0] == material_raw)
+        material_checkpoint("material-module-repeat")
         for name, module in modules.items():
             pinned_module(module, source_dir, name)
+        material_checkpoint("material-policy-repeat")
         need(read_role(policy_path, POLICY[0])[0] == policy_raw)
         print(
             "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=217 selected_roles=12 unassessed_roles=205 "
@@ -924,7 +992,9 @@ def main():
             flush=True,
         )
         return 0
+    material_checkpoint("material-previous-receipt")
     previous = read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0]
+    material_checkpoint("material-reobservation")
     material.verify_reobservation(previous, manifest)
     PHASE = "calibration"
     calibration_raw, calibration_data, llvm_root, llvm_files, clang = calibration_receipt(

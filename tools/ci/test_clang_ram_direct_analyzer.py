@@ -114,14 +114,16 @@ class DirectRunnerTests(unittest.TestCase):
         self.assertTrue(calibration.pulse_context(env, head))
         # Exact one-shot binding is separate from the invented commit controls.
         self.assertEqual(calibration.PULSE_BEFORE,
-                         "ac032f46bd24fa3a718fdacb439c7b82d4d2685fa041a08a983401e357256d36")
+                         "fa79a774b7deb1076d9923ff000d8c86baee3ebb3e6576af852e6a9ea1d8d767")
         self.assertEqual(calibration.PULSE_BEFORE_TREE,
-                         "f664ce88735350be471e0b7d249113aa378f3e386eee3b7e7b85bd2c0b3a1054")
+                         "c88df3ff4e3c60b3c4793a7ba61a6628d9bb38d9a64437754e7a480402801035")
         self.assertEqual(calibration.PULSE_PATHS, (
             ".github/workflows/clang-ram-direct-command.yml",
             "tools/ci/clang_known_calibration.py",
             "tools/ci/clang_ram_direct_analyzer.py",
+            "tools/ci/clang_ram_direct_material.py",
             "tools/ci/test_clang_ram_direct_analyzer.py",
+            "tools/ci/test_clang_ram_direct_material.py",
         ))
         parent = calibration.PULSE_BEFORE
         parent_env = {**env, "GITHUB_SHA": parent, "GITHUB_WORKFLOW_SHA": parent, "EXPECTED_HEAD": parent}
@@ -449,6 +451,21 @@ class DirectRunnerTests(unittest.TestCase):
                     actor.analysis_hold_marker(),
                     "CLANG_RAM_DIRECT_ANALYSIS state=HOLD phase=calibration repository_coverage=UNASSESSED",
                 )
+
+        with (
+            mock.patch.object(actor, "PHASE", "material"),
+            mock.patch.object(actor, "MATERIAL_PREDICATE", "unclassified"),
+            mock.patch.object(actor, "MATERIAL_ORDINAL", -1),
+        ):
+            self.assertEqual(len(actor.MATERIAL_POINTS), len(set(actor.MATERIAL_POINTS)))
+            for point in actor.MATERIAL_POINTS:
+                actor.material_checkpoint(point, 216)
+                self.assertTrue(actor.analysis_hold_marker().endswith(f"predicate={point} ordinal=216"))
+            actor.material_checkpoint("private synthetic detail", True)
+            self.assertTrue(actor.analysis_hold_marker().endswith("predicate=unclassified ordinal=-1"))
+            actor.material_checkpoint("material-source-match", 217)
+            self.assertTrue(actor.analysis_hold_marker().endswith("predicate=material-source-match ordinal=-1"))
+            self.assertNotIn("private synthetic detail", actor.analysis_hold_marker())
 
     def test_current_reviewed_module_and_policy_pins_exact(self):
         directory = Path(actor.__file__).resolve().parent

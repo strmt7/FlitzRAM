@@ -21,7 +21,10 @@ MAX_TREE_BYTES = 512 * 1024
 MAX_COMMIT_BYTES = 1024 * 1024
 MAX_SOURCE_BYTES = 2 * 1024 * 1024
 MAX_SOURCE_TOTAL = 4 * 1024 * 1024
-MAX_ROWS = 512
+# Native text row: mode/role prefix 12, OID64, tab1, path <=512, NUL1.
+# 768 * (12 + 64 + 1 + 512 + 1) = 453120 < MAX_TREE_BYTES (512 KiB).
+# Independent hard extent and path/role/native-tree checks remain unchanged.
+MAX_ROWS = 768
 MAX_POLICY_BYTES = 64 * 1024
 # Canonical retained role/profile objects fit the admitted 64-KiB policy.
 # At most 192 extra identity bytes for each of 217 source rows, 128 repeated

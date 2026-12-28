@@ -150,6 +150,26 @@ class DirectMaterialTests(unittest.TestCase):
             self.observe(head=head, commit=duplicated)
 
     def test_native_tree_row_shape_and_duplicate_refused(self):
+        self.assertEqual(gate.MAX_ROWS, 768)
+        self.assertEqual(gate.MAX_TREE_BYTES, 512 * 1024)
+        self.assertLessEqual(gate.MAX_ROWS * (12 + 64 + 1 + gate.MAX_PATH + 1), gate.MAX_TREE_BYTES)
+        for count in (526, gate.MAX_ROWS, gate.MAX_ROWS + 1):
+            files = {f"role{index:04d}.txt": b"synthetic row\n" for index in range(count)}
+            _, root, _, raw = git_fixture(files)
+            with self.subTest(native_rows=count):
+                if count <= gate.MAX_ROWS:
+                    parsed = gate.parse_rows(raw)
+                    self.assertEqual(len(parsed), count)
+                    self.assertEqual(gate.verify_tree(parsed, root)["rows"], count)
+                else:
+                    with self.assertRaisesRegex(gate.MaterialHold, "^tree-row-count$"):
+                        gate.parse_rows(raw)
+                    # Independently supplied shape reaches the same finite verify cap.
+                    synthetic = {name: {"mode": "100644", "role": "blob",
+                                        "oid": gate.native("blob", body)}
+                                 for name, body in files.items()}
+                    with self.assertRaisesRegex(gate.MaterialHold, "^tree-verify-shape$"):
+                        gate.verify_tree(synthetic, root)
         first = self.rows.split(b"\x00", 1)[0] + b"\x00"
         for raw in (
             self.rows[:-1],
