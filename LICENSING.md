@@ -1519,3 +1519,15 @@ Only the newly authored copyrightable original expression owned by Efstratios Mi
 ### Shared provider-owner lifecycle and standalone correctness controls
 
 Only newly authored copyrightable original expression owned by Efstratios Mitridis in the exact portable provider-owner model and synthetic tests `include/flitz/commerce/store_provider_owner_model.hpp` and `tests/store_provider_owner_model_tests.cpp`, the additional independent third correctness target and accompanying original documentation in `tests/commerce/CMakeLists.txt`, `tests/commerce/README.md` and `docs/STORE_ENTITLEMENT_READINESS.md`, including the typed observation and historical stock-evidence clarification, is subject to the applicable owner-original source terms, to the extent those rights are held. Previously authored expression, citations, notices, provenance and independently applicable grants remain unchanged. The CMake thread target is a test-only build dependency; no ownership of CMake, compiler or platform components is asserted. Synthetic callback and policy controls do not establish an actual Store provider, user licence, purchase, independent freshness evidence, offline retail terms, commercial binary rights, eligibility, distribution, submission or release authority.
+
+### Original independently authored clean phrase and wire primitive controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact roles:
+
+- [`research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp`](research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp`](research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp`](research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp`](research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/CMakeLists.txt)
+
+The independent sorted-key discovery, 16-way minimum recurrence, exact tie rules, raw lane grammar and little-endian wire primitives are original bounded mathematical implementations with fixed synthetic controls. The SHA-256 recurrence and standalone correctness scaffolding retain their existing original provenance and applicable notices; no earlier rights or grants change. No external FlitzZip application source, AGPL-covered donor header, corpus, third-party implementation, compiler or platform component is copied or relicensed. This conditional owner-held original-source designation does not establish commercial binary rights, product/default integration, codec performance, physical memory, driver, native device or Store authority.

@@ -429,3 +429,10 @@ tools/ci/test_ram_fixed3_hosted_stock_inventory.py text eol=lf
 
 include/flitz/commerce/store_provider_owner_model.hpp text eol=lf
 tests/store_provider_owner_model_tests.cpp text eol=lf
+
+# Original standalone clean phrase primitive controls (exact LF).
+research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/CMakeLists.txt text eol=lf

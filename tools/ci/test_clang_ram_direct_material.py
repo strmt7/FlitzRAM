@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 176)
+        self.assertEqual(record["unassessed_roles"], 180)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -315,6 +315,10 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/semantic_literal/semantic_literal_tests.cpp": "CXX_TU",
             "research/private_app_cpu/owned_dataset_file_bridge_linux.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_dataset_file_bridge_linux_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_dataset_file_bridge.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_dataset_file_bridge_tests.cpp": "CXX_TU",
             "research/private_app_cpu/owned_dataset_session.hpp": "CXX_HEADER",
@@ -360,10 +364,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 188)
+        self.assertEqual(len(observed), 192)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 84, "CXX_HEADER": 100, "HLSL": 4},
+            {"CXX_TU": 85, "CXX_HEADER": 103, "HLSL": 4},
         )
         for before, after, kind in (
             ("include/flitz/commerce/store_feature_policy.hpp", "include/flitz/commerce/foreign_store_feature_0.cpp", "CXX_TU"),
@@ -436,6 +440,10 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/decimal_lane/semantic_literal/semantic_literal_reference.hpp", "research/decimal_lane/semantic_literal/foreign_semantic_literal_0.cpp", "CXX_TU"),
             ("research/decimal_lane/semantic_literal/semantic_literal_oracle.hpp", "research/decimal_lane/semantic_literal/foreign_semantic_literal_1.cpp", "CXX_TU"),
             ("research/decimal_lane/semantic_literal/semantic_literal_tests.cpp", "research/decimal_lane/semantic_literal/foreign_semantic_literal_2.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp", "research/private_app_cpu/owned_clean_phrase/foreign_clean_0.cpp", "CXX_TU"),
+            ("research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp", "research/private_app_cpu/owned_clean_phrase/foreign_clean_1.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp", "research/private_app_cpu/owned_clean_phrase/foreign_clean_2.cpp", "CXX_TU"),
+            ("research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp", "research/private_app_cpu/owned_clean_phrase/foreign_clean_3.cpp", "CXX_TU"),
             ("research/private_app_cpu/owned_dataset_file_bridge_linux.hpp", "research/private_app_cpu/foreign_owned_linux_bridge_0.cpp", "CXX_TU"),
             ("research/private_app_cpu/owned_dataset_file_bridge_linux_tests.cpp", "research/private_app_cpu/foreign_owned_linux_bridge_1.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/owned_dataset_file_bridge.hpp", "research/private_app_cpu/foreign_owned_file_bridge_0.cpp", "CXX_TU"),
@@ -567,6 +575,10 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/semantic_literal/semantic_literal_reference.hpp",
             "research/decimal_lane/semantic_literal/semantic_literal_oracle.hpp",
             "research/decimal_lane/semantic_literal/semantic_literal_tests.cpp",
+            "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp",
+            "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp",
+            "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp",
+            "research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp",
             "research/private_app_cpu/owned_dataset_file_bridge_linux.hpp",
             "research/private_app_cpu/owned_dataset_file_bridge_linux_tests.cpp",
             "research/private_app_cpu/owned_dataset_file_bridge.hpp",
@@ -621,7 +633,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 176)
+        self.assertEqual(len(unassessed), 180)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
