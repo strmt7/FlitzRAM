@@ -1594,3 +1594,14 @@ Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-
 - [`research/private_app_cpu/owned_clean_phrase/suffix_dev/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/suffix_dev/CMakeLists.txt)
 
 The exact shared old geometry and post-proof Plan factoring in `research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp` and exact prior CMake role-pin changes designate only newly authored owner-held original expression to the extent those rights are held; all prior expression, notices, provenance and independently applicable grants remain unchanged. The separate suffix order, adjacent LCP and exact hierarchical range proof uses no external implementation, corpus or third-party component. No commercial binary rights, runtime/default adoption, GPU, physical memory, native driver, system-wide compression or Store authority is established.
+
+### Original independent compact phrase discovery controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source roles:
+
+- [`research/private_app_cpu/owned_clean_phrase/owned_compact_discovery.hpp`](research/private_app_cpu/owned_clean_phrase/owned_compact_discovery.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_test_helper.hpp`](research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_test_helper.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_tests.cpp`](research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_tests.cpp)
+- [`research/private_app_cpu/owned_clean_phrase/compact_dev/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/compact_dev/CMakeLists.txt)
+
+The original separate compact suffix rank, exact adjacent LCP and iterative arbitrary-extent binary range minimum discovery proof preserves the old candidate ordering, prefilter and logical charge. It uses no external implementation or corpus. Earlier source, notices, provenance and independently applicable grants remain unchanged. The separately tested prior primitive and parity bodies are not newly distributed by this notice. No runtime/default adoption, commercial binary grant, product/device performance, physical or system-wide memory, native driver or Store authority is established.

@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 194)
+        self.assertEqual(record["unassessed_roles"], 197)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -96,7 +96,32 @@ class DirectMaterialTests(unittest.TestCase):
     def test_reobservation_exact_and_stale_refusal(self):
         record = self.observe()
         raw = gate.canonical_json(record)
+        self.assertEqual(gate.MAX_POLICY_BYTES, 64 * 1024)
+        self.assertEqual(gate.MAX_MATERIAL_RECEIPT_BYTES, 128 * 1024)
+        self.assertGreater(len(raw), gate.MAX_POLICY_BYTES)
+        self.assertLessEqual(len(raw), gate.MAX_MATERIAL_RECEIPT_BYTES)
         self.assertEqual(gate.verify_reobservation(raw, self.observe()), hashlib.sha256(raw).hexdigest())
+        # Extent-only fixtures exercise the exact replay comparator, not valid
+        # material shapes or a bypass of observe_material/selected_material.
+        empty_extent = len(gate.canonical_json({"boundary": ""}))
+        for extent in (
+            gate.MAX_MATERIAL_RECEIPT_BYTES - 1,
+            gate.MAX_MATERIAL_RECEIPT_BYTES,
+            gate.MAX_MATERIAL_RECEIPT_BYTES + 1,
+        ):
+            with self.subTest(receipt_extent=extent):
+                boundary = {"boundary": "x" * (extent - empty_extent)}
+                candidate = gate.canonical_json(boundary)
+                self.assertEqual(len(candidate), extent)
+                if extent <= gate.MAX_MATERIAL_RECEIPT_BYTES:
+                    self.assertEqual(
+                        gate.verify_reobservation(candidate, boundary), hashlib.sha256(candidate).hexdigest()
+                    )
+                else:
+                    with self.assertRaisesRegex(gate.MaterialHold, "^same-current-material-receipt$"):
+                        gate.verify_reobservation(candidate, boundary)
+        with self.assertRaisesRegex(gate.MaterialHold, "^policy-extent$"):
+            gate.enrollment(b" " * (gate.MAX_POLICY_BYTES + 1))
         changed = copy.deepcopy(record)
         changed["source_roles"][0]["sha256"] = "0" * 64
         with self.assertRaises(gate.MaterialHold):
@@ -372,10 +397,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 206)
+        self.assertEqual(len(observed), 209)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 91, "CXX_HEADER": 111, "HLSL": 4},
+            {"CXX_TU": 92, "CXX_HEADER": 113, "HLSL": 4},
         )
         for before, after, kind in (
             ("include/flitz/commerce/store_feature_policy.hpp", "include/flitz/commerce/foreign_store_feature_0.cpp", "CXX_TU"),
@@ -657,7 +682,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 194)
+        self.assertEqual(len(unassessed), 197)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

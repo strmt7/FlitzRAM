@@ -27,6 +27,8 @@ from urllib.parse import unquote, urlsplit
 
 GIB = 1024**3
 MIB = 1024**2
+# Exact bounded direct RAM material receipt, distinct from its enrollment policy.
+RAM_DIRECT_MATERIAL_RECEIPT_MAX = 128 * 1024
 FILE_CAP = 16 * MIB
 MEMBER_CAP = 768 * MIB
 LLVM_COMMIT = "8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3"
@@ -1325,7 +1327,7 @@ def main():
     imported_source(stock, stock_path, STOCK)
     imported_source(gate, gate_path, REPORT)
     material = temporary / ("flitz-ram-clang-direct-" + run_id) / "material.json"
-    material_identity, material_raw = exact(material, 64 * 1024, True)
+    material_identity, material_raw = exact(material, RAM_DIRECT_MATERIAL_RECEIPT_MAX, True)
     material_data = json.loads(material_raw)
     need(
         material_data["source"] == head

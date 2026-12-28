@@ -461,3 +461,9 @@ research/private_app_cpu/owned_clean_phrase/owned_suffix_proof.hpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/owned_suffix_proof_test_helper.hpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/owned_suffix_proof_tests.cpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/suffix_dev/CMakeLists.txt text eol=lf
+
+# Original separate exact compact discovery controls (exact LF).
+research/private_app_cpu/owned_clean_phrase/owned_compact_discovery.hpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_test_helper.hpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_tests.cpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/compact_dev/CMakeLists.txt text eol=lf

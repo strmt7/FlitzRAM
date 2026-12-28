@@ -2,7 +2,7 @@
 
 No CMake, compile database, product object, link, execution, GPU analysis,
 raw artifact export or repository-clean inference. The current native SHA256
-Git commit/tree and all 206 enrolled conventional roles are observed; seven
+Git commit/tree and all 209 enrolled conventional roles are observed; seven
 existing direct CPU TUs and their exact 12 local source roles only are selected.
 """
 
@@ -35,10 +35,10 @@ MAX_ANALYSIS_RECEIPTS = 32 * MIB
 GIT = Path("/usr/bin/git")
 GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
-POLICY = (39223, "5f84033c47b6d4d2ba392c4d401d6e1154dad340475287088a67fb842eb171f8")
+POLICY = (39801, "53ae5716dbc3dde7497c9e99f0eb19a3d3794c0e6b33b3a6439784cb3726f2cb")
 MODULES = {
-    "clang_ram_direct_material": (15137, "7f0e48363e503ebe1f6583e166f7c90bf277947aa530559de2c4dba8820dcebe"),
-    "clang_known_calibration": (58410, "698f26098ac97ae267196b50def353f3206c2e31b940944d2c25da87c6860373"),
+    "clang_ram_direct_material": (15465, "ed2c48ee5011d563127dc7e034353e3ca42f4c67bf95b74345683196eff52f0d"),
+    "clang_known_calibration": (58559, "3f6edf44c99bd2bf5fcb0905c7fbbb8644a4b2f2197a24bf087ef6954ab2a89d"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -910,20 +910,21 @@ def main():
     manifest, bodies = observe_current(source, head, env, policy_raw, material)
     selected = material.selected_material(manifest, policy_raw, head, manifest["tree"])
     material_raw = material.canonical_json(manifest)
+    need(0 < len(material_raw) <= material.MAX_MATERIAL_RECEIPT_BYTES)
     if sys.argv[1] == "material":
         write(work / "material.json", material_raw)
-        need(read_role(work / "material.json", material.MAX_POLICY_BYTES)[0] == material_raw)
+        need(read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0] == material_raw)
         for name, module in modules.items():
             pinned_module(module, source_dir, name)
         need(read_role(policy_path, POLICY[0])[0] == policy_raw)
         print(
-            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=206 selected_roles=12 unassessed_roles=194 "
+            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=209 selected_roles=12 unassessed_roles=197 "
             f"selected_tu=7 bytes={manifest['source_bytes']} selected_bytes={manifest['selected_bytes']} "
             "native_sha256=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
             flush=True,
         )
         return 0
-    previous = read_role(work / "material.json", material.MAX_POLICY_BYTES)[0]
+    previous = read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0]
     material.verify_reobservation(previous, manifest)
     PHASE = "calibration"
     calibration_raw, calibration_data, llvm_root, llvm_files, clang = calibration_receipt(
@@ -947,7 +948,7 @@ def main():
     again, second_bodies = observe_current(source, head, env, policy_raw, material)
     material.verify_reobservation(previous, again)
     need(again == manifest and second_bodies == bodies)
-    need(read_role(work / "material.json", material.MAX_POLICY_BYTES)[0] == previous)
+    need(read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0] == previous)
     need(read_role(policy_path, POLICY[0])[0] == policy_raw)
     for name, module in modules.items():
         pinned_module(module, source_dir, name)
@@ -969,7 +970,7 @@ def main():
             "calibration": identity(calibration_raw),
             "selected_roles": 12,
             "selected_tu": 7,
-            "unassessed_roles": 194,
+            "unassessed_roles": 197,
             "observed": observed,
             "units": completed,
             "findings": findings,
@@ -1002,7 +1003,7 @@ def main():
     )
     print(
         f"CLANG_RAM_DIRECT_ANALYSIS state={'HOLD' if held else 'OBSERVED'} selected_tu=7 "
-        f"completed={len(completed)} selected_roles=12 unassessed_roles=194 producer_findings={findings} "
+        f"completed={len(completed)} selected_roles=12 unassessed_roles=197 producer_findings={findings} "
         f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
         "upload=NO repository_coverage=UNASSESSED",
         flush=True,
