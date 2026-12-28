@@ -252,6 +252,42 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/common_cpu_block/block_codec_v1.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/block_codec_v1.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/block_codec_v1_public_consumer.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/block_codec_v1_test_fixtures.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/block_codec_v1_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/block_codec_v1_wire.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/decimal_lane/adaptive_context/adaptive_context_frame.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -1380,5 +1416,5 @@
       ]
     }
   ],
-  "scope": "7 CPU TUs;fixed/no CMake/DB;UNASSESSED:self-res+A6;WARP/DXC;Store3h/3t;ingest;stockCNG;AEAD struct-only;A8 dedup;lane/lag;R9 postcompile;B port.auth/GUI VM;R7 tile HLSL/3h/t;CPU harness h/2t;GUI worker br/t;unbuilt Win32 h/UI;adapt-context4h/3t;dist-class4h/2t;GPU adapt shape h/t,HLSL,ledger h/t;tail-stripe/signif.4h/2t each;dataset/file/Linux br h/t ea.;SL4h/2t;CR+JS+JL+JT+JR22h/10t;surrogate3h/t;tagged4h/2t;hybridh/3t+facade2h/2t;OM h/t;RP/RPL5h/3t;R7a h/2t;LC3h/3t;R7bh/t;native sep;clean10h/5t;V3+ds6h/5t"
+  "scope": "7 CPU TUs;fixed/no CMake/DB;UNASSESSED:self-res+A6;WARP/DXC;Store3h/3t;ingest;stockCNG;AEAD struct-only;A8 dedup;lane/lag;R9 postcompile;B port.auth/GUI VM;R7tile HLSL/3h/t;CPU harnessh/2t;GUIworker br/t;unbuilt Win32h/UI;adapt-context4h/3t;dist-class4h/2t;GPU adapt shapeh/t,HLSL,ledgerh/t;tail-stripe/signif4h/2t ea.;dataset/file/Linux br h/t ea.;SL4h/2t;CR+JS+JL+JT+JR22h/10t;surrogate3h/t;tagged4h/2t;hybridh/3t+facade2h/2t;OM h/t;RP/RPL5h/3t;R7a h/2t;LC3h/3t;R7bh/t;native sep;clean10h/5t;V3+ds6h/5t;BC3h/3t"
 }

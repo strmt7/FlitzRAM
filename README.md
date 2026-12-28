@@ -78,6 +78,11 @@ replacement, refusal and cooperative cancellation. Its separate fixed-argument
 console is a private research ingredient, not a Windows app, package, system memory
 manager or device backend.
 
+The separate [common CPU block codec V1 correctness ingredient](research/common_cpu_block/README.md)
+checks an independently restored, versioned scalar block with exact complete
+prices and a bounded named-storage contract. It is not a production/default
+codec, GPU backend, or measurement of system RAM.
+
 ## Licensing
 
 The original material identified in [LICENSING.md](LICENSING.md) is available

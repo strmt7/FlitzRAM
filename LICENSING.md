@@ -1664,3 +1664,18 @@ Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-
 - [`research/private_app_cpu/owned_clean_phrase/entropy_proxy_dev/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/entropy_proxy_dev/CMakeLists.txt)
 
 The narrow existing private app CPU README and exact source-policy enrollment and pin derivatives are designated only to the extent they consist of newly authored owner-held original expression. Earlier source, notices, provenance and independently applicable grants remain unchanged; no third-party rights designation or private corpus is added. This separate original Plan objective is an explicit research alternative, not a complete compressed frame, runtime/default promotion, commercial binary grant, production, native driver, hardware, physical or system-wide memory or Store authority.
+
+### Original explicit common CPU block codec V1 correctness controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source and documentation roles:
+
+- [`research/common_cpu_block/block_codec_v1.hpp`](research/common_cpu_block/block_codec_v1.hpp)
+- [`research/common_cpu_block/block_codec_v1_wire.hpp`](research/common_cpu_block/block_codec_v1_wire.hpp)
+- [`research/common_cpu_block/block_codec_v1.cpp`](research/common_cpu_block/block_codec_v1.cpp)
+- [`research/common_cpu_block/block_codec_v1_test_fixtures.hpp`](research/common_cpu_block/block_codec_v1_test_fixtures.hpp)
+- [`research/common_cpu_block/block_codec_v1_tests.cpp`](research/common_cpu_block/block_codec_v1_tests.cpp)
+- [`research/common_cpu_block/block_codec_v1_public_consumer.cpp`](research/common_cpu_block/block_codec_v1_public_consumer.cpp)
+- [`research/common_cpu_block/CMakeLists.txt`](research/common_cpu_block/CMakeLists.txt)
+- [`research/common_cpu_block/README.md`](research/common_cpu_block/README.md)
+
+The narrow existing README link and exact source-policy enrollment and pin derivatives are designated only to the extent they consist of newly authored owner-held original expression. The previously authored original clean phrase, wire, SHA and JS/JL/JT/JR carrier source preserves all existing notices, provenance and independently applicable grants. The explicit compile profile does not select the historical external application donor branch. No third-party code, private corpus, previously granted rights, compiler or platform material is reclassified. This separate original scalar research and directed controls do not establish commercial binary title, product/default integration, cross-repository adoption, device, physical or system-wide memory, driver or Store authority.

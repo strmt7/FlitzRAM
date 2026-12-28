@@ -491,3 +491,13 @@ research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp text eo
 research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_oracle.hpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_tests.cpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/entropy_proxy_dev/CMakeLists.txt text eol=lf
+
+# Original explicit common CPU block codec V1 correctness controls (exact LF).
+research/common_cpu_block/block_codec_v1.hpp text eol=lf
+research/common_cpu_block/block_codec_v1_wire.hpp text eol=lf
+research/common_cpu_block/block_codec_v1.cpp text eol=lf
+research/common_cpu_block/block_codec_v1_test_fixtures.hpp text eol=lf
+research/common_cpu_block/block_codec_v1_tests.cpp text eol=lf
+research/common_cpu_block/block_codec_v1_public_consumer.cpp text eol=lf
+research/common_cpu_block/CMakeLists.txt text eol=lf
+research/common_cpu_block/README.md text eol=lf
