@@ -543,3 +543,7 @@ tools/ci/flitz_store_wack_preflight.py text eol=lf
 tools/ci/test_flitz_store_wack_preflight.py text eol=lf
 tools/ci/flitz_store_wack_metadata.ps1 text eol=lf
 docs/STORE_WACK_READINESS.md text eol=lf
+
+# Original R7c hosted FXC import-name metadata-only qualification source (exact LF).
+tools/ci/ram_r7c_native_fxc_import_metadata.ps1 text eol=lf
+.github/workflows/flitz-ram-r7c-native-fxc-import-metadata.yml text eol=lf
