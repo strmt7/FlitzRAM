@@ -563,3 +563,7 @@ research/tile_rank/hardware_r7c/test_tile_r7c_compiled_declaration.cpp text eol=
 # Original R7c bounded PE embedded certificate-table range controls (exact LF).
 research/tile_rank/hardware_r7c/pe_embedded_range_plan.hpp text eol=lf
 research/tile_rank/hardware_r7c/test_pe_embedded_range_plan.cpp text eol=lf
+
+# Original R7c hosted PowerShell fixed JSON declaration metadata-only source (exact LF).
+tools/ci/ram_r7c_native_signature_json_declarations.ps1 text eol=lf
+.github/workflows/flitz-ram-r7c-native-signature-json-declarations.yml text eol=lf
