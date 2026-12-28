@@ -20,7 +20,7 @@ namespace flitz::research::context_rank_frame_oracle {
 namespace f = flitz::research::context_rank_frame;
 namespace d = flitz::research::context_rank_oracle;
 namespace a = flitz::research::adaptive_oracle;
-namespace sp = flitzzip::research::self_phrase;
+namespace sp = flitz::research::selected_phrase_dependencies::phrase;
 using d::ensure;
 using f::Bytes;
 using f::View;

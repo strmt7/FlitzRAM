@@ -25,7 +25,7 @@ namespace oldx = flitz::research::cr_joint_schedule_frame_oracle;
 namespace cr = flitz::research::context_rank;
 namespace ox = flitz::research::context_rank_frame_oracle;
 namespace js = flitz::research::cr_joint_schedule;
-namespace sp = flitzzip::research::self_phrase;
+namespace sp = flitz::research::selected_phrase_dependencies::phrase;
 using f::Bytes;
 using f::View;
 inline constexpr f::Admission full{f::named, 65536U, 65536U, 65536U};

@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 180)
+        self.assertEqual(record["unassessed_roles"], 188)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -281,6 +281,7 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/tagged_context/tagged_context_oracle.hpp": "CXX_HEADER",
             "research/decimal_lane/tagged_context/tagged_context_reference.hpp": "CXX_HEADER",
             "research/decimal_lane/tagged_context/tagged_context_tests.cpp": "CXX_TU",
+            "research/decimal_lane/adaptive_context/phrase_dependency_profile.hpp": "CXX_HEADER",
             "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan.hpp": "CXX_HEADER",
             "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_large_oracle.hpp": "CXX_HEADER",
             "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_oracle.hpp": "CXX_HEADER",
@@ -331,6 +332,13 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.cpp": "CXX_TU",
             "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_v3/owned_v3_api.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_v3/owned_v3_api.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_v3/owned_v3_codec.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_v3/owned_v3_owner_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_v3/owned_v3_record.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_v3/owned_v3_record_tests.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_gui_win32.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_harness.hpp": "CXX_HEADER",
             "research/private_app_cpu/ram_private_cpu_harness_tests.cpp": "CXX_TU",
@@ -364,10 +372,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 192)
+        self.assertEqual(len(observed), 200)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 85, "CXX_HEADER": 103, "HLSL": 4},
+            {"CXX_TU": 88, "CXX_HEADER": 108, "HLSL": 4},
         )
         for before, after, kind in (
             ("include/flitz/commerce/store_feature_policy.hpp", "include/flitz/commerce/foreign_store_feature_0.cpp", "CXX_TU"),
@@ -408,6 +416,7 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/decimal_lane/tagged_context/tagged_context_oracle.hpp", "research/decimal_lane/tagged_context/foreign_tagged_0.cpp", "CXX_TU"),
             ("research/decimal_lane/tagged_context/tagged_context_reference.hpp", "research/decimal_lane/tagged_context/foreign_tagged_1.cpp", "CXX_TU"),
             ("research/decimal_lane/tagged_context/tagged_context_tests.cpp", "research/decimal_lane/tagged_context/foreign_tagged_2.hpp", "CXX_HEADER"),
+            ("research/decimal_lane/adaptive_context/phrase_dependency_profile.hpp", "research/decimal_lane/adaptive_context/foreign_v3_0.cpp", "CXX_TU"),
             ("research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan.hpp", "research/decimal_lane/adaptive_surrogate_plan/foreign_surrogate_0.cpp", "CXX_TU"),
             ("research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_large_oracle.hpp", "research/decimal_lane/adaptive_surrogate_plan/foreign_surrogate_1.cpp", "CXX_TU"),
             ("research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_oracle.hpp", "research/decimal_lane/adaptive_surrogate_plan/foreign_surrogate_2.cpp", "CXX_TU"),
@@ -458,6 +467,13 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.cpp", "research/private_app_cpu/owned_hybrid_facade/foreign_static_1.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.hpp", "research/private_app_cpu/owned_hybrid_facade/foreign_static_2.cpp", "CXX_TU"),
             ("research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api_tests.cpp", "research/private_app_cpu/owned_hybrid_facade/foreign_static_3.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp", "research/private_app_cpu/owned_v2_geometry/foreign_v3_0.cpp", "CXX_TU"),
+            ("research/private_app_cpu/owned_v3/owned_v3_api.cpp", "research/private_app_cpu/owned_v3/foreign_v3_1.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_v3/owned_v3_api.hpp", "research/private_app_cpu/owned_v3/foreign_v3_2.cpp", "CXX_TU"),
+            ("research/private_app_cpu/owned_v3/owned_v3_codec.hpp", "research/private_app_cpu/owned_v3/foreign_v3_3.cpp", "CXX_TU"),
+            ("research/private_app_cpu/owned_v3/owned_v3_owner_tests.cpp", "research/private_app_cpu/owned_v3/foreign_v3_4.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_v3/owned_v3_record.hpp", "research/private_app_cpu/owned_v3/foreign_v3_5.cpp", "CXX_TU"),
+            ("research/private_app_cpu/owned_v3/owned_v3_record_tests.cpp", "research/private_app_cpu/owned_v3/foreign_v3_6.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/ram_private_cpu_gui_win32.cpp", "research/private_app_cpu/foreign_gui_win32.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/ram_private_cpu_harness.hpp", "research/private_app_cpu/foreign_harness.cpp", "CXX_TU"),
             ("research/private_app_cpu/ram_private_cpu_harness_tests.cpp", "research/private_app_cpu/foreign_harness_tests.hpp", "CXX_HEADER"),
@@ -543,6 +559,7 @@ class DirectMaterialTests(unittest.TestCase):
             "research/decimal_lane/tagged_context/tagged_context_oracle.hpp",
             "research/decimal_lane/tagged_context/tagged_context_reference.hpp",
             "research/decimal_lane/tagged_context/tagged_context_tests.cpp",
+            "research/decimal_lane/adaptive_context/phrase_dependency_profile.hpp",
             "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan.hpp",
             "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_large_oracle.hpp",
             "research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_oracle.hpp",
@@ -593,6 +610,13 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.cpp",
             "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.hpp",
             "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api_tests.cpp",
+            "research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp",
+            "research/private_app_cpu/owned_v3/owned_v3_api.cpp",
+            "research/private_app_cpu/owned_v3/owned_v3_api.hpp",
+            "research/private_app_cpu/owned_v3/owned_v3_codec.hpp",
+            "research/private_app_cpu/owned_v3/owned_v3_owner_tests.cpp",
+            "research/private_app_cpu/owned_v3/owned_v3_record.hpp",
+            "research/private_app_cpu/owned_v3/owned_v3_record_tests.cpp",
             "research/private_app_cpu/ram_private_cpu_gui_win32.cpp",
             "research/private_app_cpu/ram_private_cpu_harness.hpp",
             "research/private_app_cpu/ram_private_cpu_harness_tests.cpp",
@@ -633,7 +657,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 180)
+        self.assertEqual(len(unassessed), 188)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

@@ -1531,3 +1531,34 @@ Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-
 - [`research/private_app_cpu/owned_clean_phrase/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/CMakeLists.txt)
 
 The independent sorted-key discovery, 16-way minimum recurrence, exact tie rules, raw lane grammar and little-endian wire primitives are original bounded mathematical implementations with fixed synthetic controls. The SHA-256 recurrence and standalone correctness scaffolding retain their existing original provenance and applicable notices; no earlier rights or grants change. No external FlitzZip application source, AGPL-covered donor header, corpus, third-party implementation, compiler or platform component is copied or relicensed. This conditional owner-held original-source designation does not establish commercial binary rights, product/default integration, codec performance, physical memory, driver, native device or Store authority.
+
+### Original explicit clean app-owned V3 development controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source roles:
+
+- [`research/decimal_lane/adaptive_context/phrase_dependency_profile.hpp`](research/decimal_lane/adaptive_context/phrase_dependency_profile.hpp)
+- [`research/private_app_cpu/owned_v3/owned_v3_record.hpp`](research/private_app_cpu/owned_v3/owned_v3_record.hpp)
+- [`research/private_app_cpu/owned_v3/owned_v3_codec.hpp`](research/private_app_cpu/owned_v3/owned_v3_codec.hpp)
+- [`research/private_app_cpu/owned_v3/owned_v3_api.hpp`](research/private_app_cpu/owned_v3/owned_v3_api.hpp)
+- [`research/private_app_cpu/owned_v3/owned_v3_api.cpp`](research/private_app_cpu/owned_v3/owned_v3_api.cpp)
+- [`research/private_app_cpu/owned_v3/owned_v3_owner_tests.cpp`](research/private_app_cpu/owned_v3/owned_v3_owner_tests.cpp)
+- [`research/private_app_cpu/owned_v3/owned_v3_record_tests.cpp`](research/private_app_cpu/owned_v3/owned_v3_record_tests.cpp)
+- [`research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp`](research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp)
+- [`research/private_app_cpu/owned_v3/CMakeLists.txt`](research/private_app_cpu/owned_v3/CMakeLists.txt)
+
+Only owner-held newly authored original explicit dependency-profile alias changes in the following existing research roles are subject to the applicable original-source terms, to the extent those rights are held:
+
+- [`research/decimal_lane/adaptive_context/adaptive_context_frame.hpp`](research/decimal_lane/adaptive_context/adaptive_context_frame.hpp)
+- [`research/decimal_lane/context_rank/context_rank_frame.hpp`](research/decimal_lane/context_rank/context_rank_frame.hpp)
+- [`research/decimal_lane/context_rank/context_rank_frame_oracle.hpp`](research/decimal_lane/context_rank/context_rank_frame_oracle.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_literal_frame.hpp`](research/decimal_lane/context_rank/cr_joint_literal_frame.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_literal_frame_oracle.hpp`](research/decimal_lane/context_rank/cr_joint_literal_frame_oracle.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_schedule_frame.hpp`](research/decimal_lane/context_rank/cr_joint_schedule_frame.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_schedule_frame_oracle.hpp`](research/decimal_lane/context_rank/cr_joint_schedule_frame_oracle.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_tail_frame.hpp`](research/decimal_lane/context_rank/cr_joint_tail_frame.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_tail_frame_oracle.hpp`](research/decimal_lane/context_rank/cr_joint_tail_frame_oracle.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_schedule_frame_tests.cpp`](research/decimal_lane/context_rank/cr_joint_schedule_frame_tests.cpp)
+- [`research/decimal_lane/context_rank/cr_joint_literal_frame_tests.cpp`](research/decimal_lane/context_rank/cr_joint_literal_frame_tests.cpp)
+- [`research/decimal_lane/context_rank/cr_joint_tail_frame_tests.cpp`](research/decimal_lane/context_rank/cr_joint_tail_frame_tests.cpp)
+
+The independently authored clean bounded phrase/wire primitives and selected original RAM JS/JL/JT research carriers require no external application-header closure in the explicit V3 development compilation. The absent compile profile retains the existing legacy source route; unrelated source terms and earlier grants remain unchanged. The original SHA/header recurrence and V2 inert legacy geometry test donor preserve their prior provenance. No external FlitzZip application source, AGPL-covered donor header, corpus, third-party implementation, compiler, platform or service material is copied or relicensed. This conditional designation does not establish commercial binary rights, default/production integration, physical memory, native device/driver, system-wide compression or Store authority.

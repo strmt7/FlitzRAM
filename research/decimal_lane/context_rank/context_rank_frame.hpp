@@ -19,8 +19,8 @@ namespace flitz::research::context_rank_frame {
 namespace ac = flitz::research::adaptive_context;
 namespace af = flitz::research::adaptive_frame;
 namespace cr = flitz::research::context_rank;
-namespace sp = flitzzip::research::self_phrase;
-namespace atom = flitzzip::research::direct_atom;
+namespace sp = flitz::research::selected_phrase_dependencies::phrase;
+namespace atom = flitz::research::selected_phrase_dependencies::wire;
 using ac::Bytes;
 using ac::Fault;
 using ac::need;

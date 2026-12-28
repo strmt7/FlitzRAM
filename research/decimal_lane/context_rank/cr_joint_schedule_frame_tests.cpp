@@ -18,7 +18,7 @@ namespace f = flitz::research::cr_joint_schedule_frame;
 namespace x = flitz::research::cr_joint_schedule_frame_oracle;
 namespace old = flitz::research::context_rank_frame;
 namespace oldx = flitz::research::context_rank_frame_oracle;
-namespace sp = flitzzip::research::self_phrase;
+namespace sp = flitz::research::selected_phrase_dependencies::phrase;
 namespace rank = flitz::research::context_rank;
 namespace linked = flitz::research::context_rank_oracle;
 using f::Bytes;

@@ -436,3 +436,14 @@ research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp text eol=l
 research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/CMakeLists.txt text eol=lf
+
+# Original explicitly opt-in clean V3 owned controls and legacy test-only geometry (exact LF).
+research/decimal_lane/adaptive_context/phrase_dependency_profile.hpp text eol=lf
+research/private_app_cpu/owned_v3/owned_v3_record.hpp text eol=lf
+research/private_app_cpu/owned_v3/owned_v3_codec.hpp text eol=lf
+research/private_app_cpu/owned_v3/owned_v3_api.hpp text eol=lf
+research/private_app_cpu/owned_v3/owned_v3_api.cpp text eol=lf
+research/private_app_cpu/owned_v3/owned_v3_owner_tests.cpp text eol=lf
+research/private_app_cpu/owned_v3/owned_v3_record_tests.cpp text eol=lf
+research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp text eol=lf
+research/private_app_cpu/owned_v3/CMakeLists.txt text eol=lf
