@@ -501,3 +501,9 @@ research/common_cpu_block/block_codec_v1_tests.cpp text eol=lf
 research/common_cpu_block/block_codec_v1_public_consumer.cpp text eol=lf
 research/common_cpu_block/CMakeLists.txt text eol=lf
 research/common_cpu_block/README.md text eol=lf
+
+# Original direct/generated custody and RAM completed-producer bridge (exact LF).
+tools/ci/flitz_producer_custody.py text eol=lf
+tools/ci/test_flitz_producer_custody.py text eol=lf
+tools/ci/flitz_ram_completed_producer_bridge.py text eol=lf
+tools/ci/test_flitz_ram_completed_producer_bridge.py text eol=lf

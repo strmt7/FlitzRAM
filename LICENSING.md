@@ -1679,3 +1679,14 @@ Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-
 - [`research/common_cpu_block/README.md`](research/common_cpu_block/README.md)
 
 The narrow existing README link and exact source-policy enrollment and pin derivatives are designated only to the extent they consist of newly authored owner-held original expression. The previously authored original clean phrase, wire, SHA and JS/JL/JT/JR carrier source preserves all existing notices, provenance and independently applicable grants. The explicit compile profile does not select the historical external application donor branch. No third-party code, private corpus, previously granted rights, compiler or platform material is reclassified. This separate original scalar research and directed controls do not establish commercial binary title, product/default integration, cross-repository adoption, device, physical or system-wide memory, driver or Store authority.
+
+### Original direct and generated-output custody and RAM completed-producer bridge controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source roles:
+
+- [`tools/ci/flitz_producer_custody.py`](tools/ci/flitz_producer_custody.py)
+- [`tools/ci/test_flitz_producer_custody.py`](tools/ci/test_flitz_producer_custody.py)
+- [`tools/ci/flitz_ram_completed_producer_bridge.py`](tools/ci/flitz_ram_completed_producer_bridge.py)
+- [`tools/ci/test_flitz_ram_completed_producer_bridge.py`](tools/ci/test_flitz_ram_completed_producer_bridge.py)
+
+Earlier notices, historical rights, independently applicable grants and third-party rights remain unchanged. This designation excludes any third-party works or portions, Python, analyzer, compiler, stock tools, runner, operating system, specifications, SARIF/Git and uploader software; it does not establish title or commercial redistribution rights. These inert source controls distinguish pre-pinned and generated output custody, exact selected direct-seven source and dependency scope, complete reports and closed count joins. They do not acquire a supplier, execute a compiler or scanner, grant native process containment, activate a workflow, publish a report or establish whole-repository coverage. Independent actual ownership, rights, containment, runtime and upload remain separately qualified.
