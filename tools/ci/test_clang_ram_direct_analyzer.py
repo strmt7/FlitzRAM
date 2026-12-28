@@ -112,6 +112,21 @@ class DirectRunnerTests(unittest.TestCase):
             "GITHUB_SHA": head, "GITHUB_WORKFLOW_SHA": head, "EXPECTED_HEAD": head,
         }
         self.assertTrue(calibration.pulse_context(env, head))
+        # Exact one-shot binding is separate from the invented commit controls.
+        self.assertEqual(calibration.PULSE_BEFORE,
+                         "ac032f46bd24fa3a718fdacb439c7b82d4d2685fa041a08a983401e357256d36")
+        self.assertEqual(calibration.PULSE_BEFORE_TREE,
+                         "f664ce88735350be471e0b7d249113aa378f3e386eee3b7e7b85bd2c0b3a1054")
+        self.assertEqual(calibration.PULSE_PATHS, (
+            ".github/workflows/clang-ram-direct-command.yml",
+            "tools/ci/clang_known_calibration.py",
+            "tools/ci/clang_ram_direct_analyzer.py",
+            "tools/ci/test_clang_ram_direct_analyzer.py",
+        ))
+        parent = calibration.PULSE_BEFORE
+        parent_env = {**env, "GITHUB_SHA": parent, "GITHUB_WORKFLOW_SHA": parent, "EXPECTED_HEAD": parent}
+        with self.assertRaises(calibration.CalibrationHold):
+            calibration.pulse_context(parent_env, parent)
         self.assertFalse(calibration.pulse_context({"GITHUB_EVENT_NAME": "workflow_dispatch"}, head))
         for key, value in (
             ("GITHUB_EVENT_NAME", "pull_request"), ("GITHUB_ACTOR", "other"), ("GITHUB_TRIGGERING_ACTOR", "other"),

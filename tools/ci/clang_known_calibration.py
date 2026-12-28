@@ -469,8 +469,8 @@ def command(args, work, env, label, deadline):
 
 
 PULSE_REPO = "strmt7/FlitzRAM"
-PULSE_BEFORE = "27ede1c947bdbd3681ec1d6c9308936c4e7ef21cbf7c163d28b46f15980df3f7"
-PULSE_BEFORE_TREE = "421a22dfdf9a40b8a0dd2f3fab487b92785050b19741946f5f963cc0e028868f"
+PULSE_BEFORE = "ac032f46bd24fa3a718fdacb439c7b82d4d2685fa041a08a983401e357256d36"
+PULSE_BEFORE_TREE = "f664ce88735350be471e0b7d249113aa378f3e386eee3b7e7b85bd2c0b3a1054"
 PULSE_PATHS = (
     ".github/workflows/clang-ram-direct-command.yml",
     "tools/ci/clang_known_calibration.py",
