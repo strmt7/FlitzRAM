@@ -1,0 +1,142 @@
+name: RAM R7c fixed PowerShell signature dependency metadata only
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flitz-ram-r7c-native-signature-dependency-metadata.yml'
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-r7c-native-signature-dependency-metadata-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  signature-dependency-metadata-only:
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 15
+    env:
+      FLITZ_EXPECTED_PARENT: '0000000000000000000000000000000000000000000000000000000000000000'
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Checkout exact immutable R7c metadata actor
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Observe bounded four fixed PowerShell trust dependency declarations only
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $transportUtf8=[Text.UTF8Encoding]::new($false,$true)
+          $transportExpected='0000000000000000000000000000000000000000000000000000000000000000'
+          $transportHeld=$null;$transportKnown=$false;$transportPost=$false;$transportUncertain=$false;$transportHash=$null;$transportHashReserved=$false;$transportCode=78;$transportPredicate='NONE'
+          function T-Need([bool]$ok,[string]$reason){if(!$ok){$script:transportPredicate=$reason;throw [InvalidOperationException]::new('fixed R7c metadata transport predicate')}}
+          function T-Mark([string]$path){
+           T-Need ($path.Length-le220 -and $path-cmatch '\A[A-Za-z]:\\' -and [IO.Path]::GetFullPath($path)-ceq$path) 'FIXED_PATH'
+           $ancestors=[Collections.Generic.List[string]]::new()
+           $parent=[IO.Directory]::GetParent($path)
+           while($null-ne$parent){
+            T-Need ($ancestors.Count-lt16) 'ANCESTOR_CAP'
+            $ancestors.Add($parent.FullName);$parent=$parent.Parent
+           }
+           for($i=$ancestors.Count-1;$i-ge0;$i--){
+            $d=[IO.DirectoryInfo]::new($ancestors[$i]);$d.Refresh()
+            T-Need ($d.Exists -and ([long]$d.Attributes-band 0x455640L)-eq0 -and $null-eq$d.LinkTarget -and
+                    [string]::Equals($d.FullName,$ancestors[$i],[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_ANCESTOR'
+           }
+           $f=[IO.FileInfo]::new($path);$f.Refresh()
+           T-Need ($f.Exists -and ([long]$f.Attributes-band 0x455640L)-eq0 -and $null-eq$f.LinkTarget -and
+                   [string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'ORDINARY_LEAF'
+           return ,@($f.Length,$f.CreationTimeUtc.Ticks,$f.LastWriteTimeUtc.Ticks,[long]$f.Attributes)
+          }
+          function T-Text([string]$s,[int]$bytes){$s.Length-gt0 -and $s[0]-ne[char]0xfeff -and $s.IndexOf([char]13)-lt0 -and $transportUtf8.GetByteCount($s)-eq$bytes}
+          function T-Pins([IO.FileStream]$held){
+           if($script:transportUncertain -or $script:transportHashReserved -or $null-ne$script:transportHash -or $null-eq$held -or $held.SafeFileHandle.IsClosed -or $held.SafeFileHandle.IsInvalid){
+            $script:transportUncertain=$true;T-Need $false 'SOURCE_OWNER_UNKNOWN'
+           }
+           T-Need ($held.Length-eq37902L) 'SOURCE_EXTENT'
+           $raw=[byte[]]::new(37902);$held.Position=0;$held.ReadExactly($raw,0,$raw.Length)
+           T-Need ($held.Position-eq$raw.Length -and $held.ReadByte()-eq -1 -and $held.Length-eq$raw.Length) 'SOURCE_EOF'
+           $hashClosed=$false;$hashAcquired=$false;$hashAttempted=$false
+           try{
+            T-Need ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($raw)).ToLowerInvariant()-ceq'c6f96b83c1bcdb9f558b5b0865bd0813bf0f8faf0271e6ac3fede3b42d441bb8') 'STRONG_PIN'
+            $hashAttempted=$true;$script:transportUncertain=$true;$script:transportHashReserved=$true
+            $script:transportHash=[Security.Cryptography.IncrementalHash]::CreateHash([Security.Cryptography.HashAlgorithmName]::SHA256)
+            T-Need ($null-ne$script:transportHash) 'HASH_OWNER';$hashAcquired=$true;$script:transportHashReserved=$false;$script:transportUncertain=$false
+            $script:transportHash.AppendData($transportUtf8.GetBytes('blob '+$raw.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[string][char]0));$script:transportHash.AppendData($raw)
+            T-Need ([Convert]::ToHexString($script:transportHash.GetHashAndReset()).ToLowerInvariant()-ceq'4ba56387a47e02bb0b2113eb5be2c311789468168249857bd55cecf6dde2161d') 'NATIVE_PIN'
+            $source=$transportUtf8.GetString($raw)
+            T-Need (T-Text $source $raw.Length) 'SOURCE_TEXT'
+           }finally{
+            try{[Array]::Clear($raw,0,$raw.Length)}catch{$script:transportUncertain=$true;throw}
+            if($hashAcquired -and $null-ne$script:transportHash){try{$script:transportHash.Dispose();$hashClosed=$true;$script:transportHash=$null}catch{$script:transportUncertain=$true;throw}}
+            if($hashAttempted -and !$hashClosed){$script:transportUncertain=$true}
+           }
+           T-Need ($hashClosed -and !$script:transportHashReserved -and $null-eq$script:transportHash -and !$script:transportUncertain) 'HASH_CLOSE'
+           return $source
+          }
+          try{
+           T-Need ($env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_REF-ceq'refs/heads/main' -and
+            $env:GITHUB_ACTIONS-ceq'true' -and $env:GITHUB_EVENT_NAME-ceq'push' -and $env:GITHUB_ACTOR-ceq'strmt7' -and
+            $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and $env:GITHUB_RUN_ATTEMPT-ceq'1' -and $env:REPOSITORY_PRIVATE-ceq'false' -and
+            $env:FLITZ_EXPECTED_PARENT-ceq$transportExpected -and $env:FLITZ_EVENT_BEFORE-ceq$transportExpected -and
+            $env:FLITZ_EVENT_CREATED-ceq'false' -and $env:FLITZ_EVENT_DELETED-ceq'false' -and $env:FLITZ_EVENT_FORCED-ceq'false' -and
+            $env:FLITZ_EVENT_HEAD_COMMIT-ceq$env:GITHUB_SHA -and $env:FLITZ_EVENT_FIRST-ceq$env:GITHUB_SHA -and
+            $env:FLITZ_EVENT_SECOND_NULL-ceq'true' -and $env:GITHUB_SHA-cmatch '\A[a-f0-9]{64}\z' -and
+            $env:GITHUB_SHA-cne$transportExpected -and $env:FLITZ_EXPECTED_HEAD-ceq$env:GITHUB_SHA -and
+            $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and $env:GITHUB_JOB-ceq'signature-dependency-metadata-only' -and
+            $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/flitz-ram-r7c-native-signature-dependency-metadata.yml@refs/heads/main' -and
+            $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+            $env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and [Environment]::OSVersion.Version.Build-eq26100) 'EVENT'
+           $lf=$transportUtf8.GetString([byte[]]@(10,65,10));$bom=$transportUtf8.GetString([byte[]]@(239,187,191,65));$cr=$transportUtf8.GetString([byte[]]@(65,13,10))
+           T-Need ((T-Text $lf 3) -and !(T-Text $bom 4) -and !(T-Text $cr 3) -and !(T-Text $lf 2) -and !(T-Text '' 0)) 'TEXT_CONTROL'
+           $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
+           T-Need ($root.Length-le160 -and $root-ceq$env:GITHUB_WORKSPACE -and $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase)) 'SOURCE_ROOT'
+           $path=$root+'\tools\ci\ram_r7c_native_signature_dependency_metadata.ps1';$mark=T-Mark $path
+           T-Need ($mark[0]-eq37902L) 'MARK_EXTENT'
+           $transportUncertain=$true
+           $transportHeld=[IO.File]::Open($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+           T-Need ($null-ne$transportHeld -and $transportHeld.CanRead -and $transportHeld.CanSeek -and !$transportHeld.SafeFileHandle.IsClosed -and !$transportHeld.SafeFileHandle.IsInvalid) 'SOURCE_OWNER'
+           $transportUncertain=$false
+           $source=T-Pins $transportHeld
+           T-Need (((T-Mark $path)-join ':')-ceq($mark-join ':') -and (T-Pins $transportHeld)-ceq$source) 'SOURCE_REPEAT'
+           $tokens=$null;$errors=$null
+           $ast=[System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$tokens,[ref]$errors)
+           T-Need ($null-ne$ast -and $errors.Count-eq0 -and $tokens.Count-gt0 -and $tokens.Count-le30000) 'AST'
+           [Console]::WriteLine(('RAM_R7C_SIGNATURE_DEPENDENCY_METADATA_TRANSPORT source_bytes={0} tokens={1} text_controls=5 ast_errors=0' -f $mark[0],$tokens.Count))
+           $block=[ScriptBlock]::Create($source)
+           $transportUncertain=$true
+           $rc=& $block
+           T-Need ($rc-is[int] -and $rc-eq0) 'ACTOR_RESULT'
+           $transportUncertain=$false
+           T-Need (((T-Mark $path)-join ':')-ceq($mark-join ':') -and (T-Pins $transportHeld)-ceq$source) 'SOURCE_POST_REPEAT'
+           $transportCode=0
+          }catch{
+           if($transportPredicate-ceq'NONE'){$transportPredicate='UNEXPECTED'}
+           $transportCode=78
+          }finally{
+           if(!$transportUncertain -and !$transportHashReserved -and $null-eq$transportHash -and $null-ne$transportHeld){
+            try{$transportHeld.Dispose();$transportKnown=$true}catch{$transportUncertain=$true;$transportPredicate='CLOSE_UNKNOWN';$transportCode=78}
+            if($transportKnown){try{$transportPost=((T-Mark $path)-join ':')-ceq($mark-join ':')}catch{$transportPost=$false}}
+           }
+          }
+          [Console]::WriteLine(('RAM_R7C_SIGNATURE_DEPENDENCY_METADATA_TRANSPORT_RESULT rc={0} predicate={1} known_close={2} postclose={3} uncertain={4}' -f $transportCode,$transportPredicate,[int]$transportKnown,[int]$transportPost,[int]$transportUncertain))
+          if($transportCode-eq0 -and !$transportUncertain -and !$transportHashReserved -and $null-eq$transportHash -and $transportKnown -and $transportPost){exit 0}
+          exit 78
