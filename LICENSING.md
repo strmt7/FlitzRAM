@@ -1573,3 +1573,13 @@ Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-
 - [`research/private_app_cpu/owned_v3_dataset/CMakeLists.txt`](research/private_app_cpu/owned_v3_dataset/CMakeLists.txt)
 
 The original opaque ticket, bounded dataset owner and generation controls use the existing exact owner-original clean V3 app-owned block API. Previously authored expression, provenance, notices and independently applicable grants remain unchanged. The separate standalone build controls derive from the existing original opt-in development route; no external application donor, third-party implementation, corpus, compiler, platform or service material is copied or relicensed. This conditional owner-held original-source designation does not establish commercial binary rights, default or production integration, physical memory, native device/driver, system-wide compression or Store authority.
+
+## Original measured driver-evidence development documentation
+
+`docs/STORE_ZERO_FEE_DRIVER_EVIDENCE.md` is newly authored evidence and
+planning documentation, identical across FlitzFS and FlitzRAM. The
+applicable owner-original designation covers only original expression
+controlled by its copyright holder. Publisher names, identifiers,
+measurements and primary-reference links do not change the terms of any
+third-party component or earlier grant. No external driver software is
+included, adopted or approved for distribution by this documentation.
