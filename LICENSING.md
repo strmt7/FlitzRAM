@@ -1449,3 +1449,27 @@ Store gate, product component or commercial eligibility condition.
 ## Original causal joint distance-tag and tail research
 
 Only the newly authored copyrightable original expression owned by Efstratios Mitridis in `research/decimal_lane/context_rank/cr_joint_tail_frame.hpp`, `research/decimal_lane/context_rank/cr_joint_tail_frame_oracle.hpp`, `research/decimal_lane/context_rank/cr_joint_tail_frame_tests.cpp`, `research/decimal_lane/context_rank/cr_jt_oracle.hpp`, `research/decimal_lane/context_rank/cr_jt_reference.hpp`, `research/decimal_lane/context_rank/cr_jt_tests.cpp`, `research/decimal_lane/context_rank/cr_jt_types.hpp`, the corresponding newly introduced documentation and conventional-source enrollment changes is designated under the current Flitz source boundary, solely to the extent its copyright is held by the project owner. Prior original distance, schedule, literal, adaptive and phrase-plan references keep all existing notices and grants. Immutable FlitzZip reference roles are not copied, bundled, reclassified or granted under a new licence. Private historical data is not published. No production format, default dispatch, GPU/device, driver, Store or combined commercial rights are established by this research scope.
+
+### Shared Store privacy readiness provenance
+
+The existing FlitzFS engineering document from commit `3888a6b7843ce4696f2dc8365a5b0d095cb2431c` is shared without changing its prior grants or citations.
+
+### Shared Store privacy-readiness engineering document (existing grant retained)
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt),
+Efstratios Mitridis makes available only the newly authored, copyrightable
+original expression he owns in this exact documentation file:
+
+- [`docs/STORE_PRIVACY_READINESS.md`](docs/STORE_PRIVACY_READINESS.md)
+
+This designation is confined to that original expression. It grants no rights
+over cited laws, policies, documentation, trademarks, platform services or
+other third-party material, and does not change any existing application,
+source, dependency or historical license or independently granted right.
+The engineering document is not a consumer privacy policy, a statement of
+legal compliance, or an authorization to distribute, sign, publish or release
+an application or activate commerce.
+
+### Shared Store engineering index and formatting preservation
+
+Only the newly authored copyrightable original link-section expression owned by Efstratios Mitridis in `docs/README.md` is subject to the applicable owner-original source terms, to the extent those rights are held. The formatting-only changes to the existing shared feature-admission controls preserve their earlier notices, provenance and independently applicable grants. No third-party terms, customer licence, product entitlement, commercial or binary rights, eligibility, purchase, distribution, submission or release authority is changed.

@@ -409,3 +409,10 @@ research/decimal_lane/context_rank/cr_jt_oracle.hpp text eol=lf
 research/decimal_lane/context_rank/cr_jt_reference.hpp text eol=lf
 research/decimal_lane/context_rank/cr_jt_tests.cpp text eol=lf
 research/decimal_lane/context_rank/cr_jt_types.hpp text eol=lf
+
+# Remaining shared original commerce controls and privacy-readiness engineering document (exact LF).
+include/flitz/commerce/store_entitlement_gate.hpp text eol=lf
+tests/store_entitlement_gate_tests.cpp text eol=lf
+tests/commerce/README.md text eol=lf
+docs/STORE_PRIVACY_READINESS.md text eol=lf
+docs/README.md text eol=lf
