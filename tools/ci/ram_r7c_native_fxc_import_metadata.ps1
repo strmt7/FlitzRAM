@@ -4,8 +4,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
-$script:authority='DORMANT_METADATA_ONLY'
-$script:expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
+$script:authority='ADMITTED_METADATA_ONLY'
+$script:expectedParent='b69543b1aedf2c9087e684951c3319ffdbe876e91f0f8732825e8bf462f16ded'
 $script:result=[ordered]@{
  state='HOLD';phase='admission';predicate='NONE';accessRole='NONE';deniedAccess=$null
  rows=@();knownClose=$false;postClose=$false;acquireUnknown=$false;closeUnknown=$false
