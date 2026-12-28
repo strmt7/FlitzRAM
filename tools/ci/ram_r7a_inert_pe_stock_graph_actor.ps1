@@ -9,7 +9,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
 $script:authority='ADMITTED_N1Q_STOCK'
-$script:expectedParent='1e74bd9dbc735b37ba1eef4ba6f75ed427b20e048c3652f7170892aef1691750'
+$script:expectedParent='a7c646a0671c4c2a580ce36a343fcffd5dfb09a692d544b80a14083353ea0983'
 $script:result=[ordered]@{phase='admission';predicate='NONE';accessRole='NONE';deniedAccess=$null;
  hashCalls=0;hashBytes=0L;knownHashAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
@@ -23,6 +23,7 @@ $script:purePass=$false;$script:exportRows=[Collections.Generic.List[object]]::n
 $script:candidateRows=[Collections.Generic.List[object]]::new()
 $script:candidateImports=0L;$script:candidateExports=0L
 $script:graph=$null;$script:graphDigest='NONE';$script:graphHashKnown=$false
+$script:aliasProbeActive=$false;$script:aliasIntervalCall=0;$script:aliasDiagnostic=$null
 $script:getSig=$null;$moduleChanged=$false;$moduleKnown=$false;$oldModulePath=$env:PSModulePath
 $script:processMetadataKnown=$false
 $script:certCalls=0;$script:certKnown=0;$script:certAuxKnown=$false
@@ -299,6 +300,62 @@ function Repeat-Stock {
   if($h.needSigner){Need ((Fixed-Signer $h.path)-ceq$h.signer) 'SIGNER_REPEAT'}
  }
 }
+# Actor-private failure-only derivative of exact prior N1P interval predicate.
+# Active solely during the independently pinned fourth raw role; never dumps
+# addresses, path, body, names or raw exception. Old predicate remains sticky.
+function N1QD-KindOrdinal($range) {
+    if($range-isnot[Collections.Specialized.OrderedDictionary] -or !$range.Contains('kind') -or $range['kind']-isnot[string]){return 0}
+    $kinds=@('import-symbol','import-thunks','import-iat','other-directory','import-descriptors','delay-module','import-module','delay-iat',
+        'export-header','export-eat','export-module','export-forwarder','export-names','export-ordinals','export-name')
+    for($i=0;$i-lt$kinds.Length;$i++){if($range['kind']-ceq$kinds[$i]){return $i+1}}
+    return 0
+}
+function N1QD-RecordAlias($ranges,[long]$cap,[long[]]$starts,[long[]]$ends,[int]$index){
+    $call=$script:aliasIntervalCall
+    if(!$script:aliasProbeActive -or $null-ne$script:aliasDiagnostic -or $call-lt1 -or $call-gt5){return}
+    $caps=@(97L,97L,3L,33792L,32773L)
+    if($cap-ne$caps[$call-1] -or $ranges.Count-lt2 -or $ranges.Count-gt$cap -or
+      $starts.Length-ne$ranges.Count -or $ends.Length-ne$ranges.Count -or $index-lt1 -or $index-ge$starts.Length){return}
+    $as=$starts[$index-1];$ae=$ends[$index-1];$bs=$starts[$index];$be=$ends[$index]
+    if($as-lt0 -or $ae-le$as -or $bs-lt$as -or $be-le$bs -or $bs-ge$ae -or
+      $ae-gt536870912L -or $be-gt536870912L){return}
+    $leftExtent=$ae-$as;$rightExtent=$be-$bs;$overlap=[Math]::Min($ae,$be)-$bs
+    if($overlap-le0 -or $overlap-gt$leftExtent -or $overlap-gt$rightExtent){return}
+    $leftCount=0;$rightCount=0;$leftIndex=0;$rightIndex=0;$leftKind=0;$rightKind=0
+    for($i=0;$i-lt$ranges.Count;$i++){
+        $range=$ranges[$i]
+        if($range.start-eq$as -and $range.end-eq$ae){
+            $leftCount++;$leftIndex=$i+1;$leftKind=N1QD-KindOrdinal $range
+        }
+        if($range.start-eq$bs -and $range.end-eq$be){
+            $rightCount++;$rightIndex=$i+1;$rightKind=N1QD-KindOrdinal $range
+        }
+    }
+    if($leftCount-lt1 -or $rightCount-lt1){return}
+    if($leftCount-ne1){$leftIndex=0;$leftKind=0}
+    if($rightCount-ne1){$rightIndex=0;$rightKind=0}
+    $script:aliasDiagnostic=[ordered]@{
+        call=$call;cap=$cap;count=$ranges.Count;sortedPair=$index;leftMatches=$leftCount;rightMatches=$rightCount;
+        leftOrdinal=$leftIndex;rightOrdinal=$rightIndex;leftKind=$leftKind;rightKind=$rightKind;
+        leftExtent=$leftExtent;rightExtent=$rightExtent;overlap=$overlap;
+        sameStart=($as-eq$bs);sameEnd=($ae-eq$be);leftContains=($ae-ge$be);rightContains=($as-eq$bs -and $be-ge$ae)
+    }
+}
+function N1P-Intervals($ranges,[long]$cap) {
+    if($script:aliasProbeActive){$script:aliasIntervalCall++}
+    N1P-Need ($ranges.Count-le$cap) 'N1_RANGE_COUNT'
+    $starts=[long[]]::new($ranges.Count);$ends=[long[]]::new($ranges.Count)
+    for($i=0;$i-lt$ranges.Count;$i++){
+        $starts[$i]=$ranges[$i].start;$ends[$i]=$ranges[$i].end
+    }
+    [Array]::Sort($starts,$ends)
+    for($i=1;$i-lt$starts.Length;$i++){
+        if($script:aliasProbeActive -and $starts[$i]-lt$ends[$i-1]){
+            try{N1QD-RecordAlias $ranges $cap $starts $ends $i}catch{$script:aliasDiagnostic=$null}
+        }
+        N1P-Need ($starts[$i]-ge$ends[$i-1]) 'N1_RANGE_ALIAS'
+    }
+}
 # Exact predeclared order, never obtained from a PE import or forwarder.
 $fixedCandidateIndices=@(6,7,8,9,10,11,12,13,14,15)
 function Observe-FixedCandidate([int]$index){
@@ -325,7 +382,11 @@ function Observe-FixedCandidate([int]$index){
    Need (!$export.synthetic -and $export.export.direct) 'DLL_TARGETED_EXPORT'
   }
   $module=$expected.role.Substring($expected.role.IndexOf('/')+1)
-  $row=N1P-Inspect $raw $h.role $module
+  $script:aliasProbeActive=($index-eq9 -and $h.role-ceq'system32/ole32.dll' -and $h.bytes-eq1708056L -and
+   $h.sha-ceq'7c04e298bf478b5081d2d4305f933c9b7006e778a83a91ba80f757d4b62ecf7d' -and
+   $script:rawCalls-eq4 -and $script:rawBytes-eq18330800L)
+  if($script:aliasProbeActive){$script:aliasIntervalCall=0;$script:aliasDiagnostic=$null}
+  try{$row=N1P-Inspect $raw $h.role $module}finally{$script:aliasProbeActive=$false}
   Need ($row.role-ceq$h.role -and $row.bytes-eq$h.bytes -and
    $row.importSymbols-le65536L-$script:candidateImports -and
    ($row.slots.Length+$row.names.Length)-le131072L-$script:candidateExports) 'FIXED_CANDIDATE_AGGREGATE'
@@ -631,8 +692,15 @@ $predicate=if($script:result.predicate-cmatch'\A[A-Z_]{1,64}\z'){$script:result.
 $ordinal=0
  for($i=0;$i-lt$fixed.Length;$i++){if($fixed[$i][0]-ceq$script:result.accessRole){$ordinal=$i+1;break}}
  if($ordinal-eq0){for($i=0;$i-lt$runtime.Length;$i++){if($runtime[$i][0]-ceq$script:result.accessRole){$ordinal=$i+13;break}}}
+if($code-ne0 -and $script:result.predicate-ceq'N1_RANGE_ALIAS' -and $null-ne$script:aliasDiagnostic -and
+   $script:knownClose -and $script:postClose -and !$script:aliasProbeActive -and $script:rawClearKnown){
+ $d=$script:aliasDiagnostic
+ [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_RANGE_DIAG raw_ordinal=4 call={0} cap={1} ranges={2} sorted_pair={3} left_matches={4} right_matches={5} left_ordinal={6} right_ordinal={7} left_kind={8} right_kind={9} left_extent={10} right_extent={11} overlap={12} same_start={13} same_end={14} left_contains={15} right_contains={16} predicate_sticky=1' -f
+  $d.call,$d.cap,$d.count,$d.sortedPair,$d.leftMatches,$d.rightMatches,$d.leftOrdinal,$d.rightOrdinal,$d.leftKind,$d.rightKind,
+  $d.leftExtent,$d.rightExtent,$d.overlap,[int]$d.sameStart,[int]$d.sameEnd,[int]$d.leftContains,[int]$d.rightContains))
+}
 [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_HOLD phase={0} predicate={1} stock_ordinal={2} pure={3} holders={4} hashes={5} raw_roles={6} known_close={7} postclose={8} module_restored={9} cert_calls={10} cert_known={11} cert_last={12} graph_hash_close={13} loader=NO factory=NO native=NO target=NO device=NO' -f
  $phase,$predicate,$ordinal,[int]$script:purePass,$script:held.Count,$script:result.hashCalls,$script:rawCalls,
- [int]$script:knownClose,[int]$script:postClose,[int]$script:moduleKnown,$script:certCalls,$script:certKnown,[int]$script:certAuxKnown,
+ [int]$script:knownClose,[int]$script:postClose,[int]$moduleKnown,$script:certCalls,$script:certKnown,[int]$script:certAuxKnown,
  [int]$script:graphHashKnown))
 return 78
