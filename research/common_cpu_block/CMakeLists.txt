@@ -37,6 +37,8 @@ option(FLITZ_RAM_ENABLE_COMMON_CPU_BLOCK_FAST_NOMATCH_DEV
     "Admit separate explicit V1 no-match correctness controls" OFF)
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV
     "Admit separate private-app indexed common V1 block store correctness" OFF)
+option(FLITZ_RAM_ENABLE_STABLE_RADIX_GRAPH_DEV
+    "Admit separate original stable radix predecessor and graph controls" OFF)
 if(NOT CMAKE_GENERATOR STREQUAL "Ninja"
    OR NOT "${CMAKE_GENERATOR_PLATFORM}" STREQUAL ""
    OR NOT "${CMAKE_GENERATOR_TOOLSET}" STREQUAL ""
@@ -308,6 +310,54 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
             WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
         if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
             set_tests_properties(${store_target} PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+        endif()
+    endforeach()
+endif()
+# Separate exact graph/predecessor research; no V1 codec dispatch.
+if(FLITZ_RAM_ENABLE_STABLE_RADIX_GRAPH_DEV)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+        message(FATAL_ERROR
+            "Stable radix graph controls require qualified GNU correctness.")
+    endif()
+    require_exact_role(
+        "research/common_cpu_block/owned_stable_radix_graph.hpp"
+        5317
+        "bff82b6787c815b8e097b423dcf997d304653490cca590d0f400bc5aeacfdd0a")
+    require_exact_role(
+        "research/common_cpu_block/owned_stable_radix_graph_tests.cpp"
+        9862
+        "495c10ac86e1e7af4682b59e059b722d3abeb93b8b566046c3dcf10c09e4c50f")
+    require_exact_role(
+        "research/common_cpu_block/owned_stable_radix_predecessor.hpp"
+        8288
+        "cb4f02b55e9cf9c4e6a88be9629e2634ddb11e3a2297ff1b56ae14e6b86f7677")
+    require_exact_role(
+        "research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp"
+        8361
+        "67e8c1f1ae168dfee3c111b3ad1c573d3ff66cbcd146fea0ce47b3ac4dd3dc8e")
+    add_executable(flitz_ram_stable_radix_predecessor_controls
+        owned_stable_radix_predecessor_tests.cpp)
+    add_executable(flitz_ram_stable_radix_graph_controls
+        owned_stable_radix_graph_tests.cpp)
+    foreach(radix_target IN ITEMS flitz_ram_stable_radix_predecessor_controls
+        flitz_ram_stable_radix_graph_controls)
+        block_compile_profile(${radix_target})
+        target_include_directories(${radix_target} PRIVATE
+            "${source_dir}"
+            "${repo_root}/research/private_app_cpu/owned_clean_phrase")
+        set_target_properties(${radix_target} PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+        target_link_options(${radix_target} PRIVATE -fno-lto)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            target_link_options(${radix_target} PRIVATE
+                -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie)
+        endif()
+        add_test(NAME ${radix_target} COMMAND "$<TARGET_FILE:${radix_target}>")
+        set_tests_properties(${radix_target} PROPERTIES
+            WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            set_tests_properties(${radix_target} PROPERTIES
+                ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
         endif()
     endforeach()
 endif()

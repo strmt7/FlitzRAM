@@ -573,3 +573,9 @@ research/private_app_cpu/common_block_store/block_store_v1.cpp text eol=lf
 research/private_app_cpu/common_block_store/block_store_v1.hpp text eol=lf
 research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp text eol=lf
 research/private_app_cpu/common_block_store/block_store_v1_tests.cpp text eol=lf
+
+# Original standalone stable radix predecessor and exact graph controls (LF).
+research/common_cpu_block/owned_stable_radix_graph.hpp text eol=lf
+research/common_cpu_block/owned_stable_radix_graph_tests.cpp text eol=lf
+research/common_cpu_block/owned_stable_radix_predecessor.hpp text eol=lf
+research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp text eol=lf

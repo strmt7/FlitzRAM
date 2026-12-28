@@ -1769,3 +1769,27 @@ Only the original copyrightable expression owned by Efstratios Mitridis in the e
 ### Original private-app indexed common V1 block store controls
 
 Only the original copyrightable expression owned by Efstratios Mitridis in the exact `research/private_app_cpu/common_block_store/block_store_v1.hpp`, `research/private_app_cpu/common_block_store/block_store_v1.cpp`, `research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp` and `research/private_app_cpu/common_block_store/block_store_v1_tests.cpp` paths and corresponding separately selected research-only additions to `research/common_cpu_block/CMakeLists.txt` and `research/common_cpu_block/README.md` is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent he holds the applicable rights. Existing first-party lineage, prior grants and separately applicable terms remain intact. The unchanged common V1 codec/wire and prior owner research retain their existing terms. This designation excludes third-party works or portions, Microsoft/Windows and API specifications, SDK/compiler/tool/runtime binaries and GitHub Actions. Direct GNU strict/ASan/UBSan invented correctness is not physical memory, native Windows, driver, signing, GPU, product, Store or commercial binary qualification. The new separate normal and fixture-only correctness targets are default OFF and no existing distribution or default dispatch is altered.
+
+### Original standalone stable radix predecessor and graph research
+
+The copyrightable original expression owned by Efstratios Mitridis in the
+following exact source roles is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, only to the extent he holds the
+applicable rights:
+
+- `research/common_cpu_block/owned_stable_radix_graph.hpp`
+- `research/common_cpu_block/owned_stable_radix_graph_tests.cpp`
+- `research/common_cpu_block/owned_stable_radix_predecessor.hpp`
+- `research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp`
+
+The separately selected research-only additions to
+`research/common_cpu_block/CMakeLists.txt` and
+`research/common_cpu_block/README.md` have the same conditional designation.
+Existing source lineage, prior grants and separately applicable rights and
+terms remain intact; this designation does not change them and excludes
+third-party works or portions, standards and API specifications, SDK/compiler,
+tool/runtime binaries and hosted service terms. The unchanged first-party
+phrase primitives and common V1 codec retain their existing terms. These
+are separate default-OFF source correctness controls; no product dispatch,
+complete V1 frame, physical/device, GPU, commercial binary or Store
+qualification follows from their direct synthetic correctness.

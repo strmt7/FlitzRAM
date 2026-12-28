@@ -131,3 +131,21 @@ test executable. No private codec profile macro enters the owner/test
 translation units. Existing targets and all default dispatch remain
 unchanged. CMake/archive invocation and the Windows physical launcher remain
 unqualified; no product, GPU, commercial binary grant or Store claim.
+
+## Explicit stable radix predecessor and graph research
+
+The separately admitted stable four-pass byte radix preserves the exact
+ordinary four-byte equality-key predecessor chain and its ordinal ties.
+Its isolated graph substitute preserves every incumbent match row, charged
+candidate/comparison Work, Plan and raw lanes. Direct GNU strict and
+ASan/UBSan fixed synthetic controls include an independent serial cold match
+and exact typed refusals. The prospective requested-storage bound is not RSS;
+no leak, complete V1 frame, natural corpus, speed or device result is implied.
+
+Select `FLITZ_RAM_ENABLE_STABLE_RADIX_GRAPH_DEV` with the separately admitted
+standalone GNU profile to add the two exact test executables and four exact
+source roles. It is OFF by default, does not link the ordinary V1 codec,
+and does not change any default dispatch, wire, private store or prior
+controls. CMake invocation and the Windows physical launcher remain
+unqualified. No external code, product, GPU, commercial binary grant or
+Store qualification is introduced.
