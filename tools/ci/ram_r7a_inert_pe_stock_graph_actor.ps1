@@ -9,7 +9,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
 $script:authority='ADMITTED_N1Q_STOCK'
-$script:expectedParent='d9bd5a01ab14619ce3af96052413f75b1e6adfd0323d5695f36ae68b9d26662f'
+$script:expectedParent='1e74bd9dbc735b37ba1eef4ba6f75ed427b20e048c3652f7170892aef1691750'
 $script:result=[ordered]@{phase='admission';predicate='NONE';accessRole='NONE';deniedAccess=$null;
  hashCalls=0;hashBytes=0L;knownHashAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
