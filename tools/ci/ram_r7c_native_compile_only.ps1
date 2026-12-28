@@ -5,8 +5,8 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
-$script:authority='ADMITTED_COMPILE_ONLY'
-$script:expectedParent='3084feeb53f70951b86701d12809815412fe59d9b481841f62696c40647313f8'
+$script:authority='DORMANT_COMPILE_ONLY'
+$script:expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
 $script:expectedStockBytes=69380219L # Exact prior 40 roles plus the two genuinely observed SDK26100 headers.
 $script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;acquireUnknown=$false;closeUnknown=$false;directUnknown=$false;fileId='UNASSESSED';hardLinks='UNASSESSED';compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;object=$null;objectRefusal=$null;link=$false;fxc=$false;loader=$false;target=$false;device=$false;descendantContainment='UNASSESSED';rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false;auxSlotEmpty=$false;signatureGraphs=0;signatureGraphsKnown=$false;signatureCertificatesClosed=$false;directReadersClosed=$false;directProcessClosed=$false;modulePathRestored=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
@@ -576,9 +576,11 @@ function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
   $parent=$stack[$next-1];Need ($null-ne$parent) 'INCLUDE_PARENT'
   if($path.StartsWith($sourceRoot+'\',[StringComparison]::OrdinalIgnoreCase)){
    $suffix=$path.Substring($sourceRoot.Length+1)
-   # Only this exact quoted two-parent project join is admitted, and only on its fixed parent edge.
+   # Only the two exact spellings of this quoted source join, on the same fixed parent edge.
+   # The second spelling is uniquely reconstructed from the genuine typed separator observation.
    $literalAlias='research\tile_rank\hardware_r7c\..\..\private_app_cpu\owned_clean_phrase\owned_v2_sha256.hpp'
-   if($suffix-ceq$literalAlias){
+   $measuredAlias='research\tile_rank\hardware_r7c\../../private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp'
+   if($suffix-ceq$literalAlias -or $suffix-ceq$measuredAlias){
     Need ($parent-ceq'P|research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp') 'PROJECT_FIXED_RELATIVE_EDGE'
     $rel='research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp'
     $path=$sourceRoot+'\'+$rel.Replace('/','\')
