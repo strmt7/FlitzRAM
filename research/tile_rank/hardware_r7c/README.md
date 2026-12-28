@@ -64,7 +64,8 @@ device execution, new product/default dispatch, release or distribution claim.
 The independently opt-in `FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV` correctness target
 (default OFF, within the already opt-in GNU profile above) additionally pins
 the two original compiled-declaration source roles. With that option enabled,
-there are eight pinned source/context roles, three executables and three tests.
+there are eight pinned source/context roles, three executables and three tests
+when the independent PE range option remains OFF.
 It checks 68 independently frozen invented DXBC byte sequences: 14 admitted
 and 54 refused, 136 repeated observations, 71,779 input bytes, 67 bounded
 identity hashes and one pre-hash extent refusal across eight declared roles.
@@ -78,3 +79,24 @@ operand semantics, authenticate shader bytes, validate code, establish compiler
 provenance, reflection or authorize loading/device execution. The CMake
 invocation itself remains unassessed. Existing scalar/native-input controls
 and application/default dispatch are unchanged.
+
+The independently opt-in `FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV` correctness target
+(default OFF, within the already opt-in GNU profile above) additionally pins
+the two original inert PE certificate-table range source roles. With just
+this option enabled, there are eight pinned source/context roles, three
+executables and three tests; with both independent additional options enabled,
+there are ten pinned roles, four executables and four tests.
+It checks 71 independently preregistered invented PE declaration byte sequences:
+11 admitted, 60 typed refusals, 142 repeated observations, 35,916,560 input
+bytes and 203,644 selected range bytes. The exact test-only 617 raw and 12 range
+bounded chunk identities and independent byte mask were checked. Direct strict
+and ASan/UBSan correctness witnesses completed naturally with exact three-role
+dependency closure, no diagnostics and identical output SHA-256
+`0d422fbe6d58789ebabdee4f5e37eae8a2aaa4f36d6c29f2d71f1dc279de2e2b`.
+The allocation-free inspector admits only a narrow contiguous PE32+ x64 file
+geometry with one terminal aligned declared certificate table entry. It returns
+three inert numeric digest ranges and no digest, DER/PKCS#7 parsing, cryptographic
+signature/trust verification, supplier identity, executable validity, loader
+or device authority. It does not claim general PE or Authenticode conformance.
+No format-clean or CMake/CTest invocation claim is made. Existing profiles,
+application/default dispatch, native and stock/tool guards are unchanged.

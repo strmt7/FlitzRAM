@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 221)
+        self.assertEqual(record["unassessed_roles"], 223)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -411,6 +411,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp": "CXX_TU",
             "research/tile_rank/authority/tile_native_authority.hpp": "CXX_HEADER",
             "research/tile_rank/authority/tile_native_authority_tests.cpp": "CXX_TU",
+            "research/tile_rank/hardware_r7c/pe_embedded_range_plan.hpp": "CXX_HEADER",
+            "research/tile_rank/hardware_r7c/test_pe_embedded_range_plan.cpp": "CXX_TU",
             "research/tile_rank/hardware_r7c/test_tile_r7c_compiled_declaration.cpp": "CXX_TU",
             "research/tile_rank/hardware_r7c/tile_r7c_compiled_declaration.hpp": "CXX_HEADER",
             "research/tile_rank/hardware_r7c/tile_r7c_fixture.hpp": "CXX_HEADER",
@@ -433,10 +435,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 233)
+        self.assertEqual(len(observed), 235)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 103, "CXX_HEADER": 126, "HLSL": 4},
+            {"CXX_TU": 104, "CXX_HEADER": 127, "HLSL": 4},
         )
         for before, after, kind in (
             (
@@ -754,7 +756,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 221)
+        self.assertEqual(len(unassessed), 223)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

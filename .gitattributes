@@ -559,3 +559,7 @@ tools/ci/ram_r7c_native_signature_dependency_metadata.ps1 text eol=lf
 # Original R7c bounded compiled DXBC declaration controls (exact LF).
 research/tile_rank/hardware_r7c/tile_r7c_compiled_declaration.hpp text eol=lf
 research/tile_rank/hardware_r7c/test_tile_r7c_compiled_declaration.cpp text eol=lf
+
+# Original R7c bounded PE embedded certificate-table range controls (exact LF).
+research/tile_rank/hardware_r7c/pe_embedded_range_plan.hpp text eol=lf
+research/tile_rank/hardware_r7c/test_pe_embedded_range_plan.cpp text eol=lf

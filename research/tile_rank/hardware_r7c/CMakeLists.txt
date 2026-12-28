@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Original standalone portable R7c scalar, inert native-input and compiled declaration correctness only.
+# Original standalone portable R7c scalar, inert native-input, compiled declaration and PE range correctness only.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
 file(REAL_PATH "${source_dir}/../../.." repo_root)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
@@ -30,6 +30,8 @@ endif()
 option(FLITZ_RAM_R7C_PORTABLE_SCALAR_SANITIZERS "Select separate ASan/UBSan controls" OFF)
 option(FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV
     "Admit separate original DXBC compiled declaration controls only" OFF)
+option(FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV
+    "Admit separate original inert PE certificate-table range controls only" OFF)
 if(NOT CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_GENERATOR STREQUAL "Ninja"
    OR NOT "${CMAKE_GENERATOR_PLATFORM}" STREQUAL ""
@@ -82,6 +84,12 @@ if(FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV)
     require_exact_role("research/tile_rank/hardware_r7c/test_tile_r7c_compiled_declaration.cpp" 27467
         "0f382f38c50a7406cba196d967c656ae835b690710ca85ca42a56dfc8019b615")
 endif()
+if(FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV)
+    require_exact_role("research/tile_rank/hardware_r7c/pe_embedded_range_plan.hpp" 8062
+        "f7af8e8ef6f172400b18c9e44ac1cb3550f3ba1f5ae29fafe4d1e7d9518253a0")
+    require_exact_role("research/tile_rank/hardware_r7c/test_pe_embedded_range_plan.cpp" 30590
+        "9aebc9e6fa3211bc89c0685a9e6d4666dd99133ed018e21a556f0ff29afba705")
+endif()
 # The HLSL role is exact inert context, not a compilation input.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 function(add_original_control target source test_name)
@@ -115,6 +123,10 @@ add_original_control(flitz_ram_r7c_native_input_inert_controls tile_r7c_native_i
 if(FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV)
     add_original_control(flitz_ram_r7c_compiled_declaration_controls test_tile_r7c_compiled_declaration.cpp
         flitz_ram_r7c_compiled_declaration_correctness)
+endif()
+if(FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV)
+    add_original_control(flitz_ram_r7c_pe_embedded_range_controls test_pe_embedded_range_plan.cpp
+        flitz_ram_r7c_pe_embedded_range_correctness)
 endif()
 # No install, package, supplier download, native/physical, product/default or device target.
 # Direct source actual is observed; CMake/compiler integration remains unqualified.
