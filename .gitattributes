@@ -485,3 +485,9 @@ tools/ci/flitz_automatic_scoped_sarif.py text eol=lf
 tools/ci/test_flitz_automatic_scoped_sarif.py text eol=lf
 tools/ci/flitz_completed_producer_projection.py text eol=lf
 tools/ci/test_flitz_completed_producer_projection.py text eol=lf
+
+# Original bounded entropy-proxy alternate Plan correctness controls (exact LF).
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_oracle.hpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_tests.cpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/entropy_proxy_dev/CMakeLists.txt text eol=lf

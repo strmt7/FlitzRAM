@@ -1653,3 +1653,14 @@ The narrow existing context-rank README and exact source-policy enrollment and p
 ### Original common completed-producer automatic SARIF projection source
 
 Only the original copyrightable expression owned by Efstratios Mitridis in the exact files `tools/ci/flitz_completed_producer_projection.py` and `tools/ci/test_flitz_completed_producer_projection.py` is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent he holds the applicable rights. The separately qualified original common projection source and tests at `tools/ci/flitz_automatic_scoped_sarif.py` and `tools/ci/test_flitz_automatic_scoped_sarif.py` are likewise designated only as to the original expression he owns and may license; their established source lineage, prior grants and independently applicable terms remain intact. This designation does not cover third-party works or portions, SARIF/Git specifications, Python, analyzer, compiler, formatter, runner, uploader, SDK or runtime software, nor does it establish title or commercial redistribution rights. Source enrollment is inert: exact fixed synthetic unit, path, command, report, native-object, rights-scope and count checks do not run a scanner, upload a result, qualify tool acquisition, establish current configured/native graph coverage or enable a historical workflow. Whole-repository analysis, any new supplier, and automatic upload remain separately qualified.
+
+### Original bounded entropy-proxy alternate Plan correctness controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source roles:
+
+- [`research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp`](research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_oracle.hpp`](research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_oracle.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_tests.cpp`](research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_tests.cpp)
+- [`research/private_app_cpu/owned_clean_phrase/entropy_proxy_dev/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/entropy_proxy_dev/CMakeLists.txt)
+
+The narrow existing private app CPU README and exact source-policy enrollment and pin derivatives are designated only to the extent they consist of newly authored owner-held original expression. Earlier source, notices, provenance and independently applicable grants remain unchanged; no third-party rights designation or private corpus is added. This separate original Plan objective is an explicit research alternative, not a complete compressed frame, runtime/default promotion, commercial binary grant, production, native driver, hardware, physical or system-wide memory or Store authority.

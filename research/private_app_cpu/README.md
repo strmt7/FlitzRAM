@@ -249,3 +249,30 @@ Only the optional independent selector compares a bounded, source-level named-pa
 Protected original GNU 14.2.0 strict and ASan/UBSan tests completed with identical complete 337-byte markers for all 65,536 possible extents and fifteen presealed invented source/graph identities (268,829 source bytes): eight direct, five suffix, two geometry refusals before selection; twelve directed controls including both real source mismatches, and three Plan parity checks. Maximum named-payload bound 196,464,208, loop-body upper 59,913,129, prior proof named bytes 1,314,820 and minimum allowance slack 3,108. The prior fixed suffix, primitive22 and clean29 parity outputs stayed byte-exact under the private conditional test route. ASan/UBSan does not establish leak detection, universal lifetime or product/physical/device/corpus performance.
 
 The separate source-only `owned_clean_phrase/selector_dev/CMakeLists.txt` requires `FLITZ_RAM_ENABLE_CLEAN_SUFFIX_SELECTOR_DEV=ON` before any compiler probe, verifies exact five original roles and defines only one isolated synthetic test under the same GNU 14.2.0 strict or separately selected ASan/UBSan profile. Existing clean, suffix, compact, V3 and dataset CMake roots repin only the newly factored prior headers; targets and default routes are unchanged. Actual CMake configure/build/CTest is separately unassessed. The two newly enrolled conventional roles remain UNASSESSED for the existing fixed direct Clang observation.
+
+## Original bounded entropy-proxy alternate Plan
+
+This separate explicit original CPU research candidate preserves the existing
+ordinary immutable Graph and minimum raw-lane Plan. An order-one causal
+integer Q4 Laplace prefix estimates the literal cost; an exact bounded
+dynamic program minimizes that proxy using the existing 16-way minimum tree.
+An independent transposed model and packed binary tree reconstruct the same
+deterministic Plan, with terminal/earliest-start/longest-match tie rules.
+Model storage retires before dynamic programming and tree owners retire
+before the result reserve. The conservative selected-array per-call named
+maximum is 1,913,204 bytes, not RSS, physical commitment or throughput.
+
+The three formatted original source roles passed isolated GNU 14.2 strict
+C++20 and ASan/UBSan, exact five-role quoted closure and identical 285-byte
+directed marker SHA-256 `d5a17c22f51fbe6080b3128f04e7bc7f06d84a8c8cce786479279e4d8d0299bd`.
+Twelve invented fixed inputs (226,626 logical bytes) changed three Plans;
+2,046 exhaustive invented binary inputs (18,434 logical bytes) changed
+880 Plans, with 4,092 exact old/new cold raw-lane restorations, four separate
+recurrence tie cases, 32 typed refusals and 1,499,124 checks. The alternate
+proxy score is never greater than the ordinary Plan's proxy score, while
+the ordinary raw-lane objective remains minimal. This is not a complete
+compressed frame or actual compression-ratio result. No natural/held-out
+or historical corpus, speed, product/default, physical memory, native GPU,
+driver or Store claim is established. LeakSanitizer remained unassessed.
+The separate explicit development CMake target pins all five source roles;
+its configure/build invocation is not yet observed.
