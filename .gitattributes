@@ -426,3 +426,6 @@ research/decimal_lane/context_rank/cr_joint_residual_tests.cpp text eol=lf
 tools/ci/ram_fixed3_hosted_stock_inventory.py text eol=lf
 tools/ci/test_ram_fixed3_hosted_stock_inventory.py text eol=lf
 .github/workflows/flitz-ram-fixed3-hosted-stock-observation.yml text eol=lf
+
+include/flitz/commerce/store_provider_owner_model.hpp text eol=lf
+tests/store_provider_owner_model_tests.cpp text eol=lf
