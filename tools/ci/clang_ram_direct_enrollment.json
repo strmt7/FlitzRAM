@@ -762,6 +762,30 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_facade_gate.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/ram_private_cpu_gui_win32.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
@@ -1032,5 +1056,5 @@
       ]
     }
   ],
-  "scope": "7 CPU TUs;fixed prof/no CMake/DB. UNASSESSED: self-residency+A6;WARP/DXC;Store ent./feature h/t;fresh ingest;stock CNG;AEAD struct-only;A8 dedup;lane/lag;R9 postcompile;B portable auth/GUI VM;R7 tile HLSL/3h/1t;CPU harness h/2t;GUI worker br./t;unbuilt Win32 h/UI;adapt-context4h/3t;dist-class4h/2t;GPU adapt shape h/t,HLSL,ledger h/t;tail-stripe/signif.4h/2t each;dataset/file/Linux br. h/t each;SL/CR4h/2t each;surrogate3h/1t;tagged4h/2t;hybrid h/3t;OM h/t;RP/RPL5h/3t;R7a h/2t;LC3h/3t;R7b h/t. Git native sep"
+  "scope": "7 CPU TUs;fixed/no CMake/DB. UNASSESSED: self-res+A6;WARP/DXC;Store ent./feature h/t;fresh ingest;stock CNG;AEAD struct-only;A8 dedup;lane/lag;R9 postcompile;B portable auth/GUI VM;R7 tile HLSL/3h/1t;CPU harness h/2t;GUI worker br./t;unbuilt Win32 h/UI;adapt-context4h/3t;dist-class4h/2t;GPU adapt shape h/t,HLSL,ledger h/t;tail-stripe/signif.4h/2t each;dataset/file/Linux br. h/t each;SL/CR4h/2t each;surrogate3h/1t;tagged4h/2t;hybrid h/3t+facade2h/2t;OM h/t;RP/RPL5h/3t;R7a h/2t;LC3h/3t;R7b h/t. native sep"
 }
