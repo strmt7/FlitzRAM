@@ -176,3 +176,15 @@ This distinct original partial-relation route adds a fixed three-role authored s
 The preceding exact hosted partial synthetic route passed three authored 8,192-byte images, five candidate edges and twelve directed refusals under the separately held four managed engine roles. No provider DLL, native loader, target, factory or device ran. Its exact source and historical guarded workflow remain unchanged.
 
 This distinct one-event stock-observation route requires the exact previously measured 16 stock role sizes, strong bodies, version interpretation, ACL/signer metadata and held repeat/known close/postclose. It reads ten **predeclared** provider/system PE bodies (22,283,472 B) from those same holders only, verifies the two prior direct provider exports, and uses the existing inert parser and partial candidate graph in its literal non-synthetic mode. It never opens a dependency-derived path. The graph receipt contains only finite ordered aggregate counts and an exact length-prefixed ordered digest, not raw names or supplier bytes. Unknown physical module names and API contracts remain separate unresolved classes. Parser, identity, known export mismatch or source/stock changes refuse; no dynamic initializer, loader, factory, target, device or rights claim. File identity and actual Windows resolution remain unassessed, and physical closure remains explicitly partial even on a passing observation. No default, installation, redistribution, Store or runtime authority.
+
+### R7c fixed tiny scalar and stage geometry controls
+
+The separate [R7c portable scalar fixture](hardware_r7c/README.md) fixes eight
+invented integer cases from an independently specified stable rank oracle,
+with the existing HLSL unchanged and inert. The direct GNU strict and
+ASan/UBSan correctness witness checks all 112 role and eight control
+identities, the exact four-stage dependency/descriptor geometry, 58,112
+modeled readback bytes and nine refusal controls. It executes no compiler
+for HLSL, native device or provider. The optional physical SM5.1 FXC/D3D12
+hardware path and current stock/rights/device/queue qualification are
+separate future gates, not an accepted backend or a system RAM result.

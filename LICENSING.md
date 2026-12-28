@@ -1690,3 +1690,14 @@ Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-
 - [`tools/ci/test_flitz_ram_completed_producer_bridge.py`](tools/ci/test_flitz_ram_completed_producer_bridge.py)
 
 Earlier notices, historical rights, independently applicable grants and third-party rights remain unchanged. This designation excludes any third-party works or portions, Python, analyzer, compiler, stock tools, runner, operating system, specifications, SARIF/Git and uploader software; it does not establish title or commercial redistribution rights. These inert source controls distinguish pre-pinned and generated output custody, exact selected direct-seven source and dependency scope, complete reports and closed count joins. They do not acquire a supplier, execute a compiler or scanner, grant native process containment, activate a workflow, publish a report or establish whole-repository coverage. Independent actual ownership, rights, containment, runtime and upload remain separately qualified.
+
+### Original fixed R7c portable tile-rank and stage-geometry controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source and documentation roles:
+
+- [`research/tile_rank/hardware_r7c/tile_r7c_fixture.hpp`](research/tile_rank/hardware_r7c/tile_r7c_fixture.hpp)
+- [`research/tile_rank/hardware_r7c/tile_r7c_fixture_tests.cpp`](research/tile_rank/hardware_r7c/tile_r7c_fixture_tests.cpp)
+- [`research/tile_rank/hardware_r7c/CMakeLists.txt`](research/tile_rank/hardware_r7c/CMakeLists.txt)
+- [`research/tile_rank/hardware_r7c/README.md`](research/tile_rank/hardware_r7c/README.md)
+
+The narrow existing tile-rank README and exact source-policy enrollment and pin derivatives are designated only to the extent they consist of newly authored owner-held original expression. The prior original HLSL and digest source, all previous notices, provenance and independently applicable grants remain unchanged; no third-party works, compiler, Windows SDK, AMD driver, private corpus or previously granted rights are reclassified. These separate original portable directed controls establish neither native shader compilation, hardware execution, GPU capability, physical or system-wide memory, product/default integration, commercial binary title, driver or Store authority.
