@@ -547,3 +547,7 @@ docs/STORE_WACK_READINESS.md text eol=lf
 # Original R7c hosted FXC import-name metadata-only qualification source (exact LF).
 tools/ci/ram_r7c_native_fxc_import_metadata.ps1 text eol=lf
 .github/workflows/flitz-ram-r7c-native-fxc-import-metadata.yml text eol=lf
+
+# Original common CPU block V1 explicit no-match fast source (exact LF).
+research/common_cpu_block/block_codec_v1_fast_nomatch.hpp text eol=lf
+research/common_cpu_block/block_codec_v1_fast_nomatch_tests.cpp text eol=lf

@@ -33,6 +33,8 @@ option(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV
     "Select separate prospective x64 MSVC correctness profile" OFF)
 option(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS
     "Select separate GNU ASan/UBSan controls" OFF)
+option(FLITZ_RAM_ENABLE_COMMON_CPU_BLOCK_FAST_NOMATCH_DEV
+    "Admit separate explicit V1 no-match correctness controls" OFF)
 if(NOT CMAKE_GENERATOR STREQUAL "Ninja"
    OR NOT "${CMAKE_GENERATOR_PLATFORM}" STREQUAL ""
    OR NOT "${CMAKE_GENERATOR_TOOLSET}" STREQUAL ""
@@ -94,10 +96,14 @@ function(require_exact_role name extent digest)
     endif()
 endfunction()
 
-require_exact_role("research/common_cpu_block/block_codec_v1.cpp" 20949
-    "665010afcbd8d0393d0d39772e2e9560adadc2bf587f849725f78fd624b106e5")
+require_exact_role("research/common_cpu_block/block_codec_v1.cpp" 27906
+    "c8a5ae8e77ea326d8fbf3b2270e1ca9cc3a4f4473634a8f5633ed457424e088f")
 require_exact_role("research/common_cpu_block/block_codec_v1.hpp" 3194
     "4f141e3f81a536f1ab9c6c5969e69758e8d1ac2bc55883c8608578b6fd771dbe")
+require_exact_role("research/common_cpu_block/block_codec_v1_fast_nomatch.hpp" 837
+    "0426453b861402b385ca0fb3972e9e6c2b84d29890923a495c37c0a7bd51bdee")
+require_exact_role("research/common_cpu_block/block_codec_v1_fast_nomatch_tests.cpp" 9711
+    "51bafa22e88261988090e46e838ed2fa44fbdea7ac5277ec054403bf8266434f")
 require_exact_role("research/common_cpu_block/block_codec_v1_public_consumer.cpp" 570
     "35404f3d3cb29b8d8694aa489be1e490aaed1e21598e5329595d66297fc838eb")
 require_exact_role("research/common_cpu_block/block_codec_v1_test_fixtures.hpp" 15165
@@ -229,6 +235,35 @@ set_tests_properties(flitz_ram_common_cpu_block_v1_correctness PROPERTIES
     WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
 if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
     set_tests_properties(flitz_ram_common_cpu_block_v1_correctness PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+endif()
+# Explicit additional correctness only; never selected by the ordinary V1 API.
+if(FLITZ_RAM_ENABLE_COMMON_CPU_BLOCK_FAST_NOMATCH_DEV)
+    add_executable(flitz_ram_common_cpu_block_v1_fast_nomatch_controls
+        block_codec_v1_fast_nomatch_tests.cpp)
+    target_link_libraries(flitz_ram_common_cpu_block_v1_fast_nomatch_controls PRIVATE
+        flitz_ram_common_cpu_block_v1)
+    block_compile_profile(flitz_ram_common_cpu_block_v1_fast_nomatch_controls)
+    block_private_profile(flitz_ram_common_cpu_block_v1_fast_nomatch_controls)
+    set_target_properties(flitz_ram_common_cpu_block_v1_fast_nomatch_controls PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+        target_link_options(flitz_ram_common_cpu_block_v1_fast_nomatch_controls PRIVATE
+            /WX /INCREMENTAL:NO /MACHINE:X64 /NXCOMPAT /DYNAMICBASE /HIGHENTROPYVA)
+    else()
+        target_link_options(flitz_ram_common_cpu_block_v1_fast_nomatch_controls PRIVATE -fno-lto)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            target_link_options(flitz_ram_common_cpu_block_v1_fast_nomatch_controls PRIVATE
+                -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie)
+        endif()
+    endif()
+    add_test(NAME flitz_ram_common_cpu_block_v1_fast_nomatch_correctness
+        COMMAND "$<TARGET_FILE:flitz_ram_common_cpu_block_v1_fast_nomatch_controls>")
+    set_tests_properties(flitz_ram_common_cpu_block_v1_fast_nomatch_correctness PROPERTIES
+        WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+        set_tests_properties(flitz_ram_common_cpu_block_v1_fast_nomatch_correctness PROPERTIES
+            ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+    endif()
 endif()
 # No install, package, external dependency, product/default or device target.
 # Direct three-TU correctness is separately observed; CMake/archive are not yet qualified.

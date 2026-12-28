@@ -1,6 +1,7 @@
 // Original scalar composition of the independently authored clean carriers.
 // No OS, owner allocation model, external application donor or default dispatch.
 #include "block_codec_v1_wire.hpp"
+#include "block_codec_v1_fast_nomatch.hpp"
 #include "cr_joint_schedule_frame.hpp"
 #include "cr_joint_schedule_frame_oracle.hpp"
 #include "cr_joint_literal_frame.hpp"
@@ -394,6 +395,110 @@ template <class Primary, class Independent>
     need(actual && *actual == expected.digest, Status::source_digest);
     return detail::publish_slice(source, offset, output, [&]() noexcept { return detail::cancelled(cancel); });
 }
+// Separate no-match proof path. All existing encode/decode definitions remain exact.
+static_assert(sizeof(Offers) + sizeof(Ranks) + sizeof(sp::Plan) + sizeof(Work) + sizeof(Meta) + sizeof(detail::Header) +
+                  sizeof(FastNoMatchResult) + sizeof(std::optional<sp::Plan>) + sizeof(std::optional<sp::Graph>) +
+                  sizeof(std::vector<std::uint32_t>) <
+              maximum);
+[[nodiscard]] std::optional<sp::Plan> make_plan_nomatch_fast(View input, Work& work, bool& no_match, Cancel cancel) {
+    stop(cancel);
+    const auto n = input.size();
+    constexpr auto effort = profile::ordinary;
+    const auto named = n * (sizeof(sp::detail::Key) + sizeof(std::uint32_t) + sizeof(sp::Match)) + sizeof(sp::Graph) +
+                       sizeof(std::vector<sp::detail::Key>) + sizeof(std::vector<std::uint32_t>);
+    const auto max_candidates = static_cast<std::uint64_t>(n) * effort.max_candidates;
+    const auto max_comparisons = static_cast<std::uint64_t>(n) * effort.max_byte_comparisons;
+    need(sp::detail::extent(n) && effort == sp::ordinary_effort && named <= graph_named);
+    std::optional<sp::Graph> retained;
+    {
+        // Exactly the one old complete equality-key sorting operation. Never
+        // sort a second time on a matched block, never allocate near rows.
+        const auto chain = sp::detail::previous(input);
+        need(chain.size() == n && chain.capacity() == n);
+        if (std::ranges::all_of(chain, [](std::uint32_t x) { return x == sp::detail::unavailable; })) {
+            need(work.graph_candidates == 0U && work.graph_comparisons == 0U && work.graph_verified == 0U &&
+                 work.phrases == 0U);
+            work.plan = PlanState::no_phrases;
+            no_match = true;
+            stop(cancel);
+            // Old graph would be all zero; its exact verified Plan has no
+            // phrase. Do not allocate an artificial empty Graph or DP here.
+            return std::nullopt;
+        }
+        // Matched path uses exactly the old row/charge implementation and the
+        // same named bound, with sole retained chain and Graph lifetimes.
+        retained.emplace(sp::Graph{std::vector<sp::Match>(n), {0U, 0U, named}});
+        auto& graph = *retained;
+        need(graph.rows.size() == n && graph.rows.capacity() == n);
+        for (std::size_t i = 0U; i < n; ++i) {
+            graph.rows[i] = sp::detail::row(input, chain, i);
+            graph.work.candidates += graph.rows[i].candidates_examined;
+            graph.work.comparisons += graph.rows[i].bytes_compared;
+        }
+        need(graph.work.candidates <= max_candidates && graph.work.comparisons <= max_comparisons);
+    }  // Retire previous chain exactly before the old Plan recurrence.
+    need(retained.has_value() && retained->work.named_bytes <= graph_named);
+    work.graph_candidates = retained->work.candidates;
+    work.graph_comparisons = retained->work.comparisons;
+    stop(cancel);
+    auto plan = sp::minimum_raw_lane_plan(input, retained->rows, {sp::plan_named_max, sp::verify_max});
+    need(plan.phrases.size() <= plan.phrases.capacity() && plan.phrases.capacity() <= n / sp::kMinMatch &&
+         plan.phrases.size() < 16384U && plan.named_bytes <= sp::plan_named_max &&
+         plan.graph_verified_bytes <= sp::verify_max);
+    work.graph_verified = plan.graph_verified_bytes;
+    work.phrases = static_cast<std::uint32_t>(plan.phrases.size());
+    work.plan = plan.phrases.empty() ? PlanState::no_phrases : PlanState::ready;
+    stop(cancel);
+    return std::optional<sp::Plan>{std::move(plan)};
+}
+[[nodiscard]] Chosen choose_nomatch_fast(View input, Work& work, bool& no_match, Cancel cancel) {
+    const auto n = static_cast<std::uint32_t>(input.size());
+    work.offered_mask = 1U;
+    work.complete_price[0] = n + static_cast<std::uint32_t>(fixed);
+    if (n <= 92U) {
+        work.plan = PlanState::small;
+        need(detail::select(n, work).status == detail::PriceStatus::ok);
+        return {};
+    }
+    const auto plan = make_plan_nomatch_fast(input, work, no_match, cancel);
+    if (!plan || plan->phrases.empty()) {
+        need(detail::select(n, work).status == detail::PriceStatus::ok);
+        return {};
+    }
+    const auto ranks = rank_proof(input, *plan, work, cancel);
+    auto offers = all_offers(input, *plan, ranks, work, cancel);
+    const auto selected = detail::select(n, work);
+    need(selected.status == detail::PriceStatus::ok);
+    return {take_selected(offers, selected.codec), selected.codec};
+}
+[[nodiscard]] FastNoMatchResult encode_nomatch_fast_impl(View input, Mutable capacity, std::size_t named_budget,
+                                                         Cancel cancel) {
+    if (detail::alias(input, capacity, cancel))
+        return {{Status::alias}, false};
+    if (input.empty() || input.size() > maximum || capacity.size() != fixed + input.size())
+        return {{Status::extent}, false};
+    if (!detail::budget(named_budget, encode_named))
+        return {{Status::budget}, false};
+    stop(cancel);
+    const auto digest = detail::sha::sha256(input);
+    need(digest.has_value(), Status::source_digest);
+    Work work{};
+    bool proof = false;
+    const auto selected = choose_nomatch_fast(input, work, proof, cancel);
+    const auto body = selected.codec == Codec::raw ? input : View{selected.body};
+    const auto n = static_cast<std::uint32_t>(input.size()), b = static_cast<std::uint32_t>(body.size());
+    const Meta meta{n, b, selected.codec, *digest};
+    need(detail::body_shape(meta, body) == Status::ok &&
+         work.complete_price[detail::ordinal(selected.codec)] == fixed + body.size() &&
+         (selected.codec == Codec::raw ? selected.body.empty() : selected.body.capacity() == body.size()));
+    need(!proof || (selected.codec == Codec::raw && work.plan == PlanState::no_phrases && work.graph_candidates == 0U &&
+                    work.graph_comparisons == 0U && work.graph_verified == 0U));
+    need(detail::sha::sha256(input) == digest, Status::source_digest);
+    const auto header = detail::header(meta, body);
+    const FastNoMatchResult finished{{Status::ok, meta, fixed + body.size(), work}, proof};
+    const auto status = detail::publish(header, body, capacity, [&]() noexcept { return detail::cancelled(cancel); });
+    return status == Status::ok ? finished : FastNoMatchResult{{status}, false};
+}
 }  // namespace
 Inspection inspect(View packet) noexcept {
     return detail::inspect_wire(packet);
@@ -421,6 +526,18 @@ Status decode(View packet, Meta expected, std::size_t offset, Mutable output, st
         return Status::budget;
     } catch (...) {
         return detail::cancelled(cancel) ? Status::cancelled : Status::codec_failed;
+    }
+}
+FastNoMatchResult encode_nomatch_fast(View input, Mutable capacity, std::size_t named_budget, Cancel cancel) noexcept {
+    try {
+        return encode_nomatch_fast_impl(input, capacity, named_budget, cancel);
+    } catch (const Refusal& e) {
+        return {{e.status}, false};
+    } catch (const std::bad_alloc&) {
+        return {{Status::budget}, false};
+    } catch (...) {
+        // An admitted donor refusal is HOLD, never a speculative raw fallback.
+        return {{detail::cancelled(cancel) ? Status::cancelled : Status::codec_failed}, false};
     }
 }
 }  // namespace flitz::codec::v1
