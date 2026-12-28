@@ -128,9 +128,55 @@ def mark(s):
             s.st_size, s.st_ctime_ns, s.st_mtime_ns)
 
 
+# Failure-only closed diagnostic labels. Never report raw UID, GID, mode,
+# path, filename, errno number, exception text or source bytes here.
+FAILURE_PHASES = (
+    "ROLE_BEGIN", "DIR_STAT", "DIR_PROTECT", "DIR_ACCESS", "DIR_OPEN",
+    "DIR_FSTAT", "DIR_ACL", "FILE_LOOKUP", "ALIAS_READLINK", "ALIAS_REPEAT",
+    "FILE_PROTECT", "FILE_ACCESS", "FILE_OPEN", "FILE_FSTAT", "FILE_ACL",
+    "FILE_HASH1", "FILE_SEEK", "FILE_HASH2", "FILE_POST_STAT",
+)
+OS_ERROR_CLASSES = (
+    "ENOENT", "ENOTDIR", "EACCES", "EPERM", "ELOOP", "ENODATA", "ENOTSUP",
+    "EIO", "EBADF", "EINTR", "EMFILE", "ENFILE", "ESTALE",
+)
+
+
+def failure_context(phase, level):
+    # The only callers are fixed-role internal phases. No path is retained.
+    return {"phase": phase if phase in FAILURE_PHASES else "OTHER",
+            "level": level if type(level) is int and 0 <= level <= 256 else -1}
+
+
+def owner_failure(m, kind):
+    def principal(value, effective):
+        return "ROOT" if value == 0 else "EFFECTIVE" if value == effective else "OTHER"
+    mode = m[2]
+    object_kind = "DIR" if stat.S_ISDIR(mode) else "FILE" if stat.S_ISREG(mode) else "OTHER"
+    return {"expected_kind": "DIR" if kind == "dir" else "FILE" if kind == "file" else "OTHER",
+            "observed_kind": object_kind,
+            "uid_class": principal(m[3], os.geteuid()),
+            "gid_class": principal(m[4], os.getegid()),
+            "group_writable": bool(mode & 0o020), "other_writable": bool(mode & 0o002),
+            "acl_observed": False}
+
+
+def os_failure(error):
+    # Finite labels only, including OTHER for any nonselected value.
+    if type(error) is int:
+        for name in OS_ERROR_CLASSES:
+            if error == getattr(errno, name, None):
+                return name
+    return "OTHER"
+
+
 def protected(m, kind, executable=False):
     mode = m[2]
-    need(m[3] == m[4] == 0 and not mode & 0o022, "STOCK_OWNER")
+    try:
+        need(m[3] == m[4] == 0 and not mode & 0o022, "STOCK_OWNER")
+    except Hold as error:
+        error.owner_detail = owner_failure(m, kind)
+        raise
     if kind == "dir":
         need(stat.S_ISDIR(mode) and bool(mode & 0o100), "STOCK_DIRECTORY")
     elif kind == "file":
@@ -168,6 +214,13 @@ class Ledger:
         self.total = 0
         self.hash_calls = 0
         self.hash_bytes = 0
+        self.failure_phase = "ROLE_BEGIN"
+        self.failure_level = -1
+
+    def phase(self, phase, level=None):
+        self.failure_phase = phase
+        if level is not None:
+            self.failure_level = level
 
     def hash(self, fd, length):
         result = hash_body(fd, length)
@@ -198,34 +251,46 @@ class Ledger:
         if path in self.directories:
             return self.directories[path][0]
         if path == "/":
+            self.phase("DIR_STAT", 0)
             m = mark(os.lstat("/"))
+            self.phase("DIR_PROTECT")
             protected(m, "dir")
+            self.phase("DIR_ACCESS")
             need(not os.access("/", os.W_OK, effective_ids=True, follow_symlinks=False),
                  "STOCK_WRITABLE")
             self.named.append((path, m))
+            self.phase("DIR_OPEN")
             fd = self.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
                            | os.O_CLOEXEC)
         else:
             need(absolute(path), "ROLE_SCHEMA")
             parent, name = posixpath.split(path)
             ancestor = self.directory(parent or "/")
+            self.phase("DIR_STAT", path.count("/"))
             m = mark(os.stat(name, dir_fd=ancestor, follow_symlinks=False))
+            self.phase("DIR_PROTECT")
             protected(m, "dir")
+            self.phase("DIR_ACCESS")
             need(not os.access(name, os.W_OK, dir_fd=ancestor, effective_ids=True,
                                follow_symlinks=False), "STOCK_WRITABLE")
             self.named.append((path, m))
+            self.phase("DIR_OPEN")
             fd = self.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
                            | os.O_CLOEXEC, ancestor)
+        self.phase("DIR_FSTAT")
         need(mark(os.fstat(fd)) == m, "STOCK_MARK")
+        self.phase("DIR_ACL")
         no_acl(fd)
         self.directories[path] = (fd, m)
         return fd
 
     def observe(self, spec):
         need(not self.retired and not self.acquire_unknown, "STOCK_ACQUIRE_UNKNOWN")
+        self.phase("ROLE_BEGIN", -1)
         spec = fixed_role(spec)
         if spec.directory:
             fd = self.directory(spec.entry)
+            self.phase("DIR_FSTAT", spec.entry.count("/"))
             m = mark(os.fstat(fd))
             return {"endpoint": 0, "depth": 0, "directory": True,
                     "mode": stat.S_IMODE(m[2]), "owner": True, "acl_absent": True}
@@ -238,33 +303,45 @@ class Ledger:
             seen.append(current)
             parent, name = posixpath.split(current)
             d = self.directory(parent or "/")
+            self.phase("FILE_LOOKUP", current.count("/"))
             m = mark(os.stat(name, dir_fd=d, follow_symlinks=False))
             if not stat.S_ISLNK(m[2]):
                 break
             need(m[3] == m[4] == 0, "ALIAS_OWNER")
+            self.phase("ALIAS_READLINK")
             raw = os.readlink(name, dir_fd=d)
+            self.phase("ALIAS_REPEAT")
             need(mark(os.stat(name, dir_fd=d, follow_symlinks=False)) == m,
                  "STOCK_MARK")
             self.aliases.append((current, m, raw))
             alias_rows.append((current, raw))
             current = alias_target(current, raw, allowed, seen)
+        self.phase("FILE_PROTECT")
         protected(m, "file", spec.executable)
         # The same bounded stock-role extent is charged for each observed
         # role even if another fixed alias resolves to its exact inode.
         need(m[6] <= spec.cap and self.total <= MAX_TOTAL - m[6], "STOCK_BODY_CAP")
         self.total += m[6]
+        self.phase("FILE_ACCESS")
         need(not os.access(name, os.W_OK, dir_fd=d, effective_ids=True,
                            follow_symlinks=False), "STOCK_WRITABLE")
         self.named.append((current, m))
+        self.phase("FILE_OPEN")
         fd = self.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
                        | os.O_CLOEXEC, d)
+        self.phase("FILE_FSTAT")
         need(mark(os.fstat(fd)) == m, "STOCK_MARK")
+        self.phase("FILE_ACL")
         no_acl(fd)
+        self.phase("FILE_HASH1")
         first = self.hash(fd, m[6])
+        self.phase("FILE_SEEK")
         os.lseek(fd, 0, os.SEEK_SET)
+        self.phase("FILE_HASH2")
         second = self.hash(fd, m[6])
         need(first == second and mark(os.fstat(fd)) == m, "STOCK_REPEAT")
         need(spec.expected_sha is None or first == spec.expected_sha, "STOCK_PIN")
+        self.phase("FILE_POST_STAT")
         need(mark(os.stat(name, dir_fd=d, follow_symlinks=False)) == m, "STOCK_REPEAT")
         self.files.append((fd, current, m, first))
         return {"endpoint": allowed.index(current), "depth": len(seen) - 1,
@@ -371,14 +448,23 @@ def inventory():
              "SYSTEM_BIN_ALIAS")
         owned.aliases.append(("/bin", bin_mark, bin_raw))
         for ordinal, role in enumerate(ROLES):
+            owned.phase("ROLE_BEGIN", -1)
             try:
                 row = owned.observe(role)
             except Hold as error:
                 complete = False
-                rows.append({"ordinal": ordinal, "state": "HOLD", "reason": error.args[0]})
-            except OSError:
+                row = {"ordinal": ordinal, "state": "HOLD", "reason": error.args[0]}
+                if error.args[0] == "STOCK_OWNER":
+                    detail = getattr(error, "owner_detail", None)
+                    row["diagnostic"] = failure_context(owned.failure_phase, owned.failure_level)
+                    if type(detail) is dict:
+                        row["diagnostic"].update(detail)
+                rows.append(row)
+            except OSError as error:
                 complete = False
-                rows.append({"ordinal": ordinal, "state": "HOLD", "reason": "STOCK_OS"})
+                rows.append({"ordinal": ordinal, "state": "HOLD", "reason": "STOCK_OS",
+                             "diagnostic": {**failure_context(owned.failure_phase, owned.failure_level),
+                                            "os_class": os_failure(error.errno)}})
             else:
                 rows.append({"ordinal": ordinal, "state": "OBSERVED", **row})
             if owned.acquire_unknown:

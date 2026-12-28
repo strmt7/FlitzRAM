@@ -89,6 +89,53 @@ class Inventory(unittest.TestCase):
         ]:
             self.refusal(reason,m.protected,mark,kind,execute)
 
+
+    def test_owner_failure_closed_classes(self):
+        directory = (1, 2, stat.S_IFDIR | 0o775, 1001, 1002, 2, 4096, 9, 8)
+        file = (1, 3, stat.S_IFREG | 0o557, 0, 1001, 1, 123, 9, 8)
+        with patch.object(m.os, "geteuid", return_value=1001), \
+             patch.object(m.os, "getegid", return_value=1002):
+            for mark, kind, expected in (
+                (directory, "dir", {"expected_kind": "DIR", "observed_kind": "DIR",
+                  "uid_class": "EFFECTIVE", "gid_class": "EFFECTIVE",
+                  "group_writable": True, "other_writable": False, "acl_observed": False}),
+                (file, "file", {"expected_kind": "FILE", "observed_kind": "FILE",
+                  "uid_class": "ROOT", "gid_class": "OTHER",
+                  "group_writable": False, "other_writable": True, "acl_observed": False}),
+            ):
+                with self.assertRaises(m.Hold) as captured:
+                    m.protected(mark, kind)
+                self.assertEqual(str(captured.exception), "STOCK_OWNER")
+                self.assertEqual(captured.exception.owner_detail, expected)
+        self.assertEqual(m.failure_context("DIR_PROTECT", 4), {"phase": "DIR_PROTECT", "level": 4})
+        self.assertEqual(m.failure_context("private raw", 257), {"phase": "OTHER", "level": -1})
+        self.assertEqual(m.failure_context("FILE_LOOKUP", True), {"phase": "FILE_LOOKUP", "level": -1})
+
+    def test_failure_diagnostic_os_fixed_phase(self):
+        ledger = m.Ledger()
+        with patch.object(m.os, "lstat", side_effect=OSError(errno.ENOENT, "private")):
+            with self.assertRaises(OSError) as captured:
+                ledger.directory("/")
+        self.assertEqual(m.failure_context(ledger.failure_phase, ledger.failure_level),
+                         {"phase": "DIR_STAT", "level": 0})
+        self.assertEqual(m.os_failure(captured.exception.errno), "ENOENT")
+        self.assertEqual(m.os_failure(errno.ENOTDIR), "ENOTDIR")
+        self.assertEqual(m.os_failure(errno.EACCES), "EACCES")
+        for value in (None, True, 999999, "private"):
+            self.assertEqual(m.os_failure(value), "OTHER")
+        # No real host path lookup or open; distinguish the exact fixed leaf
+        # lookup from its directory traversal even on a refused OS call.
+        for role in m.ROLES[18:20]:
+            isolated = m.Ledger()
+            with patch.object(isolated, "directory", return_value=10), \
+                 patch.object(m.os, "stat", side_effect=OSError(errno.ENOENT, "private")):
+                with self.assertRaises(OSError):
+                    isolated.observe(role)
+            self.assertEqual(m.failure_context(isolated.failure_phase, isolated.failure_level),
+                             {"phase": "FILE_LOOKUP", "level": role.entry.count("/")})
+            self.assertEqual(isolated.slots, [])
+            self.assertFalse(isolated.acquire_unknown)
+
     def test_acl_and_digest_bounds(self):
         self.assertTrue(m.absent_acl(errno.ENODATA))
         self.assertFalse(m.absent_acl(errno.ENOTSUP))
@@ -196,7 +243,9 @@ class Inventory(unittest.TestCase):
             result=m.inventory()
         self.assertEqual(observe.call_count,1)
         repeat.assert_not_called()
-        self.assertEqual(result["rows"],[{"ordinal":0,"state":"HOLD","reason":"STOCK_OS"}])
+        self.assertEqual(result["rows"],[{"ordinal":0,"state":"HOLD","reason":"STOCK_OS",
+                                         "diagnostic":{"phase":"ROLE_BEGIN","level":-1,
+                                                       "os_class":"EACCES"}}])
         self.assertFalse(result["known_acquire"])
         self.assertFalse(result["known_close"])
         self.assertFalse(result["known_postclose"])
