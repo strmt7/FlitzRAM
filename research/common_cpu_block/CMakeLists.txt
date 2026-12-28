@@ -37,6 +37,11 @@ option(FLITZ_RAM_ENABLE_COMMON_CPU_BLOCK_FAST_NOMATCH_DEV
     "Admit separate explicit V1 no-match correctness controls" OFF)
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV
     "Admit separate private-app indexed common V1 block store correctness" OFF)
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
+    "Admit separate private-app V1 sparse snapshot manifest correctness" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
+    message(FATAL_ERROR "Snapshot correctness requires the explicit private indexed V1 store profile.")
+endif()
 option(FLITZ_RAM_ENABLE_STABLE_RADIX_GRAPH_DEV
     "Admit separate original stable radix predecessor and graph controls" OFF)
 if(NOT CMAKE_GENERATOR STREQUAL "Ninja"
@@ -358,6 +363,61 @@ if(FLITZ_RAM_ENABLE_STABLE_RADIX_GRAPH_DEV)
         if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
             set_tests_properties(${radix_target} PROPERTIES
                 ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+        endif()
+    endforeach()
+endif()
+# Separate explicit original private-app portable sparse snapshot; not persistence or a device.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+        message(FATAL_ERROR "Private V1 snapshot controls require separately observed GNU correctness.")
+    endif()
+    require_exact_role("research/private_app_cpu/common_block_store/snapshot_manifest_v1.hpp" 3687
+        "80672170a3daf5da486986b90e46c3449b8c7c00001253c5df4132cf1c7e4a52")
+    require_exact_role("research/private_app_cpu/common_block_store/snapshot_manifest_v1.cpp" 20050
+        "7557f0531bfa6c914f107391e8eb4a4f152bd3930ba82398a368fe3a898b95a3")
+    require_exact_role("research/private_app_cpu/common_block_store/snapshot_manifest_v1_test_probe.hpp" 800
+        "aa827df92063b698886fe482a2e40c664341286baf4df90a8e42bd582a7f3b4d")
+    require_exact_role("research/private_app_cpu/common_block_store/snapshot_manifest_v1_tests.cpp" 34514
+        "02e0c184ed1aaf97656951449d52c602edcfe644a63697545fce27683e3e772a")
+    add_library(flitz_ram_private_v1_snapshot_normal STATIC "${store_dir}/snapshot_manifest_v1.cpp")
+    add_library(flitz_ram_private_v1_snapshot_probe STATIC "${store_dir}/snapshot_manifest_v1.cpp")
+    target_link_libraries(flitz_ram_private_v1_snapshot_normal PRIVATE
+        flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
+    target_link_libraries(flitz_ram_private_v1_snapshot_probe PRIVATE
+        flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1)
+    target_compile_definitions(flitz_ram_private_v1_snapshot_probe PRIVATE
+        FLITZ_PRIVATE_V1_SNAPSHOT_TEST_PROBE=1)
+    add_executable(flitz_ram_private_v1_snapshot_normal_controls
+        "${store_dir}/snapshot_manifest_v1_tests.cpp")
+    add_executable(flitz_ram_private_v1_snapshot_probe_controls
+        "${store_dir}/snapshot_manifest_v1_tests.cpp")
+    target_link_libraries(flitz_ram_private_v1_snapshot_normal_controls PRIVATE
+        flitz_ram_private_v1_snapshot_normal flitz_ram_private_v1_store_normal
+        flitz_ram_common_cpu_block_v1)
+    target_link_libraries(flitz_ram_private_v1_snapshot_probe_controls PRIVATE
+        flitz_ram_private_v1_snapshot_probe flitz_ram_private_v1_store_probe
+        flitz_ram_common_cpu_block_v1)
+    target_compile_definitions(flitz_ram_private_v1_snapshot_probe_controls PRIVATE
+        FLITZ_PRIVATE_V1_SNAPSHOT_TEST_PROBE=1 FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1)
+    foreach(snapshot_target IN ITEMS flitz_ram_private_v1_snapshot_normal
+        flitz_ram_private_v1_snapshot_probe)
+        block_compile_profile(${snapshot_target})
+        set_target_properties(${snapshot_target} PROPERTIES ARCHIVE_OUTPUT_DIRECTORY "${binary_dir}")
+    endforeach()
+    foreach(snapshot_target IN ITEMS flitz_ram_private_v1_snapshot_normal_controls
+        flitz_ram_private_v1_snapshot_probe_controls)
+        block_compile_profile(${snapshot_target})
+        set_target_properties(${snapshot_target} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+        target_link_options(${snapshot_target} PRIVATE -fno-lto)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            target_link_options(${snapshot_target} PRIVATE -fsanitize=address,undefined
+                -fno-sanitize-recover=all -no-pie)
+        endif()
+        add_test(NAME ${snapshot_target} COMMAND "$<TARGET_FILE:${snapshot_target}>")
+        set_tests_properties(${snapshot_target} PROPERTIES
+            WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            set_tests_properties(${snapshot_target} PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
         endif()
     endforeach()
 endif()

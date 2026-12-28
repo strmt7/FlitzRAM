@@ -966,6 +966,30 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/common_block_store/snapshot_manifest_v1.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/common_block_store/snapshot_manifest_v1.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/common_block_store/snapshot_manifest_v1_test_probe.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/common_block_store/snapshot_manifest_v1_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/owned_clean_phrase/owned_compact_discovery.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

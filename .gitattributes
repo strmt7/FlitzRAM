@@ -579,3 +579,9 @@ research/common_cpu_block/owned_stable_radix_graph.hpp text eol=lf
 research/common_cpu_block/owned_stable_radix_graph_tests.cpp text eol=lf
 research/common_cpu_block/owned_stable_radix_predecessor.hpp text eol=lf
 research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp text eol=lf
+
+# Original private-app portable sparse V1 snapshot manifest controls (exact LF).
+research/private_app_cpu/common_block_store/snapshot_manifest_v1.cpp text eol=lf
+research/private_app_cpu/common_block_store/snapshot_manifest_v1.hpp text eol=lf
+research/private_app_cpu/common_block_store/snapshot_manifest_v1_test_probe.hpp text eol=lf
+research/private_app_cpu/common_block_store/snapshot_manifest_v1_tests.cpp text eol=lf

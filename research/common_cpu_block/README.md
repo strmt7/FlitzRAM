@@ -149,3 +149,57 @@ and does not change any default dispatch, wire, private store or prior
 controls. CMake invocation and the Windows physical launcher remain
 unqualified. No external code, product, GPU, commercial binary grant or
 Store qualification is introduced.
+
+## Explicit private-app sparse V1 snapshot manifest
+
+The additional portable manifest in
+`research/private_app_cpu/common_block_store` describes a stable indexed
+V1 owner generation without changing the existing complete block wire.
+Its 128-byte header, ordered 128-byte rows and contiguous exact wire
+payload describe up to 256 slots. Each row has an originating revision,
+the separately declared V1 metadata and exact SHA-256 digests of at most
+two fixed wire chunks. Geometry, directory and header digests and complete
+canonical wire declarations are checked before recovery. Separately
+supplied expected metadata is consistency evidence, not authentication.
+No filesystem persistence, OS memory compression, device, durability,
+trust, signing or native provider is involved.
+
+Export measures a separately observed ready generation, admits private
+whole-manifest staging and retains the caller's unchanged output on any
+refusal. It rechecks every occupied wire, the full manifest, a final
+stable owner observation and cooperative monotonic cancellation before
+publication. A later owner generation change after that stable
+observation may legitimately leave the resulting historical snapshot.
+Recovery accepts one whole admitted manifest and builds a new owner with
+independent authority, at most eight entries per cold recovery batch,
+new revisions, checks of every configured slot and complete owned wire
+byte equality before returning it. No partial owner or caller output is
+published on failure. The conservative named export and recovery caps
+are 33,751,168 and 27,121,468 bytes respectively; allocator overhead,
+physical residency and synchronization of caller object lifetime are
+separate. No persistent or system-wide recovery claim is made.
+
+Direct GNU 14.2 strict and separate ASan/UBSan normal and fixture-only
+profiles validated nine frozen invented manifests, 45 malformed
+manifests, ten complete fresh restores, 285 whole independently read
+blocks and 295 complete exports per profile. Three separate invented
+direct V1 input blocks totaled 7,169 logical bytes, 543 existing
+selected complete wire payload bytes and a 1,055-byte manifest.
+Normal/probe observed 113/120 typed refusals and 0/3 injected
+allocation failures, including final-stop and last-owner-observation
+controls. Outputs were identical between strict and ASan/UBSan for
+each profile. This is synthetic correctness, not a representative
+compression, timing, physical memory, leak-sanitizer or GPU benchmark.
+
+Select `FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV` only with the explicit
+`FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV` standalone GNU profile.
+The four exact additional source roles build two isolated snapshot
+libraries and two test executables. The snapshot test macro is private
+to the probe library and its test executable; the store test macro
+is additionally enabled only in the probe test executable and the
+existing separate probe store library. The common codec macro remains
+private to the previously admitted codec route. The new option is OFF
+by default; all existing application and default
+dispatch remain unchanged.
+CMake/archive invocation and the Windows physical launcher remain
+unqualified; no product, GPU, commercial binary grant or Store claim.
