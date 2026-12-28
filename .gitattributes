@@ -525,3 +525,7 @@ research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp text eol=lf
 research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp text eol=lf
 tools/ci/ram_r7c_native_stock_headers.ps1 text eol=lf
 .github/workflows/flitz-ram-r7c-native-stock-headers.yml text eol=lf
+
+# Original R7c hosted native compile-only qualification source (exact LF).
+tools/ci/ram_r7c_native_compile_only.ps1 text eol=lf
+.github/workflows/flitz-ram-r7c-native-compile-only.yml text eol=lf
