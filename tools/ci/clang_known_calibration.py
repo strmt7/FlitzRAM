@@ -137,6 +137,7 @@ PHASES = frozenset(
         "case-5-report",
         "reconciliation",
         "final-custody",
+        "final-material-repeat",
         "private-receipt",
     )
 )
@@ -469,15 +470,13 @@ def command(args, work, env, label, deadline):
 
 
 PULSE_REPO = "strmt7/FlitzRAM"
-PULSE_BEFORE = "fa79a774b7deb1076d9923ff000d8c86baee3ebb3e6576af852e6a9ea1d8d767"
-PULSE_BEFORE_TREE = "c88df3ff4e3c60b3c4793a7ba61a6628d9bb38d9a64437754e7a480402801035"
+PULSE_BEFORE = "ac4291c52ec644769c510cdb131d5a69134bf1dd7915de5d90d61eb259710976"
+PULSE_BEFORE_TREE = "a8fcda0cddf78ae9ff3b31575f01379ba4aa72f7da8374cce1a6a5f11c8ac51c"
 PULSE_PATHS = (
     ".github/workflows/clang-ram-direct-command.yml",
     "tools/ci/clang_known_calibration.py",
     "tools/ci/clang_ram_direct_analyzer.py",
-    "tools/ci/clang_ram_direct_material.py",
     "tools/ci/test_clang_ram_direct_analyzer.py",
-    "tools/ci/test_clang_ram_direct_material.py",
 )
 PULSE_CAP = 4 * MIB
 
@@ -1506,7 +1505,8 @@ def main():
     )
     imported_source(stock, stock_path, STOCK)
     imported_source(gate, gate_path, REPORT)
-    need(exact(material, 64 * 1024) == material_identity, "verified tool/source stability")
+    mark_phase("final-material-repeat")
+    need(exact(material, RAM_DIRECT_MATERIAL_RECEIPT_MAX) == material_identity, "verified tool/source stability")
     receipt["reports"] = gate_receipt
     mark_phase("private-receipt")
     save_json(work / "private-receipt.json", receipt)

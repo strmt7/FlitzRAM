@@ -114,16 +114,14 @@ class DirectRunnerTests(unittest.TestCase):
         self.assertTrue(calibration.pulse_context(env, head))
         # Exact one-shot binding is separate from the invented commit controls.
         self.assertEqual(calibration.PULSE_BEFORE,
-                         "fa79a774b7deb1076d9923ff000d8c86baee3ebb3e6576af852e6a9ea1d8d767")
+                         "ac4291c52ec644769c510cdb131d5a69134bf1dd7915de5d90d61eb259710976")
         self.assertEqual(calibration.PULSE_BEFORE_TREE,
-                         "c88df3ff4e3c60b3c4793a7ba61a6628d9bb38d9a64437754e7a480402801035")
+                         "a8fcda0cddf78ae9ff3b31575f01379ba4aa72f7da8374cce1a6a5f11c8ac51c")
         self.assertEqual(calibration.PULSE_PATHS, (
             ".github/workflows/clang-ram-direct-command.yml",
             "tools/ci/clang_known_calibration.py",
             "tools/ci/clang_ram_direct_analyzer.py",
-            "tools/ci/clang_ram_direct_material.py",
             "tools/ci/test_clang_ram_direct_analyzer.py",
-            "tools/ci/test_clang_ram_direct_material.py",
         ))
         parent = calibration.PULSE_BEFORE
         parent_env = {**env, "GITHUB_SHA": parent, "GITHUB_WORKFLOW_SHA": parent, "EXPECTED_HEAD": parent}
@@ -466,6 +464,28 @@ class DirectRunnerTests(unittest.TestCase):
             actor.material_checkpoint("material-source-match", 217)
             self.assertTrue(actor.analysis_hold_marker().endswith("predicate=material-source-match ordinal=-1"))
             self.assertNotIn("private synthetic detail", actor.analysis_hold_marker())
+
+        # Exact material receive and final repeat share the existing bound.
+        self.assertEqual(calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX, material.MAX_MATERIAL_RECEIPT_BYTES)
+        self.assertEqual(calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX, 128 * 1024)
+        with tempfile.TemporaryDirectory() as work:
+            for extent in (65673, calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX,
+                           calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX + 1):
+                leaf = Path(work).resolve() / f"material-{extent}.json"
+                body = b"x" * extent
+                leaf.write_bytes(body)
+                with self.subTest(material_extent=extent):
+                    with self.assertRaisesRegex(calibration.CalibrationHold, "^file extent$"):
+                        calibration.exact(leaf, 64 * 1024)
+                    if extent <= calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX:
+                        identity = {"bytes": extent, "sha256": hashlib.sha256(body).hexdigest()}
+                        self.assertEqual(calibration.exact(leaf, calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX), identity)
+                        self.assertEqual(calibration.exact(leaf, calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX), identity)
+                    else:
+                        with self.assertRaisesRegex(calibration.CalibrationHold, "^file extent$"):
+                            calibration.exact(leaf, calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX)
+        marker = calibration.hold_marker("final-material-repeat", calibration.CalibrationHold("file extent"))
+        self.assertTrue(marker.endswith("phase=final-material-repeat reason=file-extent"))
 
     def test_current_reviewed_module_and_policy_pins_exact(self):
         directory = Path(actor.__file__).resolve().parent
