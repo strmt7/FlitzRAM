@@ -21,7 +21,7 @@ namespace old = distance_class_frame_oracle;
 namespace ps = distance_tail_stripe_oracle;
 namespace qs = tail_significance_oracle;
 namespace a = adaptive_oracle;
-namespace sp = flitzzip::research::self_phrase;
+namespace sp = flitz::research::selected_phrase_dependencies::phrase;
 using a::ensure;
 using f::Bytes;
 using f::View;

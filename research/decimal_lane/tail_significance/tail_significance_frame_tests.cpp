@@ -22,7 +22,7 @@ namespace d = flitz::research::distance_class_frame;
 namespace od = flitz::research::distance_class_frame_oracle;
 namespace stripe = flitz::research::distance_tail_stripe;
 namespace ac = flitz::research::adaptive_context;
-namespace sp = flitzzip::research::self_phrase;
+namespace sp = flitz::research::selected_phrase_dependencies::phrase;
 using f::Bytes;
 using f::View;
 void require(bool v) {
@@ -163,6 +163,14 @@ const std::array<Kat, 4U> kKats{
       "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
       "000000000000000000000200000000c98636f7"}}};
 
+[[nodiscard]] std::size_t test_run_width(std::size_t value) {
+#if defined(FLITZ_RAM_CLEAN_PHRASE_PROFILE)
+    require(value <= 65536U);
+    return value < 128U ? 1U : (value < 16384U ? 2U : 3U);
+#else
+    return sp::varint_size(value);
+#endif
+}
 sp::Plan plan(const Kat& k) {
     sp::Plan full{};
     full.phrases.reserve(k.count);
@@ -172,11 +180,11 @@ sp::Plan plan(const Kat& k) {
         const auto start = k.start + 4U * i;
         const auto distance = k.cycle ? 32769U + i % 5U : 1U;
         require(start >= distance && start >= pos && start + 4U <= k.n);
-        full.raw_lane_price += start - pos + sp::varint_size(start - pos) + 4U;
+        full.raw_lane_price += start - pos + test_run_width(start - pos) + 4U;
         full.phrases.push_back({static_cast<std::uint32_t>(start), static_cast<std::uint32_t>(distance), 4U});
         pos = start + 4U;
     }
-    full.raw_lane_price += k.n - pos + sp::varint_size(k.n - pos);
+    full.raw_lane_price += k.n - pos + test_run_width(k.n - pos);
     full.graph_verified_bytes = 4U * k.count;
     require(full.raw_lane_price == k.raw);
     return full;

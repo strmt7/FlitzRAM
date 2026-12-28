@@ -66,3 +66,24 @@ remains historical and unchanged; this separate candidate requires a
 new exact matched whole-frame comparison and new chronology gate before
 any improved ratio claim. No GPU/runtime/RSS/universal/Store/distribution
 or system-memory claim.
+
+## Explicit original clean phrase profile
+
+The optional `FLITZ_RAM_CLEAN_PHRASE_PROFILE=1` research compile profile selects
+only the original bounded owned phrase and wire primitives. The original legacy
+branch, exact existing carrier identifiers and default selection remain unchanged.
+The standalone opt-in correctness target is
+[`../t21_clean_dev/CMakeLists.txt`](../t21_clean_dev/CMakeLists.txt), with the
+exact 21 source roles and separate D/P/Q directed tests. Direct x64 GNU 14.2.0
+strict and ASan/UBSan runs reproduced all three previous complete directed
+markers byte for byte; the CMake invocation, leak detection, hardware and product
+performance are not established by that evidence.
+
+A separate private nonblind historical 24-role development comparison used the
+same 410,937 logical bytes and immutable original clean Plan. Each D/P/Q complete
+carrier totaled 107,120 bytes, with zero strict wins over the stronger retained
+JT total of 103,017 bytes. Earlier historical reference totals were Zstandard
+102,701 and XZ 102,856 bytes; not freshly measured here. No corpus bodies are
+published. These are not held-out, natural-generalization, system-memory,
+performance, or product/default claims. The losing D/P/Q alternatives are not
+promoted to the stronger selection.

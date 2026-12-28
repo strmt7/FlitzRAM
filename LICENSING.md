@@ -1615,3 +1615,26 @@ Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-
 - [`research/private_app_cpu/owned_clean_phrase/selector_dev/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/selector_dev/CMakeLists.txt)
 
 The narrow existing original direct source and suffix admitted-body factoring, CMake role-pin changes and exact analysis enrollment designate only newly authored owner-held original expression to the extent those rights are held; all prior expression, notices, provenance and independently applicable grants remain unchanged. No external implementation or corpus is included. This separate opt-in selector preserves the exact old default and proof, and establishes no commercial binary grant, runtime/default adoption, product/device speed, physical/system memory, native driver or Store authority.
+
+### Explicit original clean T21 D/P/Q research profile
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in the following new standalone role:
+
+- [`research/decimal_lane/t21_clean_dev/CMakeLists.txt`](research/decimal_lane/t21_clean_dev/CMakeLists.txt)
+
+The narrow existing frame/test alias and accompanying documentation derivatives in these exact roles designate only newly authored owner-held original expression to the extent those rights are held:
+
+- [`research/decimal_lane/distance_class/distance_class_frame.hpp`](research/decimal_lane/distance_class/distance_class_frame.hpp)
+- [`research/decimal_lane/distance_class/distance_class_frame_oracle.hpp`](research/decimal_lane/distance_class/distance_class_frame_oracle.hpp)
+- [`research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame.hpp`](research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame.hpp)
+- [`research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_oracle.hpp`](research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_oracle.hpp)
+- [`research/decimal_lane/tail_significance/tail_significance_frame.hpp`](research/decimal_lane/tail_significance/tail_significance_frame.hpp)
+- [`research/decimal_lane/tail_significance/tail_significance_frame_oracle.hpp`](research/decimal_lane/tail_significance/tail_significance_frame_oracle.hpp)
+- [`research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_tests.cpp`](research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_tests.cpp)
+- [`research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp`](research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp)
+- [`research/decimal_lane/distance_class/distance_class_frame_tests.cpp`](research/decimal_lane/distance_class/distance_class_frame_tests.cpp)
+- [`research/decimal_lane/distance_class/README.md`](research/decimal_lane/distance_class/README.md)
+- [`research/decimal_lane/distance_tail_stripe/README.md`](research/decimal_lane/distance_tail_stripe/README.md)
+- [`research/decimal_lane/tail_significance/README.md`](research/decimal_lane/tail_significance/README.md)
+
+ Existing source, notices, provenance and independently applicable grants remain unchanged; no blanket relicensing or third-party rights designation. The explicit clean profile selects separately maintained original primitive source rather than the old legacy branch, which remains in place. No external implementation or private corpus is added by this notice. No runtime/default adoption, commercial binary grant, product/device performance, physical or system-wide memory, native driver or Store authority is established.
