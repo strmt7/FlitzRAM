@@ -1445,3 +1445,7 @@ revision and runs only the fixed source controls), authorizes distribution or
 paid APIs, proves an
 actual tool qualification, nor changes or removes any existing security scanner,
 Store gate, product component or commercial eligibility condition.
+
+## Original causal joint distance-tag and tail research
+
+Only the newly authored copyrightable original expression owned by Efstratios Mitridis in `research/decimal_lane/context_rank/cr_joint_tail_frame.hpp`, `research/decimal_lane/context_rank/cr_joint_tail_frame_oracle.hpp`, `research/decimal_lane/context_rank/cr_joint_tail_frame_tests.cpp`, `research/decimal_lane/context_rank/cr_jt_oracle.hpp`, `research/decimal_lane/context_rank/cr_jt_reference.hpp`, `research/decimal_lane/context_rank/cr_jt_tests.cpp`, `research/decimal_lane/context_rank/cr_jt_types.hpp`, the corresponding newly introduced documentation and conventional-source enrollment changes is designated under the current Flitz source boundary, solely to the extent its copyright is held by the project owner. Prior original distance, schedule, literal, adaptive and phrase-plan references keep all existing notices and grants. Immutable FlitzZip reference roles are not copied, bundled, reclassified or granted under a new licence. Private historical data is not published. No production format, default dispatch, GPU/device, driver, Store or combined commercial rights are established by this research scope.

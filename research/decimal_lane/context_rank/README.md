@@ -161,3 +161,33 @@ benchmark driver, packet or dataset is published. No held-out natural
 result, current stock superiority, speed, GPU/device or default/product
 promotion is established. Existing prior formats and dispatch remain
 unchanged.
+
+## Original causal joint distance-tag/tail (CR-JT)
+
+This isolated CPU research adds a joint causal distance-tag and significant-tail
+bit representation to the exact previous CR-JL schedule and literal history.
+The primary dense and independent packed-pair models each use 2,661 count
+pairs (10,644 bytes). The conservative named standalone 903,530 and
+complete-frame 6,701,922 bytes are selected-array accounting, not RSS or timing.
+The private versioned `FZCRJT01` carrier retains the exact prior schedule and
+literal row wire bytes, requires the joint row to be strictly smaller than the
+canonical old distance-tag and tail rows, and separately checks the complete
+body plus unchanged outer 64-byte charge. Header-only gains and row ties do
+not offer a successor. Old format and dispatch remain unchanged.
+
+All seven formatted original files passed isolated stock GCC 14.2 C++20
+strict warnings and ASan/UBSan with identical prior directed outputs:
+standalone 251 bytes, SHA-256 `ad08c191f70539a4b2a1059920a7e585547cd029cdf2e5d99d66bbb619ff8a89`,
+and complete-frame 317 bytes, SHA-256 `abf41a3d15d618a77106ecc8815978b5a7a181f44aeefe28d756d200a5a6d4de`.
+LeakSanitizer was disabled for the managed host limitation. The standalone
+fixture covers ten invented exact cases (236,730 logical bytes, 37,402 packed
+bytes), 52 typed refusals and 77,709 checks. The complete-frame fixture covers
+14 fixed cases, 11 separately frozen boundary cases, 34 malformed wires and
+48 directed refusals, 573,478 checks and exact independent cold restoration.
+Six strict offers in the fixed set have complete price 5,951 to 5,832 bytes;
+this is synthetic only and does not establish a natural-corpus compression
+improvement. Exact ordered quoted dependency closures are seven and 40 roles,
+respectively. The 34 immutable prior frame donor roles are not copied into
+this maintained cohort. No historical development data, held-out data, native
+GPU/device, timing, app-owned physical retention, default dispatch, production
+format or Store promotion is claimed.
