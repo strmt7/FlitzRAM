@@ -9,7 +9,7 @@ $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $PSModuleAutoLoadingPreference='None'
 $script:authority='ADMITTED_N1Q_STOCK'
-$script:expectedParent='a7c646a0671c4c2a580ce36a343fcffd5dfb09a692d544b80a14083353ea0983'
+$script:expectedParent='a9f4e3ad4372a75b5caabaf8de05cea349fc0667e58836a70f9ef1bc7373ba27'
 $script:result=[ordered]@{phase='admission';predicate='NONE';accessRole='NONE';deniedAccess=$null;
  hashCalls=0;hashBytes=0L;knownHashAuxClose=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
@@ -24,6 +24,7 @@ $script:candidateRows=[Collections.Generic.List[object]]::new()
 $script:candidateImports=0L;$script:candidateExports=0L
 $script:graph=$null;$script:graphDigest='NONE';$script:graphHashKnown=$false
 $script:aliasProbeActive=$false;$script:aliasIntervalCall=0;$script:aliasDiagnostic=$null
+$script:aliasOwners=$null;$script:aliasPe=$null;$script:aliasOwnerKnown=$false;$script:aliasRelation=$null
 $script:getSig=$null;$moduleChanged=$false;$moduleKnown=$false;$oldModulePath=$env:PSModulePath
 $script:processMetadataKnown=$false
 $script:certCalls=0;$script:certKnown=0;$script:certAuxKnown=$false
@@ -340,6 +341,158 @@ function N1QD-RecordAlias($ranges,[long]$cap,[long[]]$starts,[long[]]$ends,[int]
         leftExtent=$leftExtent;rightExtent=$rightExtent;overlap=$overlap;
         sameStart=($as-eq$bs);sameEnd=($ae-eq$be);leftContains=($ae-ge$be);rightContains=($as-eq$bs -and $be-ge$ae)
     }
+    try{N1QD-RecordOptionalRelation $ranges $script:aliasDiagnostic}catch{$script:aliasRelation=$null}
+}
+# Actor-private finite optional-table ownership relation. The already-held
+# PE data is borrowed only while the exact role guard is active. No output
+# includes any address, path, raw value or symbol/name text.
+function N1QD-AddOptionalOwner($pe,$interval,[int]$descriptor,[int]$field,[long]$iat,[long]$int,[string]$module,$symbols){
+    if(!$script:aliasProbeActive -or !$script:aliasOwnerKnown){return}
+    try{
+        if($null-eq$script:aliasOwners -or $script:aliasOwners.Count-ge512 -or
+           $descriptor-lt1 -or $descriptor-gt256 -or $field-cnotin@(5,6) -or
+           $interval.kind-cne'delay-iat' -or $symbols.Length-lt1 -or $symbols.Length-gt16384){throw [InvalidOperationException]::new('PRIVATE_OWNER_SHAPE')}
+        $extent=$interval.end-$interval.start
+        if($extent-ne8L*($symbols.Length+1L) -or $extent-le0){throw [InvalidOperationException]::new('PRIVATE_OWNER_EXTENT')}
+        if($null-eq$script:aliasPe){$script:aliasPe=$pe}
+        if(![object]::ReferenceEquals($script:aliasPe,$pe)){throw [InvalidOperationException]::new('PRIVATE_OWNER_PE')}
+        $script:aliasOwners.Add([ordered]@{range=$interval;descriptor=$descriptor;field=$field;
+            iat=$iat;int=$int;module=$module;symbols=$symbols})
+    }catch{$script:aliasOwnerKnown=$false}
+}
+function N1QD-WordPair($pe,$map,[long]$slot){
+    $offset=$map.at+8L*$slot
+    return [ordered]@{lo=(N0-U32 $pe.raw $offset);hi=(N0-U32 $pe.raw ($offset+4L))}
+}
+function N1QD-PairEqual($a,$b){return (($a.lo-eq$b.lo)-and($a.hi-eq$b.hi))}
+function N1QD-PairZero($a){return (($a.lo-eq0)-and($a.hi-eq0))}
+function N1QD-RecordOptionalRelation($ranges,$base){
+    if(!$script:aliasOwnerKnown -or $null-eq$script:aliasPe -or $null-eq$script:aliasOwners -or
+       $base.call-ne4 -or $base.cap-ne33792 -or $base.count-ne1058 -or $base.sortedPair-ne346 -or
+       $base.leftMatches-ne1 -or $base.rightMatches-ne1 -or $base.leftOrdinal-ne675 -or $base.rightOrdinal-ne682 -or
+       $base.leftKind-ne8 -or $base.rightKind-ne8 -or $base.leftExtent-ne160 -or $base.rightExtent-ne24 -or
+       $base.overlap-ne24 -or $base.sameStart -or $base.sameEnd -or !$base.leftContains -or $base.rightContains){return}
+    $left=$ranges[$base.leftOrdinal-1];$right=$ranges[$base.rightOrdinal-1]
+    $l=$null;$r=$null;$lc=0;$rc=0
+    foreach($owner in $script:aliasOwners){
+        if([object]::ReferenceEquals($owner.range,$left)){$lc++;$l=$owner}
+        if([object]::ReferenceEquals($owner.range,$right)){$rc++;$r=$owner}
+    }
+    if($lc-ne1 -or $rc-ne1 -or [object]::ReferenceEquals($l,$r)){return}
+    $pe=$script:aliasPe
+    $le=$left.end-$left.start;$re=$right.end-$right.start
+    $delta=$right.start-$left.start;$over=[Math]::Min($left.end,$right.end)-$right.start
+    if($le%8-ne0 -or $re%8-ne0 -or $delta-lt0 -or $delta%8-ne0 -or $over%8-ne0){return}
+    $ln=[long]($le/8);$rn=[long]($re/8);$ls=[long]($delta/8);$rs=0L;$n=[long]($over/8)
+    if($ln-ne$l.symbols.Length+1L -or $rn-ne$r.symbols.Length+1L -or $ln-gt16385 -or $rn-gt16385 -or
+       $n-lt1 -or $ls-lt0 -or $ls-ge$ln -or $n-gt$ln-$ls -or $n-gt$rn-$rs){return}
+    $lo=N0-Map $pe $left.start $le;$ro=N0-Map $pe $right.start $re
+    # Same virtual interval must map to the exact same raw slot start;
+    # equality of values alone does not establish this relation.
+    if($lo.at+8L*$ls-ne$ro.at+8L*$rs){return}
+    $li=N0-Map $pe $l.iat $le;$ri=N0-Map $pe $r.iat $re
+    $lt=N0-Map $pe $l.int $le;$rt=N0-Map $pe $r.int $re
+    $lTerm=(N1QD-PairZero (N1QD-WordPair $pe $lo ($ln-1L))) -and
+        (N1QD-PairZero (N1QD-WordPair $pe $li ($ln-1L))) -and (N1QD-PairZero (N1QD-WordPair $pe $lt ($ln-1L)))
+    $rTerm=(N1QD-PairZero (N1QD-WordPair $pe $ro ($rn-1L))) -and
+        (N1QD-PairZero (N1QD-WordPair $pe $ri ($rn-1L))) -and (N1QD-PairZero (N1QD-WordPair $pe $rt ($rn-1L)))
+    if(!$lTerm -or !$rTerm){return}
+    $sameUnderlying=0L;$zeros=0L;$nonzeros=0L;$lat=0L;$rat=0L;$lint=0L;$rint=0L
+    $symbols=0L;$sameSymbol=0L;$sameKind=0L;$bothTerm=0L;$termMismatch=0L
+    for($i=0L;$i-lt$n;$i++){
+        $a=$ls+$i;$b=$rs+$i
+        $lv=N1QD-WordPair $pe $lo $a;$rv=N1QD-WordPair $pe $ro $b
+        if(N1QD-PairEqual $lv $rv){$sameUnderlying++}
+        if(N1QD-PairZero $lv){$zeros++}else{$nonzeros++}
+        if(N1QD-PairEqual $lv (N1QD-WordPair $pe $li $a)){$lat++}
+        if(N1QD-PairEqual $rv (N1QD-WordPair $pe $ri $b)){$rat++}
+        if(N1QD-PairEqual $lv (N1QD-WordPair $pe $lt $a)){$lint++}
+        if(N1QD-PairEqual $rv (N1QD-WordPair $pe $rt $b)){$rint++}
+        $aTerm=($a-eq$ln-1L);$bTerm=($b-eq$rn-1L)
+        if($aTerm-and$bTerm){$bothTerm++}
+        elseif($aTerm-or$bTerm){$termMismatch++}
+        else{
+            $symbols++;$leftSymbol=$l.symbols[[int]$a];$rightSymbol=$r.symbols[[int]$b]
+            if($leftSymbol-ceq$rightSymbol){$sameSymbol++}
+            if($leftSymbol[0]-ceq$rightSymbol[0]){$sameKind++}
+        }
+    }
+    if($sameUnderlying-ne$n -or $zeros+$nonzeros-ne$n -or $symbols+$bothTerm+$termMismatch-ne$n){return}
+    $script:aliasRelation=[ordered]@{
+        leftDescriptor=$l.descriptor;rightDescriptor=$r.descriptor;leftField=$l.field;rightField=$r.field;
+        sameDescriptor=($l.descriptor-eq$r.descriptor);sameModule=($l.module-ceq$r.module);
+        leftSlots=$ln;rightSlots=$rn;leftSlotOffset=$ls;rightSlotOffset=$rs;overlapSlots=$n;
+        leftTerminal=$lTerm;rightTerminal=$rTerm;underlyingEqual=$sameUnderlying;zeros=$zeros;nonzeros=$nonzeros;
+        leftIatEqual=$lat;rightIatEqual=$rat;leftIntEqual=$lint;rightIntEqual=$rint;
+        symbolPairs=$symbols;sameSymbol=$sameSymbol;sameKind=$sameKind;bothTerminal=$bothTerm;terminalMismatch=$termMismatch
+    }
+}
+# Exact original import parser with one diagnostic-only owner capture.
+function N1P-Imports($pe) {
+    $ranges=[Collections.Generic.List[object]]::new()
+    $out=[Collections.Generic.List[object]]::new()
+    $total=0L
+    # Import references may reside outside their descriptor directory, but
+    # cannot overlap the selected complete export directory.
+    if($pe.export.size-gt0){N1P-Ranged $ranges $pe.export.rva $pe.export.size 'other-directory'}
+    foreach($lane in @('import','delay')){
+        $dir=$pe[$lane]
+        if($dir.size-eq0){continue}
+        $width=if($lane-ceq'import'){20L}else{32L}
+        N1P-Need ($dir.size-ge2L*$width) 'N1_IMPORT_DIRECTORY'
+        $base=N0-Map $pe $dir.rva $dir.size
+        $cap=[Math]::Min(257L,[long][Math]::Floor($dir.size/[double]$width));$ended=$false
+        $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        for($i=0;$i-lt$cap;$i++){
+            $at=$base.at+$width*$i;$fields=[long[]]::new([int]($width/4))
+            $nonzero=$false
+            for($j=0;$j-lt$fields.Length;$j++){
+                $fields[$j]=N0-U32 $pe.raw ($at+4L*$j)
+                if($fields[$j]-ne0){$nonzero=$true}
+            }
+            if(!$nonzero){
+                N1P-Ranged $ranges $dir.rva ($width*($i+1)) 'import-descriptors'
+                $ended=$true;break
+            }
+            N1P-Need ($i-lt256 -and $out.Count-lt512) 'N1_IMPORT_CAP'
+            if($lane-ceq'import'){
+                $nameRva=$fields[3];$iat=$fields[4]
+                $int=if($fields[0]-gt0){$fields[0]}else{$iat}
+                # Bound FirstThunk without a separate ILT lacks static names.
+                N1P-Need ($fields[0]-gt0 -or $fields[1]-eq0) 'N1_BOUND_WITHOUT_ILT'
+            }else{
+                N1P-Need ($fields[0]-eq1 -and $fields[2]-gt0 -and $fields[4]-gt0) 'N1_DELAY_RVA_CLASS'
+                $nameRva=$fields[1];$iat=$fields[3];$int=$fields[4]
+                $null=N1P-Virtual $pe $fields[2] 8
+                N1P-Ranged $ranges $fields[2] 8 'delay-module'
+            }
+            $name=N0-String $pe $nameRva 96L $null
+            N1P-Ranged $ranges $nameRva ($name.range.end-$name.range.start) 'import-module'
+            $mod=N1P-ModuleName $name.value
+            N1P-Need ($seen.Add($mod.name)) 'N1_IMPORT_DUPLICATE'
+            $th=N1P-Thunks $pe $int $iat $ranges (16384L-$total)
+            if($lane-ceq'delay'){
+                foreach($j in @(5,6)){
+                    if($fields[$j]-gt0){
+                        N1P-Need ($fields[$j]%8-eq0) 'N1_DELAY_IAT_ALIGNMENT'
+                        $m=N0-Map $pe $fields[$j] $th.extent
+                        N1P-Need ((N0-U32 $pe.raw ($m.at+$th.extent-8))-eq0 -and
+                            (N0-U32 $pe.raw ($m.at+$th.extent-4))-eq0) 'N1_DELAY_IAT_TERMINAL'
+                        N1P-Ranged $ranges $fields[$j] $th.extent 'delay-iat'
+                        if($script:aliasProbeActive){
+                            N1QD-AddOptionalOwner $pe ($ranges[$ranges.Count-1]) ($i+1) $j $iat $int $mod.name $th.symbols
+                        }
+                    }
+                }
+            }
+            N1P-Need ($th.symbols.Count-le16384L-$total) 'N1_IMPORT_SYMBOL_CAP'
+            $total += $th.symbols.Count
+            $out.Add([ordered]@{lane=$lane;module=$mod.name;contract=$mod.contract;symbols=$th.symbols})
+        }
+        N1P-Need ($ended) 'N1_IMPORT_TERMINAL'
+    }
+    N1P-UniqueRanges $ranges 33792L
+    return [ordered]@{rows=$out.ToArray();symbols=$total}
 }
 function N1P-Intervals($ranges,[long]$cap) {
     if($script:aliasProbeActive){$script:aliasIntervalCall++}
@@ -385,8 +538,16 @@ function Observe-FixedCandidate([int]$index){
   $script:aliasProbeActive=($index-eq9 -and $h.role-ceq'system32/ole32.dll' -and $h.bytes-eq1708056L -and
    $h.sha-ceq'7c04e298bf478b5081d2d4305f933c9b7006e778a83a91ba80f757d4b62ecf7d' -and
    $script:rawCalls-eq4 -and $script:rawBytes-eq18330800L)
-  if($script:aliasProbeActive){$script:aliasIntervalCall=0;$script:aliasDiagnostic=$null}
-  try{$row=N1P-Inspect $raw $h.role $module}finally{$script:aliasProbeActive=$false}
+  if($script:aliasProbeActive){
+   $script:aliasIntervalCall=0;$script:aliasDiagnostic=$null;$script:aliasRelation=$null
+   $script:aliasOwners=$null;$script:aliasPe=$null;$script:aliasOwnerKnown=$false
+   try{$script:aliasOwners=[Collections.Generic.List[object]]::new();$script:aliasOwnerKnown=$true}catch{}
+  }
+  try{$row=N1P-Inspect $raw $h.role $module}finally{
+   $script:aliasProbeActive=$false
+   try{if($null-ne$script:aliasOwners){$script:aliasOwners.Clear()}}catch{$script:aliasRelation=$null}
+   finally{$script:aliasOwners=$null;$script:aliasPe=$null;$script:aliasOwnerKnown=$false}
+  }
   Need ($row.role-ceq$h.role -and $row.bytes-eq$h.bytes -and
    $row.importSymbols-le65536L-$script:candidateImports -and
    ($row.slots.Length+$row.names.Length)-le131072L-$script:candidateExports) 'FIXED_CANDIDATE_AGGREGATE'
@@ -698,6 +859,16 @@ if($code-ne0 -and $script:result.predicate-ceq'N1_RANGE_ALIAS' -and $null-ne$scr
  [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_RANGE_DIAG raw_ordinal=4 call={0} cap={1} ranges={2} sorted_pair={3} left_matches={4} right_matches={5} left_ordinal={6} right_ordinal={7} left_kind={8} right_kind={9} left_extent={10} right_extent={11} overlap={12} same_start={13} same_end={14} left_contains={15} right_contains={16} predicate_sticky=1' -f
   $d.call,$d.cap,$d.count,$d.sortedPair,$d.leftMatches,$d.rightMatches,$d.leftOrdinal,$d.rightOrdinal,$d.leftKind,$d.rightKind,
   $d.leftExtent,$d.rightExtent,$d.overlap,[int]$d.sameStart,[int]$d.sameEnd,[int]$d.leftContains,[int]$d.rightContains))
+ if($null-ne$script:aliasRelation -and $null-eq$script:aliasPe -and $null-eq$script:aliasOwners -and !$script:aliasOwnerKnown){
+  $r=$script:aliasRelation
+  [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_OPTIONAL_RELATION raw_ordinal=4 left_descriptor={0} right_descriptor={1} left_field={2} right_field={3} same_descriptor={4} same_module={5} left_slots={6} right_slots={7} left_offset={8} right_offset={9} overlap_slots={10} left_terminal={11} right_terminal={12} underlying_equal={13} zero={14} nonzero={15} left_iat_equal={16} right_iat_equal={17} left_int_equal={18} right_int_equal={19} symbol_pairs={20} same_symbol={21} same_kind={22} both_terminal={23} terminal_mismatch={24} predicate_sticky=1' -f
+   $r.leftDescriptor,$r.rightDescriptor,$r.leftField,$r.rightField,[int]$r.sameDescriptor,[int]$r.sameModule,
+   $r.leftSlots,$r.rightSlots,$r.leftSlotOffset,$r.rightSlotOffset,$r.overlapSlots,[int]$r.leftTerminal,[int]$r.rightTerminal,
+   $r.underlyingEqual,$r.zeros,$r.nonzeros,$r.leftIatEqual,$r.rightIatEqual,$r.leftIntEqual,$r.rightIntEqual,
+   $r.symbolPairs,$r.sameSymbol,$r.sameKind,$r.bothTerminal,$r.terminalMismatch))
+ }else{
+  [Console]::WriteLine('RAM_R7A_N1Q_STOCK_OPTIONAL_RELATION unavailable=1 predicate_sticky=1')
+ }
 }
 [Console]::WriteLine(('RAM_R7A_N1Q_STOCK_HOLD phase={0} predicate={1} stock_ordinal={2} pure={3} holders={4} hashes={5} raw_roles={6} known_close={7} postclose={8} module_restored={9} cert_calls={10} cert_known={11} cert_last={12} graph_hash_close={13} loader=NO factory=NO native=NO target=NO device=NO' -f
  $phase,$predicate,$ordinal,[int]$script:purePass,$script:held.Count,$script:result.hashCalls,$script:rawCalls,

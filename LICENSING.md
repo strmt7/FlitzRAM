@@ -2,7 +2,7 @@
 
 Efstratios Mitridis makes the copyrightable original material that he owns in
 the files listed below available under the [Flitz Noncommercial Source
-License 1.0](LICENSE). Third-party works and portions, if any, are excluded.
+License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt). Third-party works and portions, if any, are excluded.
 This notice does not grant rights to the Windows SDK, system libraries,
 comparison tools or other third-party components. Their own terms apply.
 
@@ -210,7 +210,7 @@ product GPU backend.
 
 ## Original Store entitlement state control
 
-Under the [Flitz Noncommercial Source License 1.0](LICENSE),
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt),
 Efstratios Mitridis makes available only the newly authored copyrightable
 original expression he owns in these exact files:
 
