@@ -2,7 +2,7 @@
 
 No CMake, compile database, product object, link, execution, GPU analysis,
 raw artifact export or repository-clean inference. The current native SHA256
-Git commit/tree and all 211 enrolled conventional roles are observed; seven
+Git commit/tree and all 214 enrolled conventional roles are observed; seven
 existing direct CPU TUs and their exact 12 local source roles only are selected.
 """
 
@@ -35,9 +35,9 @@ MAX_ANALYSIS_RECEIPTS = 32 * MIB
 GIT = Path("/usr/bin/git")
 GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
-POLICY = (40175, "58820cb6246d2f1b66e50b6e61f21b1ba179d1bd612e65e9e3edbc43aed9fee2")
+POLICY = (40721, "85146b5775558b9dd142d5e86d674ed2243064fa2b47671a50116e6fc7d29ac6")
 MODULES = {
-    "clang_ram_direct_material": (15465, "c4ff32db67ae4e00d2a895fcca9bc2f3f3e502310022ca649dc0f94311ea417c"),
+    "clang_ram_direct_material": (15465, "17733127177884671b8bf44a8a87f1bd2c0634ae5da29dd9e7d51e402d0d7803"),
     "clang_known_calibration": (58559, "3f6edf44c99bd2bf5fcb0905c7fbbb8644a4b2f2197a24bf087ef6954ab2a89d"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
@@ -918,7 +918,7 @@ def main():
             pinned_module(module, source_dir, name)
         need(read_role(policy_path, POLICY[0])[0] == policy_raw)
         print(
-            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=211 selected_roles=12 unassessed_roles=199 "
+            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=214 selected_roles=12 unassessed_roles=202 "
             f"selected_tu=7 bytes={manifest['source_bytes']} selected_bytes={manifest['selected_bytes']} "
             "native_sha256=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
             flush=True,
@@ -970,7 +970,7 @@ def main():
             "calibration": identity(calibration_raw),
             "selected_roles": 12,
             "selected_tu": 7,
-            "unassessed_roles": 199,
+            "unassessed_roles": 202,
             "observed": observed,
             "units": completed,
             "findings": findings,
@@ -1003,7 +1003,7 @@ def main():
     )
     print(
         f"CLANG_RAM_DIRECT_ANALYSIS state={'HOLD' if held else 'OBSERVED'} selected_tu=7 "
-        f"completed={len(completed)} selected_roles=12 unassessed_roles=199 producer_findings={findings} "
+        f"completed={len(completed)} selected_roles=12 unassessed_roles=202 producer_findings={findings} "
         f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
         "upload=NO repository_coverage=UNASSESSED",
         flush=True,

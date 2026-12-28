@@ -219,3 +219,28 @@ streams an exact bit comparison after model retirement, without a second payload
 LeakSanitizer remained unassessed on this managed host. No private historical
 corpus, natural/held-out result, complete-frame gain, product path, default,
 physical retention, native GPU/device or Store claim is established.
+
+## Original complete CR-JR successor carrier
+
+The separate explicit clean CPU research carriers `FZCRJR11` and `FZCRJR21`
+retain the exact prior CR-JL or CR-JT nonschedule rows. They use the joint
+residual schedule, reconstruct the complete canonical predecessor and require
+a strictly lower complete carrier price under the same 64-byte outer charge.
+A row tie or header-only gain is not accepted. Each decode independently cold
+restores exact bytes and Plan identity; the prior format and default dispatch
+remain unchanged. The conservative named per-call bound is 9,803,580 bytes,
+not RSS, physical commitment or elapsed time.
+
+The three formatted original source roles passed isolated stock GCC 14.2
+C++20 strict warnings and ASan/UBSan with identical 242-byte directed outputs
+(SHA-256 `8d8e7ec105febf20bcd657099aa92d3c874856ca60622e6345276ebedc73c776`), exact 29-role quoted dependency closure,
+10 fresh fixed invented inputs, 290,816 logical bytes, 6,151 phrases, eight
+eligible predecessor rows, five strict offers and 526,191 checks. The eight
+old complete prices total 4,833 bytes; strict selection totals 4,734 bytes.
+The 40 malformed wires and 20 other directed admission refusals preserve
+sticky rejection and no partial result. LeakSanitizer was unassessed on the
+managed host. The separately versioned clean-source development CMake target
+is explicit opt-in only, with exact source role pins; its configure/build
+invocation is not yet observed. No corpus, held-out metric, default/product
+promotion, native device, physical retention, throughput, Store, or driver
+claim follows from the invented fixtures.

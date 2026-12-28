@@ -1638,3 +1638,14 @@ The narrow existing frame/test alias and accompanying documentation derivatives 
 - [`research/decimal_lane/tail_significance/README.md`](research/decimal_lane/tail_significance/README.md)
 
  Existing source, notices, provenance and independently applicable grants remain unchanged; no blanket relicensing or third-party rights designation. The explicit clean profile selects separately maintained original primitive source rather than the old legacy branch, which remains in place. No external implementation or private corpus is added by this notice. No runtime/default adoption, commercial binary grant, product/device performance, physical or system-wide memory, native driver or Store authority is established.
+
+### Original explicit CR-JR complete successor controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source roles:
+
+- [`research/decimal_lane/context_rank/cr_joint_residual_frame.hpp`](research/decimal_lane/context_rank/cr_joint_residual_frame.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_residual_frame_oracle.hpp`](research/decimal_lane/context_rank/cr_joint_residual_frame_oracle.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_residual_frame_tests.cpp`](research/decimal_lane/context_rank/cr_joint_residual_frame_tests.cpp)
+- [`research/decimal_lane/context_rank/cr_joint_residual_dev/CMakeLists.txt`](research/decimal_lane/context_rank/cr_joint_residual_dev/CMakeLists.txt)
+
+The narrow existing context-rank README and exact source-policy enrollment and pin derivatives are designated only to the extent they consist of newly authored owner-held original expression. Earlier source, notices, provenance and independently applicable grants remain unchanged; no third-party rights designation or private corpus is added. The explicit clean profile is separate from the prior dispatch and preserves prior formats. No commercial binary grant, production/default promotion, native driver, hardware, physical or system-wide memory or Store authority is established.

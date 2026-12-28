@@ -473,3 +473,9 @@ research/private_app_cpu/owned_clean_phrase/owned_suffix_selector.hpp text eol=l
 research/private_app_cpu/owned_clean_phrase/owned_suffix_selector_tests.cpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/selector_dev/CMakeLists.txt text eol=lf
 research/decimal_lane/t21_clean_dev/CMakeLists.txt text eol=lf
+
+# Original separate CR-JR complete successor carrier controls (exact LF).
+research/decimal_lane/context_rank/cr_joint_residual_frame.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_residual_frame_oracle.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_residual_frame_tests.cpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_residual_dev/CMakeLists.txt text eol=lf
