@@ -416,3 +416,8 @@ tests/store_entitlement_gate_tests.cpp text eol=lf
 tests/commerce/README.md text eol=lf
 docs/STORE_PRIVACY_READINESS.md text eol=lf
 docs/README.md text eol=lf
+
+# Original private causal bounded schedule residual (CR-JR).
+research/decimal_lane/context_rank/cr_joint_residual_reference.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_residual_oracle.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_residual_tests.cpp text eol=lf

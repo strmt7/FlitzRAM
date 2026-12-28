@@ -1473,3 +1473,22 @@ an application or activate commerce.
 ### Shared Store engineering index and formatting preservation
 
 Only the newly authored copyrightable original link-section expression owned by Efstratios Mitridis in `docs/README.md` is subject to the applicable owner-original source terms, to the extent those rights are held. The formatting-only changes to the existing shared feature-admission controls preserve their earlier notices, provenance and independently applicable grants. No third-party terms, customer licence, product entitlement, commercial or binary rights, eligibility, purchase, distribution, submission or release authority is changed.
+
+### Original private causal bounded schedule residual (CR-JR) research
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt),
+Efstratios Mitridis designates only newly authored copyrightable original
+expression he owns in these exact research roles:
+
+- [`research/decimal_lane/context_rank/cr_joint_residual_reference.hpp`](research/decimal_lane/context_rank/cr_joint_residual_reference.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_residual_oracle.hpp`](research/decimal_lane/context_rank/cr_joint_residual_oracle.hpp)
+- [`research/decimal_lane/context_rank/cr_joint_residual_tests.cpp`](research/decimal_lane/context_rank/cr_joint_residual_tests.cpp)
+
+The designation is confined to that original expression and the newly authored
+CR-JR explanatory section of `research/decimal_lane/context_rank/README.md`,
+solely to the extent its copyright is held by the project owner. Existing
+original schedule/adaptive arithmetic and test SHA references retain all
+previous notices and grants; no immutable FlitzZip reference source or
+private historical data is copied, bundled or reclassified. No existing
+licence, rights, production format, default dispatch, combined commercial
+rights, driver, native device or Store authority is changed.

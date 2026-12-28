@@ -191,3 +191,31 @@ respectively. The 34 immutable prior frame donor roles are not copied into
 this maintained cohort. No historical development data, held-out data, native
 GPU/device, timing, app-owned physical retention, default dispatch, production
 format or Store promotion is claimed.
+
+## Original causal bounded schedule residual (CR-JR)
+
+This isolated CPU schedule research preserves the immutable prior Plan and
+canonical control and length rows. Exact frame logical, match and literal
+counts determine the last match excess and final literal run; singleton
+remaining budgets emit no arithmetic decisions. A deterministic bounded
+center-rank bijection and causal zero/last/median predictor use the same
+original four disjoint schedule banks (54,400 pairs, 217,600 bytes), with an
+independent nested-bank half-open arithmetic and separate rank inverse.
+A candidate must strictly reduce the schedule row's actual complete byte
+price; ties and regressions retain the prior row. This is not a new complete
+frame or a default format/dispatch change.
+
+The three formatted original source roles passed isolated GCC 14.2 C++20
+strict warnings and ASan/UBSan, with exact same 306-byte directed output
+SHA-256 `3b165b60c1b1a5b71e894233d7ad78a7f61a3052e48195174bf17c10576fb2fa`,
+1,395,607 checks and 136 typed refusals. The 15 fixed synthetic schedules
+cover 285,859 logical bytes and 21,283 phrases, 1,080,570 centered rank and
+197,408 capped-width bijections. Old row bytes total 1,003, new 935, and
+strict selection 927 (12 offers, one tie and two losing candidates retained
+as old). Exact source dependency closure is six roles. The named
+conservative per-call selected-array bound is 2,265,559 bytes, not RSS,
+whole-fixture memory, timing or physical commitment. Canonical cold replay
+streams an exact bit comparison after model retirement, without a second payload.
+LeakSanitizer remained unassessed on this managed host. No private historical
+corpus, natural/held-out result, complete-frame gain, product path, default,
+physical retention, native GPU/device or Store claim is established.
