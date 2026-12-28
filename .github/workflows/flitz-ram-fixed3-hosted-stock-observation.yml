@@ -28,7 +28,7 @@ jobs:
           github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
           github.run_attempt == '1' && github.event.repository.visibility == 'public' &&
           toJSON(github.event.repository.private) == 'false' }}
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       EXPECTED_HEAD: ${{ github.sha }}
