@@ -394,3 +394,9 @@ research/decimal_lane/context_rank/cr_jl_types.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_literal_frame.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_literal_frame_oracle.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_literal_frame_tests.cpp text eol=lf
+
+# Shared mandatory development tool source intent (original source only).
+tools/ci/flitz_mandatory_development_tools.json text eol=lf
+tools/ci/flitz_mandatory_development_tool_route.py text eol=lf
+tools/ci/test_flitz_mandatory_development_tool_route.py text eol=lf
+.github/workflows/flitz-mandatory-development-tools.yml text eol=lf

@@ -1429,3 +1429,19 @@ Only the newly authored copyrightable original expression owned by Efstratios Mi
 ## Original causal full-output literal history research
 
 Only the newly authored copyrightable original expression owned by Efstratios Mitridis in `research/decimal_lane/context_rank/cr_jl_oracle.hpp`, `research/decimal_lane/context_rank/cr_jl_reference.hpp`, `research/decimal_lane/context_rank/cr_jl_tests.cpp`, `research/decimal_lane/context_rank/cr_jl_types.hpp`, `research/decimal_lane/context_rank/cr_joint_literal_frame.hpp`, `research/decimal_lane/context_rank/cr_joint_literal_frame_oracle.hpp`, `research/decimal_lane/context_rank/cr_joint_literal_frame_tests.cpp`, the corresponding newly introduced documentation and conventional-source enrollment changes is designated under the current Flitz source boundary, solely to the extent its copyright is held by the project owner. The prior original distance, schedule, adaptive and phrase-plan references keep all existing notices and grants. Immutable FlitzZip reference roles are not copied, bundled, reclassified or granted under a new licence. Private historical data is not published. No production format, default dispatch, GPU/device, driver, Store or combined commercial rights are established by this research scope.
+
+## Shared mandatory development-tool source profile
+
+Only the newly authored, copyrightable original expression owned by Efstratios
+Mitridis in the shared mandatory development-tool provenance profile, pure route
+intent helper, its synthetic test and shared source-intent workflow is designated under the existing
+owner-original Flitz noncommercial terms, to the extent the project owner holds
+the applicable rights. Existing historical grants, adapted prompt notices,
+third-party licenses, trademarks, model, source and binary rights, external tool
+terms and actual source/runtime receipts remain unchanged. The profile is
+development-only, source provenance and mandatory routing intent; it neither
+installs nor invokes any development tool (the workflow checks out the admitted
+revision and runs only the fixed source controls), authorizes distribution or
+paid APIs, proves an
+actual tool qualification, nor changes or removes any existing security scanner,
+Store gate, product component or commercial eligibility condition.
