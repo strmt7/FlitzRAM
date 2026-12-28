@@ -377,3 +377,11 @@ research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api_tests.cpp t
 # Original R7a N1Q fixed prior-stock inert partial relation.
 tools/ci/ram_r7a_inert_pe_stock_graph_actor.ps1 text eol=lf
 .github/workflows/flitz-ram-r7a-inert-pe-stock-graph.yml text eol=lf
+
+# Original private causal joint integer schedule research (CR-JS).
+research/decimal_lane/context_rank/cr_joint_schedule_frame.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_schedule_frame_oracle.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_schedule_frame_tests.cpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_schedule_oracle.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_schedule_reference.hpp text eol=lf
+research/decimal_lane/context_rank/cr_joint_schedule_tests.cpp text eol=lf

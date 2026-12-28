@@ -68,3 +68,50 @@ corpus result, timing, production format, GPU or Windows device claim in
 this fixture. An independently preregistered fresh file comparison remains
 separate. Existing legacy/adaptive/distance/stripe/significance readers and
 defaults remain unchanged. See [licensing scope](../../../LICENSING.md).
+
+## Original causal joint integer schedule (CR-JS)
+
+This isolated CPU research adds a causal integer representation of the existing
+control and match-length schedule. Four disjoint bounded integer-context
+banks contain 54,400 count pairs (217,600 bytes). The schedule is not a new
+phrase parse. The independent half-open interval implementation and the
+original closed CR distance/byte-row readers reconstruct the exact source
+and original distance plane. The new `FZCRJS01` private frame uses one
+joint schedule row and three existing canonical byte rows; its fixed body
+charge is 92 bytes and the comparison includes the same 64-byte outer
+charge. The encoder offers only a strict complete reduction; ties retain
+the incumbent. The primary direct distance-rank queries and independent
+linked resolution steps are reported separately, not conflated. The
+conservative named frame budget is 3,220,999 bytes, not RSS or timing.
+
+The selected six formatted original files passed isolated stock GCC 14.2
+C++20 strict warnings and ASan/UBSan with identical prior directed outputs:
+standalone 233 bytes, SHA-256 `ea304bd72fd7855e3ea3789bb49b5a7941951be85cba27b4a064407ea6f6a2a6`,
+and complete-frame 272 bytes, SHA-256 `7937c3b00dbef0c494945792f309ffe561fec250ff5c93514237d0c6f5b5c922`.
+LeakSanitizer was disabled for the managed host limitation. The standalone
+fixture covers seven exact arithmetic cases and every 0–65,536 integer
+bijection; the frame fixture covers four strict synthetic offers, two
+no-offers, 37 paired decode and eight paired encode refusals, one canceled
+decode, four equal/minus/plus price boundaries, and a valid altered frame
+that is not authentication. Exact ordered quoted dependency closures are
+four and 30 roles, respectively. The 25 prior frame donor roles are seven
+existing RAM distance/adaptive originals and 18 immutable FlitzZip roles
+from [the causal literal-rank reference table](../causal_literal_rank/README.md):
+all listed roles except `src/core/rans_block.cpp` and
+`tools/research/original_codec_reference/lexical_substitution_reference.hpp`.
+No FlitzZip donor source is copied or distributed in this repository by
+this enrollment. To reproduce, use a separately authorized private exact
+source overlay, C++20 with the existing adaptive/context-rank and original
+codec reference include roots, and the two directed test translation units
+independently. The reference table is not new permission to use a donor.
+
+A separate private non-blind regression on the same 24 historical first-party
+whole roles (410,937 logical bytes) used the original pre-format body semantics
+and exact strongest prior Plan/CR/RP/RPL/LC incumbent. The complete aggregate
+106,836 to 104,872 bytes saves 1,964 bytes (1.84%); all 24 rows won, eight by at
+least 2%. The aggregate remains larger than the historical same-role Zstd
+102,701 and XZ 102,856 byte receipts; those are not fresh stock measurements.
+No historical body, private dataset, benchmark driver or selected packet is
+published. No held-out natural result, current stock superiority, speed,
+GPU/device or default/product promotion is claimed. Existing prior formats
+and dispatch remain unchanged.
