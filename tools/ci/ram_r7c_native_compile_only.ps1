@@ -5,8 +5,8 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
-$script:authority='ADMITTED_COMPILE_ONLY'
-$script:expectedParent='5da107b9454e2eb8358b55c7d27e9b2dedd8fde755ee17cb1c86ffe8bddae426'
+$script:authority='DORMANT_COMPILE_ONLY'
+$script:expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
 $script:expectedStockBytes=69380219L # Exact prior 40 roles plus the two genuinely observed SDK26100 headers.
 $script:result=[ordered]@{state='HOLD';phase='admission';predicate='NONE';rows=@();knownClose=$false;postClose=$false;acquireUnknown=$false;closeUnknown=$false;directUnknown=$false;fileId='UNASSESSED';hardLinks='UNASSESSED';compiler=$false;compilerAttempted=$false;compilerDirect=$null;stockRoles=0;projectRoles=0;postHeaderRoles=0;postHeaderBytes=0L;postHeaderDigest='';includeRows=0;projectEdges=0;includeRefusal=$null;object=$null;objectRefusal=$null;link=$false;fxc=$false;loader=$false;target=$false;device=$false;descendantContainment='UNASSESSED';rights='UNASSESSED';accessRole='NONE';deniedAccess=$null;reservedBytes=0L;hashBytes=0L;hashCalls=0;knownAuxClose=$false;auxSlotEmpty=$false;signatureGraphs=0;signatureGraphsKnown=$false;signatureCertificatesClosed=$false;directReadersClosed=$false;directProcessClosed=$false;modulePathRestored=$false}
 $script:nonEffectiveCreatorOwner=[Collections.Generic.List[object]]::new()
@@ -504,6 +504,45 @@ function Observe-StockSeparator([string]$root,[string]$tail,[string]$path,[int]$
     normalizedLexicalValid=$normalizedValid;canonicalLength=$canonicalLength;canonicalFullPathEqual=$fullPathEqual;knownDeclaration=$declaration})
  }catch{return ,([ordered]@{diagnosticKnown=$false;scope='FIXED_METADATA_ONLY'})}
 }
+# Failure-only bounded lexical description of the already refused project suffix.
+# No path output, file open, GetFullPath, normalization-based acceptance, or retry.
+function Observe-ProjectSpelling([string]$suffix,[string]$parent,[int]$lineOrdinal,[int]$accepted,[int]$depth) {
+ try{
+  Need ($suffix.Length-ge1 -and $suffix.Length-le220 -and $lineOrdinal-ge1 -and $lineOrdinal-le16384 -and
+        $accepted-ge0 -and $accepted-lt8192 -and $depth-ge1 -and $depth-le64) 'PROJECT_DIAGNOSTIC_GEOMETRY'
+  $slash=0;$backslash=0;$first=-1;$last=-1
+  for($j=0;$j-lt$suffix.Length;$j++){
+   if($suffix[$j]-eq[char]47){$slash++;if($first-eq-1){$first=$j};$last=$j}
+   elseif($suffix[$j]-eq[char]92){$backslash++}
+  }
+  $lexical=$suffix.Replace('/','\')
+  $parts=$lexical.Split([char]92);$dots=0;$parents=0;$empty=0
+  foreach($segment in $parts){
+   if($segment-ceq'.'){$dots++}elseif($segment-ceq'..'){$parents++}elseif($segment-ceq''){$empty++}
+  }
+  $roles=@(
+   'research\tile_rank\hardware_r7c\tile_r7c_fixture.hpp',
+   'research\tile_rank\hardware_r7c\tile_r7c_native_input.hpp',
+   'research\tile_rank\hardware_r7c\tile_r7c_native_owners.hpp',
+   'research\private_app_cpu\owned_clean_phrase\owned_v2_sha256.hpp'
+  )
+  $role=-1;$roleCase=-1;$leaf=-1
+  for($j=0;$j-lt4;$j++){
+   if($lexical-ceq$roles[$j]){$role=$j}
+   if([string]::Equals($lexical,$roles[$j],[StringComparison]::OrdinalIgnoreCase)){$roleCase=$j}
+   if($parts[-1]-ceq($roles[$j].Split([char]92))[-1]){$leaf=$j}
+  }
+  $relative='research\tile_rank\hardware_r7c\..\..\private_app_cpu\owned_clean_phrase\owned_v2_sha256.hpp'
+  $fixedRelative=($lexical-ceq$relative)
+  $fixedRelativeCase=[string]::Equals($lexical,$relative,[StringComparison]::OrdinalIgnoreCase)
+  $parentRole=if($parent-ceq'P|research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp'){'HOST'}elseif($parent-ceq'P|research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp'){'INPUT'}else{'OTHER'}
+  $declaredEdge=(($role-ge0 -and $role-le2 -and $parentRole-ceq'HOST') -or (($role-eq3 -or $fixedRelative) -and $parentRole-ceq'INPUT'))
+  return ,([ordered]@{diagnosticKnown=$true;scope='PROJECT_SPELLING_FAIL_ONLY_NO_ACCEPTANCE';lineOrdinal=$lineOrdinal;acceptedIncludeRows=$accepted;depth=$depth;parentRole=$parentRole;
+   suffixLength=$suffix.Length;slashCount=$slash;backslashCount=$backslash;firstForwardSlash=$first;lastForwardSlash=$last;
+   segmentCount=$parts.Count;dotSegments=$dots;parentSegments=$parents;emptySegments=$empty;
+   fixedDirectRole=$role;fixedDirectRoleIgnoreCase=$roleCase;fixedLeafRole=$leaf;fixedRelativeLexical=$fixedRelative;fixedRelativeIgnoreCase=$fixedRelativeCase;expectedDeclaredEdge=$declaredEdge})
+ }catch{return ,([ordered]@{diagnosticKnown=$false;scope='PROJECT_SPELLING_FAIL_ONLY_NO_ACCEPTANCE'})}
+}
 # No inherited slash-alias acceptance for this distinct R7c include graph.
 function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
  Need ($receipt.code-eq0 -and $receipt.stdout.Length-gt0 -and $receipt.stdout.Length-le2097152 -and
@@ -544,7 +583,9 @@ function Observe-Includes($receipt,[string]$sourceRoot,$tu) {
     $rel='research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp'
     $path=$sourceRoot+'\'+$rel.Replace('/','\')
    }else{
-    Need (!$suffix.Contains('/') -and $suffix-notmatch '(?:\A|\\)\.{1,2}(?:\\|\z)') 'PROJECT_CANONICAL_SPELLING'
+    $projectSpellingGood=(!$suffix.Contains('/') -and $suffix-notmatch '(?:\A|\\)\.{1,2}(?:\\|\z)')
+    if(!$projectSpellingGood){$script:result.includeRefusal=Observe-ProjectSpelling $suffix $parent $lineOrdinal $count $next}
+    Need $projectSpellingGood 'PROJECT_CANONICAL_SPELLING'
     $rel=$suffix.Replace('\','/')
    }
    Need ($script:project.ContainsKey($rel) -and $rel.EndsWith('.hpp',[StringComparison]::Ordinal) -and $parent.StartsWith('P|',[StringComparison]::Ordinal)) 'INCLUDE_PROJECT_ROLE'
