@@ -214,11 +214,15 @@ static_assert(sizeof(Key) == 8U);
     require(bytes <= cap, Fault::graph_budget);
     return bytes;
 }
-[[nodiscard]] inline std::uint64_t verify(View source, std::span<const Match> rows, std::uint64_t cap) {
-    const auto bytes = verify_geometry(source, rows, cap);
+inline void verify_source_bytes(View source, std::span<const Match> rows) {
+    // Internal body: complete geometry and logical budget were already admitted.
     for (std::size_t i = 0U; i < rows.size(); ++i)
         for (std::size_t j = 0U; j < rows[i].length; ++j)
             require(source[i + j] == source[i - rows[i].distance + j], Fault::graph_source);
+}
+[[nodiscard]] inline std::uint64_t verify(View source, std::span<const Match> rows, std::uint64_t cap) {
+    const auto bytes = verify_geometry(source, rows, cap);
+    verify_source_bytes(source, rows);
     return bytes;
 }
 struct Cell {

@@ -211,10 +211,9 @@ class Minimum final {
 static_assert(sizeof(Order) + sizeof(Base) + sizeof(Minimum) + 3U * sizeof(Words) + sizeof(Verified) + sizeof(Planned) +
                   512U <=
               fixed_allowance);
-}  // namespace internals
-[[nodiscard]] inline Verified verify(View source, std::span<const Match> rows, std::uint64_t cap) {
-    // All old geometry and budget checks precede any variable proof storage.
-    Verified result{detail::verify_geometry(source, rows, cap), {}};
+[[nodiscard]] inline Verified verify_admitted(View source, std::span<const Match> rows, std::uint64_t logical) {
+    // Internal body: all geometry and budget checks preceded variable proof storage.
+    Verified result{logical, {}};
     if (result.logical == 0U)
         return result;
     const auto n = source.size();
@@ -233,6 +232,11 @@ static_assert(sizeof(Order) + sizeof(Base) + sizeof(Minimum) + 3U * sizeof(Words
     }
     require(result.work.queries <= n && result.work.query_reads <= 181U * n, Fault::graph_work);
     return result;
+}
+}  // namespace internals
+[[nodiscard]] inline Verified verify(View source, std::span<const Match> rows, std::uint64_t cap) {
+    const auto logical = detail::verify_geometry(source, rows, cap);
+    return internals::verify_admitted(source, rows, logical);
 }
 [[nodiscard]] inline Planned minimum_raw_lane_plan_suffix(View source, std::span<const Match> rows,
                                                           ParseAdmission admitted) {

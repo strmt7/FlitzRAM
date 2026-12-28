@@ -44,8 +44,8 @@ function(require_exact_role name extent digest)
     endif()
 endfunction()
 
-require_exact_role("owned_phrase_primitives.hpp" 22031
-    "c8eb8a0e838a71aa3d61a08b4f669f8c2af4cdd24dd345a58e4ba9cfd620a7aa")
+require_exact_role("owned_phrase_primitives.hpp" 22230
+    "cf21ef973b481e3ff59ebf24a4a97cfc4a92f23048836ea511fb22c6e8df673b")
 require_exact_role("owned_wire_primitives.hpp" 2199
     "9e2cb1dde3919306bb7dedcd53ff7d7bc8517b92964607aead5f2224a94e77e9")
 require_exact_role("owned_phrase_primitives_tests.cpp" 48067

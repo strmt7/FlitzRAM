@@ -45,10 +45,10 @@ function(require_exact_role name extent digest)
     endif()
 endfunction()
 
-require_exact_role("owned_phrase_primitives.hpp" 22031
-    "c8eb8a0e838a71aa3d61a08b4f669f8c2af4cdd24dd345a58e4ba9cfd620a7aa")
-require_exact_role("owned_suffix_proof.hpp" 10296
-    "cdde013cc2b6560e7c6d91ab137cd128771066593daf40e2340f0c0927bec234")
+require_exact_role("owned_phrase_primitives.hpp" 22230
+    "cf21ef973b481e3ff59ebf24a4a97cfc4a92f23048836ea511fb22c6e8df673b")
+require_exact_role("owned_suffix_proof.hpp" 10515
+    "7613f1265bdb6021153e806e7f489ea5808344b8b18a28b6afacbfc9633ebcd4")
 require_exact_role("owned_suffix_proof_test_helper.hpp" 1659
     "f72b39648347201574d2828bbb1c6af545fee4942e89be57322201ac24f3b30d")
 require_exact_role("owned_suffix_proof_tests.cpp" 12942

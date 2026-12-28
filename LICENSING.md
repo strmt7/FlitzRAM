@@ -1605,3 +1605,13 @@ Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-
 - [`research/private_app_cpu/owned_clean_phrase/compact_dev/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/compact_dev/CMakeLists.txt)
 
 The original separate compact suffix rank, exact adjacent LCP and iterative arbitrary-extent binary range minimum discovery proof preserves the old candidate ordering, prefilter and logical charge. It uses no external implementation or corpus. Earlier source, notices, provenance and independently applicable grants remain unchanged. The separately tested prior primitive and parity bodies are not newly distributed by this notice. No runtime/default adoption, commercial binary grant, product/device performance, physical or system-wide memory, native driver or Store authority is established.
+
+### Original independent conservative suffix proof selector controls
+
+Under the [Flitz Noncommercial Source License 1.0](LICENSES/Flitz-Noncommercial-1.0.txt), Efstratios Mitridis designates only newly authored copyrightable original expression he owns in these exact new source roles:
+
+- [`research/private_app_cpu/owned_clean_phrase/owned_suffix_selector.hpp`](research/private_app_cpu/owned_clean_phrase/owned_suffix_selector.hpp)
+- [`research/private_app_cpu/owned_clean_phrase/owned_suffix_selector_tests.cpp`](research/private_app_cpu/owned_clean_phrase/owned_suffix_selector_tests.cpp)
+- [`research/private_app_cpu/owned_clean_phrase/selector_dev/CMakeLists.txt`](research/private_app_cpu/owned_clean_phrase/selector_dev/CMakeLists.txt)
+
+The narrow existing original direct source and suffix admitted-body factoring, CMake role-pin changes and exact analysis enrollment designate only newly authored owner-held original expression to the extent those rights are held; all prior expression, notices, provenance and independently applicable grants remain unchanged. No external implementation or corpus is included. This separate opt-in selector preserves the exact old default and proof, and establishes no commercial binary grant, runtime/default adoption, product/device speed, physical/system memory, native driver or Store authority.

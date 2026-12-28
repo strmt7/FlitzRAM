@@ -467,3 +467,8 @@ research/private_app_cpu/owned_clean_phrase/owned_compact_discovery.hpp text eol
 research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_test_helper.hpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_tests.cpp text eol=lf
 research/private_app_cpu/owned_clean_phrase/compact_dev/CMakeLists.txt text eol=lf
+
+# Original separate conservative suffix selection controls (exact LF).
+research/private_app_cpu/owned_clean_phrase/owned_suffix_selector.hpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/owned_suffix_selector_tests.cpp text eol=lf
+research/private_app_cpu/owned_clean_phrase/selector_dev/CMakeLists.txt text eol=lf
