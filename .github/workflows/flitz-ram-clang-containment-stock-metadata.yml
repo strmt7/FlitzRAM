@@ -16,7 +16,7 @@ jobs:
   observe-containment-stock:
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.before == '8792b052052a9fb920cc9bc65ca4ef631e47bc92acd53866ff6a6ec425f69e1d' &&
           github.event.after == github.sha &&
           github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
@@ -55,7 +55,7 @@ jobs:
           import types
           from pathlib import Path
 
-          PARENT = "0000000000000000000000000000000000000000000000000000000000000000"
+          PARENT = "8792b052052a9fb920cc9bc65ca4ef631e47bc92acd53866ff6a6ec425f69e1d"
           WORKFLOW = "strmt7/FlitzRAM/.github/workflows/flitz-ram-clang-containment-stock-metadata.yml@refs/heads/main"
           CHUNKS = (("STOCK_ACTOR_0",6000),("STOCK_ACTOR_1",6000),("STOCK_ACTOR_2",6000),("STOCK_ACTOR_3",5520))
 
