@@ -479,3 +479,9 @@ research/decimal_lane/context_rank/cr_joint_residual_frame.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_residual_frame_oracle.hpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_residual_frame_tests.cpp text eol=lf
 research/decimal_lane/context_rank/cr_joint_residual_dev/CMakeLists.txt text eol=lf
+
+# Original common completed-producer scoped SARIF source (exact LF).
+tools/ci/flitz_automatic_scoped_sarif.py text eol=lf
+tools/ci/test_flitz_automatic_scoped_sarif.py text eol=lf
+tools/ci/flitz_completed_producer_projection.py text eol=lf
+tools/ci/test_flitz_completed_producer_projection.py text eol=lf
