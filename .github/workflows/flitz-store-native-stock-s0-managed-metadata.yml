@@ -20,7 +20,7 @@ jobs:
       github.repository == 'strmt7/FlitzRAM' &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
-      github.event.before == 'd00564b6b44effafaf0c208efbf29c0bc0c0cb3f5125f97d5710908d3fc3b2e0' &&
+      github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
       github.event.after == github.sha &&
       github.workflow_sha == github.sha &&
       github.actor == 'strmt7' &&
@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 8
     permissions: {}
     env:
-      FLITZ_STORE_S0_PARENT: "d00564b6b44effafaf0c208efbf29c0bc0c0cb3f5125f97d5710908d3fc3b2e0"
+      FLITZ_STORE_S0_PARENT: "0000000000000000000000000000000000000000000000000000000000000000"
     steps:
       - name: Admit exact owner singleton public push
         shell: pwsh
@@ -270,6 +270,7 @@ jobs:
           $script:cap=201326592L
           $script:rowOut=[Collections.Generic.List[object]]::new()
           $script:dirBefore=[Collections.Generic.List[object]]::new()
+          $script:rosterFailure=$null
           function Need([bool]$good,[string]$reason){if(-not $good){throw [InvalidOperationException]::new($reason)}}
           function Deadline {
               Need ($script:clock.Elapsed.TotalSeconds-lt180) 'DEADLINE'
@@ -427,17 +428,47 @@ jobs:
               }
               return $value
           }
+          function Select-RosterFailure([string]$phase,[int]$ordinal,[string]$message){
+              $phases=[string[]]@('ROSTER_PARTS','ROSTER_JOIN','ROSTER_PIN','ROSTER_JSON','ROSTER_JSON_SHAPE',
+                  'ROSTER_RETURN','ROSTER_ROW','ROSTER_KIND','ROSTER_PATH')
+              if($phases -cnotcontains $phase){return $null}
+              $rowPhase=$phase -cin [string[]]@('ROSTER_ROW','ROSTER_KIND','ROSTER_PATH')
+              if(($rowPhase -and ($ordinal -lt 0 -or $ordinal -ge 56))-or(-not $rowPhase -and $ordinal -ne 0)){return $null}
+              $expected=''
+              switch -CaseSensitive ($phase){
+                  'ROSTER_PARTS' {$expected='ROSTER_PARTS'}
+                  'ROSTER_JOIN' {$expected='ROSTER_EXTENT'}
+                  'ROSTER_PIN' {$expected='ROSTER_PIN'}
+                  'ROSTER_JSON_SHAPE' {$expected='ROLE_ROSTER'}
+                  'ROSTER_RETURN' {$expected='ROLE_ROSTER'}
+                  'ROSTER_ROW' {$expected='ROLE_ROW'}
+                  'ROSTER_KIND' {
+                      if($ordinal -lt 24){$expected='DIR_ROSTER'}
+                      elseif($ordinal -lt 30){$expected='TOOL_ROSTER'}
+                      else{$expected='HEADER_ROSTER'}
+                  }
+                  'ROSTER_PATH' {$expected='PATH_LEXICAL'}
+              }
+              $class='OTHER'
+              if($expected.Length -gt 0 -and $message -ceq $expected){$class=$expected}
+              return [ordered]@{phase=$phase;ordinal=$ordinal;class=$class}
+          }
           $roles=$null
           function Verify-RoleRoster {
+              $script:phase='ROSTER_PARTS';$script:ordinal=0
               $first=$env:FLITZ_S0_ROLE_ROSTER_00;$second=$env:FLITZ_S0_ROLE_ROSTER_01
               Need ($first-is[string] -and $second-is[string] -and $first.Length-eq5000 -and $second.Length-eq3325) 'ROSTER_PARTS'
+              $script:phase='ROSTER_JOIN'
               $text=[string]::Concat($first,$second)
               Need ($text.Length-eq8325) 'ROSTER_EXTENT'
+              $script:phase='ROSTER_PIN'
               $raw=[Text.UTF8Encoding]::new($false,$true).GetBytes($text)
               Need ($raw.Length-eq8325 -and (Digest $raw)-ceq'cbe79b8bfe7d0441cdd4dbc0818bd9b8ea6a70babeed2dd0d3b6b379eb0f8528') 'ROSTER_PIN'
               # This is exact reviewed source data, not untrusted input. Never expand
               # a directory or resolve a role from the ambient filesystem.
+              $script:phase='ROSTER_JSON'
               $parsed=ConvertFrom-Json -InputObject $text -NoEnumerate -Depth 8
+              $script:phase='ROSTER_JSON_SHAPE'
               Need ($parsed-is[object[]] -and $parsed.Count-eq56) 'ROLE_ROSTER'
               return ,$parsed
           }
@@ -489,13 +520,16 @@ jobs:
               $script:phase='INERT_SOURCE'
               $inert=Verify-InertSource
               $roles=Verify-RoleRoster
+              $script:phase='ROSTER_RETURN'
               Need ($roles-is[object[]] -and $roles.Count-eq56) 'ROLE_ROSTER'
               $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
               $roleNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
               for($i=0;$i-lt56;$i++){
+                  $script:phase='ROSTER_ROW';$script:ordinal=$i
                   $r=$roles[$i]
                   Need ($r.GetType()-eq[pscustomobject] -and $r.role-is[string] -and $r.path-is[string] -and
                         $r.kind-is[string] -and ($r.cap-is[int] -or $r.cap-is[long]) -and $seen.Add($r.path) -and $roleNames.Add($r.role)) 'ROLE_ROW'
+                  $script:phase='ROSTER_KIND'
                   if($i-lt24){
                       Need ($r.kind-ceq'DIRECTORY' -and $r.cap-eq0L -and $r.role-ceq('DIR_'+$i.ToString())) 'DIR_ROSTER'
                   }elseif($i-lt30){
@@ -504,6 +538,7 @@ jobs:
                       Need ($r.kind-ceq'HEADER' -and $r.cap-eq16777216L -and
                             ($r.role.StartsWith('STD_',[StringComparison]::Ordinal) -or $r.role.StartsWith('SDK_',[StringComparison]::Ordinal))) 'HEADER_ROSTER'
                   }
+                  $script:phase='ROSTER_PATH'
                   Lexical-Fixed $r.path
               }
               $script:phase='DIR_BEFORE'
@@ -529,8 +564,13 @@ jobs:
               $state='MANAGED_METADATA_ONLY'
               $script:phase='COMPLETE';$script:ordinal=56
           }catch{
-              # Fixed phase and ordinal only. No raw error/path/body or partial stock
-              # row after an unknown ownership or other refusal.
+              # Only an exact pre-stock known-close roster refusal can gain a closed
+              # diagnostic class. The exception message is never printed or retained.
+              if($script:knownClose -eq 2 -and -not $script:acquireUnknown -and -not $script:retireUnknown -and
+                 $script:rowOut.Count -eq 0 -and $script:dirBefore.Count -eq 0 -and $script:total -eq 0L){
+                  $script:rosterFailure=Select-RosterFailure $script:phase $script:ordinal ($_.Exception.Message)
+              }
+              # No raw error/path/body or partial stock row after an unknown refusal.
           }
           $receipt=[ordered]@{schema='FLITZ_STORE_S0_MANAGED_STOCK_R0';state=$state;phase=$script:phase;ordinal=$script:ordinal;
               knownManagedDispose=$script:knownClose;unknownAcquire=$script:acquireUnknown;unknownRetire=$script:retireUnknown;
@@ -541,6 +581,7 @@ jobs:
               $receipt.directoryMarks=24;$receipt.files=32;$receipt.totalBytes=$script:total;$receipt.rows=$script:rowOut.ToArray()
           }else{
               $receipt.directoryMarks=0;$receipt.files=0;$receipt.totalBytes=0L;$receipt.rows=@()
+              if($null-ne$script:rosterFailure){$receipt.rosterFailure=$script:rosterFailure}
           }
           Write-Output ($receipt|ConvertTo-Json -Depth 8 -Compress)
           if($state-ceq'MANAGED_METADATA_ONLY'){exit 0}
