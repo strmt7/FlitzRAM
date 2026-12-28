@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Original standalone portable R7c scalar and inert native-input correctness only.
+# Original standalone portable R7c scalar, inert native-input and compiled declaration correctness only.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
 file(REAL_PATH "${source_dir}/../../.." repo_root)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
@@ -28,6 +28,8 @@ if(NOT FLITZ_RAM_ENABLE_R7C_PORTABLE_SCALAR_DEV)
     message(FATAL_ERROR "Explicit standalone opt-in required; not a native/product mode.")
 endif()
 option(FLITZ_RAM_R7C_PORTABLE_SCALAR_SANITIZERS "Select separate ASan/UBSan controls" OFF)
+option(FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV
+    "Admit separate original DXBC compiled declaration controls only" OFF)
 if(NOT CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_GENERATOR STREQUAL "Ninja"
    OR NOT "${CMAKE_GENERATOR_PLATFORM}" STREQUAL ""
@@ -74,6 +76,12 @@ require_exact_role("research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp" 5
     "d24081139bdc95bb8f2fe823e0aae87baecfb78faa54dbb00a442c7f9c72e08b")
 require_exact_role("research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp" 6295
     "e06efe61242534721456355a1b7ba3edf605682a41e4cebdf2a0359dd71dd94f")
+if(FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV)
+    require_exact_role("research/tile_rank/hardware_r7c/tile_r7c_compiled_declaration.hpp" 7205
+        "1f80cde43bac2f4f961e49d4b9e91ab821480f3e3fadebf8d61fdf0a228e1a41")
+    require_exact_role("research/tile_rank/hardware_r7c/test_tile_r7c_compiled_declaration.cpp" 27467
+        "0f382f38c50a7406cba196d967c656ae835b690710ca85ca42a56dfc8019b615")
+endif()
 # The HLSL role is exact inert context, not a compilation input.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 function(add_original_control target source test_name)
@@ -104,5 +112,9 @@ add_original_control(flitz_ram_r7c_portable_scalar_controls tile_r7c_fixture_tes
     flitz_ram_r7c_portable_scalar_correctness)
 add_original_control(flitz_ram_r7c_native_input_inert_controls tile_r7c_native_input_tests.cpp
     flitz_ram_r7c_native_input_inert_correctness)
+if(FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV)
+    add_original_control(flitz_ram_r7c_compiled_declaration_controls test_tile_r7c_compiled_declaration.cpp
+        flitz_ram_r7c_compiled_declaration_correctness)
+endif()
 # No install, package, supplier download, native/physical, product/default or device target.
 # Direct source actual is observed; CMake/compiler integration remains unqualified.

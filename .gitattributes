@@ -555,3 +555,7 @@ research/common_cpu_block/block_codec_v1_fast_nomatch_tests.cpp text eol=lf
 # Original R7c hosted PowerShell trust dependency declaration metadata-only source (exact LF).
 tools/ci/ram_r7c_native_signature_dependency_metadata.ps1 text eol=lf
 .github/workflows/flitz-ram-r7c-native-signature-dependency-metadata.yml text eol=lf
+
+# Original R7c bounded compiled DXBC declaration controls (exact LF).
+research/tile_rank/hardware_r7c/tile_r7c_compiled_declaration.hpp text eol=lf
+research/tile_rank/hardware_r7c/test_tile_r7c_compiled_declaration.cpp text eol=lf

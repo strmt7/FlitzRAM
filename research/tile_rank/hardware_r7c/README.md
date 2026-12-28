@@ -32,8 +32,9 @@ The separate CMake route is OFF unless explicitly selected. Its path checks are
 lexical preflight only; a separately qualified outer physical distinctness and
 source/tool custody proof is required before invocation. It requires fresh
 external build, exact separately admitted GNU14.2/Ninja/link/archive tooling,
-all six exact source/context roles, two original correctness executables and
-two tests. GNU strict and separate ASan/UBSan are prospective CMake configurations,
+all six exact base source/context roles, two original base correctness
+executables and two tests unless the separate compiled-declaration controls
+are explicitly selected. GNU strict and separate ASan/UBSan are prospective CMake configurations,
 not actual CMake/CTest evidence. Windows is blocked before project until a
 separate physical launcher and native route are qualified.
 
@@ -59,3 +60,21 @@ installed tool and rights, GPU adapter/capabilities, closed resource geometry,
 known fence/readback/retirement and exact all-stage byte parity against this
 fixture. There is no supplier acquisition, driver or security setting change,
 device execution, new product/default dispatch, release or distribution claim.
+
+The independently opt-in `FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV` correctness target
+(default OFF, within the already opt-in GNU profile above) additionally pins
+the two original compiled-declaration source roles. With that option enabled,
+there are eight pinned source/context roles, three executables and three tests.
+It checks 68 independently frozen invented DXBC byte sequences: 14 admitted
+and 54 refused, 136 repeated observations, 71,779 input bytes, 67 bounded
+identity hashes and one pre-hash extent refusal across eight declared roles.
+The direct strict and ASan/UBSan witnesses, including both repeated after
+qualified formatting, completed naturally with exact four-role dependency
+closure, no diagnostics and identical output SHA-256
+`d8dfd555c57f5f66b18d1094b7abda776ce495218b791ce20834c2100a7ff3ad`.
+This allocation-bounded inspector admits only closed inert DXBC frame,
+shader-model and thread-group declaration geometry. It does not interpret
+operand semantics, authenticate shader bytes, validate code, establish compiler
+provenance, reflection or authorize loading/device execution. The CMake
+invocation itself remains unassessed. Existing scalar/native-input controls
+and application/default dispatch are unchanged.
