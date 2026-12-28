@@ -596,3 +596,7 @@ research/private_app_cpu/common_block_store/snapshot_delta_v1.cpp text eol=lf
 research/private_app_cpu/common_block_store/snapshot_delta_v1.hpp text eol=lf
 research/private_app_cpu/common_block_store/snapshot_delta_v1_test_probe.hpp text eol=lf
 research/private_app_cpu/common_block_store/snapshot_delta_v1_tests.cpp text eol=lf
+
+# Original R7c fixed two held JSON selected-target declaration metadata controls (exact LF).
+.github/workflows/flitz-ram-r7c-selected-target-declaration-metadata.yml text eol=lf
+tools/ci/ram_r7c_selected_target_declaration_metadata.ps1 text eol=lf
