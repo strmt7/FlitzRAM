@@ -1,0 +1,547 @@
+name: "Flitz Store native development stock managed metadata"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/flitz-store-native-stock-s0-managed-metadata.yml"
+
+permissions: {}
+
+concurrency:
+  group: flitz-store-s0-managed-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  managed-stock:
+    name: "Original fixed Store SDK managed stock metadata"
+    if: >-
+      github.repository == 'strmt7/FlitzRAM' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+      github.event.after == github.sha &&
+      github.workflow_sha == github.sha &&
+      github.actor == 'strmt7' &&
+      github.triggering_actor == 'strmt7' &&
+      github.run_attempt == '1' &&
+      github.event.repository.visibility == 'public' &&
+      toJSON(github.event.repository.private) == 'false' &&
+      github.event.deleted == false &&
+      github.event.forced == false &&
+      github.event.created == false
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 8
+    permissions: {}
+    env:
+      FLITZ_STORE_S0_PARENT: "0000000000000000000000000000000000000000000000000000000000000000"
+    steps:
+      - name: Admit exact owner singleton public push
+        shell: pwsh
+        run: |
+          # Fixed trusted hosted event only; no Git, REST, provider, or source execution.
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $script:eventCap=1048576
+          function Require([bool]$good,[string]$reason){if(-not $good){throw $reason}}
+          function Sha([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()}
+          function Path-MarkRaw([string]$path,[bool]$directory){
+              $f=Get-Item -LiteralPath $path -ErrorAction Stop
+              Require ($f.PSIsContainer -eq $directory -and ([long]$f.Attributes -band 0x455640L) -eq 0) 'PATH_CLASS'
+              Require ([string]::Equals($f.FullName,$path,[StringComparison]::OrdinalIgnoreCase)) 'PATH_NAME'
+              if($directory){return [pscustomobject]@{bytes=0L;created=$f.CreationTimeUtc.Ticks;write=0L;attrs=[long]$f.Attributes}}
+              [pscustomobject]@{bytes=[long]$f.Length;created=$f.CreationTimeUtc.Ticks;write=$f.LastWriteTimeUtc.Ticks;attrs=[long]$f.Attributes}
+          }
+          function Same-Mark($a,$b){
+              $a.bytes-eq$b.bytes -and $a.created-eq$b.created -and $a.write-eq$b.write -and $a.attrs-eq$b.attrs
+          }
+          function Fixed-LexicalPath([string]$path){
+              Require ($path.Length-ge3 -and $path.Length-le240 -and
+                       $path-cmatch'\A[A-Za-z]:\\(?:[A-Za-z0-9._+() -]+\\)*[A-Za-z0-9._+() -]*\z') 'PATH_LEXICAL'
+              foreach($part in $path.Substring(3).Split('\')){
+                  if($part-ceq''){Require ($path.Length-eq3) 'PATH_COMPONENT';continue}
+                  Require ($part-cne'.' -and $part-cne'..' -and -not $part.EndsWith('.') -and -not $part.EndsWith(' ')) 'PATH_COMPONENT'
+                  $stem=$part.Split('.')[0].TrimEnd(' ')
+                  Require ($stem-inotmatch'\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])\z') 'PATH_DOS_DEVICE'
+              }
+              $p=[IO.Path]::GetFullPath($path)
+              Require ([string]::Equals($p,$path,[StringComparison]::OrdinalIgnoreCase)) 'PATH_LEXICAL'
+              return $p
+          }
+          function Dir-Chain([string]$path){
+              $p=Fixed-LexicalPath $path
+              $names=[Collections.Generic.List[string]]::new()
+              $rootFound=$false
+              # Discover only lexical parent names first. No filesystem observation
+              # precedes validation of the root and every ancestor in root-to-leaf order.
+              for($i=0;$i-lt32;$i++){
+                  $names.Add($p)
+                  $parent=[IO.Directory]::GetParent($p)
+                  if($null-eq$parent){
+                      Require ($p-cmatch'\A[A-Za-z]:\\\z') 'DIRECTORY_ROOT'
+                      $rootFound=$true;break
+                  }
+                  $p=Fixed-LexicalPath $parent.FullName
+              }
+              Require $rootFound 'DIRECTORY_CAP'
+              $all=[Collections.Generic.List[object]]::new()
+              for($i=$names.Count-1;$i-ge0;$i--){
+                  $name=$names[$i]
+                  $all.Add([pscustomobject]@{path=$name;mark=(Path-MarkRaw $name $true)})
+              }
+              return ,$all.ToArray()
+          }
+          function Path-Mark([string]$path,[bool]$directory){
+              $p=Fixed-LexicalPath $path
+              $parent=[IO.Directory]::GetParent($p)
+              if($null-ne$parent){
+                  $null=Dir-Chain $parent.FullName
+              }else{
+                  Require ($directory -and $p-cmatch'\A[A-Za-z]:\\\z') 'DIRECTORY_ROOT'
+              }
+              # The leaf is observed only after the closed root-to-parent walk.
+              return Path-MarkRaw $p $directory
+          }
+          function Path-Equal([string]$a,[string]$b){[string]::Equals($a,$b,[StringComparison]::OrdinalIgnoreCase)}
+          function Require-FixedNtfs([string]$path){
+              $p=Fixed-LexicalPath $path
+              $volume=$p.Substring(0,3)
+              $d=[IO.DriveInfo]::new($volume)
+              Require ((Path-Equal $d.Name $volume) -and $d.IsReady -and $d.DriveType-eq[IO.DriveType]::Fixed -and $d.DriveFormat-ceq'NTFS') 'LOCAL_NTFS'
+          }
+          function E-Get([System.Text.Json.JsonElement]$node,[string]$name){
+              Require ($node.ValueKind-eq[System.Text.Json.JsonValueKind]::Object) 'EVENT_JSON_OBJECT'
+              $value=[System.Text.Json.JsonElement]::new()
+              Require ($node.TryGetProperty($name,[ref]$value)) 'EVENT_JSON_FIELD'
+              return $value
+          }
+          function E-Has([System.Text.Json.JsonElement]$node,[string]$name){
+              Require ($node.ValueKind-eq[System.Text.Json.JsonValueKind]::Object) 'EVENT_JSON_OBJECT'
+              $value=[System.Text.Json.JsonElement]::new()
+              return $node.TryGetProperty($name,[ref]$value)
+          }
+          function E-String([System.Text.Json.JsonElement]$node,[string]$name){
+              $value=E-Get $node $name
+              Require ($value.ValueKind-eq[System.Text.Json.JsonValueKind]::String) 'EVENT_JSON_STRING'
+              return $value.GetString()
+          }
+          function E-Flag([System.Text.Json.JsonElement]$node,[string]$name,[bool]$expected){
+              $value=E-Get $node $name
+              $kind=if($expected){[System.Text.Json.JsonValueKind]::True}else{[System.Text.Json.JsonValueKind]::False}
+              return ($value.ValueKind-eq$kind)
+          }
+          function E-Only([System.Text.Json.JsonElement]$node,[string]$why){
+              Require ($node.ValueKind-eq[System.Text.Json.JsonValueKind]::Array -and $node.GetArrayLength()-eq1) $why
+              $only=[System.Text.Json.JsonElement]::new();$count=0
+              foreach($item in $node.EnumerateArray()){$only=$item;$count++}
+              Require ($count-eq1 -and $only.ValueKind-eq[System.Text.Json.JsonValueKind]::Object) $why
+              return $only
+          }
+          function E-Shape([System.Text.Json.JsonElement]$root){
+              $stack=[Collections.Generic.Stack[object]]::new();$stack.Push(@($root,0));$count=0
+              while($stack.Count-gt0){
+                  $row=$stack.Pop();$node=[System.Text.Json.JsonElement]$row[0];$depth=[int]$row[1]
+                  $count++;Require ($count-le40000 -and $depth-le32) 'EVENT_JSON_BUDGET'
+                  if($node.ValueKind-eq[System.Text.Json.JsonValueKind]::Object){
+                      $names=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+                      foreach($prop in $node.EnumerateObject()){
+                          Require ($prop.Name.Length-le512 -and $names.Add($prop.Name)) 'EVENT_JSON_DUPLICATE'
+                          Require ($stack.Count-lt40000) 'EVENT_JSON_BUDGET'
+                          $stack.Push(@($prop.Value,($depth+1)))
+                      }
+                  }elseif($node.ValueKind-eq[System.Text.Json.JsonValueKind]::Array){
+                      foreach($value in $node.EnumerateArray()){
+                          Require ($stack.Count-lt40000) 'EVENT_JSON_BUDGET'
+                          $stack.Push(@($value,($depth+1)))
+                      }
+                  }elseif($node.ValueKind-eq[System.Text.Json.JsonValueKind]::String){
+                      Require ($node.GetString().Length-le$script:eventCap) 'EVENT_JSON_STRING'
+                  }elseif($node.ValueKind-eq[System.Text.Json.JsonValueKind]::Number){
+                      Require ([double]::IsFinite($node.GetDouble())) 'EVENT_JSON_NUMBER'
+                  }
+              }
+              Require ($root.ValueKind-eq[System.Text.Json.JsonValueKind]::Object) 'EVENT_JSON_OBJECT'
+          }
+
+          function Check-Event([System.Text.Json.JsonElement]$row,[string]$parent,[string]$head){
+              $repo=E-Get $row 'repository';$owner=E-Get $repo 'owner';$sender=E-Get $row 'sender'
+              Require ((E-String $row 'before')-ceq$parent -and (E-String $row 'after')-ceq$head -and
+                  (E-String $row 'ref')-ceq'refs/heads/main' -and (E-Flag $row 'created' $false) -and
+                  (E-Flag $row 'forced' $false) -and (E-Flag $row 'deleted' $false) -and
+                  (E-String $repo 'full_name')-ceq'strmt7/FlitzRAM' -and (E-Flag $repo 'private' $false) -and
+                  (E-String $repo 'visibility')-ceq'public' -and
+                  (E-String $owner 'login')-ceq'strmt7' -and (E-String $sender 'login')-ceq'strmt7') 'EVENT_EXACT'
+              $commit=E-Only (E-Get $row 'commits') 'EVENT_SINGLE_COMMIT';$tip=E-Get $row 'head_commit'
+              Require ((E-String $commit 'id')-ceq$head -and (E-String $tip 'id')-ceq$head -and
+                  (E-Flag $commit 'distinct' $true) -and (E-Flag $tip 'distinct' $true)) 'EVENT_SINGLE_COMMIT'
+              # GitHub Actions' documented push payload omits these file arrays.
+              # Their absence is not a sole changed-path proof. The workflow path trigger
+              # establishes inclusion; the publishing controller has a separate exact
+              # one-path commit publication proof outside this actor.
+              foreach($item in @($commit,$tip)){
+                  foreach($key in @('added','removed','modified')){
+                      Require (-not (E-Has $item $key)) 'EVENT_PATH_ARRAY_SHAPE'
+                  }
+              }
+          }
+          function Read-TrustedEvent([string]$path,[string]$parent,[string]$head){
+              $mark=Path-Mark $path $false
+              Require ($mark.bytes-gt0 -and $mark.bytes-le$script:eventCap) 'EVENT_EXTENT'
+              $bytes=[byte[]]::new([int]$mark.bytes);$stream=$null;$doc=$null
+              $streamKnown=$false;$docKnown=$false;$bufferKnown=$false
+              try{
+                  $stream=[IO.FileStream]::new($path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+                  Require ($stream.Length-eq$mark.bytes -and (Same-Mark $mark (Path-Mark $path $false))) 'EVENT_REPEAT'
+                  $stream.ReadExactly($bytes,0,$bytes.Length)
+                  Require ($stream.ReadByte()-eq-1 -and $stream.Length-eq$mark.bytes) 'EVENT_REPEAT'
+                  $digest=Sha $bytes
+                  $stream.Position=0;$stream.ReadExactly($bytes,0,$bytes.Length)
+                  Require ($stream.ReadByte()-eq-1 -and $stream.Length-eq$mark.bytes -and (Sha $bytes)-ceq$digest -and
+                           (Same-Mark $mark (Path-Mark $path $false))) 'EVENT_REPEAT'
+                  Require (-not ($bytes.Length-ge3 -and $bytes[0]-eq239 -and $bytes[1]-eq187 -and $bytes[2]-eq191)) 'EVENT_JSON_BOM'
+                  $options=[System.Text.Json.JsonDocumentOptions]::new();$options.MaxDepth=32
+                  $options.AllowTrailingCommas=$false;$options.CommentHandling=[System.Text.Json.JsonCommentHandling]::Disallow
+                  $doc=[System.Text.Json.JsonDocument]::Parse([System.ReadOnlyMemory[byte]]::new($bytes,0,$bytes.Length),$options)
+                  E-Shape $doc.RootElement
+                  Check-Event $doc.RootElement $parent $head
+              }finally{
+                  try{if($null-ne$doc){$doc.Dispose();$docKnown=$true}}catch{}
+                  try{[Array]::Clear($bytes,0,$bytes.Length);$bufferKnown=$true}catch{}
+                  try{if($null-ne$stream){$stream.Dispose();$streamKnown=$true}}catch{}
+              }
+              Require ($streamKnown -and $docKnown -and $bufferKnown -and (Same-Mark $mark (Path-Mark $path $false))) 'EVENT_MANAGED_RETIRE'
+          }
+          try{
+              $parent=$env:FLITZ_STORE_S0_PARENT;$head=$env:GITHUB_SHA
+              Require ($env:GITHUB_ACTIONS-ceq'true' -and $env:RUNNER_ENVIRONMENT-ceq'github-hosted' -and
+                  $env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+                  $env:GITHUB_EVENT_NAME-ceq'push' -and $env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and
+                  $env:GITHUB_REF-ceq'refs/heads/main' -and $env:GITHUB_RUN_ATTEMPT-ceq'1' -and
+                  $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+                  $env:GITHUB_WORKFLOW_SHA-ceq$head -and $env:GITHUB_WORKFLOW_REF-ceq'strmt7/FlitzRAM/.github/workflows/flitz-store-native-stock-s0-managed-metadata.yml@refs/heads/main' -and
+                  $parent-cmatch'\A[0-9a-f]{64}\z' -and $parent-cne('0'*64) -and
+                  $head-cmatch'\A[0-9a-f]{64}\z' -and $head-cne('0'*64) -and $head-cne$parent) 'EVENT_ENTRY'
+              Require ([string]::IsNullOrEmpty($env:GH_TOKEN) -and [string]::IsNullOrEmpty($env:GITHUB_TOKEN)) 'TOKEN_ENV'
+              $temp=Fixed-LexicalPath $env:RUNNER_TEMP;Require-FixedNtfs $temp
+              $path=Fixed-LexicalPath $env:GITHUB_EVENT_PATH
+              Require (Path-Equal $path ([IO.Path]::Combine($temp,'_github_workflow\event.json'))) 'EVENT_FIXED_PATH'
+              Read-TrustedEvent $path $parent $head
+              Write-Output 'FLITZ_STORE_S0_EVENT_ADMITTED one_commit=1 path_arrays=ABSENT trigger=INCLUSION_ONLY sole_path=UNASSESSED_IN_ACTOR tree=UNASSESSED known_close=1'
+          }catch{
+              $reason=$_.Exception.Message
+              if($reason-cnotin@('PATH_CLASS','PATH_NAME','PATH_LEXICAL','PATH_COMPONENT','PATH_DOS_DEVICE','DIRECTORY_ROOT','DIRECTORY_CAP','EVENT_JSON_OBJECT','EVENT_JSON_FIELD','EVENT_JSON_STRING','EVENT_JSON_BUDGET','EVENT_JSON_DUPLICATE','EVENT_JSON_NUMBER','LOCAL_NTFS','EVENT_EXACT','EVENT_SINGLE_COMMIT','EVENT_PATH_ARRAY_SHAPE','EVENT_EXTENT','EVENT_REPEAT','EVENT_JSON_BOM','EVENT_MANAGED_RETIRE','EVENT_ENTRY','TOKEN_ENV','EVENT_FIXED_PATH')){$reason='MANAGED_UNKNOWN'}
+              Write-Output ('FLITZ_STORE_S0_EVENT_HOLD reason='+$reason)
+              exit 78
+          }
+      - name: Observe fixed managed SDK and compiler stock metadata only
+        shell: pwsh
+        env:
+          FLITZ_S0_ROLE_ROSTER_00: '[{"role":"DIR_0","path":"C:\\","kind":"DIRECTORY","cap":0},{"role":"DIR_1","path":"C:\\Program Files","kind":"DIRECTORY","cap":0},{"role":"DIR_2","path":"C:\\Program Files (x86)","kind":"DIRECTORY","cap":0},{"role":"DIR_3","path":"C:\\Program Files (x86)\\Windows Kits","kind":"DIRECTORY","cap":0},{"role":"DIR_4","path":"C:\\Program Files\\Microsoft Visual Studio","kind":"DIRECTORY","cap":0},{"role":"DIR_5","path":"C:\\Program Files (x86)\\Windows Kits\\10","kind":"DIRECTORY","cap":0},{"role":"DIR_6","path":"C:\\Program Files\\Microsoft Visual Studio\\18","kind":"DIRECTORY","cap":0},{"role":"DIR_7","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include","kind":"DIRECTORY","cap":0},{"role":"DIR_8","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise","kind":"DIRECTORY","cap":0},{"role":"DIR_9","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0","kind":"DIRECTORY","cap":0},{"role":"DIR_10","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC","kind":"DIRECTORY","cap":0},{"role":"DIR_11","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt","kind":"DIRECTORY","cap":0},{"role":"DIR_12","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared","kind":"DIRECTORY","cap":0},{"role":"DIR_13","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt","kind":"DIRECTORY","cap":0},{"role":"DIR_14","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um","kind":"DIRECTORY","cap":0},{"role":"DIR_15","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt","kind":"DIRECTORY","cap":0},{"role":"DIR_16","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools","kind":"DIRECTORY","cap":0},{"role":"DIR_17","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt\\winrt","kind":"DIRECTORY","cap":0},{"role":"DIR_18","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC","kind":"DIRECTORY","cap":0},{"role":"DIR_19","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025","kind":"DIRECTORY","cap":0},{"role":"DIR_20","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin","kind":"DIRECTORY","cap":0},{"role":"DIR_21","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include","kind":"DIRECTORY","cap":0},{"role":"DIR_22","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64","kind":"DIRECTORY","cap":0},{"role":"DIR_23","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64","kind":"DIRECTORY","cap":0},{"role":"TOOL_cl.exe","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe","kind":"TOOL","cap":67108864},{"role":"TOOL_c1.dll","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\c1.dll","kind":"TOOL","cap":67108864},{"role":"TOOL_c1xx.dll","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\c1xx.dll","kind":"TOOL","cap":67108864},{"role":"TOOL_c2.dll","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\c2.dll","kind":"TOOL","cap":67108864},{"role":"TOOL_mspdbcore.dll","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\mspdbcore.dll","kind":"TOOL","cap":67108864},{"role":"TOOL_mspdbsrv.exe","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\mspdbsrv.exe","kind":"TOOL","cap":67108864},{"role":"STD_algorithm","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\algorithm","kind":"HEADER","cap":16777216},{"role":"STD_array","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\array","kind":"HEADER","cap":16777216},{"role":"STD_atomic","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\atomic","kind":"HEADER","cap":16777216},{"role":"STD_cstddef","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\cstddef","kind":"HEADER","cap":16777216},{"role":"STD_cstdint","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\cstdint","kind":"HEADER","cap":16777216},{"role":"STD_limits","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\limits","kind":"HEADER","cap":16777216},{"role":"STD_memory","path":"C:\\Program Files\\Microsoft Visual Studi'
+          FLITZ_S0_ROLE_ROSTER_01: 'o\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\memory","kind":"HEADER","cap":16777216},{"role":"STD_mutex","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\mutex","kind":"HEADER","cap":16777216},{"role":"STD_optional","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\optional","kind":"HEADER","cap":16777216},{"role":"STD_string","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\string","kind":"HEADER","cap":16777216},{"role":"STD_string_view","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\string_view","kind":"HEADER","cap":16777216},{"role":"STD_thread","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\thread","kind":"HEADER","cap":16777216},{"role":"STD_utility","path":"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include\\utility","kind":"HEADER","cap":16777216},{"role":"SDK_um\\ObjIdl.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um\\ObjIdl.h","kind":"HEADER","cap":16777216},{"role":"SDK_um\\Windows.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um\\Windows.h","kind":"HEADER","cap":16777216},{"role":"SDK_um\\appmodel.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um\\appmodel.h","kind":"HEADER","cap":16777216},{"role":"SDK_um\\combaseapi.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um\\combaseapi.h","kind":"HEADER","cap":16777216},{"role":"SDK_winrt\\asyncinfo.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt\\asyncinfo.h","kind":"HEADER","cap":16777216},{"role":"SDK_winrt\\roapi.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt\\roapi.h","kind":"HEADER","cap":16777216},{"role":"SDK_winrt\\windows.foundation.collections.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt\\windows.foundation.collections.h","kind":"HEADER","cap":16777216},{"role":"SDK_winrt\\windows.foundation.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt\\windows.foundation.h","kind":"HEADER","cap":16777216},{"role":"SDK_winrt\\windows.services.store.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt\\windows.services.store.h","kind":"HEADER","cap":16777216},{"role":"SDK_winrt\\winstring.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\winrt\\winstring.h","kind":"HEADER","cap":16777216},{"role":"SDK_cppwinrt\\winrt\\base.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt\\winrt\\base.h","kind":"HEADER","cap":16777216},{"role":"SDK_cppwinrt\\winrt\\Windows.Foundation.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt\\winrt\\Windows.Foundation.h","kind":"HEADER","cap":16777216},{"role":"SDK_cppwinrt\\winrt\\Windows.Services.Store.h","path":"C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\cppwinrt\\winrt\\Windows.Services.Store.h","kind":"HEADER","cap":16777216}]'
+          FLITZ_S0_CSHARP_00: 'Ly8gT3JpZ2luYWwgcmVhZC1vbmx5IFdpbmRvd3MgbmF0aXZlIGNvbXBpbGVyL2hlYWRlciBtZXRhZGF0YSBvYnNlcnZlci4KLy8gU291cmNlLW9ubHkuIE5ldmVyIGxhdW5jaGVzIGEgY29tcGlsZXIsIHRvb2wsIHByb2Nlc3MsIFN0b3JlIEFQSSBvciBwYWNrYWdlLgovLyBUaGUgb3V0ZXIgaG9zdC9ldmVudCBhbmQgZXhhY3QgQWRkLVR5cGUvUm9zbHluL1dpbjMyIGxvYWQgYWRtaXNzaW9uIGFyZQovLyBpbmRlcGVuZGVudCBwcmVyZXF1aXNpdGVzLiBObyB1c2VyLWNvbnRyb2xsZWQgcGF0aCBvciBzdXBwbGllciBpbnB1dC4KdXNpbmcgU3lzdGVtOwp1c2luZyBTeXN0ZW0uQnVmZmVycy5CaW5hcnk7CnVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwp1c2luZyBTeXN0ZW0uRGlhZ25vc3RpY3M7CnVzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKdXNpbmcgU3lzdGVtLlNlY3VyaXR5LkNyeXB0b2dyYXBoeTsKdXNpbmcgU3lzdGVtLlRleHQ7CnVzaW5nIFN5c3RlbS5UaHJlYWRpbmc7CgpbYXNzZW1ibHk6IERlZmF1bHREbGxJbXBvcnRTZWFyY2hQYXRocyhEbGxJbXBvcnRTZWFyY2hQYXRoLlN5c3RlbTMyKV0KCm5hbWVzcGFjZSBGbGl0ei5OYXRpdmVTdG9yZURldmVsb3BtZW50CnsKICAgIHB1YmxpYyBzdGF0aWMgY2xhc3MgRml4ZWRTdG9ja1NhbXBsZQogICAgewogICAgICAgIHByaXZhdGUgY29uc3QgdWludCBSZWFkQXR0cmlidXRlcyA9IDB4ODA7CiAgICAgICAgcHJpdmF0ZSBjb25zdCB1aW50IEdlbmVyaWNSZWFkID0gMHg4MDAwMDAwMDsKICAgICAgICBwcml2YXRlIGNvbnN0IHVpbnQgU2hhcmVSZWFkID0gMTsKICAgICAgICBwcml2YXRlIGNvbnN0IHVpbnQgT3BlbkV4aXN0aW5nID0gMzsKICAgICAgICBwcml2YXRlIGNvbnN0IHVpbnQgQmFja3VwU2VtYW50aWNzID0gMHgwMjAwMDAwMDsKICAgICAgICBwcml2YXRlIGNvbnN0IHVpbnQgT3BlblJlcGFyc2VQb2ludCA9IDB4MDAyMDAwMDA7CiAgICAgICAgcHJpdmF0ZSBjb25zdCB1aW50IERpc2tGaWxlVHlwZSA9IDE7CiAgICAgICAgcHJpdmF0ZSBjb25zdCB1aW50IEZpeGVkRHJpdmUgPSAzOwogICAgICAgIHByaXZhdGUgY29uc3QgdWludCBUb2tlblF1ZXJ5ID0gMHgwMDA4OwogICAgICAgIHByaXZhdGUgY29uc3QgaW50IE5vVGhyZWFkVG9rZW4gPSAxMDA4OwogICAgICAgIHByaXZhdGUgY29uc3QgaW50IFRva2VuUHJpdmlsZWdlQ2xhc3MgPSAzOwogICAgICAgIHByaXZhdGUgY29uc3QgaW50IFByaXZpbGVnZUNhcCA9IDEyODsKICAgICAgICBwcml2YXRlIGNvbnN0IHVpbnQgUHJpdmlsZWdlRW5hYmxlZCA9IDI7CiAgICAgICAgcHJpdmF0ZSBjb25zdCB1aW50IEtub3duUHJpdmlsZWdlRmxhZ3MgPSAweDgwMDAwMDA3OwogICAgICAgIHByaXZhdGUgY29uc3QgdWludCBEaXJlY3RvcnlBdHRyaWJ1dGUgPSAweDEwOwogICAgICAgIHByaXZhdGUgY29uc3QgdWludCBSZWZ1c2VkQXR0cmlidXRlcyA9IDB4NDAwIHwgMHg0MCB8IDB4MjAwIHwgMHgxMDAwIHwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAweDQwMDAgfCAweDQwMDAwIHwgMHg0MDAwMDA7CiAgICAgICAgcHJpdmF0ZSBjb25zdCBsb25nIFRvdGFsQ2FwID0gMTkyTCAqIDEwMjQgKiAxMDI0OwogICAgICAgIHByaXZhdGUgY29uc3QgaW50IENodW5rQ2FwID0gNjU1MzY7CiAgICAgICAgcHJpdmF0ZSBjb25zdCBpbnQgTmFtZUNhcCA9IDUyMTsKICAgICAgICBwcml2YXRlIGNvbnN0IGludCBTdHJlYW1DYXAgPSA2NTUzNjsKICAgICAgICBwcml2YXRlIGNvbnN0IGludCBPcGVyYXRpb25TZWNvbmRzID0gMTIwOwogICAgICAgIHByaXZhdGUgc3RhdGljIHJlYWRvbmx5IEludFB0ciBJbnZhbGlkSGFuZGxlID0gbmV3IEludFB0cigtMSk7CgogICAgICAgIHByaXZhdGUgY29uc3Qgc3RyaW5nIE1zdmMgPSBAIkM6XFByb2dyYW0gRmlsZXNcTWljcm9zb2Z0IFZpc3VhbCBTdHVkaW9cMThcRW50ZXJwcmlzZVxWQ1xUb29sc1xNU1ZDXDE0LjUyLjM3MDI1IjsKICAgICAgICBwcml2YXRlIGNvbnN0IHN0cmluZyBTZGsgPSBAIkM6XFByb2dyYW0gRmlsZXMgKHg4NilcV2luZG93cyBLaXRzXDEwXEluY2x1ZGVcMTAuMC4yNjEwMC4wIjsKICAgICAgICBwcml2YXRlIGNvbnN0IHN0cmluZyBCaW4gPSBNc3ZjICsgQCJcYmluXEhvc3R4NjRceDY0IjsKICAgICAgICBwcml2YXRlIGNvbnN0IHN0cmluZyBJbmMgPSBNc3ZjICsgQCJcaW5jbHVkZSI7CiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nW10gQ29tcGlsZXJzID0gewogICAgICAgICAgICAiY2wuZXhlIiwgImMxLmRsbCIsICJjMXh4LmRsbCIsICJjMi5kbGwiLCAibXNwZGJjb3JlLmRsbCIsICJtc3BkYnNydi5leGUiCiAgICAgICAgfTsKICAgICAgICBwcml2YXRlIHN0YXRpYyByZWFkb25seSBzdHJpbmdbXSBTdGFuZGFyZCA9IHsKICAgICAgICAgICAgImFsZ29yaXRobSIsICJhcnJheSIsICJhdG9taWMiLCAiY3N0ZGRlZiIsICJjc3RkaW50IiwgImxpbWl0cyIsICJtZW1vcnkiLAogICAgICAgICAgICAibXV0ZXgiLCAib3B0aW9uYWwiLCAic3RyaW5nIiwgInN0cmluZ192aWV3IiwgInRocmVhZCIsICJ1dGlsaXR5IgogICAgICAgIH07CiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgcmVhZG9ubHkgc3RyaW5nW10gU2RrUm9sZXMgPSB7CiAgICAgICAgICAgIEAidW1cT2JqSWRsLmgiLCBAInVtXFdpbmRvd3MuaCIsIEAidW1cYXBwbW9kZWwuaCIsIEAidW1cY29tYmFzZWFwaS5oIiwKICAgICAgICAgICAgQCJ3aW5ydFxhc3luY2luZm8uaCIsIEAid2lucnRccm9hcGkuaCIsIEAid2lucnRcd2luZG93cy5mb3VuZGF0aW9uLmNvbGxlY3Rpb25zLmgiLAogICAgICAgICAgICBAIndpbnJ0XHdpbmRvd3MuZm91bmRhdGlvbi5oIiwgQCJ3aW5ydFx3aW5kb3dzLnNlcnZpY2VzLnN0b3JlLmgiLCBAIndpbnJ0XHdpbnN0cmluZy5oIiwKICAgICAgICAgICAgQCJjcHB3aW5ydFx3aW5ydFxiYXNlLmgiLCBAImNwcHdpbnJ0XHdpbnJ0XFdpbmRvd3MuRm91bmRhdGlvbi5oIiwKICAgICAgICAgICAgQCJjcHB3aW5ydFx3aW5ydFxXaW5kb3dzLlNlcnZpY2VzLlN0b3JlLmgiCiAgICAgICAgfTsKCiAgICAgICAgLy8gUmF3IGhhbmRsZXMgYXJlIGRlbGliZXJhdGVseSBub3QgcGFzc2VkIHRvIFNhZmVIYW5kbGUvRmlsZVN0cmVhbToKICAgICAgICAvLyB0aGVpciBleGFjdCBvbmUtYXR0ZW1wdCBjbG9zZSByZXN1bHQgaXMgc2VwYXJhdGUgb3duZXIgZXZpZGVuY2UuCiAgICAgICAgW0RsbEltcG9ydCgia2VybmVsMzIuZGxsIiwgQ2hhclNldCA9IENoYXJTZXQuVW5pY29kZSwgRXhhY3RTcGVsbGluZyA9IHRydWUsIFNldExhc3RFcnJvciA9IHRydWUpXQogICAgICAgIHByaXZhdGUgc3RhdGljIGV4dGVybiBJbnRQdHIgQ3JlYXRlRmlsZVcoCiAgICAgICAgICAgIHN0cmluZyBuYW1lLCB1aW50IGFjY2VzcywgdWludCBzaGFyZSwgSW50UHRyIHNlY3VyaXR5LCB1aW50IGRpc3Bvc2l0aW9uLAogICAgICAgICAgICB1aW50IGZsYWdzLCBJbnRQdHIgdGVtcGxhdGUpOwogICAgICAgIFtEbGxJbXBvcnQoImtlcm5lbDMyLmRsbCIsIEV4YWN0U3BlbGxpbmcgPSB0cnVlLCBTZXRMYXN0RXJyb3IgPSB0cnVlKV0KICAgICAgICBbcmV0dXJuOiBNYXJzaGFsQXMoVW5tYW5hZ2VkVHlwZS5Cb29sKV0KICAgICAgICBwcml2YXRlIHN0YXRpYyBleHRlcm4gYm9vbCBDbG9zZUhhbmRsZShJbnRQdHIgaGFuZGxlKTsKICAgICAgICBbRGxsSW1wb3J0KCJrZXJuZWwzMi5kbGwiLCBFeGFjdFNwZWxsaW5nID0gdHJ1ZSwgU2V0TGFzdEVycm9yID0gdHJ1ZSldCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgZXh0ZXJuIHVpbnQgR2V0RmlsZVR5cGUoSW50UHRyIGhhbmRsZSk7CiAgICAgICAgW0RsbEltcG9ydCgia2VybmVsMzIuZGxsIiwgQ2hhclNldCA9IENoYXJTZXQuVW5pY29kZSwgRXhhY3RTcGVsbGluZyA9IHRydWUpXQogICAgICAgIHByaXZhdGUgc3RhdGljIGV4dGVybiB1aW50IEdldERyaXZlVHlwZVcoc3RyaW5nIHJvb3QpOwogICAgICAgIFtEbGxJbXBvcnQoImtlcm5lbDMyLmRsbCIsIEV4YWN0U3BlbGxpbmcgPSB0cnVlKV0KICAgICAgICBwcml2YXRlIHN0YXRpYyBleHRlcm4gSW50UHRyIEdldEN1cnJlbnRQcm9jZXNzKCk7CiAgICAgICAgW0RsbEltcG9ydCgia2VybmVsMzIuZGxsIiwgRXhhY3RTcGVsbGluZyA9IHRydWUpXQogICAgICAgIHByaXZhdGUgc3RhdGljIGV4dGVybiBJbnRQdHIgR2V0Q3VycmVudFRocmVhZCgpOwogICAgICAgIFtEbGxJbXBvcnQoImFkdmFwaTMyLmRsbCIsIEV4YWN0U3BlbGxpbmcgPSB0cnVlLCBTZXRMYXN0RXJyb3IgPSB0cnVlKV0KICAgICAgICBbcmV0dXJuOiBNYXJzaGFsQXMoVW5tYW5hZ2VkVHlwZS5Cb29sKV0KICAgICAgICBwcml2YXRlIHN0YXRpYyBleHRlcm4gYm9vbCBPcGVuVGhyZWFkVG9rZW4oSW50UHRyIHRocmVhZCwgdWludCBhY2Nlc3MsCiAgICAgICAgICAgIFtNYXJzaGFsQXMoVW5tYW5hZ2VkVHlwZS5Cb29sKV0gYm9vbCBv'
+          FLITZ_S0_CSHARP_01: 'cGVuQXNTZWxmLCByZWYgSW50UHRyIGhhbmRsZSk7CiAgICAgICAgW0RsbEltcG9ydCgiYWR2YXBpMzIuZGxsIiwgRXhhY3RTcGVsbGluZyA9IHRydWUsIFNldExhc3RFcnJvciA9IHRydWUpXQogICAgICAgIFtyZXR1cm46IE1hcnNoYWxBcyhVbm1hbmFnZWRUeXBlLkJvb2wpXQogICAgICAgIHByaXZhdGUgc3RhdGljIGV4dGVybiBib29sIE9wZW5Qcm9jZXNzVG9rZW4oSW50UHRyIHByb2Nlc3MsIHVpbnQgYWNjZXNzLCByZWYgSW50UHRyIGhhbmRsZSk7CiAgICAgICAgW0RsbEltcG9ydCgiYWR2YXBpMzIuZGxsIiwgQ2hhclNldCA9IENoYXJTZXQuVW5pY29kZSwgRXhhY3RTcGVsbGluZyA9IHRydWUsIFNldExhc3RFcnJvciA9IHRydWUpXQogICAgICAgIFtyZXR1cm46IE1hcnNoYWxBcyhVbm1hbmFnZWRUeXBlLkJvb2wpXQogICAgICAgIHByaXZhdGUgc3RhdGljIGV4dGVybiBib29sIExvb2t1cFByaXZpbGVnZVZhbHVlVyhzdHJpbmcgc3lzdGVtTmFtZSwgc3RyaW5nIG5hbWUsIHJlZiBMdWlkIHZhbHVlKTsKICAgICAgICBbRGxsSW1wb3J0KCJhZHZhcGkzMi5kbGwiLCBFeGFjdFNwZWxsaW5nID0gdHJ1ZSwgU2V0TGFzdEVycm9yID0gdHJ1ZSldCiAgICAgICAgW3JldHVybjogTWFyc2hhbEFzKFVubWFuYWdlZFR5cGUuQm9vbCldCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0VG9rZW5JbmZvcm1hdGlvbihJbnRQdHIgaGFuZGxlLCBpbnQgaW5mb3JtYXRpb25DbGFzcywKICAgICAgICAgICAgSW50UHRyIGJ1ZmZlciwgdWludCBidWZmZXJTaXplLCBvdXQgdWludCByZXR1cm5MZW5ndGgpOwogICAgICAgIFtEbGxJbXBvcnQoImtlcm5lbDMyLmRsbCIsIEV4YWN0U3BlbGxpbmcgPSB0cnVlLCBTZXRMYXN0RXJyb3IgPSB0cnVlKV0KICAgICAgICBbcmV0dXJuOiBNYXJzaGFsQXMoVW5tYW5hZ2VkVHlwZS5Cb29sKV0KICAgICAgICBwcml2YXRlIHN0YXRpYyBleHRlcm4gYm9vbCBHZXRGaWxlSW5mb3JtYXRpb25CeUhhbmRsZUV4KAogICAgICAgICAgICBJbnRQdHIgaGFuZGxlLCBpbnQgaW5mb3JtYXRpb25DbGFzcywgSW50UHRyIGJ1ZmZlciwgdWludCBidWZmZXJTaXplKTsKICAgICAgICBbRGxsSW1wb3J0KCJrZXJuZWwzMi5kbGwiLCBDaGFyU2V0ID0gQ2hhclNldC5Vbmljb2RlLCBFeGFjdFNwZWxsaW5nID0gdHJ1ZSwgU2V0TGFzdEVycm9yID0gdHJ1ZSldCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgZXh0ZXJuIHVpbnQgR2V0RmluYWxQYXRoTmFtZUJ5SGFuZGxlVygKICAgICAgICAgICAgSW50UHRyIGhhbmRsZSwgSW50UHRyIGJ1ZmZlciwgdWludCBidWZmZXJTaXplLCB1aW50IGZsYWdzKTsKICAgICAgICBbRGxsSW1wb3J0KCJrZXJuZWwzMi5kbGwiLCBFeGFjdFNwZWxsaW5nID0gdHJ1ZSwgU2V0TGFzdEVycm9yID0gdHJ1ZSldCiAgICAgICAgW3JldHVybjogTWFyc2hhbEFzKFVubWFuYWdlZFR5cGUuQm9vbCldCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0RmlsZVBvaW50ZXJFeCgKICAgICAgICAgICAgSW50UHRyIGhhbmRsZSwgbG9uZyBkaXN0YW5jZSwgb3V0IGxvbmcgcG9zaXRpb24sIHVpbnQgbW92ZU1ldGhvZCk7CiAgICAgICAgW0RsbEltcG9ydCgia2VybmVsMzIuZGxsIiwgRXhhY3RTcGVsbGluZyA9IHRydWUsIFNldExhc3RFcnJvciA9IHRydWUpXQogICAgICAgIFtyZXR1cm46IE1hcnNoYWxBcyhVbm1hbmFnZWRUeXBlLkJvb2wpXQogICAgICAgIHByaXZhdGUgc3RhdGljIGV4dGVybiBib29sIFJlYWRGaWxlKAogICAgICAgICAgICBJbnRQdHIgaGFuZGxlLCBJbnRQdHIgYnVmZmVyLCB1aW50IHJlcXVlc3RlZCwgb3V0IHVpbnQgcmVjZWl2ZWQsIEludFB0ciBvdmVybGFwcGVkKTsKCiAgICAgICAgW1N0cnVjdExheW91dChMYXlvdXRLaW5kLlNlcXVlbnRpYWwpXQogICAgICAgIHByaXZhdGUgc3RydWN0IEx1aWQKICAgICAgICB7CiAgICAgICAgICAgIGludGVybmFsIHVpbnQgTG93OwogICAgICAgICAgICBpbnRlcm5hbCBpbnQgSGlnaDsKICAgICAgICB9CgogICAgICAgIHByaXZhdGUgZW51bSBTdGF0ZSA6IGJ5dGUKICAgICAgICB7CiAgICAgICAgICAgIFVuZW50ZXJlZCwgUmVzZXJ2ZWQsIE93bmVkLCBLbm93bk5vbmUsIEFjcXVpcmVVbmtub3duLCBDbG9zZWQsIENsb3NlVW5rbm93bgogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzZWFsZWQgY2xhc3MgUm9sZQogICAgICAgIHsKICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgc3RyaW5nIE5hbWU7CiAgICAgICAgICAgIGludGVybmFsIHJlYWRvbmx5IHN0cmluZyBQYXRoOwogICAgICAgICAgICBpbnRlcm5hbCByZWFkb25seSBzdHJpbmcgS2luZDsKICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgbG9uZyBDYXA7CiAgICAgICAgICAgIGludGVybmFsIGJvb2wgRGlyZWN0b3J5IHsgZ2V0IHsgcmV0dXJuIEtpbmQgPT0gIkRJUkVDVE9SWSI7IH0gfQogICAgICAgICAgICBpbnRlcm5hbCBSb2xlKHN0cmluZyBuYW1lLCBzdHJpbmcgcGF0aCwgc3RyaW5nIGtpbmQsIGxvbmcgY2FwKQogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBOYW1lID0gbmFtZTsgUGF0aCA9IHBhdGg7IEtpbmQgPSBraW5kOyBDYXAgPSBjYXA7CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIHByaXZhdGUgc2VhbGVkIGNsYXNzIFNsb3QKICAgICAgICB7CiAgICAgICAgICAgIGludGVybmFsIHJlYWRvbmx5IFJvbGUgUm9sZTsKICAgICAgICAgICAgaW50ZXJuYWwgSW50UHRyIEhhbmRsZTsKICAgICAgICAgICAgaW50ZXJuYWwgU3RhdGUgU3RhdGU7CiAgICAgICAgICAgIGludGVybmFsIFNsb3QoUm9sZSByb2xlKSB7IFJvbGUgPSByb2xlOyB9CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHNlYWxlZCBjbGFzcyBUb2tlblNsb3QKICAgICAgICB7CiAgICAgICAgICAgIGludGVybmFsIEludFB0ciBIYW5kbGU7CiAgICAgICAgICAgIGludGVybmFsIFN0YXRlIFN0YXRlOwogICAgICAgIH0KCiAgICAgICAgLy8gQWxsIG91dHdhcmQgcmVjb3JkIGZpZWxkcyBhcmUgY2xvc2VkIHR5cGVkIHZhbHVlcy4gTm8gcmF3IEhhbmRsZSwKICAgICAgICAvLyBuYXRpdmUgYnVmZmVyLCBTSUQsIHVzZXIgaWRlbnRpdHksIGFyYml0cmFyeSBwYXRoIG9yIGVycm9yIHRleHQuCiAgICAgICAgcHVibGljIHNlYWxlZCBjbGFzcyBSb3cKICAgICAgICB7CiAgICAgICAgICAgIHB1YmxpYyBzdHJpbmcgcm9sZSB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBzdHJpbmcgcGF0aCB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBzdHJpbmcgZmluYWxQYXRoIHsgZ2V0OyBzZXQ7IH0KICAgICAgICAgICAgcHVibGljIHN0cmluZyBraW5kIHsgZ2V0OyBzZXQ7IH0KICAgICAgICAgICAgcHVibGljIHVsb25nIHZvbHVtZSB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBzdHJpbmcgZmlsZUlkIHsgZ2V0OyBzZXQ7IH0KICAgICAgICAgICAgcHVibGljIHVpbnQgYXR0cmlidXRlcyB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBsb25nIGNyZWF0aW9uIHsgZ2V0OyBzZXQ7IH0KICAgICAgICAgICAgcHVibGljIGxvbmcgd3JpdGUgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgbG9uZyBjaGFuZ2UgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgdWludCBsaW5rcyB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBib29sIGRlbGV0ZVBlbmRpbmcgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgbG9uZz8gYnl0ZXMgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgc3RyaW5nIHNoYTI1NiB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBib29sPyB3aG9sZVJlYWRFT0YgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgc3RyaW5nIHN0cmVhbXMgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgYm9vbCBzYW1lSGFuZGxlIHsgZ2V0OyBzZXQ7IH0KICAgICAgICAgICAgcHVibGljIHN0cmluZyBzaWduZXIgeyBnZXQ7IHNldDsgfQogICAgICAgIH0KCiAgICAgICAgcHVibGljIHNlYWxlZCBjbGFzcyBSZXRpcmVkCiAgICAgICAgewogICAgICAgICAgICBwdWJsaWMgc3RyaW5nIHJvbGUgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgYm9vbCBrbm93bkNsb3NlIHsgZ2V0OyBzZXQ7IH0KICAgICAgICB9CgogICAgICAgIHB1YmxpYyBzZWFsZWQgY2xhc3MgUmVzdWx0CiAgICAgICAgewogICAgICAgICAgICBwdWJsaWMgc3RyaW5nIHN0YXRlIHsgZ2V0OyBzZXQ7IH0KICAgICAgICAgICAgcHVibGljIHN0cmluZyBwaGFzZSB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBpbnQgb3JkaW5hbCB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBpbnQga25vd25DbG9zZSB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBpbnQgdW5rbm93biB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBpbnQga25vd25Ub2tlbkNsb3NlIHsgZ2V0OyBzZXQ7IH0K'
+          FLITZ_S0_CSHARP_02: 'ICAgICAgICAgICAgcHVibGljIGJvb2wgcHJpdmlsZWdlR2F0ZUJlZm9yZSB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBib29sIHByaXZpbGVnZUdhdGVBZnRlciB7IGdldDsgc2V0OyB9CiAgICAgICAgICAgIHB1YmxpYyBib29sIGZpeGVkRHJpdmVCZWZvcmUgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgYm9vbCBmaXhlZERyaXZlQWZ0ZXIgeyBnZXQ7IHNldDsgfQogICAgICAgICAgICBwdWJsaWMgUm93W10gYmVmb3JlIHsgZ2V0OyBzZXQ7IH0KICAgICAgICAgICAgcHVibGljIFJvd1tdIGFmdGVyIHsgZ2V0OyBzZXQ7IH0KICAgICAgICAgICAgcHVibGljIFJldGlyZWRbXSByZXRpcmVkIHsgZ2V0OyBzZXQ7IH0KICAgICAgICB9CgogICAgICAgIHByaXZhdGUgc2VhbGVkIGNsYXNzIENvbnRleHQKICAgICAgICB7CiAgICAgICAgICAgIGludGVybmFsIHJlYWRvbmx5IFNsb3RbXSBTbG90czsKICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgUm93W10gQmVmb3JlOwogICAgICAgICAgICBpbnRlcm5hbCByZWFkb25seSBSb3dbXSBBZnRlcjsKICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgUmV0aXJlZFtdIFJldGlyZTsKICAgICAgICAgICAgLy8gQWxsb2NhdGUgYWxsIG93bmVyL3Jlc3VsdCBzbG90cyBiZWZvcmUgYW55IG5hdGl2ZSBhY3F1aXNpdGlvbi4KICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgYnl0ZVtdIENodW5rID0gbmV3IGJ5dGVbQ2h1bmtDYXBdOwogICAgICAgICAgICBpbnRlcm5hbCByZWFkb25seSBieXRlW10gQmFzaWMgPSBuZXcgYnl0ZVs0MF07CiAgICAgICAgICAgIGludGVybmFsIHJlYWRvbmx5IGJ5dGVbXSBTdGFuZGFyZEluZm8gPSBuZXcgYnl0ZVsyNF07CiAgICAgICAgICAgIGludGVybmFsIHJlYWRvbmx5IGJ5dGVbXSBUYWcgPSBuZXcgYnl0ZVs4XTsKICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgYnl0ZVtdIElkID0gbmV3IGJ5dGVbMjRdOwogICAgICAgICAgICBpbnRlcm5hbCByZWFkb25seSBieXRlW10gU3RyZWFtID0gbmV3IGJ5dGVbU3RyZWFtQ2FwXTsKICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgY2hhcltdIE5hbWUgPSBuZXcgY2hhcltOYW1lQ2FwXTsKICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgYnl0ZVtdIFByaXZpbGVnZXMgPSBuZXcgYnl0ZVs0ICsgUHJpdmlsZWdlQ2FwICogMTJdOwogICAgICAgICAgICBpbnRlcm5hbCByZWFkb25seSBUb2tlblNsb3RbXSBUb2tlbnMgPSB7CiAgICAgICAgICAgICAgICBuZXcgVG9rZW5TbG90KCksIG5ldyBUb2tlblNsb3QoKSwgbmV3IFRva2VuU2xvdCgpLCBuZXcgVG9rZW5TbG90KCkKICAgICAgICAgICAgfTsKICAgICAgICAgICAgaW50ZXJuYWwgcmVhZG9ubHkgU3RvcHdhdGNoIENsb2NrID0gU3RvcHdhdGNoLlN0YXJ0TmV3KCk7CiAgICAgICAgICAgIGludGVybmFsIGxvbmcgVG90YWw7CiAgICAgICAgICAgIGludGVybmFsIGludCBDbG9zZUNvdW50OwogICAgICAgICAgICBpbnRlcm5hbCBpbnQgVG9rZW5DbG9zZUNvdW50OwogICAgICAgICAgICBpbnRlcm5hbCBpbnQgVW5rbm93bjsKICAgICAgICAgICAgaW50ZXJuYWwgYm9vbCBQcml2aWxlZ2VCZWZvcmU7CiAgICAgICAgICAgIGludGVybmFsIGJvb2wgUHJpdmlsZWdlQWZ0ZXI7CiAgICAgICAgICAgIGludGVybmFsIGJvb2wgRHJpdmVCZWZvcmU7CiAgICAgICAgICAgIGludGVybmFsIGJvb2wgRHJpdmVBZnRlcjsKICAgICAgICAgICAgaW50ZXJuYWwgQ29udGV4dChSb2xlW10gcm9sZXMpCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIFNsb3RzID0gbmV3IFNsb3Rbcm9sZXMuTGVuZ3RoXTsKICAgICAgICAgICAgICAgIEJlZm9yZSA9IG5ldyBSb3dbcm9sZXMuTGVuZ3RoXTsKICAgICAgICAgICAgICAgIEFmdGVyID0gbmV3IFJvd1tyb2xlcy5MZW5ndGhdOwogICAgICAgICAgICAgICAgUmV0aXJlID0gbmV3IFJldGlyZWRbcm9sZXMuTGVuZ3RoXTsKICAgICAgICAgICAgICAgIGZvciAoaW50IGkgPSAwOyBpIDwgcm9sZXMuTGVuZ3RoOyArK2kpCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgU2xvdHNbaV0gPSBuZXcgU2xvdChyb2xlc1tpXSk7CiAgICAgICAgICAgICAgICAgICAgQmVmb3JlW2ldID0gbmV3IFJvdygpOwogICAgICAgICAgICAgICAgICAgIEFmdGVyW2ldID0gbmV3IFJvdygpOwogICAgICAgICAgICAgICAgICAgIFJldGlyZVtpXSA9IG5ldyBSZXRpcmVkKCk7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIC8vIE9uZSBhZG1pdHRlZCBwcm9jZXNzLWxpZmV0aW1lIGN1c3RvZGlhbjsgbm8gZmluYWxpemVyIG9yIGRlc3RydWN0b3IKICAgICAgICAvLyBjbG9zZSBpcyB0cmVhdGVkIGFzIGV2aWRlbmNlLiBSZXRhaW4gYWxsIHVucmVzb2x2ZWQgcmF3IHZhbHVlcy4KICAgICAgICBwcml2YXRlIHN0YXRpYyBpbnQgdXNlZDsKICAgICAgICBwcml2YXRlIHN0YXRpYyBDb250ZXh0IGN1c3RvZGlhbjsKCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgdm9pZCBOZWVkKGJvb2wgY29uZGl0aW9uKQogICAgICAgIHsKICAgICAgICAgICAgaWYgKCFjb25kaXRpb24pCiAgICAgICAgICAgICAgICB0aHJvdyBuZXcgSW52YWxpZE9wZXJhdGlvbkV4Y2VwdGlvbigiRklYRURfU1RPQ0tfSE9MRCIpOwogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgdm9pZCBBZGRQYXJlbnREaXJlY3RvcmllcyhIYXNoU2V0PHN0cmluZz4gYWxsLCBzdHJpbmcgcGF0aCkKICAgICAgICB7CiAgICAgICAgICAgIHN0cmluZyBwYXJ0ID0gcGF0aDsKICAgICAgICAgICAgZm9yICg7OykKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgaW50IGxhc3QgPSBwYXJ0Lkxhc3RJbmRleE9mKCdcXCcpOwogICAgICAgICAgICAgICAgTmVlZChsYXN0ID49IDIpOwogICAgICAgICAgICAgICAgaWYgKGxhc3QgPT0gMikKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICBhbGwuQWRkKEAiQzpcIik7CiAgICAgICAgICAgICAgICAgICAgcmV0dXJuOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgcGFydCA9IHBhcnQuU3Vic3RyaW5nKDAsIGxhc3QpOwogICAgICAgICAgICAgICAgYWxsLkFkZChwYXJ0KTsKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgaW50IFNsYXNoQ291bnQoc3RyaW5nIHBhdGgpCiAgICAgICAgewogICAgICAgICAgICBpbnQgbiA9IDA7CiAgICAgICAgICAgIGZvcmVhY2ggKGNoYXIgY2ggaW4gcGF0aCkKICAgICAgICAgICAgICAgIGlmIChjaCA9PSAnXFwnKSArK247CiAgICAgICAgICAgIHJldHVybiBuOwogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgUm9sZVtdIEZpeGVkUm9sZXMoKQogICAgICAgIHsKICAgICAgICAgICAgTGlzdDxSb2xlPiBmaWxlcyA9IG5ldyBMaXN0PFJvbGU+KDMyKTsKICAgICAgICAgICAgZm9yZWFjaCAoc3RyaW5nIG5hbWUgaW4gQ29tcGlsZXJzKQogICAgICAgICAgICAgICAgZmlsZXMuQWRkKG5ldyBSb2xlKCJUT09MXyIgKyBuYW1lLCBCaW4gKyAiXFwiICsgbmFtZSwgIlRPT0wiLCA2NEwgKiAxMDI0ICogMTAyNCkpOwogICAgICAgICAgICBmb3JlYWNoIChzdHJpbmcgbmFtZSBpbiBTdGFuZGFyZCkKICAgICAgICAgICAgICAgIGZpbGVzLkFkZChuZXcgUm9sZSgiU1REXyIgKyBuYW1lLCBJbmMgKyAiXFwiICsgbmFtZSwgIkhFQURFUiIsIDE2TCAqIDEwMjQgKiAxMDI0KSk7CiAgICAgICAgICAgIGZvcmVhY2ggKHN0cmluZyBuYW1lIGluIFNka1JvbGVzKQogICAgICAgICAgICAgICAgZmlsZXMuQWRkKG5ldyBSb2xlKCJTREtfIiArIG5hbWUsIFNkayArICJcXCIgKyBuYW1lLCAiSEVBREVSIiwgMTZMICogMTAyNCAqIDEwMjQpKTsKICAgICAgICAgICAgSGFzaFNldDxzdHJpbmc+IGFsbCA9IG5ldyBIYXNoU2V0PHN0cmluZz4oU3RyaW5nQ29tcGFyZXIuT3JkaW5hbCk7CiAgICAgICAgICAgIGZvcmVhY2ggKFJvbGUgaXRlbSBpbiBmaWxlcykgQWRkUGFyZW50RGlyZWN0b3JpZXMoYWxsLCBpdGVtLlBhdGgpOwogICAgICAgICAgICBmb3JlYWNoIChzdHJpbmcgbmFtZSBpbiBuZXcgc3RyaW5nW10geyAidWNydCIsICJzaGFyZWQiLCAidW0iLCAid2lucnQiLCAiY3Bwd2lucnQiIH0pCiAgICAgICAgICAgICAgICBBZGRQYXJlbnREaXJlY3RvcmllcyhhbGwsIFNkayArICJcXCIgKyBuYW1lICsgIlxcZml4ZWQtbWFya2VyIik7CiAgICAgICAgICAgIEFkZFBhcmVudERpcmVjdG9yaWVzKGFsbCwgSW5jICsgIlxcZml4ZWQtbWFya2VyIik7CiAgICAgICAgICAgIExpc3Q8c3RyaW5nPiBkaXJzID0gbmV3IExpc3Q8c3RyaW5nPihhbGwpOwogICAgICAgICAgICAvLyBFeGFjdCBBU0NJSSBwYXRocyBvbmx5OyB0aGlzIG1hdGNoZXMgdGhlIGluZXJ0IHByb2ZpbGUncwogICAgICAgICAgICAvLyBkZXB0aCB0aGVuIG9yZGluYWwgbG93ZXItY2FzZSBwYXRoIG9yZGVyLCB3aXRoIG5vIGNhc2UgZm9sZGluZwogICAg'
+          FLITZ_S0_CSHARP_03: 'ICAgICAgICAvLyBvZiBhY3R1YWwgaGVsZCBpZGVudGl0aWVzLgogICAgICAgICAgICBkaXJzLlNvcnQoKGEsIGIpID0+IHsKICAgICAgICAgICAgICAgIGludCBuID0gU2xhc2hDb3VudChhKS5Db21wYXJlVG8oU2xhc2hDb3VudChiKSk7CiAgICAgICAgICAgICAgICByZXR1cm4gbiAhPSAwID8gbiA6IFN0cmluZ0NvbXBhcmVyLk9yZGluYWxJZ25vcmVDYXNlLkNvbXBhcmUoYSwgYik7CiAgICAgICAgICAgIH0pOwogICAgICAgICAgICBOZWVkKGZpbGVzLkNvdW50ID09IDMyICYmIGRpcnMuQ291bnQgPT0gMjQpOwogICAgICAgICAgICBMaXN0PFJvbGU+IHJvbGVzID0gbmV3IExpc3Q8Um9sZT4oNTYpOwogICAgICAgICAgICBmb3IgKGludCBpID0gMDsgaSA8IGRpcnMuQ291bnQ7ICsraSkKICAgICAgICAgICAgICAgIHJvbGVzLkFkZChuZXcgUm9sZSgiRElSXyIgKyBpLlRvU3RyaW5nKFN5c3RlbS5HbG9iYWxpemF0aW9uLkN1bHR1cmVJbmZvLkludmFyaWFudEN1bHR1cmUpLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGRpcnNbaV0sICJESVJFQ1RPUlkiLCAwKSk7CiAgICAgICAgICAgIHJvbGVzLkFkZFJhbmdlKGZpbGVzKTsKICAgICAgICAgICAgcmV0dXJuIHJvbGVzLlRvQXJyYXkoKTsKICAgICAgICB9CgogICAgICAgIHByaXZhdGUgc3RhdGljIHZvaWQgQ2hlY2tEZWFkbGluZShDb250ZXh0IGMpCiAgICAgICAgewogICAgICAgICAgICBOZWVkKGMuQ2xvY2suRWxhcHNlZCA8IFRpbWVTcGFuLkZyb21TZWNvbmRzKE9wZXJhdGlvblNlY29uZHMpKTsKICAgICAgICB9CgogICAgICAgIHByaXZhdGUgc3RhdGljIHVsb25nIEx1aWRLZXkoTHVpZCB2YWx1ZSkKICAgICAgICB7CiAgICAgICAgICAgIHJldHVybiAoKHVsb25nKXVuY2hlY2tlZCgodWludCl2YWx1ZS5IaWdoKSA8PCAzMikgfCB2YWx1ZS5Mb3c7CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyBib29sIERpc3RpbmN0VG9rZW5IYW5kbGUoQ29udGV4dCBjLCBUb2tlblNsb3Qgb3duZXIsIEludFB0ciB2YWx1ZSkKICAgICAgICB7CiAgICAgICAgICAgIGZvcmVhY2ggKFNsb3QgcyBpbiBjLlNsb3RzKQogICAgICAgICAgICAgICAgaWYgKHMuU3RhdGUgPT0gU3RhdGUuT3duZWQgJiYgcy5IYW5kbGUgPT0gdmFsdWUpIHJldHVybiBmYWxzZTsKICAgICAgICAgICAgZm9yZWFjaCAoVG9rZW5TbG90IHQgaW4gYy5Ub2tlbnMpCiAgICAgICAgICAgICAgICBpZiAoIVJlZmVyZW5jZUVxdWFscyh0LCBvd25lcikgJiYgdC5TdGF0ZSA9PSBTdGF0ZS5Pd25lZCAmJiB0LkhhbmRsZSA9PSB2YWx1ZSkKICAgICAgICAgICAgICAgICAgICByZXR1cm4gZmFsc2U7CiAgICAgICAgICAgIHJldHVybiB0cnVlOwogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgdm9pZCBDbG9zZVRva2VuKENvbnRleHQgYywgVG9rZW5TbG90IHNsb3QpCiAgICAgICAgewogICAgICAgICAgICBpZiAoc2xvdC5TdGF0ZSAhPSBTdGF0ZS5Pd25lZCkgcmV0dXJuOwogICAgICAgICAgICBzbG90LlN0YXRlID0gU3RhdGUuQ2xvc2VVbmtub3duOwogICAgICAgICAgICBib29sIGtub3duID0gZmFsc2U7CiAgICAgICAgICAgIHRyeSB7IGtub3duID0gQ2xvc2VIYW5kbGUoc2xvdC5IYW5kbGUpOyB9CiAgICAgICAgICAgIGNhdGNoIHsga25vd24gPSBmYWxzZTsgfQogICAgICAgICAgICBpZiAoIWtub3duKSByZXR1cm47CiAgICAgICAgICAgIHNsb3QuU3RhdGUgPSBTdGF0ZS5DbG9zZWQ7CiAgICAgICAgICAgIHNsb3QuSGFuZGxlID0gSW50UHRyLlplcm87CiAgICAgICAgICAgICsrYy5Ub2tlbkNsb3NlQ291bnQ7CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyB2b2lkIE5vVGhyZWFkSW1wZXJzb25hdGlvbihDb250ZXh0IGMsIFRva2VuU2xvdCBzbG90KQogICAgICAgIHsKICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICAgICAgTmVlZChzbG90LlN0YXRlID09IFN0YXRlLlVuZW50ZXJlZCk7CiAgICAgICAgICAgIEludFB0ciB0aHJlYWQgPSBHZXRDdXJyZW50VGhyZWFkKCk7ICAgLy8gYm9ycm93ZWQgcHNldWRvIGhhbmRsZQogICAgICAgICAgICBOZWVkKHRocmVhZCA9PSBuZXcgSW50UHRyKC0yKSk7CiAgICAgICAgICAgIHNsb3QuU3RhdGUgPSBTdGF0ZS5SZXNlcnZlZDsKICAgICAgICAgICAgdHJ5CiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIEludFB0ciB2YWx1ZSA9IEludFB0ci5aZXJvOwogICAgICAgICAgICAgICAgYm9vbCBvayA9IE9wZW5UaHJlYWRUb2tlbih0aHJlYWQsIFRva2VuUXVlcnksIHRydWUsIHJlZiB2YWx1ZSk7CiAgICAgICAgICAgICAgICBpbnQgZXJyb3IgPSBvayA/IDAgOiBNYXJzaGFsLkdldExhc3RXaW4zMkVycm9yKCk7CiAgICAgICAgICAgICAgICBzbG90LkhhbmRsZSA9IHZhbHVlOwogICAgICAgICAgICAgICAgaWYgKCFvaykKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICBpZiAodmFsdWUgPT0gSW50UHRyLlplcm8gJiYgZXJyb3IgPT0gTm9UaHJlYWRUb2tlbikKICAgICAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgICAgIHNsb3QuU3RhdGUgPSBTdGF0ZS5Lbm93bk5vbmU7CiAgICAgICAgICAgICAgICAgICAgICAgIENoZWNrRGVhZGxpbmUoYyk7CiAgICAgICAgICAgICAgICAgICAgICAgIHJldHVybjsKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgc2xvdC5TdGF0ZSA9IFN0YXRlLkFjcXVpcmVVbmtub3duOwogICAgICAgICAgICAgICAgICAgIHRocm93IG5ldyBJbnZhbGlkT3BlcmF0aW9uRXhjZXB0aW9uKCJGSVhFRF9TVE9DS19IT0xEIik7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBpZiAodmFsdWUgPT0gSW50UHRyLlplcm8gfHwgdmFsdWUgPT0gSW52YWxpZEhhbmRsZSB8fAogICAgICAgICAgICAgICAgICAgICFEaXN0aW5jdFRva2VuSGFuZGxlKGMsIHNsb3QsIHZhbHVlKSkKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICBzbG90LlN0YXRlID0gU3RhdGUuQWNxdWlyZVVua25vd247CiAgICAgICAgICAgICAgICAgICAgdGhyb3cgbmV3IEludmFsaWRPcGVyYXRpb25FeGNlcHRpb24oIkZJWEVEX1NUT0NLX0hPTEQiKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHNsb3QuU3RhdGUgPSBTdGF0ZS5Pd25lZDsKICAgICAgICAgICAgICAgIC8vIEV2ZW4gYSBrbm93biB0aHJlYWQgdG9rZW4gaXMgYSByZWZ1c2FsLiBSZXRpcmUgb25seQogICAgICAgICAgICAgICAgLy8gdGhpcyBrbm93biBhY3F1aXNpdGlvbjsgZG8gbm90IGluc3BlY3QgdXNlciBpZGVudGl0eS4KICAgICAgICAgICAgICAgIHRocm93IG5ldyBJbnZhbGlkT3BlcmF0aW9uRXhjZXB0aW9uKCJGSVhFRF9TVE9DS19IT0xEIik7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgY2F0Y2gKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgaWYgKHNsb3QuU3RhdGUgPT0gU3RhdGUuUmVzZXJ2ZWQpIHNsb3QuU3RhdGUgPSBTdGF0ZS5BY3F1aXJlVW5rbm93bjsKICAgICAgICAgICAgICAgIHRocm93OwogICAgICAgICAgICB9CiAgICAgICAgICAgIGZpbmFsbHkgeyBDbG9zZVRva2VuKGMsIHNsb3QpOyB9CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyB1bnNhZmUgdm9pZCBOb0JhY2t1cFByaXZpbGVnZXMoQ29udGV4dCBjLCBUb2tlblNsb3Qgc2xvdCkKICAgICAgICB7CiAgICAgICAgICAgIENoZWNrRGVhZGxpbmUoYyk7CiAgICAgICAgICAgIEx1aWQgYmFja3VwID0gbmV3IEx1aWQoKSwgcmVzdG9yZSA9IG5ldyBMdWlkKCk7CiAgICAgICAgICAgIE5lZWQoTG9va3VwUHJpdmlsZWdlVmFsdWVXKG51bGwsICJTZUJhY2t1cFByaXZpbGVnZSIsIHJlZiBiYWNrdXApKTsKICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICAgICAgTmVlZChMb29rdXBQcml2aWxlZ2VWYWx1ZVcobnVsbCwgIlNlUmVzdG9yZVByaXZpbGVnZSIsIHJlZiByZXN0b3JlKSk7CiAgICAgICAgICAgIENoZWNrRGVhZGxpbmUoYyk7CiAgICAgICAgICAgIHVsb25nIGJhY2t1cEtleSA9IEx1aWRLZXkoYmFja3VwKSwgcmVzdG9yZUtleSA9IEx1aWRLZXkocmVzdG9yZSk7CiAgICAgICAgICAgIE5lZWQoYmFja3VwS2V5ICE9IDAgJiYgcmVzdG9yZUtleSAhPSAwICYmIGJhY2t1cEtleSAhPSByZXN0b3JlS2V5KTsKICAgICAgICAgICAgTmVlZChzbG90LlN0YXRlID09IFN0YXRlLlVuZW50ZXJlZCk7CiAgICAgICAgICAgIEludFB0ciBwcm9jZXNzID0gR2V0Q3VycmVudFByb2Nlc3MoKTsgLy8gYm9ycm93ZWQgcHNldWRvIGhhbmRsZQogICAgICAgICAgICBOZWVkKHByb2Nlc3MgPT0gbmV3IEludFB0cigtMSkpOwogICAgICAgICAgICBzbG90LlN0YXRlID0gU3RhdGUuUmVzZXJ2ZWQ7CiAgICAgICAgICAgIHRyeQogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBJbnRQdHIgdmFsdWUgPSBJbnRQdHIuWmVybzsKICAgICAgICAgICAgICAgIGJvb2wgb3BlbmVkID0gT3BlblBy'
+          FLITZ_S0_CSHARP_04: 'b2Nlc3NUb2tlbihwcm9jZXNzLCBUb2tlblF1ZXJ5LCByZWYgdmFsdWUpOwogICAgICAgICAgICAgICAgc2xvdC5IYW5kbGUgPSB2YWx1ZTsKICAgICAgICAgICAgICAgIGlmICghb3BlbmVkIHx8IHZhbHVlID09IEludFB0ci5aZXJvIHx8IHZhbHVlID09IEludmFsaWRIYW5kbGUgfHwKICAgICAgICAgICAgICAgICAgICAhRGlzdGluY3RUb2tlbkhhbmRsZShjLCBzbG90LCB2YWx1ZSkpCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgc2xvdC5TdGF0ZSA9IFN0YXRlLkFjcXVpcmVVbmtub3duOwogICAgICAgICAgICAgICAgICAgIHRocm93IG5ldyBJbnZhbGlkT3BlcmF0aW9uRXhjZXB0aW9uKCJGSVhFRF9TVE9DS19IT0xEIik7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBzbG90LlN0YXRlID0gU3RhdGUuT3duZWQ7CiAgICAgICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICAgICAgQXJyYXkuRmlsbChjLlByaXZpbGVnZXMsIChieXRlKTB4QTUpOwogICAgICAgICAgICAgICAgdWludCBsZW5ndGg7CiAgICAgICAgICAgICAgICBmaXhlZCAoYnl0ZSogYWRkcmVzcyA9IGMuUHJpdmlsZWdlcykKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICBOZWVkKGFkZHJlc3MgIT0gbnVsbCAmJiAoKHVsb25nKWFkZHJlc3MgJiAzVUwpID09IDApOwogICAgICAgICAgICAgICAgICAgIE5lZWQoR2V0VG9rZW5JbmZvcm1hdGlvbihzbG90LkhhbmRsZSwgVG9rZW5Qcml2aWxlZ2VDbGFzcywKICAgICAgICAgICAgICAgICAgICAgICAgbmV3IEludFB0cihhZGRyZXNzKSwgKHVpbnQpYy5Qcml2aWxlZ2VzLkxlbmd0aCwgb3V0IGxlbmd0aCkpOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICAgICAgICAgIE5lZWQobGVuZ3RoID49IDQgJiYgbGVuZ3RoIDw9IGMuUHJpdmlsZWdlcy5MZW5ndGgpOwogICAgICAgICAgICAgICAgdWludCBjb3VudCA9IFUzMihjLlByaXZpbGVnZXMsIDApOwogICAgICAgICAgICAgICAgTmVlZChjb3VudCA8PSBQcml2aWxlZ2VDYXAgJiYgbGVuZ3RoID09IDQgKyAxMiAqIGNvdW50KTsKICAgICAgICAgICAgICAgIEhhc2hTZXQ8dWxvbmc+IGlkcyA9IG5ldyBIYXNoU2V0PHVsb25nPigpOwogICAgICAgICAgICAgICAgZm9yIChpbnQgaSA9IDA7IGkgPCAoaW50KWNvdW50OyArK2kpCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgaW50IG9mZnNldCA9IDQgKyAxMiAqIGk7CiAgICAgICAgICAgICAgICAgICAgdWxvbmcgaWQgPSAoKHVsb25nKVUzMihjLlByaXZpbGVnZXMsIG9mZnNldCArIDQpIDw8IDMyKQogICAgICAgICAgICAgICAgICAgICAgICAgICAgIHwgVTMyKGMuUHJpdmlsZWdlcywgb2Zmc2V0KTsKICAgICAgICAgICAgICAgICAgICB1aW50IGZsYWdzID0gVTMyKGMuUHJpdmlsZWdlcywgb2Zmc2V0ICsgOCk7CiAgICAgICAgICAgICAgICAgICAgTmVlZChpZHMuQWRkKGlkKSAmJiAoZmxhZ3MgJiB+S25vd25Qcml2aWxlZ2VGbGFncykgPT0gMCk7CiAgICAgICAgICAgICAgICAgICAgTmVlZCgoaWQgIT0gYmFja3VwS2V5ICYmIGlkICE9IHJlc3RvcmVLZXkpIHx8CiAgICAgICAgICAgICAgICAgICAgICAgICAoZmxhZ3MgJiBQcml2aWxlZ2VFbmFibGVkKSA9PSAwKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBjYXRjaAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBpZiAoc2xvdC5TdGF0ZSA9PSBTdGF0ZS5SZXNlcnZlZCkgc2xvdC5TdGF0ZSA9IFN0YXRlLkFjcXVpcmVVbmtub3duOwogICAgICAgICAgICAgICAgdGhyb3c7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZmluYWxseSB7IENsb3NlVG9rZW4oYywgc2xvdCk7IH0KICAgICAgICAgICAgTmVlZChzbG90LlN0YXRlID09IFN0YXRlLkNsb3NlZCk7CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyB2b2lkIENoZWNrUHJpdmlsZWdlR2F0ZShDb250ZXh0IGMsIGludCBwYWlyKQogICAgICAgIHsKICAgICAgICAgICAgLy8gUmVhZC1vbmx5IGN1cnJlbnQgdGhyZWFkL3Byb2Nlc3MgVE9LRU5fUVVFUlkuIFRoZSBjb250YWluaW5nCiAgICAgICAgICAgIC8vIGhvc3RlZCBwcm9maWxlIG11c3Qgc2VwYXJhdGVseSBlc3RhYmxpc2ggbm8gY29uY3VycmVudCB0b2tlbgogICAgICAgICAgICAvLyBtdXRhdG9yLiBObyBwcml2aWxlZ2UgYWRqdXN0bWVudCwgU0lEIG9yIGFjY291bnQgcXVlcnkuCiAgICAgICAgICAgIE5vVGhyZWFkSW1wZXJzb25hdGlvbihjLCBjLlRva2Vuc1twYWlyXSk7CiAgICAgICAgICAgIE5lZWQoYy5Ub2tlbnNbcGFpcl0uU3RhdGUgPT0gU3RhdGUuS25vd25Ob25lKTsKICAgICAgICAgICAgTm9CYWNrdXBQcml2aWxlZ2VzKGMsIGMuVG9rZW5zW3BhaXIgKyAxXSk7CiAgICAgICAgICAgIE5lZWQoYy5Ub2tlbnNbcGFpciArIDFdLlN0YXRlID09IFN0YXRlLkNsb3NlZCk7CiAgICAgICAgICAgIENoZWNrRGVhZGxpbmUoYyk7CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyB2b2lkIEFjcXVpcmUoQ29udGV4dCBjLCBpbnQgaW5kZXgpCiAgICAgICAgewogICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICBTbG90IHMgPSBjLlNsb3RzW2luZGV4XTsKICAgICAgICAgICAgTmVlZChzLlN0YXRlID09IFN0YXRlLlVuZW50ZXJlZCk7CiAgICAgICAgICAgIHMuU3RhdGUgPSBTdGF0ZS5SZXNlcnZlZDsKICAgICAgICAgICAgdHJ5CiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIHVpbnQgYWNjZXNzID0gcy5Sb2xlLkRpcmVjdG9yeSA/IFJlYWRBdHRyaWJ1dGVzIDogR2VuZXJpY1JlYWQ7CiAgICAgICAgICAgICAgICB1aW50IGZsYWdzID0gT3BlblJlcGFyc2VQb2ludCB8IChzLlJvbGUuRGlyZWN0b3J5ID8gQmFja3VwU2VtYW50aWNzIDogMFUpOwogICAgICAgICAgICAgICAgLy8gTm8gY3JlYXRlLCB3cml0ZSwgZGVsZXRlLCBzaGFyZS13cml0ZSwgc2hhcmUtZGVsZXRlLAogICAgICAgICAgICAgICAgLy8gaW5oZXJpdGFibGUgaGFuZGxlLCBkZXZpY2UgcGF0aCwgcHJpdmlsZWdlIGFkanVzdG1lbnQuCiAgICAgICAgICAgICAgICBJbnRQdHIgdmFsdWUgPSBDcmVhdGVGaWxlVyhzLlJvbGUuUGF0aCwgYWNjZXNzLCBTaGFyZVJlYWQsIEludFB0ci5aZXJvLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIE9wZW5FeGlzdGluZywgZmxhZ3MsIEludFB0ci5aZXJvKTsKICAgICAgICAgICAgICAgIHMuSGFuZGxlID0gdmFsdWU7CiAgICAgICAgICAgICAgICBpZiAodmFsdWUgPT0gSW52YWxpZEhhbmRsZSkKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICBzLlN0YXRlID0gU3RhdGUuS25vd25Ob25lOwogICAgICAgICAgICAgICAgICAgIHRocm93IG5ldyBJbnZhbGlkT3BlcmF0aW9uRXhjZXB0aW9uKCJGSVhFRF9TVE9DS19IT0xEIik7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBpZiAodmFsdWUgPT0gSW50UHRyLlplcm8pCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgcy5TdGF0ZSA9IFN0YXRlLkFjcXVpcmVVbmtub3duOwogICAgICAgICAgICAgICAgICAgIHRocm93IG5ldyBJbnZhbGlkT3BlcmF0aW9uRXhjZXB0aW9uKCJGSVhFRF9TVE9DS19IT0xEIik7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBmb3IgKGludCBqID0gMDsgaiA8IGluZGV4OyArK2opCiAgICAgICAgICAgICAgICAgICAgaWYgKGMuU2xvdHNbal0uU3RhdGUgPT0gU3RhdGUuT3duZWQgJiYgYy5TbG90c1tqXS5IYW5kbGUgPT0gdmFsdWUpCiAgICAgICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgICAgICBzLlN0YXRlID0gU3RhdGUuQWNxdWlyZVVua25vd247CiAgICAgICAgICAgICAgICAgICAgICAgIHRocm93IG5ldyBJbnZhbGlkT3BlcmF0aW9uRXhjZXB0aW9uKCJGSVhFRF9TVE9DS19IT0xEIik7CiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgcy5TdGF0ZSA9IFN0YXRlLk93bmVkOwogICAgICAgICAgICAgICAgLy8gQSBsYXRlIHZhbGlkIGFjcXVpc2l0aW9uIGlzIHN0aWxsIHJldGFpbmVkIGJlZm9yZSB0aGUKICAgICAgICAgICAgICAgIC8vIGRlYWRsaW5lIGdhdGUsIHNvIGl0cyByaWdodGZ1bCBjbG9zZSByZW1haW5zIHBvc3NpYmxlLgogICAgICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICAgICAgfQogICAgICAgICAgICBjYXRjaAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBpZiAocy5TdGF0ZSA9PSBTdGF0ZS5SZXNlcnZlZCkgcy5TdGF0ZSA9IFN0YXRlLkFjcXVpcmVVbmtub3duOwogICAgICAgICAgICAgICAgdGhyb3c7CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIHByaXZhdGUgc3RhdGljIHVuc2FmZSB2b2lkIEluZm9ybWF0aW9uKENvbnRleHQgYywgSW50UHRyIGhhbmRsZSwgaW50IGtp'
+          FLITZ_S0_CSHARP_05: 'bmQsIGJ5dGVbXSBidWZmZXIpCiAgICAgICAgewogICAgICAgICAgICAvLyBDb21wbGV0ZSBzdWNjZXNzZnVsIGRvY3VtZW50ZWQgYnVmZmVyIHNoYXBlIG9ubHkuIFRoZSBmaXhlZAogICAgICAgICAgICAvLyBhcnJheSBjYW5ub3QgbW92ZSBhY3Jvc3MgdGhlIHN5bmNocm9ub3VzIGNhbGwuIEZJTEVfU1RSRUFNX0lORk8KICAgICAgICAgICAgLy8gcmVxdWlyZXMgZWlnaHQtYnl0ZSBhbGlnbm1lbnQ7IHZlcmlmeSBpdCBmb3IgZWFjaCBidWZmZXIuCiAgICAgICAgICAgIC8vIE5ldmVyIGluc3BlY3QgYW4gdW5zdWNjZXNzZnVsIG91dCBidWZmZXIgb3IgcmV0cnkgYmlnZ2VyLgogICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICBBcnJheS5GaWxsKGJ1ZmZlciwgKGJ5dGUpMHhBNSk7CiAgICAgICAgICAgIGZpeGVkIChieXRlKiBhZGRyZXNzID0gYnVmZmVyKQogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBOZWVkKGFkZHJlc3MgIT0gbnVsbCAmJiAoKHVsb25nKWFkZHJlc3MgJiA3VUwpID09IDApOwogICAgICAgICAgICAgICAgTmVlZChHZXRGaWxlSW5mb3JtYXRpb25CeUhhbmRsZUV4KGhhbmRsZSwga2luZCwgbmV3IEludFB0cihhZGRyZXNzKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAodWludClidWZmZXIuTGVuZ3RoKSk7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICB9CgogICAgICAgIHByaXZhdGUgc3RhdGljIGxvbmcgSTY0KGJ5dGVbXSBiLCBpbnQgb2Zmc2V0KQogICAgICAgIHsKICAgICAgICAgICAgcmV0dXJuIEJpbmFyeVByaW1pdGl2ZXMuUmVhZEludDY0TGl0dGxlRW5kaWFuKGIuQXNTcGFuKG9mZnNldCwgOCkpOwogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgdWludCBVMzIoYnl0ZVtdIGIsIGludCBvZmZzZXQpCiAgICAgICAgewogICAgICAgICAgICByZXR1cm4gQmluYXJ5UHJpbWl0aXZlcy5SZWFkVUludDMyTGl0dGxlRW5kaWFuKGIuQXNTcGFuKG9mZnNldCwgNCkpOwogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgdW5zYWZlIHN0cmluZyBFeGFjdEZpbmFsKENvbnRleHQgYywgU2xvdCBzKQogICAgICAgIHsKICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICAgICAgQXJyYXkuRmlsbChjLk5hbWUsICdcdUZGRkYnKTsKICAgICAgICAgICAgdWludCBuOwogICAgICAgICAgICBmaXhlZCAoY2hhciogYWRkcmVzcyA9IGMuTmFtZSkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgTmVlZChhZGRyZXNzICE9IG51bGwgJiYgKCh1bG9uZylhZGRyZXNzICYgMVVMKSA9PSAwKTsKICAgICAgICAgICAgICAgIG4gPSBHZXRGaW5hbFBhdGhOYW1lQnlIYW5kbGVXKHMuSGFuZGxlLCBuZXcgSW50UHRyKGFkZHJlc3MpLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKHVpbnQpYy5OYW1lLkxlbmd0aCwgMCk7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICAgICAgTmVlZChuID4gMCAmJiBuIDwgYy5OYW1lLkxlbmd0aCAmJiBjLk5hbWVbKGludCluXSA9PSAnXDAnKTsKICAgICAgICAgICAgc3RyaW5nIG9ic2VydmVkID0gbmV3IHN0cmluZyhjLk5hbWUsIDAsIChpbnQpbik7CiAgICAgICAgICAgIE5lZWQoU3RyaW5nQ29tcGFyZXIuT3JkaW5hbC5FcXVhbHMob2JzZXJ2ZWQsIEAiXFw/XCIgKyBzLlJvbGUuUGF0aCkpOwogICAgICAgICAgICByZXR1cm4gb2JzZXJ2ZWQ7CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyB2b2lkIE1ldGFkYXRhKENvbnRleHQgYywgU2xvdCBzLCBSb3cgcm93KQogICAgICAgIHsKICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICAgICAgTmVlZChzLlN0YXRlID09IFN0YXRlLk93bmVkICYmIEdldEZpbGVUeXBlKHMuSGFuZGxlKSA9PSBEaXNrRmlsZVR5cGUpOwogICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICBJbmZvcm1hdGlvbihjLCBzLkhhbmRsZSwgMCwgYy5CYXNpYyk7ICAgICAgICAgIC8vIEZpbGVCYXNpY0luZm8KICAgICAgICAgICAgSW5mb3JtYXRpb24oYywgcy5IYW5kbGUsIDEsIGMuU3RhbmRhcmRJbmZvKTsgIC8vIEZpbGVTdGFuZGFyZEluZm8KICAgICAgICAgICAgSW5mb3JtYXRpb24oYywgcy5IYW5kbGUsIDksIGMuVGFnKTsgICAgICAgICAgICAvLyBGaWxlQXR0cmlidXRlVGFnSW5mbwogICAgICAgICAgICBJbmZvcm1hdGlvbihjLCBzLkhhbmRsZSwgMTgsIGMuSWQpOyAgICAgICAgICAgIC8vIEZpbGVJZEluZm8KICAgICAgICAgICAgdWludCBhdHRyID0gVTMyKGMuQmFzaWMsIDMyKTsKICAgICAgICAgICAgdWludCBhdHRyVGFnID0gVTMyKGMuVGFnLCAwKTsKICAgICAgICAgICAgdWludCB0YWcgPSBVMzIoYy5UYWcsIDQpOwogICAgICAgICAgICBieXRlIGRlbGV0ZVBlbmRpbmcgPSBjLlN0YW5kYXJkSW5mb1syMF0sIGRpcmVjdG9yeSA9IGMuU3RhbmRhcmRJbmZvWzIxXTsKICAgICAgICAgICAgTmVlZChhdHRyICE9IDAgJiYgYXR0ciA9PSBhdHRyVGFnICYmIHRhZyA9PSAwICYmIChhdHRyICYgUmVmdXNlZEF0dHJpYnV0ZXMpID09IDApOwogICAgICAgICAgICBOZWVkKGRlbGV0ZVBlbmRpbmcgPT0gMCAmJiBkaXJlY3RvcnkgPD0gMSAmJgogICAgICAgICAgICAgICAgIChkaXJlY3RvcnkgIT0gMCkgPT0gcy5Sb2xlLkRpcmVjdG9yeSAmJgogICAgICAgICAgICAgICAgICgoYXR0ciAmIERpcmVjdG9yeUF0dHJpYnV0ZSkgIT0gMCkgPT0gcy5Sb2xlLkRpcmVjdG9yeSk7CiAgICAgICAgICAgIGxvbmcgY3JlYXRlZCA9IEk2NChjLkJhc2ljLCAwKSwgd3JpdGUgPSBJNjQoYy5CYXNpYywgMTYpLCBjaGFuZ2UgPSBJNjQoYy5CYXNpYywgMjQpOwogICAgICAgICAgICBOZWVkKGNyZWF0ZWQgPj0gMCAmJiB3cml0ZSA+PSAwICYmIGNoYW5nZSA+PSAwKTsKICAgICAgICAgICAgdWxvbmcgdm9sdW1lID0gQmluYXJ5UHJpbWl0aXZlcy5SZWFkVUludDY0TGl0dGxlRW5kaWFuKGMuSWQuQXNTcGFuKDAsIDgpKTsKICAgICAgICAgICAgc3RyaW5nIGlkID0gQ29udmVydC5Ub0hleFN0cmluZyhjLklkLCA4LCAxNikuVG9Mb3dlckludmFyaWFudCgpOwogICAgICAgICAgICBOZWVkKHZvbHVtZSAhPSAwICYmIGlkICE9IG5ldyBzdHJpbmcoJzAnLCAzMikpOwogICAgICAgICAgICB1aW50IGxpbmtzID0gVTMyKGMuU3RhbmRhcmRJbmZvLCAxNik7CiAgICAgICAgICAgIE5lZWQobGlua3MgPiAwICYmIChzLlJvbGUuRGlyZWN0b3J5IHx8IGxpbmtzID09IDEpKTsKICAgICAgICAgICAgbG9uZyBleHRlbnQgPSBJNjQoYy5TdGFuZGFyZEluZm8sIDgpOwogICAgICAgICAgICBOZWVkKGV4dGVudCA+PSAwICYmIChzLlJvbGUuRGlyZWN0b3J5IHx8IChleHRlbnQgPiAwICYmIGV4dGVudCA8PSBzLlJvbGUuQ2FwKSkpOwogICAgICAgICAgICByb3cucm9sZSA9IHMuUm9sZS5OYW1lOyByb3cucGF0aCA9IHMuUm9sZS5QYXRoOwogICAgICAgICAgICByb3cua2luZCA9IHMuUm9sZS5LaW5kOyByb3cuZmluYWxQYXRoID0gRXhhY3RGaW5hbChjLCBzKTsKICAgICAgICAgICAgcm93LnZvbHVtZSA9IHZvbHVtZTsgcm93LmZpbGVJZCA9IGlkOyByb3cuYXR0cmlidXRlcyA9IGF0dHI7CiAgICAgICAgICAgIHJvdy5jcmVhdGlvbiA9IGNyZWF0ZWQ7IHJvdy53cml0ZSA9IHdyaXRlOyByb3cuY2hhbmdlID0gY2hhbmdlOwogICAgICAgICAgICByb3cubGlua3MgPSBsaW5rczsgcm93LmRlbGV0ZVBlbmRpbmcgPSBmYWxzZTsKICAgICAgICAgICAgcm93LmJ5dGVzID0gcy5Sb2xlLkRpcmVjdG9yeSA/IChsb25nPyludWxsIDogZXh0ZW50OwogICAgICAgICAgICByb3cuc2hhMjU2ID0gbnVsbDsgcm93Lndob2xlUmVhZEVPRiA9IG51bGw7IHJvdy5zdHJlYW1zID0gbnVsbDsKICAgICAgICAgICAgcm93LnNhbWVIYW5kbGUgPSB0cnVlOyByb3cuc2lnbmVyID0gIlVOQVNTRVNTRUQiOwogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgYm9vbCBTYW1lTWFyayhSb3cgYSwgUm93IGIpCiAgICAgICAgewogICAgICAgICAgICByZXR1cm4gYS5yb2xlID09IGIucm9sZSAmJiBhLnBhdGggPT0gYi5wYXRoICYmIGEua2luZCA9PSBiLmtpbmQgJiYKICAgICAgICAgICAgICAgICAgIGEuZmluYWxQYXRoID09IGIuZmluYWxQYXRoICYmIGEudm9sdW1lID09IGIudm9sdW1lICYmIGEuZmlsZUlkID09IGIuZmlsZUlkICYmCiAgICAgICAgICAgICAgICAgICBhLmF0dHJpYnV0ZXMgPT0gYi5hdHRyaWJ1dGVzICYmIGEuY3JlYXRpb24gPT0gYi5jcmVhdGlvbiAmJiBhLndyaXRlID09IGIud3JpdGUgJiYKICAgICAgICAgICAgICAgICAgIGEuY2hhbmdlID09IGIuY2hhbmdlICYmIGEubGlua3MgPT0gYi5saW5rcyAmJiBhLmRlbGV0ZVBlbmRpbmcgPT0gYi5kZWxldGVQZW5kaW5nICYmCiAgICAgICAgICAgICAgICAgICBhLmJ5dGVzID09IGIuYnl0ZXMgJiYgYS5zYW1lSGFuZGxl'
+          FLITZ_S0_CSHARP_06: 'ICYmIGIuc2FtZUhhbmRsZSAmJiBhLnNpZ25lciA9PSBiLnNpZ25lcjsKICAgICAgICB9CgogICAgICAgIHByaXZhdGUgc3RhdGljIHZvaWQgQ2hlY2tEaXN0aW5jdChDb250ZXh0IGMsIGludCBpbmRleCwgUm93IHJvdykKICAgICAgICB7CiAgICAgICAgICAgIGlmIChpbmRleCAhPSAwKSBOZWVkKGMuQmVmb3JlWzBdLnZvbHVtZSA9PSByb3cudm9sdW1lKTsKICAgICAgICAgICAgZm9yIChpbnQgaSA9IDA7IGkgPCBpbmRleDsgKytpKQogICAgICAgICAgICAgICAgTmVlZChjLkJlZm9yZVtpXS5maWxlSWQgIT0gcm93LmZpbGVJZCk7CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyB2b2lkIERlZmF1bHRTdHJlYW0oQ29udGV4dCBjLCBTbG90IHMsIGxvbmcgZXh0ZW50KQogICAgICAgIHsKICAgICAgICAgICAgSW5mb3JtYXRpb24oYywgcy5IYW5kbGUsIDcsIGMuU3RyZWFtKTsgIC8vIEZpbGVTdHJlYW1JbmZvCiAgICAgICAgICAgIC8vIFN0cmljdCBzaW5nbGUgZGVmYXVsdCBzdHJlYW0sIG5vIG5hbWVkIHN0cmVhbSBhZG1pc3Npb24uCiAgICAgICAgICAgIC8vIEZpeGVkIGhlYWRlciAyNCBieXRlcywgbmFtZSBsZW5ndGggaW4gYnl0ZXMsIGFjdHVhbCBuZXh0CiAgICAgICAgICAgIC8vIG9mZnNldCB6ZXJvIHJlcXVpcmVkLiBOZXZlciBwYXJzZSBuYXRpdmUgdW51c2VkIGJ1ZmZlciB0YWlsLgogICAgICAgICAgICBOZWVkKFUzMihjLlN0cmVhbSwgMCkgPT0gMCAmJiBVMzIoYy5TdHJlYW0sIDQpID09IDE0ICYmCiAgICAgICAgICAgICAgICAgSTY0KGMuU3RyZWFtLCA4KSA9PSBleHRlbnQgJiYgSTY0KGMuU3RyZWFtLCAxNikgPj0gMCk7CiAgICAgICAgICAgIE5lZWQoRW5jb2RpbmcuVW5pY29kZS5HZXRTdHJpbmcoYy5TdHJlYW0sIDI0LCAxNCkgPT0gIjo6JERBVEEiKTsKICAgICAgICB9CgogICAgICAgIHByaXZhdGUgc3RhdGljIHVuc2FmZSB1aW50IFJlYWRDaHVuayhDb250ZXh0IGMsIFNsb3QgcywgdWludCByZXF1ZXN0ZWQpCiAgICAgICAgewogICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICBOZWVkKHMuU3RhdGUgPT0gU3RhdGUuT3duZWQgJiYgcmVxdWVzdGVkID4gMCAmJiByZXF1ZXN0ZWQgPD0gYy5DaHVuay5MZW5ndGgpOwogICAgICAgICAgICB1aW50IHJlY2VpdmVkOwogICAgICAgICAgICBmaXhlZCAoYnl0ZSogYWRkcmVzcyA9IGMuQ2h1bmspCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIE5lZWQoYWRkcmVzcyAhPSBudWxsKTsKICAgICAgICAgICAgICAgIE5lZWQoUmVhZEZpbGUocy5IYW5kbGUsIG5ldyBJbnRQdHIoYWRkcmVzcyksIHJlcXVlc3RlZCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb3V0IHJlY2VpdmVkLCBJbnRQdHIuWmVybykgJiYgcmVjZWl2ZWQgPD0gcmVxdWVzdGVkKTsKICAgICAgICAgICAgfQogICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICByZXR1cm4gcmVjZWl2ZWQ7CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyBzdHJpbmcgV2hvbGUoQ29udGV4dCBjLCBTbG90IHMsIGxvbmcgZXh0ZW50KQogICAgICAgIHsKICAgICAgICAgICAgTmVlZChzLlN0YXRlID09IFN0YXRlLk93bmVkICYmIGV4dGVudCA+IDAgJiYgZXh0ZW50IDw9IHMuUm9sZS5DYXApOwogICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICBsb25nIHBvczsKICAgICAgICAgICAgTmVlZChTZXRGaWxlUG9pbnRlckV4KHMuSGFuZGxlLCAwLCBvdXQgcG9zLCAwKSAmJiBwb3MgPT0gMCk7CiAgICAgICAgICAgIENoZWNrRGVhZGxpbmUoYyk7CiAgICAgICAgICAgIHVzaW5nIChJbmNyZW1lbnRhbEhhc2ggZGlnZXN0ID0gSW5jcmVtZW50YWxIYXNoLkNyZWF0ZUhhc2goSGFzaEFsZ29yaXRobU5hbWUuU0hBMjU2KSkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgbG9uZyByZW1haW5pbmcgPSBleHRlbnQ7CiAgICAgICAgICAgICAgICB3aGlsZSAocmVtYWluaW5nID4gMCkKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICAgICAgICAgIHVpbnQgbiA9ICh1aW50KU1hdGguTWluKHJlbWFpbmluZywgYy5DaHVuay5MZW5ndGgpOwogICAgICAgICAgICAgICAgICAgIHVpbnQgZ290ID0gUmVhZENodW5rKGMsIHMsIG4pOwogICAgICAgICAgICAgICAgICAgIE5lZWQoZ290ID4gMCAmJiBnb3QgPD0gbik7CiAgICAgICAgICAgICAgICAgICAgZGlnZXN0LkFwcGVuZERhdGEoYy5DaHVuaywgMCwgKGludClnb3QpOwogICAgICAgICAgICAgICAgICAgIHJlbWFpbmluZyAtPSBnb3Q7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICAgICAgTmVlZChSZWFkQ2h1bmsoYywgcywgMSkgPT0gMCk7CiAgICAgICAgICAgICAgICBzdHJpbmcgcmVzdWx0ID0gQ29udmVydC5Ub0hleFN0cmluZyhkaWdlc3QuR2V0SGFzaEFuZFJlc2V0KCkpLlRvTG93ZXJJbnZhcmlhbnQoKTsKICAgICAgICAgICAgICAgIENoZWNrRGVhZGxpbmUoYyk7CiAgICAgICAgICAgICAgICByZXR1cm4gcmVzdWx0OwogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBwcml2YXRlIHN0YXRpYyB2b2lkIENvbnRlbnQoQ29udGV4dCBjLCBTbG90IHMsIFJvdyByb3cpCiAgICAgICAgewogICAgICAgICAgICBpZiAocy5Sb2xlLkRpcmVjdG9yeSkgcmV0dXJuOwogICAgICAgICAgICBOZWVkKHJvdy5ieXRlcy5IYXNWYWx1ZSk7CiAgICAgICAgICAgIERlZmF1bHRTdHJlYW0oYywgcywgcm93LmJ5dGVzLlZhbHVlKTsKICAgICAgICAgICAgcm93LnNoYTI1NiA9IFdob2xlKGMsIHMsIHJvdy5ieXRlcy5WYWx1ZSk7CiAgICAgICAgICAgIHJvdy53aG9sZVJlYWRFT0YgPSB0cnVlOwogICAgICAgICAgICByb3cuc3RyZWFtcyA9ICJERUZBVUxUX09OTFkiOwogICAgICAgIH0KCiAgICAgICAgcHJpdmF0ZSBzdGF0aWMgdm9pZCBSZXRpcmVLbm93bihDb250ZXh0IGMpCiAgICAgICAgewogICAgICAgICAgICAvLyBSZXZlcnNlLCBhdCBtb3N0IG9uY2UuIEEgZmFpbGVkIGNsb3NlIGxlYXZlcyB0aGlzIGV4YWN0IHJhdwogICAgICAgICAgICAvLyB2YWx1ZSBpbiB0aGUgcHJvY2VzcyBjdXN0b2RpYW4uIE5vIG51bWVyaWMgdmFsaWRpdHkgcHJvYmUgYWZ0ZXIKICAgICAgICAgICAgLy8gY2xvc2U6IGFub3RoZXIgYWN0b3IgY291bGQgcmV1c2UgdGhhdCBoYW5kbGUgdmFsdWUuCiAgICAgICAgICAgIC8vIExhc3QgdG9rZW4gZ2F0ZSBtYXkgaGF2ZSBhY3F1aXJlZCBhZnRlciB0aGUgZmlsZSByb3N0ZXIuCiAgICAgICAgICAgIC8vIFJldGlyZSBhbnkgc3RpbGwta25vd24gdG9rZW4gYmVmb3JlIHRob3NlIGZpbGUgaGFuZGxlcy4KICAgICAgICAgICAgZm9yIChpbnQgaSA9IGMuVG9rZW5zLkxlbmd0aCAtIDE7IGkgPj0gMDsgLS1pKQogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBUb2tlblNsb3QgdCA9IGMuVG9rZW5zW2ldOwogICAgICAgICAgICAgICAgaWYgKHQuU3RhdGUgPT0gU3RhdGUuUmVzZXJ2ZWQpIHQuU3RhdGUgPSBTdGF0ZS5BY3F1aXJlVW5rbm93bjsKICAgICAgICAgICAgICAgIENsb3NlVG9rZW4oYywgdCk7CiAgICAgICAgICAgICAgICBpZiAodC5TdGF0ZSA9PSBTdGF0ZS5BY3F1aXJlVW5rbm93biB8fCB0LlN0YXRlID09IFN0YXRlLkNsb3NlVW5rbm93bikKICAgICAgICAgICAgICAgICAgICArK2MuVW5rbm93bjsKICAgICAgICAgICAgfQogICAgICAgICAgICBmb3IgKGludCBpID0gYy5TbG90cy5MZW5ndGggLSAxOyBpID49IDA7IC0taSkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgU2xvdCBzID0gYy5TbG90c1tpXTsKICAgICAgICAgICAgICAgIGlmIChzLlN0YXRlID09IFN0YXRlLlJlc2VydmVkKSBzLlN0YXRlID0gU3RhdGUuQWNxdWlyZVVua25vd247CiAgICAgICAgICAgICAgICBpZiAocy5TdGF0ZSA9PSBTdGF0ZS5BY3F1aXJlVW5rbm93biB8fCBzLlN0YXRlID09IFN0YXRlLkNsb3NlVW5rbm93bikKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICArK2MuVW5rbm93bjsKICAgICAgICAgICAgICAgICAgICBjb250aW51ZTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGlmIChzLlN0YXRlICE9IFN0YXRlLk93bmVkKSBjb250aW51ZTsKICAgICAgICAgICAgICAgIHMuU3RhdGUgPSBTdGF0ZS5DbG9zZVVua25vd247CiAgICAgICAgICAgICAgICBib29sIGtub3duID0gZmFsc2U7CiAgICAgICAgICAgICAgICB0cnkgeyBrbm93biA9IENsb3NlSGFuZGxlKHMuSGFuZGxlKTsgfQogICAgICAgICAgICAgICAgY2F0Y2ggeyBrbm93biA9IGZhbHNlOyB9CiAgICAgICAgICAgICAgICBpZiAoIWtub3duKQogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgICsrYy5Vbmtub3duOwogICAgICAgICAgICAgICAgICAgIGNvbnRpbnVlOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgcy5TdGF0ZSA9'
+          FLITZ_S0_CSHARP_07: 'IFN0YXRlLkNsb3NlZDsKICAgICAgICAgICAgICAgIHMuSGFuZGxlID0gSW50UHRyLlplcm87CiAgICAgICAgICAgICAgICBjLlJldGlyZVtjLkNsb3NlQ291bnRdLnJvbGUgPSBzLlJvbGUuTmFtZTsKICAgICAgICAgICAgICAgIGMuUmV0aXJlW2MuQ2xvc2VDb3VudF0ua25vd25DbG9zZSA9IHRydWU7CiAgICAgICAgICAgICAgICArK2MuQ2xvc2VDb3VudDsKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgcHVibGljIHN0YXRpYyBSZXN1bHQgT2JzZXJ2ZSgpCiAgICAgICAgewogICAgICAgICAgICAvLyBUaGlzIG1ldGhvZCBpcyBhbiBvcmlnaW5hbCBvbmUtc2hvdCBwcml2YXRlIGRldmVsb3BtZW50CiAgICAgICAgICAgIC8vIG9ic2VydmVyLCBub3QgdXNlciBkYXRhIG9yIHByb2R1Y3Qgc3RhcnR1cC4gVGhlIGluZGVwZW5kZW50CiAgICAgICAgICAgIC8vIG91dGVyIG11c3QgZ2F0ZSBleGFjdCBob3N0L2V2ZW50L3J1bnRpbWUsIG5vIGJhY2t1cCBwcml2aWxlZ2UKICAgICAgICAgICAgLy8gb3ZlcnJpZGUsIHNvdXJjZSBhbmQgaW4tcHJvY2VzcyBuYXRpdmUgbG9hZGVyIGJlZm9yZSBjYWxsaW5nLgogICAgICAgICAgICBpZiAoSW50ZXJsb2NrZWQuRXhjaGFuZ2UocmVmIHVzZWQsIDEpICE9IDAgfHwgY3VzdG9kaWFuICE9IG51bGwpCiAgICAgICAgICAgICAgICByZXR1cm4gbmV3IFJlc3VsdCB7IHN0YXRlID0gIkhPTEQiLCBwaGFzZSA9ICJPTkVfQVRURU1QVCIsIG9yZGluYWwgPSAwIH07CiAgICAgICAgICAgIHN0cmluZyBwaGFzZSA9ICJIT1NUIjsKICAgICAgICAgICAgaW50IGluZGV4ID0gMDsKICAgICAgICAgICAgQ29udGV4dCBjID0gbnVsbDsKICAgICAgICAgICAgYm9vbCBjb21wbGV0ZSA9IGZhbHNlOwogICAgICAgICAgICB0cnkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgTmVlZChPcGVyYXRpbmdTeXN0ZW0uSXNXaW5kb3dzKCkgJiYgRW52aXJvbm1lbnQuSXM2NEJpdFByb2Nlc3MgJiYKICAgICAgICAgICAgICAgICAgICAgRW52aXJvbm1lbnQuSXM2NEJpdE9wZXJhdGluZ1N5c3RlbSAmJgogICAgICAgICAgICAgICAgICAgICBSdW50aW1lSW5mb3JtYXRpb24uUHJvY2Vzc0FyY2hpdGVjdHVyZSA9PSBBcmNoaXRlY3R1cmUuWDY0KTsKICAgICAgICAgICAgICAgIE5lZWQoRW52aXJvbm1lbnQuT1NWZXJzaW9uLlZlcnNpb24uTWFqb3IgPT0gMTAgJiYKICAgICAgICAgICAgICAgICAgICAgRW52aXJvbm1lbnQuT1NWZXJzaW9uLlZlcnNpb24uTWlub3IgPT0gMCAmJgogICAgICAgICAgICAgICAgICAgICBFbnZpcm9ubWVudC5PU1ZlcnNpb24uVmVyc2lvbi5CdWlsZCA9PSAyNjEwMCk7CiAgICAgICAgICAgICAgICBwaGFzZSA9ICJSRVNFUlZFIjsKICAgICAgICAgICAgICAgIGMgPSBuZXcgQ29udGV4dChGaXhlZFJvbGVzKCkpOwogICAgICAgICAgICAgICAgY3VzdG9kaWFuID0gYzsKICAgICAgICAgICAgICAgIHBoYXNlID0gIlBSSVZJTEVHRV9CRUZPUkUiOwogICAgICAgICAgICAgICAgTmVlZChHZXREcml2ZVR5cGVXKEAiQzpcIikgPT0gRml4ZWREcml2ZSk7CiAgICAgICAgICAgICAgICBDaGVja0RlYWRsaW5lKGMpOwogICAgICAgICAgICAgICAgYy5Ecml2ZUJlZm9yZSA9IHRydWU7CiAgICAgICAgICAgICAgICBDaGVja1ByaXZpbGVnZUdhdGUoYywgMCk7CiAgICAgICAgICAgICAgICBjLlByaXZpbGVnZUJlZm9yZSA9IHRydWU7CiAgICAgICAgICAgICAgICBwaGFzZSA9ICJBQ1FVSVJFIjsKICAgICAgICAgICAgICAgIGZvciAoaW5kZXggPSAwOyBpbmRleCA8IGMuU2xvdHMuTGVuZ3RoOyArK2luZGV4KQogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgIEFjcXVpcmUoYywgaW5kZXgpOwogICAgICAgICAgICAgICAgICAgIE1ldGFkYXRhKGMsIGMuU2xvdHNbaW5kZXhdLCBjLkJlZm9yZVtpbmRleF0pOwogICAgICAgICAgICAgICAgICAgIENoZWNrRGlzdGluY3QoYywgaW5kZXgsIGMuQmVmb3JlW2luZGV4XSk7CiAgICAgICAgICAgICAgICAgICAgaWYgKGMuQmVmb3JlW2luZGV4XS5ieXRlcy5IYXNWYWx1ZSkKICAgICAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgICAgIGxvbmcgbiA9IGMuQmVmb3JlW2luZGV4XS5ieXRlcy5WYWx1ZTsKICAgICAgICAgICAgICAgICAgICAgICAgTmVlZChuIDw9IFRvdGFsQ2FwIC0gYy5Ub3RhbCk7CiAgICAgICAgICAgICAgICAgICAgICAgIGMuVG90YWwgKz0gbjsKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBwaGFzZSA9ICJSRUFEX0ZJUlNUIjsKICAgICAgICAgICAgICAgIGZvciAoaW5kZXggPSAwOyBpbmRleCA8IGMuU2xvdHMuTGVuZ3RoOyArK2luZGV4KQogICAgICAgICAgICAgICAgICAgIENvbnRlbnQoYywgYy5TbG90c1tpbmRleF0sIGMuQmVmb3JlW2luZGV4XSk7CiAgICAgICAgICAgICAgICBwaGFzZSA9ICJSRVBFQVQiOwogICAgICAgICAgICAgICAgZm9yIChpbmRleCA9IDA7IGluZGV4IDwgYy5TbG90cy5MZW5ndGg7ICsraW5kZXgpCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgTWV0YWRhdGEoYywgYy5TbG90c1tpbmRleF0sIGMuQWZ0ZXJbaW5kZXhdKTsKICAgICAgICAgICAgICAgICAgICBOZWVkKFNhbWVNYXJrKGMuQmVmb3JlW2luZGV4XSwgYy5BZnRlcltpbmRleF0pKTsKICAgICAgICAgICAgICAgICAgICBDb250ZW50KGMsIGMuU2xvdHNbaW5kZXhdLCBjLkFmdGVyW2luZGV4XSk7CiAgICAgICAgICAgICAgICAgICAgTmVlZChjLkJlZm9yZVtpbmRleF0uc2hhMjU2ID09IGMuQWZ0ZXJbaW5kZXhdLnNoYTI1NiAmJgogICAgICAgICAgICAgICAgICAgICAgICAgYy5CZWZvcmVbaW5kZXhdLndob2xlUmVhZEVPRiA9PSBjLkFmdGVyW2luZGV4XS53aG9sZVJlYWRFT0YgJiYKICAgICAgICAgICAgICAgICAgICAgICAgIGMuQmVmb3JlW2luZGV4XS5zdHJlYW1zID09IGMuQWZ0ZXJbaW5kZXhdLnN0cmVhbXMpOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgcGhhc2UgPSAiRklOQUxfTUFSS1MiOwogICAgICAgICAgICAgICAgZm9yIChpbmRleCA9IDA7IGluZGV4IDwgYy5TbG90cy5MZW5ndGg7ICsraW5kZXgpCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgUm93IGxhc3QgPSBuZXcgUm93KCk7CiAgICAgICAgICAgICAgICAgICAgTWV0YWRhdGEoYywgYy5TbG90c1tpbmRleF0sIGxhc3QpOwogICAgICAgICAgICAgICAgICAgIE5lZWQoU2FtZU1hcmsoYy5BZnRlcltpbmRleF0sIGxhc3QpKTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHBoYXNlID0gIlBSSVZJTEVHRV9BRlRFUiI7CiAgICAgICAgICAgICAgICBpbmRleCA9IDA7CiAgICAgICAgICAgICAgICBDaGVja1ByaXZpbGVnZUdhdGUoYywgMik7CiAgICAgICAgICAgICAgICBjLlByaXZpbGVnZUFmdGVyID0gdHJ1ZTsKICAgICAgICAgICAgICAgIE5lZWQoR2V0RHJpdmVUeXBlVyhAIkM6XCIpID09IEZpeGVkRHJpdmUpOwogICAgICAgICAgICAgICAgQ2hlY2tEZWFkbGluZShjKTsKICAgICAgICAgICAgICAgIGMuRHJpdmVBZnRlciA9IHRydWU7CiAgICAgICAgICAgICAgICBjb21wbGV0ZSA9IHRydWU7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgY2F0Y2gKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgLy8gRmluaXRlIHBoYXNlL29yZGluYWwgb25seS4gTm8gbmF0aXZlIGhhbmRsZS9wYXRoL3JhdyBlcnJvcgogICAgICAgICAgICAgICAgLy8gb3IgcGFydGlhbCByb3cgaXMgZXhwb3NlZCBhZnRlciBhbnkgdW5rbm93biB0cmFuc2l0aW9uLgogICAgICAgICAgICB9CiAgICAgICAgICAgIGZpbmFsbHkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgaWYgKGMgIT0gbnVsbCkKICAgICAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgICAgICBpZiAoY29tcGxldGUpIHsgcGhhc2UgPSAiUkVUSVJFIjsgaW5kZXggPSBjLlNsb3RzLkxlbmd0aDsgfQogICAgICAgICAgICAgICAgICAgIC8vIEtub3duIGNsb3NlIGlzIG5ldmVyIHN1cHByZXNzZWQgc29sZWx5IGJ5IGEgZGVhZGxpbmUuCiAgICAgICAgICAgICAgICAgICAgLy8gQSBibG9ja2VkIHN5bmNocm9ub3VzIEFQSSBtYXkgb3V0bGFzdCB0aGUgY29vcGVyYXRpdmUKICAgICAgICAgICAgICAgICAgICAvLyBjaGVjazsgZXh0ZXJuYWwgdGltZW91dCBpcyB0aGVuIHVua25vd24sIG5vdCBzdWNjZXNzLgogICAgICAgICAgICAgICAgICAgIFJldGlyZUtub3duKGMpOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICAgIGlmICghY29tcGxldGUgfHwgYyA9PSBudWxsIHx8IGMuVW5rbm93biAhPSAwIHx8IGMuQ2xvc2VDb3VudCAhPSBjLlNsb3RzLkxlbmd0aAogICAgICAgICAgICAgICAgfHwgYy5Ub2tlbkNsb3NlQ291bnQgIT0gMiB8fCAhYy5Qcml2aWxlZ2VCZWZvcmUgfHwgIWMuUHJpdmlsZWdlQWZ0ZXIKICAgICAgICAgICAgICAgIHx8ICFjLkRyaXZlQmVmb3JlIHx8ICFjLkRy'
+          FLITZ_S0_CSHARP_08: 'aXZlQWZ0ZXIgfHwgYy5DbG9jay5FbGFwc2VkID49IFRpbWVTcGFuLkZyb21TZWNvbmRzKE9wZXJhdGlvblNlY29uZHMpKQogICAgICAgICAgICAgICAgcmV0dXJuIG5ldyBSZXN1bHQgeyBzdGF0ZSA9ICJIT0xEIiwgcGhhc2UgPSBwaGFzZSwgb3JkaW5hbCA9IGluZGV4LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBrbm93bkNsb3NlID0gYyA9PSBudWxsID8gMCA6IGMuQ2xvc2VDb3VudCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgdW5rbm93biA9IGMgPT0gbnVsbCA/IDAgOiBjLlVua25vd24sCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGtub3duVG9rZW5DbG9zZSA9IGMgPT0gbnVsbCA/IDAgOiBjLlRva2VuQ2xvc2VDb3VudCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgcHJpdmlsZWdlR2F0ZUJlZm9yZSA9IGMgIT0gbnVsbCAmJiBjLlByaXZpbGVnZUJlZm9yZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgcHJpdmlsZWdlR2F0ZUFmdGVyID0gYyAhPSBudWxsICYmIGMuUHJpdmlsZWdlQWZ0ZXIsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGZpeGVkRHJpdmVCZWZvcmUgPSBjICE9IG51bGwgJiYgYy5Ecml2ZUJlZm9yZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZml4ZWREcml2ZUFmdGVyID0gYyAhPSBudWxsICYmIGMuRHJpdmVBZnRlciB9OwogICAgICAgICAgICByZXR1cm4gbmV3IFJlc3VsdCB7IHN0YXRlID0gIk9CU0VSVkVEIiwgcGhhc2UgPSAiQ09NUExFVEUiLCBvcmRpbmFsID0gYy5TbG90cy5MZW5ndGgsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAga25vd25DbG9zZSA9IGMuQ2xvc2VDb3VudCwgdW5rbm93biA9IDAsIGtub3duVG9rZW5DbG9zZSA9IGMuVG9rZW5DbG9zZUNvdW50LAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHByaXZpbGVnZUdhdGVCZWZvcmUgPSB0cnVlLCBwcml2aWxlZ2VHYXRlQWZ0ZXIgPSB0cnVlLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGZpeGVkRHJpdmVCZWZvcmUgPSB0cnVlLCBmaXhlZERyaXZlQWZ0ZXIgPSB0cnVlLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGJlZm9yZSA9IGMuQmVmb3JlLCBhZnRlciA9IGMuQWZ0ZXIsIHJldGlyZWQgPSBjLlJldGlyZSB9OwogICAgICAgIH0KICAgIH0KfQo='
+        run: |
+          # Original fixed Store SDK managed stock metadata precursor, source only.
+          # No Add-Type, native handle observer, compiler, candidate, Store API, package,
+          # install, checkout, supplier call, write, or process invocation. Native FILE_ID,
+          # hardlink/ADS/privilege and Roslyn/loader/rights closure remain UNASSESSED.
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $script:phase='HOST'
+          $script:ordinal=0
+          $script:acquireUnknown=$false
+          $script:retireUnknown=$false
+          $script:uncertain=$null
+          $script:owners=[object[]]::new(34)
+          $script:ownerState=[string[]]::new(34)
+          $script:knownClose=0
+          $script:clock=[Diagnostics.Stopwatch]::StartNew()
+          $script:total=0L
+          $script:cap=201326592L
+          $script:rowOut=[Collections.Generic.List[object]]::new()
+          $script:dirBefore=[Collections.Generic.List[object]]::new()
+          function Need([bool]$good,[string]$reason){if(-not $good){throw [InvalidOperationException]::new($reason)}}
+          function Deadline {
+              Need ($script:clock.Elapsed.TotalSeconds-lt180) 'DEADLINE'
+          }
+          function Digest([byte[]]$body){
+              [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($body)).ToLowerInvariant()
+          }
+          function Reserve-Owner([int]$index){
+              Need ($index-ge0 -and $index-lt34 -and $null-eq$script:ownerState[$index] -and
+                    -not $script:acquireUnknown -and -not $script:retireUnknown) 'OWNER_RESERVATION'
+              $script:ownerState[$index]='ACQUIRE_RESERVED'
+              $script:acquireUnknown=$true
+          }
+          function Bind-Owner([int]$index,$candidate,[type]$expected){
+              Need ($script:ownerState[$index]-ceq'ACQUIRE_RESERVED') 'OWNER_RESERVATION'
+              # Retain exact returned managed object before any type/identity decision.
+              $script:owners[$index]=$candidate
+              if($null-eq$candidate -or $candidate.GetType()-ne$expected){
+                  $script:ownerState[$index]='ACQUIRE_UNKNOWN';$script:uncertain=$candidate
+                  throw [InvalidOperationException]::new('OWNER_UNKNOWN')
+              }
+              for($i=0;$i-lt34;$i++){
+                  if($i-ne$index -and $null-ne$script:owners[$i] -and [object]::ReferenceEquals($candidate,$script:owners[$i])){
+                      $script:ownerState[$index]='AMBIGUOUS';$script:ownerState[$i]='AMBIGUOUS'
+                      throw [InvalidOperationException]::new('OWNER_ALIAS')
+                  }
+              }
+              $script:ownerState[$index]='LIVE'
+              $script:acquireUnknown=$false
+          }
+          function Retire-Exact([int]$index){
+              Need ($index-ge0 -and $index-lt34 -and $script:ownerState[$index]-ceq'LIVE' -and
+                    $null-ne$script:owners[$index] -and -not $script:retireUnknown) 'OWNER_STATE'
+              $script:ownerState[$index]='RETIRE_RESERVED'
+              $script:retireUnknown=$true
+              try{$script:owners[$index].Dispose()}catch{$script:ownerState[$index]='RETIRE_UNKNOWN';throw}
+              $script:ownerState[$index]='RETIRED'
+              $script:retireUnknown=$false
+              $script:knownClose+=1
+          }
+          function Lexical-Fixed([string]$path){
+              Need ($path.Length-ge3 -and $path.Length-le260 -and
+                    $path.StartsWith('C:\',[StringComparison]::Ordinal) -and
+                    [IO.Path]::IsPathFullyQualified($path) -and -not $path.Contains('/') -and
+                    [string]::Equals([IO.Path]::GetFullPath($path),$path,[StringComparison]::OrdinalIgnoreCase)) 'PATH_LEXICAL'
+          }
+          function Mark($role){
+              Deadline
+              Lexical-Fixed $role.path
+              $a=[IO.File]::GetAttributes($role.path)
+              Need (([long]$a-band0x455640L)-eq0) 'PATH_ATTRIBUTES'
+              if($role.kind-ceq'DIRECTORY'){
+                  Need (($a-band[IO.FileAttributes]::Directory)-ne0) 'DIRECTORY_TYPE'
+                  $f=[IO.DirectoryInfo]::new($role.path);$f.Refresh()
+                  Need ($f.Exists -and [string]::Equals($f.FullName,$role.path,[StringComparison]::OrdinalIgnoreCase)) 'DIRECTORY_NAME'
+                  $bytes=0L
+                  $write=0L
+              }else{
+                  Need (($a-band[IO.FileAttributes]::Directory)-eq0 -and
+                        ($role.kind-ceq'TOOL' -or $role.kind-ceq'HEADER')) 'FILE_TYPE'
+                  $f=[IO.FileInfo]::new($role.path);$f.Refresh()
+                  Need ($f.Exists -and [string]::Equals($f.FullName,$role.path,[StringComparison]::OrdinalIgnoreCase) -and
+                        $f.Length-gt0L -and $f.Length-le$role.cap -and $role.cap-le67108864L) 'FILE_NAME_EXTENT'
+                  $bytes=[long]$f.Length
+                  $write=[long]$f.LastWriteTimeUtc.Ticks
+              }
+              # Directory write timestamps can legitimately change during image work.
+              # This point route preserves exact type, attributes, creation and name;
+              # it does not claim native held identity or hostile-name exclusion.
+              return [pscustomobject]@{attrs=[long]$a;created=[long]$f.CreationTimeUtc.Ticks;write=$write;bytes=$bytes}
+          }
+          function Same-Mark($a,$b){
+              return ($null-ne$a -and $null-ne$b -and $a.attrs-eq$b.attrs -and
+                      $a.created-eq$b.created -and $a.write-eq$b.write -and $a.bytes-eq$b.bytes)
+          }
+          function Read-Exact([IO.FileStream]$s,[int]$n,[long]$cap){
+              Need ($n-gt0 -and $n-le$cap -and $cap-le67108864L -and $s.Length-eq$n) 'HELD_GEOMETRY'
+              $s.Position=0
+              $b=[byte[]]::new($n);$off=0
+              while($off-lt$n){
+                  Deadline
+                  $count=[Math]::Min(65536,$n-$off)
+                  $v=$s.Read($b,$off,$count)
+                  Need ($v-gt0 -and $v-le$count) 'HELD_READ'
+                  $off+=$v
+              }
+              Need ($s.ReadByte()-eq-1 -and $s.Length-eq$n) 'HELD_EOF'
+              Deadline
+              return ,$b
+          }
+          function PE-Kind([byte[]]$b){
+              Need ($b.Length-ge64 -and [BitConverter]::IsLittleEndian -and $b[0]-eq77 -and $b[1]-eq90) 'PE_GEOMETRY'
+              $off=[BitConverter]::ToUInt32($b,60)
+              Need ($off-ge64 -and $off-le($b.Length-26)) 'PE_GEOMETRY'
+              $i=[int]$off
+              Need ([BitConverter]::ToUInt32($b,$i)-eq17744) 'PE_GEOMETRY'
+              $machine=[BitConverter]::ToUInt16($b,$i+4)
+              $optionalSize=[BitConverter]::ToUInt16($b,$i+20)
+              Need ($optionalSize-ge2 -and $optionalSize-le($b.Length-$i-24)) 'PE_GEOMETRY'
+              $magic=[BitConverter]::ToUInt16($b,$i+24)
+              Need ($machine-eq34404 -and $magic-eq523) 'PE_X64'
+              return 'PE32_PLUS_X64_HEADER_ONLY'
+          }
+          function Observe-File($r,[int]$slot){
+              Need ($slot-ge2 -and $slot-lt34) 'FILE_OWNER_ORDINAL'
+              $before=Mark $r
+              Need ($before.bytes-le($script:cap-$script:total)) 'TOTAL_CAP'
+              $stream=$null
+              try{
+                  Deadline
+                  Reserve-Owner $slot
+                  try{$candidate=[IO.FileStream]::new($r.path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)}
+                  catch{$script:ownerState[$slot]='ACQUIRE_UNKNOWN';throw}
+                  Bind-Owner $slot $candidate ([IO.FileStream])
+                  $stream=$candidate
+                  Need ($stream.Length-eq$before.bytes) 'ROLE_EXTENT'
+                  $first=Read-Exact $stream ([int]$before.bytes) $r.cap
+                  $second=Read-Exact $stream ([int]$before.bytes) $r.cap
+                  Need ($first-is[byte[]] -and $second-is[byte[]] -and $first.Length-eq$second.Length) 'HELD_ARRAY'
+                  $h1=Digest $first;$h2=Digest $second
+                  Need ($h1-ceq$h2 -and (Same-Mark $before (Mark $r))) 'HELD_REPEAT'
+                  $pe=if($r.kind-ceq'TOOL'){PE-Kind $first}else{'NOT_APPLICABLE_HEADER'}
+                  $row=[ordered]@{role=$r.role;kind=$r.kind;bytes=$before.bytes;sha256=$h1;pe=$pe;
+                      readCount=2;wholeEOF=$true;heldHashRepeat=$true;managedDispose='PENDING'}
+              }finally{
+                  if($script:ownerState[$slot]-ceq'LIVE'){Retire-Exact $slot}
+                  $stream=$null
+              }
+              Need ((Same-Mark $before (Mark $r)) -and -not $script:acquireUnknown -and -not $script:retireUnknown) 'POST_MARK'
+              $script:total+=$before.bytes
+              $row.managedDispose='RETURNED'
+              return $row
+          }
+          function Ubr-Point {
+              $base=$null;$key=$null
+              try{
+                  Reserve-Owner 0
+                  try{$candidate=[Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine,[Microsoft.Win32.RegistryView]::Registry64)}
+                  catch{$script:ownerState[0]='ACQUIRE_UNKNOWN';throw}
+                  Bind-Owner 0 $candidate ([Microsoft.Win32.RegistryKey])
+                  $base=$candidate
+                  Deadline
+                  Reserve-Owner 1
+                  try{$candidate=$base.OpenSubKey('SOFTWARE\Microsoft\Windows NT\CurrentVersion',$false)}
+                  catch{$script:ownerState[1]='ACQUIRE_UNKNOWN';throw}
+                  Bind-Owner 1 $candidate ([Microsoft.Win32.RegistryKey])
+                  $key=$candidate
+                  $value=$key.GetValue('UBR',$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+                  Need ($key.GetValueKind('UBR')-eq[Microsoft.Win32.RegistryValueKind]::DWord -and $value-is[int] -and $value-eq34034) 'WINDOWS_UBR'
+                  Need ($key.GetValue('UBR',$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)-eq$value) 'WINDOWS_UBR_REPEAT'
+              }finally{
+                  if($script:ownerState[1]-ceq'LIVE'){Retire-Exact 1}
+                  if($script:ownerState[0]-ceq'LIVE' -and -not $script:retireUnknown){Retire-Exact 0}
+                  $key=$null;$base=$null
+              }
+              return $value
+          }
+          $roles=$null
+          function Verify-RoleRoster {
+              $first=$env:FLITZ_S0_ROLE_ROSTER_00;$second=$env:FLITZ_S0_ROLE_ROSTER_01
+              Need ($first-is[string] -and $second-is[string] -and $first.Length-eq5000 -and $second.Length-eq3325) 'ROSTER_PARTS'
+              $text=[string]::Concat($first,$second)
+              Need ($text.Length-eq8325) 'ROSTER_EXTENT'
+              $raw=[Text.UTF8Encoding]::new($false,$true).GetBytes($text)
+              Need ($raw.Length-eq8325 -and (Digest $raw)-ceq'cbe79b8bfe7d0441cdd4dbc0818bd9b8ea6a70babeed2dd0d3b6b379eb0f8528') 'ROSTER_PIN'
+              # This is exact reviewed source data, not untrusted input. Never expand
+              # a directory or resolve a role from the ambient filesystem.
+              $parsed=ConvertFrom-Json -InputObject $text -NoEnumerate -Depth 8
+              Need ($parsed-is[object[]] -and $parsed.Count-eq56) 'ROLE_ROSTER'
+              return ,$parsed
+          }
+          function Verify-InertSource {
+              # Fixed original C# source identity, never parsed by Roslyn or loaded.
+              $pieces=[string[]]@('FLITZ_S0_CSHARP_00','FLITZ_S0_CSHARP_01','FLITZ_S0_CSHARP_02',
+                  'FLITZ_S0_CSHARP_03','FLITZ_S0_CSHARP_04','FLITZ_S0_CSHARP_05','FLITZ_S0_CSHARP_06',
+                  'FLITZ_S0_CSHARP_07','FLITZ_S0_CSHARP_08')
+              $sb=[Text.StringBuilder]::new()
+              foreach($name in $pieces){
+                  $piece=[Environment]::GetEnvironmentVariable($name)
+                  Need ($piece-is[string] -and $piece.Length-gt0 -and $piece.Length-le6000 -and
+                        $piece-cmatch'\A[A-Za-z0-9+/]+={0,2}\z') 'INERT_CHUNK'
+                  [void]$sb.Append($piece)
+              }
+              $encoded=$sb.ToString()
+              Need ($encoded.Length-eq49632) 'INERT_BASE64_EXTENT'
+              $body=[Convert]::FromBase64String($encoded)
+              Need ($body-is[byte[]] -and $body.Length-eq37223 -and [Convert]::ToBase64String($body)-ceq$encoded -and
+                    (Digest $body)-ceq'332906f3cbe8a22b7502a423b44f8e1d3b55d9a767efdef81ffc5cc1d47615b7') 'INERT_SOURCE_PIN'
+              $text=[Text.UTF8Encoding]::new($false,$true).GetString($body)
+              Need ($text.Length-eq37223 -and -not $text.Contains([char]0)) 'INERT_UTF8'
+              return [ordered]@{bytes=37223;sha256=(Digest $body);parsed='NO';compiled='NO';loaded='NO'}
+          }
+          $profile=$null;$inert=$null;$state='HOLD'
+          try{
+              Need ($env:RUNNER_OS-ceq'Windows' -and $env:RUNNER_ARCH-ceq'X64' -and
+                    $env:ImageOS-ceq'win25-vs2026' -and $env:ImageVersion-ceq'20261213.340.1' -and
+                    $env:GITHUB_REPOSITORY-ceq'strmt7/FlitzRAM' -and $env:GITHUB_EVENT_NAME-ceq'push' -and
+                    $env:GITHUB_REF-ceq'refs/heads/main' -and $env:GITHUB_WORKFLOW_SHA-ceq$env:GITHUB_SHA -and
+                    $env:GITHUB_ACTOR-ceq'strmt7' -and $env:GITHUB_TRIGGERING_ACTOR-ceq'strmt7' -and
+                    $env:GITHUB_RUN_ATTEMPT-ceq'1' -and
+                    $PSVersionTable.PSEdition-ceq'Core' -and $PSVersionTable.PSVersion.Major-eq7 -and
+                    $PSVersionTable.PSVersion.Minor-eq6 -and $PSVersionTable.PSVersion.Patch-eq11 -and
+                    $ExecutionContext.SessionState.LanguageMode-eq'FullLanguage' -and
+                    [string]::Equals($PSHOME,'C:\Program Files\PowerShell\7',[StringComparison]::OrdinalIgnoreCase) -and
+                    [Environment]::Is64BitProcess -and [Environment]::Is64BitOperatingSystem -and
+                    [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                    [Environment]::OSVersion.Version.Major-eq10 -and [Environment]::OSVersion.Version.Minor-eq0 -and
+                    [Environment]::OSVersion.Version.Build-eq26100 -and [Environment]::Version.Major-eq10) 'HOST_PROFILE'
+              $script:phase='UBR'
+              $ubr=Ubr-Point
+              Need ($script:knownClose-eq2 -and -not $script:acquireUnknown -and -not $script:retireUnknown) 'REGISTRY_RETIRE'
+              $runtime=[Environment]::Version
+              $profile=[ordered]@{image='20261213.340.1';imageOS='win25-vs2026';os=@(10,0,26100);ubr=$ubr;
+                  arch='X64';process64=$true;powershell=@(7,6,11);
+                  runtime=@($runtime.Major,$runtime.Minor,$runtime.Build,$runtime.Revision);
+                  language='FullLanguage';runtimeLoader='UNASSESSED'}
+              $script:phase='INERT_SOURCE'
+              $inert=Verify-InertSource
+              $roles=Verify-RoleRoster
+              Need ($roles-is[object[]] -and $roles.Count-eq56) 'ROLE_ROSTER'
+              $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+              $roleNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+              for($i=0;$i-lt56;$i++){
+                  $r=$roles[$i]
+                  Need ($r.GetType()-eq[pscustomobject] -and $r.role-is[string] -and $r.path-is[string] -and
+                        $r.kind-is[string] -and ($r.cap-is[int] -or $r.cap-is[long]) -and $seen.Add($r.path) -and $roleNames.Add($r.role)) 'ROLE_ROW'
+                  if($i-lt24){
+                      Need ($r.kind-ceq'DIRECTORY' -and $r.cap-eq0L -and $r.role-ceq('DIR_'+$i.ToString())) 'DIR_ROSTER'
+                  }elseif($i-lt30){
+                      Need ($r.kind-ceq'TOOL' -and $r.cap-eq67108864L -and $r.role.StartsWith('TOOL_',[StringComparison]::Ordinal)) 'TOOL_ROSTER'
+                  }else{
+                      Need ($r.kind-ceq'HEADER' -and $r.cap-eq16777216L -and
+                            ($r.role.StartsWith('STD_',[StringComparison]::Ordinal) -or $r.role.StartsWith('SDK_',[StringComparison]::Ordinal))) 'HEADER_ROSTER'
+                  }
+                  Lexical-Fixed $r.path
+              }
+              $script:phase='DIR_BEFORE'
+              for($i=0;$i-lt24;$i++){
+                  $script:ordinal=$i
+                  $script:dirBefore.Add((Mark $roles[$i]))
+              }
+              $script:phase='FILES'
+              for($i=24;$i-lt56;$i++){
+                  $script:ordinal=$i
+                  $script:rowOut.Add((Observe-File $roles[$i] ($i-22)))
+              }
+              $script:phase='DIR_REPEAT'
+              for($i=0;$i-lt24;$i++){
+                  $script:ordinal=$i
+                  Need (Same-Mark $script:dirBefore[$i] (Mark $roles[$i])) 'DIR_REPEAT'
+              }
+              Deadline
+              Need ($script:knownClose-eq34 -and $script:rowOut.Count-eq32 -and $script:dirBefore.Count-eq24 -and
+                    $script:total-gt0L -and $script:total-le$script:cap -and -not $script:acquireUnknown -and
+                    -not $script:retireUnknown) 'FINAL_CUSTODY'
+              foreach($ownerState in $script:ownerState){Need ($ownerState-ceq'RETIRED') 'FINAL_OWNER_ROSTER'}
+              $state='MANAGED_METADATA_ONLY'
+              $script:phase='COMPLETE';$script:ordinal=56
+          }catch{
+              # Fixed phase and ordinal only. No raw error/path/body or partial stock
+              # row after an unknown ownership or other refusal.
+          }
+          $receipt=[ordered]@{schema='FLITZ_STORE_S0_MANAGED_STOCK_R0';state=$state;phase=$script:phase;ordinal=$script:ordinal;
+              knownManagedDispose=$script:knownClose;unknownAcquire=$script:acquireUnknown;unknownRetire=$script:retireUnknown;
+              sourceInert=$inert;profile=$profile;nativeIdentity='UNASSESSED';adsHardlink='UNASSESSED';
+              roslynLoader='UNASSESSED';rights='UNASSESSED';compiler='NO';store='NO';purchase='NO';
+              deployment='NO';install='NO';checkout='NO';supplier='NO';process='NO';mutation='NO'}
+          if($state-ceq'MANAGED_METADATA_ONLY'){
+              $receipt.directoryMarks=24;$receipt.files=32;$receipt.totalBytes=$script:total;$receipt.rows=$script:rowOut.ToArray()
+          }else{
+              $receipt.directoryMarks=0;$receipt.files=0;$receipt.totalBytes=0L;$receipt.rows=@()
+          }
+          Write-Output ($receipt|ConvertTo-Json -Depth 8 -Compress)
+          if($state-ceq'MANAGED_METADATA_ONLY'){exit 0}
+          exit 78

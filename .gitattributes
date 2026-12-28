@@ -513,3 +513,7 @@ research/tile_rank/hardware_r7c/tile_r7c_fixture.hpp text eol=lf
 research/tile_rank/hardware_r7c/tile_r7c_fixture_tests.cpp text eol=lf
 research/tile_rank/hardware_r7c/CMakeLists.txt text eol=lf
 research/tile_rank/hardware_r7c/README.md text eol=lf
+
+# Original fixed no-invocation hosted metadata carriers (exact LF).
+.github/workflows/flitz-ram-clang-containment-stock-metadata.yml text eol=lf
+.github/workflows/flitz-store-native-stock-s0-managed-metadata.yml text eol=lf
