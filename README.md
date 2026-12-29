@@ -8,14 +8,22 @@
 <!-- BEGIN FLITZ BADGES -->
 [![License scope: see applicable terms](https://img.shields.io/static/v1?label=License&message=Scope&color=orange&style=flat)](LICENSING.md)
 [![Windows checks](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-owned-buffer-controls.yml?branch=main&event=workflow_dispatch&label=Windows%20checks&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-owned-buffer-controls.yml)
-[![Code scanning](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-codeql-source.yml?branch=main&event=workflow_dispatch&label=Code%20scanning&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-codeql-source.yml)
+[![Workflow security](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-workflow-security.yml?branch=main&label=Workflow%20security&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-workflow-security.yml)
 [![Lint](https://img.shields.io/github/actions/workflow/status/strmt7/FlitzRAM/flitz-workflow-lint.yml?branch=main&event=push&label=Lint&style=flat)](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-workflow-lint.yml)
 [![Commits](https://img.shields.io/github/commit-activity/m/strmt7/FlitzRAM?label=Commits&style=flat)](https://github.com/strmt7/FlitzRAM/commits/main)
 <!-- END FLITZ BADGES -->
 
 [README](README.md) · [License](LICENSING.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Documentation](docs/README.md)
 
-Workflow badges show the latest matching run on `main`, not coverage of every commit. Workflow lint runs on pushes to `main`, weekly, and on demand. Windows checks are on demand. Code scanning is on demand and remains subject to its existing license eligibility gate.
+Workflow badges show the latest matching run on `main`, not coverage of every
+commit. The Workflow security badge tracks the shared workflow-YAML audit, which
+runs for relevant pushes to `main`, weekly, and on demand. It is not a
+whole-product scan or a finding-count indicator.
+
+Workflow lint runs on pushes to `main`, weekly, and on demand. Windows checks
+are on demand. The separate [direct Clang workflow](https://github.com/strmt7/FlitzRAM/actions/workflows/clang-ram-direct-command.yml)
+remains owner-selected and guarded. [CodeQL](https://github.com/strmt7/FlitzRAM/actions/workflows/flitz-codeql-source.yml)
+is on demand and remains subject to its existing license eligibility gate.
 
 # FlitzRAM
 
