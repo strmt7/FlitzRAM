@@ -643,3 +643,9 @@ research/tile_rank/hardware_r7c/wintrust_fixed3_export_decl_tests.cpp text eol=l
 # Original generation-consistent private-app V1 batch logical read controls (exact LF).
 research/private_app_cpu/common_block_store/batch_read_v1_test_probe.hpp text eol=lf
 research/private_app_cpu/common_block_store/batch_read_v1_tests.cpp text eol=lf
+
+# Original fixed-three WinTrust PE export declaration PowerShell synthetic controls (exact LF).
+.github/workflows/flitz-ram-wintrust-fixed3-export-decl-neutral.yml text eol=lf
+tools/ci/ram_wintrust_fixed3_export_decl_helper.ps1 text eol=lf
+tools/ci/ram_wintrust_fixed3_export_decl_neutral.ps1 text eol=lf
+tools/ci/ram_wintrust_fixed3_export_decl_prereg.json text eol=lf
