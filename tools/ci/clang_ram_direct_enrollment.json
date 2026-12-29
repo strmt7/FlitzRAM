@@ -1128,6 +1128,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_monotone.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_monotone_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

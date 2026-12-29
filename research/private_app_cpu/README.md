@@ -551,3 +551,27 @@ CMake registration itself is not a configure/build/CTest receipt.
 Actual Windows transport, accessibility/UI, native sampler/device,
 system-wide RAM compression, persistence, Store and distribution
 qualification remain unassessed. LeakSanitizer was not qualified.
+
+## Descending single-write entropy-proxy minima experiment
+
+The separate `owned_clean_phrase/monotone` standalone GNU/Linux research
+project is strictly opt-in with `FLITZ_RAM_ENABLE_ENTROPY_PROXY_MONOTONE_DEV`.
+It is not a product build, default encoder, compression-level or wire change.
+The original entropy-proxy Plan and independent oracle remain unchanged.
+The alternate requires each finite radix-16 leaf to be written only once in
+descending order, joins the previous subtree minimum with the new leaf, and
+computes the exact original range cover once for both the result and count.
+Equality and deterministic ordinal ties, verified source/Graph geometry, and
+logical Work are preserved; measured joins/cover visits are separate counters.
+
+Protected original/alternate strict and ASan/UBSan witnesses completed for
+2,058 exact matched Plans and 2,062 alternate cold checks, including identical
+raw-lane bytes for the matched source Plans. The invented tree and abstract
+recurrence controls included 32 sizes/tie profiles, 66 recurrence profiles and
+11 pre-mutation refusals. The old logical parent-child scans total 14,753,820
+and the alternate executed 1,124,988 parent joins for the matched Plan set;
+old logical query nodes and alternate traversed cover cells both total
+18,520,779. These are operation counts, not elapsed times or machine
+instruction counts. No complete-codec, natural-corpus, hardware, pressure,
+Store or distribution result follows. LeakSanitizer remains unassessed. The
+separate sanitizer option uses ASan/UBSan with leak detection disabled.

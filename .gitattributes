@@ -730,3 +730,8 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 
 # Original dormant fixed21 metadata carrier source, exact LF authority.
 /.github/workflows/flitz-ram-cmake-m0-fixed21-package-provenance.yml text eol=lf
+
+# Original standalone entropy-proxy monotone research: exact LF source roles.
+/research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_monotone.hpp text eol=lf
+/research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_monotone_tests.cpp text eol=lf
+/research/private_app_cpu/owned_clean_phrase/monotone/CMakeLists.txt text eol=lf

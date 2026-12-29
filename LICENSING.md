@@ -2073,3 +2073,17 @@ signing, Store, release or fee-free deployment rights.
 ### Original fixed21 package metadata engineering carrier
 
 The new Flitz-authored workflow `.github/workflows/flitz-ram-cmake-m0-fixed21-package-provenance.yml` contains only original event, bounded read-only metadata, direct interpreter-child lifecycle, and inert fake-source controls. Subject to actual ownership of the original expression, the Flitz original-source terms apply to these new authored portions only. Earlier licenses, notices, author attribution, third-party specifications, and any independently applicable grants remain unchanged. No CPython, Ubuntu package, license text, binary, supplier source, key, archive, or runtime is incorporated or conveyed by this source. Local package metadata and declared ELF fields are factual observations, not supplier authentication, current security, or rights qualification. The workflow is dormant; no product, Store, commercial distribution, external acquisition, stock tool invocation, or actual native package proof is established.
+
+### Original optional entropy-proxy monotone charged-minima research
+
+The newly authored `research/private_app_cpu/owned_clean_phrase/`
+`owned_entropy_proxy_monotone.hpp`, its `owned_entropy_proxy_monotone_tests.cpp`
+and `monotone/CMakeLists.txt`, and the corresponding first-party documentation
+and source-enrollment edits, are covered by the repository's existing
+conditional original-expression terms only to the extent the rights holder
+owns that expression. The original entropy-proxy Plan, independent oracle,
+phrase/wire primitives, SHA implementation, prior test fixtures and previous
+licenses or grants are preserved, not re-licensed by this entry. No supplier
+code, corpus, new dependency or royalty-free third-party entitlement is
+introduced; no claim of complete-codec, product, native, timing, distribution,
+patent or Store qualification is made.
