@@ -29,6 +29,9 @@ endif()
 option(FLITZ_RAM_LANE_LAG_SANITIZERS
        "Enable the separate ASan/UBSan correctness witness" OFF)
 
+option(FLITZ_RAM_ENABLE_LANE_LAG_EQUIVALENCE_PROVIDER_DEV
+       "Admit separate real-provider equivalence correctness controls" OFF)
+
 # Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role path extent digest)
   file(REAL_PATH "${path}" canonical)
@@ -65,6 +68,27 @@ require_exact_role(
 require_exact_role(
     "${source_dir}/lane_lag_page_fixture.cpp" 24007
     "b46f1ceb018446c07bddc5aa67ac3d892c4dd6b985e04fb36cdfdbde49a7e162")
+
+# The optional provider witness reuses the already pinned private derivative.
+# Do not read its additional source roles when this option is disabled.
+if(FLITZ_RAM_ENABLE_LANE_LAG_EQUIVALENCE_PROVIDER_DEV)
+  require_exact_role(
+    "${source_dir}/lane_lag_equivalence_v1.hpp"
+    5214
+    "3413991330c8e11c77ba1528e6da48deaba0dbf4a4ed1805066c361d617c9cb7"
+  )
+  require_exact_role(
+    "${source_dir}/lane_lag_equivalence_provider_join_v1_tests.cpp"
+    43790
+    "508d961f2f3f5749cbe443f8cb6ac379062fc1bec641b045ee223754f587eafb"
+  )
+  set(SHA_DONOR_ROOT "${repo_root}/research/private_app_cpu/owned_clean_phrase")
+  require_exact_role(
+    "${SHA_DONOR_ROOT}/owned_v2_sha256.hpp"
+    4031
+    "a8674defbd19a3b5844d5347af5ad4194b38a0c205cea64d3280956e4277553d"
+  )
+endif()
 
 set(FIXTURE_DIRECTORY "${binary_dir}/private-fixture")
 set(GENERATED "${FIXTURE_DIRECTORY}/lane_lag_fixture_owner.hpp")
@@ -149,4 +173,48 @@ if(FLITZ_RAM_LANE_LAG_SANITIZERS)
         "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
   set_tests_properties(flitz_ram_lane_lag_research PROPERTIES
         ENVIRONMENT "${SANITIZER_ENVIRONMENT}")
+endif()
+
+# Separate source-only correctness witness; never a production/default target.
+if(FLITZ_RAM_ENABLE_LANE_LAG_EQUIVALENCE_PROVIDER_DEV)
+  add_executable(
+    flitz_ram_lane_lag_equivalence_provider
+    "${source_dir}/lane_lag_equivalence_provider_join_v1_tests.cpp"
+  )
+  target_include_directories(flitz_ram_lane_lag_equivalence_provider PRIVATE
+    "${FIXTURE_DIRECTORY}" "${source_dir}"
+  )
+  target_compile_features(flitz_ram_lane_lag_equivalence_provider
+    PRIVATE cxx_std_20
+  )
+  set_target_properties(flitz_ram_lane_lag_equivalence_provider PROPERTIES
+    CXX_EXTENSIONS OFF
+  )
+  target_compile_options(flitz_ram_lane_lag_equivalence_provider PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror
+    -fno-lto
+  )
+  target_link_options(flitz_ram_lane_lag_equivalence_provider PRIVATE -fno-lto)
+  if(FLITZ_RAM_LANE_LAG_SANITIZERS)
+    target_compile_options(flitz_ram_lane_lag_equivalence_provider PRIVATE
+      -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
+      -fno-sanitize-recover=all
+    )
+    target_link_options(flitz_ram_lane_lag_equivalence_provider PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=all
+    )
+  else()
+    target_compile_options(flitz_ram_lane_lag_equivalence_provider PRIVATE -O2)
+  endif()
+  add_test(NAME flitz_ram_lane_lag_equivalence_provider
+    COMMAND "$<TARGET_FILE:flitz_ram_lane_lag_equivalence_provider>"
+  )
+  set_tests_properties(flitz_ram_lane_lag_equivalence_provider PROPERTIES
+    TIMEOUT 300 LABELS correctness
+  )
+  if(FLITZ_RAM_LANE_LAG_SANITIZERS)
+    set_tests_properties(flitz_ram_lane_lag_equivalence_provider PROPERTIES
+      ENVIRONMENT "${SANITIZER_ENVIRONMENT}"
+    )
+  endif()
 endif()

@@ -695,3 +695,6 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /research/adaptive_page/lane_lag_equivalence/README.md text eol=lf
 /research/adaptive_page/lane_lag_equivalence_v1.hpp text eol=lf
 /research/adaptive_page/lane_lag_equivalence_v1_tests.cpp text eol=lf
+
+# Original optional actual-provider lane-lag correctness witness (LF).
+/research/adaptive_page/lane_lag_equivalence_provider_join_v1_tests.cpp text eol=lf

@@ -1955,3 +1955,17 @@ prior grant or third-party right is modified, restricted or replaced. No
 external paper expression, model, code, dataset, supplier binary or driver
 is included by this designation. No patent clearance, commercial distribution,
 native GPU, Store, signing, release or third-party rights assurance is implied.
+
+### Original optional actual-provider lane-lag equivalence witness
+
+Only the original copyrightable expression in the separately introduced
+`research/adaptive_page/lane_lag_equivalence_provider_join_v1_tests.cpp`,
+and only the new original opt-in registration and related documentation
+for this role, is designated under this repository's current source license
+to the extent actually owned by the copyright holder or covered by an
+applicable grant. The existing private, read-only owner-fixture derivation
+and all prior source, attribution, independent grants, notices and third-party
+rights remain unchanged. No generated owner header is designated as
+maintained repository source. No external model, supplier binary, driver,
+corpus, patent clearance, commercial distribution, signing, Store or
+native/GPU entitlement is implied.

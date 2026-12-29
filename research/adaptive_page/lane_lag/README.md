@@ -138,3 +138,33 @@ and refuses an existing generated role. The canonical owner file is
 never modified or cloned into repository source. There is no new owner
 or product API, no new supplier dependency, no runtime installation, no
 driver or signing operation, and no commercial-rights or title finding.
+
+## Explicit real-provider equivalence correctness witness
+
+The separate optional `FLITZ_RAM_ENABLE_LANE_LAG_EQUIVALENCE_PROVIDER_DEV`
+option is disabled by default. When explicitly selected, this existing
+standalone research route verifies the exact previously maintained donor
+roles and three additional source-role pins, uses the same already checked
+private owner derivative inside the external binary directory, and builds
+the distinct `flitz_ram_lane_lag_equivalence_provider` correctness target.
+The old target, owner and fixture-generation recipe are unchanged.
+
+The direct, separately protected GNU/Linux strict and ASan/UBSan witness
+joined 13 invented 4096-byte pages through both actual first-party word and
+compact-owner paths. Each old exhaustive arm evaluated 312 transforms;
+each equivalence arm evaluated 226 representatives, omitting 86 exact
+transformed-byte duplicates. All omitted outputs are justified by exact
+byte equality and the matching old exhaustive actual result, not by an
+independent invocation of the omitted candidates. The comparison used
+strict complete-packet pricing, the same earliest tie policy and an exact
+cold verification of every admitted packet and final winner. It included
+538 cutoff checks, 590 owner cold checks, 1180 packet cold checks, 104
+quota checks, 26 winner joins and 172 duplicate-inner-byte joins. The
+strict and sanitizer output receipts matched; LeakSanitizer is unassessed.
+
+The CMake registration itself is a source-only proposal until a separate
+configure/build/CTest receipt is obtained. No generated private header is
+part of maintained repository source. There is no new owner or product API,
+default selection, changed wire format, natural corpus, measured speed,
+Windows or GPU qualification, supplier acquisition, licensing clearance or
+distribution assurance.

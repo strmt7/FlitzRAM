@@ -170,7 +170,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 272)
+        self.assertEqual(record["unassessed_roles"], 273)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -376,6 +376,7 @@ class DirectMaterialTests(unittest.TestCase):
             "research/adaptive_page/dedup/deduplicated_adaptive_arena.hpp": "CXX_HEADER",
             "research/adaptive_page/dedup/deduplicated_adaptive_arena_contract.cpp": "CXX_TU",
             "research/adaptive_page/ingest_cng_sha256.hpp": "CXX_HEADER",
+            "research/adaptive_page/lane_lag_equivalence_provider_join_v1_tests.cpp": "CXX_TU",
             "research/adaptive_page/lane_lag_equivalence_v1.hpp": "CXX_HEADER",
             "research/adaptive_page/lane_lag_equivalence_v1_tests.cpp": "CXX_TU",
             "research/adaptive_page/lane_lag_page.hpp": "CXX_HEADER",
@@ -560,12 +561,17 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 284)
+        self.assertEqual(len(observed), 285)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 130, "CXX_HEADER": 150, "HLSL": 4},
+            {"CXX_TU": 131, "CXX_HEADER": 150, "HLSL": 4},
         )
         for before, after, kind in (
+            (
+                "research/adaptive_page/lane_lag_equivalence_provider_join_v1_tests.cpp",
+                "research/adaptive_page/foreign_lane_lag_provider_join.hpp",
+                "CXX_HEADER",
+            ),
             (
                 "research/adaptive_page/lane_lag_equivalence_v1.hpp",
                 "research/adaptive_page/foreign_lane_lag_equivalence_0.cpp",
@@ -893,6 +899,7 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/aead_envelope_preflight_tests.cpp",
             "research/adaptive_page/dedup/deduplicated_adaptive_arena.hpp",
             "research/adaptive_page/dedup/deduplicated_adaptive_arena_contract.cpp",
+            "research/adaptive_page/lane_lag_equivalence_provider_join_v1_tests.cpp",
             "research/adaptive_page/lane_lag_equivalence_v1.hpp",
             "research/adaptive_page/lane_lag_equivalence_v1_tests.cpp",
             "research/adaptive_page/lane_lag_page.hpp",
@@ -1061,7 +1068,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 272)
+        self.assertEqual(len(unassessed), 273)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
