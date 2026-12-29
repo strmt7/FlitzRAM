@@ -2050,3 +2050,22 @@ signing, release or fee-free deployment rights.
 Only the original copyrightable expression owned by Efstratios Mitridis in the exact workflow path below is designated under the existing source license. It is an isolated, initially dormant engineering-only stock interpreter metadata fixture, with embedded original source and closed receipt controls. It uses only the separately qualified existing hosted interpreter runtime, does not vendor, install or redistribute supplier source/binaries, execute candidate CMake or retrieved metadata, retrieve remote metadata in its current hardwired inert mode, modify security settings, establish publisher/title, or qualify CMake for the product. Existing grants, third-party notices, runtime licenses and prior workflow designations remain unchanged. No commercial-rights warranty, Store/package submission or production use follows from this fixture.
 
 - `.github/workflows/flitz-ram-cmake-m0-hosted-interpreter-metadata.yml`
+
+### Original fixed tiny portable split16 handoff witness
+
+Only the original copyrightable expression owned by Efstratios Mitridis in
+the exact new paths below is designated under the existing source license,
+solely to the extent that he holds the applicable rights. The explicitly
+optional portable fixed-source witness uses prior independently maintained
+rank, scalar fixture and digest roles under their existing designations.
+It models readback and owner retirement with invented facts and compares
+the complete predecessor result against the prior CPU path. Existing grants,
+attribution, third-party notices, runtime, tool and external hardware terms
+remain unchanged. The witness incorporates no supplier body, driver,
+compiled shader, native handle, actual GPU result, product or default
+backend and does not establish third-party title, commercial distribution,
+signing, Store, release or fee-free deployment rights.
+
+- `research/tile_rank/split16_bridge/split16_tiny_handoff.hpp`
+- `research/tile_rank/split16_bridge/split16_tiny_handoff_tests.cpp`
+- `research/tile_rank/split16_bridge/tiny_handoff/CMakeLists.txt`

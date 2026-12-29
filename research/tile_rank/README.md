@@ -221,3 +221,30 @@ LeakSanitizer and the CMake-configured route remain unassessed. No hardware
 or supplier provider, HLSL compilation, actual GPU dispatch, production
 codec selection, performance, corpus, product wire or default change is
 established by these controls.
+
+### Optional fixed tiny split16 readback handoff (portable fake custody)
+
+The separately opt-in `split16_bridge/tiny_handoff/CMakeLists.txt` witness
+uses the unchanged existing rank bridge and scalar R7c fixture. The explicit
+`FLITZ_RAM_ENABLE_SPLIT16_TINY_HANDOFF_DEV` option defaults to OFF. The two
+width profiles (128 and 256) are separate processes over the same fixed
+invented 260-byte source and 257 stable keys. Each performs eight ordered
+nibble passes, four modeled stage submissions per pass, exact full role
+comparison and a private copy of the modeled observed output. No next order
+is admitted before known stage and resource retirement; the external
+receipt is published only after independently known final host retirement.
+All native-shaped facts and mapped observations in this witness are invented,
+not actual GPU or native handle authority.
+
+The exact direct GNU strict and ASan/UBSan witnesses passed both widths,
+including two positive cases, 37 directed cases (seven held, 28 refused and
+two terminal successor-blocked) plus seven extra capture/retirement
+controls. The positive paths compare a total of 181,632 modeled readback
+bytes and match the full independent maintained CPU predecessor chain.
+The earlier missing count in order receipt framing was corrected and all
+46 cases now pass; the framed identity uses the exact leading LE32 count
+and each ordinal. Named charge is 52,524 bytes, not memory residency or an
+operating-system reservation. LeakSanitizer and the CMake-configured route
+remain unassessed. No HLSL modification, native compile, loader, actual
+device, driver, signing, production format, performance, corpus, product
+or default qualification follows from this portable result.

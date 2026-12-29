@@ -722,3 +722,8 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 
 # Original hosted M0 interpreter metadata only.
 .github/workflows/flitz-ram-cmake-m0-hosted-interpreter-metadata.yml text eol=lf
+
+# Original optional portable fixed tiny split16 handoff research (LF).
+/research/tile_rank/split16_bridge/split16_tiny_handoff.hpp text eol=lf
+/research/tile_rank/split16_bridge/split16_tiny_handoff_tests.cpp text eol=lf
+/research/tile_rank/split16_bridge/tiny_handoff/CMakeLists.txt text eol=lf
