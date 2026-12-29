@@ -670,3 +670,10 @@ research/private_app_cpu/private_workspace_command_v1.hpp text eol=lf
 research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp text eol=lf
 research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp text eol=lf
 research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
+
+# Original shared Python Ruff source route and hash-only tool metadata (LF).
+/.ruff.toml text eol=lf
+/.github/requirements/requirements-ruff-linux.txt text eol=lf
+/.github/workflows/flitz-ruff.yml text eol=lf
+/tools/ci/flitz_ruff_route.py text eol=lf
+/tools/ci/test_flitz_ruff_route.py text eol=lf

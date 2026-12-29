@@ -1886,3 +1886,26 @@ Only the original copyrightable expression owned by Efstratios Mitridis in the e
 ### Original pressure workspace worker adapter controls
 
 Only the original copyrightable expression owned by Efstratios Mitridis in the exact `research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp`, `research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp` and `research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp` paths, and the corresponding research-only additions to `research/common_cpu_block/CMakeLists.txt`, `research/common_cpu_block/README.md` and `research/private_app_cpu/README.md` is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent he holds the applicable rights. The earlier pure parser, direct and advisory pressure workspace, indexed and pressure store, common V1 codec, Win32 pressure sampler source, prior grants and separately applicable terms remain intact. Microsoft/Windows and API specifications, SDK/compiler/tool/runtime binaries, GitHub Actions and other third-party works or portions are not included. Portable invented-sampler controls with the existing controller do not establish native sampler, real pressure or residency, system-wide RAM, persistence, driver, signing, GPU, product, Store or commercial binary qualification. The concrete Win32 wrapper is source-only; the separate portable source option remains default OFF, and no existing distribution or default dispatch is altered.
+
+### Original shared Python Ruff route and synthetic controls
+
+Only the newly authored copyrightable original expression owned by Efstratios Mitridis in the exact
+`tools/ci/flitz_ruff_route.py`, `tools/ci/test_flitz_ruff_route.py` and
+`.github/workflows/flitz-ruff.yml` paths is designated under the existing
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent he holds the applicable rights.
+The identical existing `.ruff.toml` policy retains its prior attribution, grants and
+applicable terms when used by the shared route. The hash-only
+`.github/requirements/requirements-ruff-linux.txt` records separately licensed Ruff 0.17.8
+publisher artifact metadata, not a relicensing, incorporation or redistribution of Ruff.
+Ruff's upstream MIT license and retained contributor and other applicable notices remain independent:
+<https://github.com/astral-sh/ruff/tree/9c57bfb5156c57d704518ceee4fbbc39545a5ace> and
+<https://pypi.org/project/ruff/0.17.8/>. All earlier source attribution, independent grants,
+third-party rights, tool and service terms remain unaffected.
+
+The source route uses an exact tracked Python roster, a verified push ancestor or conservative full
+scope, a fixed baseline for synthetic qualification, and the same explicit policy on all three suites.
+No existing development tool is removed and no new finding suppression is authorized. Dormant source
+enrollment does not establish supplier acquisition, installation, binary or dependency rights, actual
+Ruff execution, source style or whole-repository security qualification, native build or product
+qualification, Store, commercial distribution, signing, submission, release or paid service authority.
+A later exact public hosted supplier and runtime qualification must be authorized separately.
