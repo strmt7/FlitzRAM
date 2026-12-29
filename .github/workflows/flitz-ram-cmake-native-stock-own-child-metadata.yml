@@ -16,7 +16,7 @@ jobs:
   observe-stock-metadata-own-child:
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.before == '5601a989572ce5ff68b4231fc4706cd832b29638445912a342f0f4bf49c189b7' &&
           github.event.after == github.sha &&
           github.repository == 'strmt7/FlitzRAM' &&
           github.ref == 'refs/heads/main' &&
@@ -64,7 +64,7 @@ jobs:
           import types
           from pathlib import Path
 
-          PARENT = "0000000000000000000000000000000000000000000000000000000000000000"
+          PARENT = "5601a989572ce5ff68b4231fc4706cd832b29638445912a342f0f4bf49c189b7"
           WORKFLOW = (
               "strmt7/FlitzRAM/.github/workflows/"
               "flitz-ram-cmake-native-stock-own-child-metadata.yml@refs/heads/main"
