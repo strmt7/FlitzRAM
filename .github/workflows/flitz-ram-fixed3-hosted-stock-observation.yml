@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   observe-fixed30-stock:
+    name: observe-fixed30-stock
     # Historical admission label (not a runtime predicate): EXACT_FIXED30_METADATA_ONLY_ADMITTED
     if: >-
       ${{ github.event_name == 'push' &&
