@@ -54,6 +54,13 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV
     message(FATAL_ERROR
         "Pressure controls require the explicit private V1 store profile.")
 endif()
+option(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV
+    "Admit separate inert Win32 pressure sample model controls" OFF)
+if(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV
+   AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV)
+    message(FATAL_ERROR
+        "Pressure sample model requires the explicit private V1 pressure store.")
+endif()
 option(FLITZ_RAM_ENABLE_STABLE_RADIX_GRAPH_DEV
     "Admit separate original stable radix predecessor and graph controls" OFF)
 if(NOT CMAKE_GENERATOR STREQUAL "Ninja"
@@ -555,6 +562,41 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV)
                 ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
         endif()
     endforeach()
+endif()
+# Separate explicit original inert Win32 pressure sample model; no native API.
+if(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+        message(FATAL_ERROR
+            "Pressure sample model requires qualified GNU correctness.")
+    endif()
+    require_exact_role(
+        "${pressure_rel}/win32_pressure_sample_model.hpp"
+        8520
+        "6f76a4e6d79c21f6fa4f0a8133a17874ffa299020ac1b1771969cc24eb4af038")
+    require_exact_role(
+        "${pressure_rel}/win32_pressure_sample_model_tests.cpp"
+        45412
+        "9829af27ef288f15aff137b4a6666c8f34ddbebe93e653b661216d81a1abba91")
+    add_executable(flitz_ram_win32_pressure_sample_model_controls
+        "${store_dir}/win32_pressure_sample_model_tests.cpp")
+    block_compile_profile(flitz_ram_win32_pressure_sample_model_controls)
+    set_target_properties(flitz_ram_win32_pressure_sample_model_controls
+        PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+    target_link_options(flitz_ram_win32_pressure_sample_model_controls
+        PRIVATE -fno-lto)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+        target_link_options(flitz_ram_win32_pressure_sample_model_controls
+            PRIVATE -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie)
+    endif()
+    add_test(NAME flitz_ram_win32_pressure_sample_model_controls
+        COMMAND "$<TARGET_FILE:flitz_ram_win32_pressure_sample_model_controls>")
+    set_tests_properties(flitz_ram_win32_pressure_sample_model_controls
+        PROPERTIES WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300
+        LABELS correctness)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+        set_tests_properties(flitz_ram_win32_pressure_sample_model_controls
+            PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+    endif()
 endif()
 # No install, package, external dependency, product/default or device target.
 # Direct three-TU correctness is separately observed; CMake/archive are not yet qualified.

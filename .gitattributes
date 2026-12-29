@@ -617,3 +617,7 @@ tools/ci/test_flitz_cmake_lint_route.py text eol=lf
 research/private_app_cpu/common_block_store/pressure_store_v1.cpp text eol=lf
 research/private_app_cpu/common_block_store/pressure_store_v1.hpp text eol=lf
 research/private_app_cpu/common_block_store/pressure_store_v1_tests.cpp text eol=lf
+
+# Original inert Win32 private-app pressure sample model controls (exact LF).
+research/private_app_cpu/common_block_store/win32_pressure_sample_model.hpp text eol=lf
+research/private_app_cpu/common_block_store/win32_pressure_sample_model_tests.cpp text eol=lf

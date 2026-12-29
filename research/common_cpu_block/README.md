@@ -321,3 +321,31 @@ unchanged. CMake/archive invocation and the Windows physical launcher
 remain unqualified. No actual OS pressure, driver, native Windows,
 system-wide RAM, persistence, GPU, commercial binary grant or Store
 qualification follows from this portable test lane.
+
+## Explicit inert Win32 pressure sample model
+
+This test-only portable model independently represents the intended bracketed
+own-app sample as invented scalar observations and fake owner labels. It
+does not include Windows headers, invoke a Windows API or obtain a real
+handle. A stable pair of low/high conditions maps to clear, pressure or
+unavailable; all other observed pairs are unavailable. A failed operation
+does not consume a sample, and an ambiguous owner result is sticky with no
+successor action. The existing private pressure store still evaluates its
+own caller-supplied advisory sample and independent charge/cursor.
+
+Direct GNU 14.2 strict and separate ASan/UBSan executions passed the same
+69 invented observation packets and 19 fake lifecycle cases, 1,030 checks,
+with byte-identical result output and no diagnostics. The observation
+controls include 31 complete observations (16 clear, 1 pressure,
+14 unavailable) and 38 refusals. The fake lifecycle controls do not
+establish actual native API behavior or handle retirement. Leak sanitizer
+was disabled for this explicitly scoped cloud run. No physical memory
+reservation, OS pressure observation, Windows runtime, system-wide RAM,
+driver, GPU, commercial binary grant or Store qualification is claimed.
+
+The separate `FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV` option is
+OFF by default and requires the explicit private V1 pressure store profile.
+The new model target is just the test-only executable without a native API
+source or new link to the codec/owner. GNU correctness only; CMake invocation
+and Windows physical launcher remain unqualified. Every prior target and all
+application dispatch remain unchanged.
