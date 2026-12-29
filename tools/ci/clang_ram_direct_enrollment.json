@@ -1392,6 +1392,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/pressure_workspace_gui_native_transport_policy_v1.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

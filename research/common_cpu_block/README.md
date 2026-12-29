@@ -577,3 +577,28 @@ registration has no separate CMake configure/build/CTest receipt.
 LeakSanitizer, real Windows handles, native thread scheduling,
 actual memory pressure, device, timing, Store and production
 qualification are unassessed.
+
+## Explicit native-shaped invented transport controls
+
+The optional `FLITZ_RAM_ENABLE_PRIVATE_V1_GUI_NATIVE_SHAPED_DEV` route is
+OFF by default and requires the separate GNU fake-transport controls. It
+pins the original native-shaped API model header and its exact normal and
+probe tests. The portable worker, mailbox, and controller are real first-party
+components; API return handles, callback delivery, caller identity, waits,
+close outcomes, and pressure samples are invented. The graph and external
+sampler/API owners remain retained on uncertainty, and there is no implicit
+successor, retry, or destructor cleanup.
+
+The protected corrected R1a strict and ASan/UBSan executions completed both
+profiles with 303 and 1,661 checks, respectively. Their common actual portable
+graph evidence has nine completed commands, four held graphs, ten known
+invented transport closes, thirteen returned callbacks and four preview bytes.
+The separate prior-cap control completes four commands: a known denied write
+at generation zero with consumed sample, empty status, and explicit known
+close. The probe additionally covers 51 scenarios, 239 events, and three
+callback boundary controls. The original fixture refusal and first sanitizer
+compile timeout are retained; the fresh isolated actual used a longer bounded
+compile deadline with unchanged corrected source. Leak detection, actual
+Win32 threads, OS calls, pressure, physical memory, package/store, device,
+performance, default, and commercial distribution remain unassessed. No
+CMake configuration or new target execution is claimed here.

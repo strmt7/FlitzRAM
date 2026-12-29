@@ -80,6 +80,14 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_FAKE_TRANSPORT_DEV
   message(FATAL_ERROR
     "Fake transport requires explicit GNU portable GUI bridge controls.")
 endif()
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_GUI_NATIVE_SHAPED_DEV
+    "Admit separate native-shaped invented API correctness controls" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_GUI_NATIVE_SHAPED_DEV
+   AND (NOT FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_FAKE_TRANSPORT_DEV
+        OR FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV))
+  message(FATAL_ERROR
+    "Native-shaped controls require explicit GNU fake transport controls.")
+endif()
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
     "Admit separate private-app V1 sparse snapshot manifest correctness" OFF)
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
@@ -1442,6 +1450,68 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_FAKE_TRANSPORT_DEV)
     flitz_ram_private_v1_gui_fake_transport_normal_controls
     flitz_ram_private_v1_gui_fake_transport_probe_controls
   )
+    block_compile_profile(${target})
+    set_target_properties(${target} PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${binary_dir}"
+    )
+    target_link_options(${target} PRIVATE -fno-lto)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      target_link_options(${target} PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+      )
+    endif()
+    add_test(NAME ${target} COMMAND "$<TARGET_FILE:${target}>")
+    set_tests_properties(${target} PROPERTIES
+      WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness
+    )
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      set_tests_properties(${target}
+        PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
+      )
+    endif()
+  endforeach()
+endif()
+# Native-shaped invented API and sampler only; no Win32 or device execution.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_GUI_NATIVE_SHAPED_DEV)
+  set(NATIVE_SHAPED_ROLE_DIR "research/private_app_cpu")
+  set(NATIVE_SHAPED_HEADER
+    "pressure_workspace_gui_native_shaped_ops_v1.hpp"
+  )
+  set(NATIVE_SHAPED_TEST
+    "pressure_workspace_gui_native_shaped_ops_v1_tests.cpp"
+  )
+  require_exact_role(
+    "${NATIVE_SHAPED_ROLE_DIR}/${NATIVE_SHAPED_HEADER}"
+    19312
+    "7c89e4b2a7eed2e6e4e3f0cf99a62f626eefe6265912f78d6428a3a427b7700f"
+  )
+  require_exact_role(
+    "${NATIVE_SHAPED_ROLE_DIR}/${NATIVE_SHAPED_TEST}"
+    88676
+    "aafb0221ee6d3b1f234daf7daf5ddca48f8438181ecf6bd229820f1a00deafa4"
+  )
+  add_executable(flitz_ram_private_v1_gui_native_shaped_normal_controls
+    "${WORKSPACE_COMMAND_DIR}/${NATIVE_SHAPED_TEST}"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_normal>
+  )
+  add_executable(flitz_ram_private_v1_gui_native_shaped_probe_controls
+    "${WORKSPACE_COMMAND_DIR}/${NATIVE_SHAPED_TEST}"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_normal>
+  )
+  target_compile_definitions(
+    flitz_ram_private_v1_gui_native_shaped_probe_controls
+    PRIVATE FLITZ_PRIVATE_V1_NATIVE_SHAPED_TEST_PROBE
+  )
+  foreach(target IN ITEMS
+    flitz_ram_private_v1_gui_native_shaped_normal_controls
+    flitz_ram_private_v1_gui_native_shaped_probe_controls
+  )
+    target_link_libraries(${target}
+      PRIVATE flitz_ram_private_v1_pressure_normal
+      flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
+    )
     block_compile_profile(${target})
     set_target_properties(${target} PROPERTIES
       RUNTIME_OUTPUT_DIRECTORY "${binary_dir}"

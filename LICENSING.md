@@ -2087,3 +2087,19 @@ licenses or grants are preserved, not re-licensed by this entry. No supplier
 code, corpus, new dependency or royalty-free third-party entitlement is
 introduced; no claim of complete-codec, product, native, timing, distribution,
 patent or Store qualification is made.
+
+### Original optional native-shaped private pressure GUI transport controls
+
+Only the newly authored copyrightable original expression owned by Efstratios
+Mitridis in the exact `research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1.hpp`
+and `research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1_tests.cpp`
+source roles, and the corresponding new original opt-in CMake registration,
+documentation, and source-enrollment changes, is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent he holds the applicable
+rights. The earlier portable worker, controller, model, mailbox, generic
+transport policy, source provenance and independent grants remain unchanged.
+The API and sampler are invented, no vendor source, SDK/header body,
+compiler/tool/runtime binary, driver, external model or other third-party
+material is conveyed. Protected portable strict and ASan/UBSan checks do not
+qualify an actual native thread/handle, Windows API, pressure, physical memory,
+product/default, signing, commercial binary or Store distribution.

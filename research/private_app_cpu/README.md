@@ -575,3 +575,23 @@ old logical query nodes and alternate traversed cover cells both total
 instruction counts. No complete-codec, natural-corpus, hardware, pressure,
 Store or distribution result follows. LeakSanitizer remains unassessed. The
 separate sanitizer option uses ASan/UBSan with leak detection disabled.
+
+## Native-shaped API model for the private pressure workspace
+
+The separately registered optional native-shaped transport model reuses the
+maintained portable owner, GUI intent/mailbox and worker, and checks an exact
+prepublished callback cell, natural returned receipt, same typed identity,
+nonblocking wait, terminal exit, separately known close, and portable join.
+The tests retain all ambiguous graphs and do not infer a worker result from
+transport close. The new named allowance includes a modeled 2 MiB stack
+reservation plus 64 KiB fixed state; it is not an OS allocation or reservation
+measurement. A prior invented cap now produces a known write refusal in a
+separate exact retained graph, with generation unchanged, consumed advisory
+cursor, empty status, and explicit close. Protected strict and ASan/UBSan
+normal/probe test output is identical within each profile (303/1,661 checks).
+The first sanitizer compile deadline expired before any object/test; a fresh
+isolated longer bounded compile and test passed without further source change.
+No real Windows API, thread, handle, pressure, GUI display, or user content is
+used. This is a separate default-OFF source research route, not a native
+application target, system memory manager, driver, signing, Store approval,
+product or commercial distribution claim.
