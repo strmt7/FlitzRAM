@@ -749,3 +749,14 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /research/common_cpu_block/owned_paid_record_lane_v1.hpp text eol=lf
 /research/common_cpu_block/owned_paid_record_lane_v1.cpp text eol=lf
 /research/common_cpu_block/test_owned_paid_record_lane_v1.cpp text eol=lf
+
+# Original dormant retained-helper invented ownership controls, exact LF.
+/tools/ci/ram_wintrust_retained_subownership_component.ps1 text eol=lf
+/tools/ci/ram_wintrust_retained_subownership_neutral.ps1 text eol=lf
+/tools/ci/ram_wintrust_retained_subownership_prereg.json text eol=lf
+/tools/ci/ram_wintrust_retained_subownership_facts.json text eol=lf
+/tools/ci/ram_wintrust_retained_subownership_ticket_clarifier.json text eol=lf
+/tools/ci/ram_wintrust_retained_subownership_leaf_clarifier.json text eol=lf
+/tools/ci/ram_wintrust_retained_subownership_borrowed_supplement.json text eol=lf
+/tools/ci/ram_wintrust_retained_subownership_custody_supplement.json text eol=lf
+/.github/workflows/flitz-ram-wintrust-retained-subownership-neutral.yml text eol=lf

@@ -1,0 +1,17 @@
+{
+  "scope": "Narrow frozen ticket-control expectation clarification before source stage or actual. All31 role traces, numeric fake receipt primitives and prior four ticket controls unchanged.",
+  "prior": {
+    "path": "retained-helper-facts-r0-private-lineage",
+    "pin": {
+      "bytes": 9781,
+      "sha256": "4c2960bad37daf8f2ea17a4b729b4163e51a819e782b2d56504cb02c1f61dbe6",
+      "gitSha1": "1433dae9758eb2313c4675cd886f9eb36da3c8b3",
+      "gitSha256": "34f6ec711fa0072c9417d569eb229db32c62847e4a731cdc7e523b20fbccc42f"
+    }
+  },
+  "id": "after_terminal_successor_refused",
+  "oldExpected": "QUARANTINED",
+  "correctExpected": "DESCRIPTOR_UNKNOWN",
+  "reason": "First exact A unknown already establishes sticky terminal DESCRIPTOR_UNKNOWN. Subsequent reserve is refused with no event, preserves prior exact terminal status; must not reinterpret or overwrite it as QUARANTINED. Calls/reservations remains one. This is a more precise expectation, not a source behavior relaxation.",
+  "other": "Ticket mismatch while not terminal still yields QUARANTINED and retains pending/known owner state. No native."
+}

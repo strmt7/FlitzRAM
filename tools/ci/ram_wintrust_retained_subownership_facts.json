@@ -1,0 +1,410 @@
+{
+  "scope": "Supplemental exact numeric invented receipt facts BEFORE retained helper source implementation, prior31 traces/pins unchanged. No native handle/address actual, no real certificates, stock, loader or OS. Addresses are inert integers only.",
+  "prior": {
+    "path": "retained-helper-prereg-r0-private-lineage",
+    "pin": {
+      "bytes": 28970,
+      "sha256": "cd475852145b8ece96a0c469d40633bf552d35c9015be2bacee41fbaa2958862",
+      "gitSha1": "77e89a74e166849d268e69bcf93dc04165bc34c4",
+      "gitSha256": "f7ae292d93c8e9a953aa21fcdecde8dce652b09c379d40490c2f30949f7ee157"
+    }
+  },
+  "defaults": {
+    "allocation": {
+      "natural": true,
+      "raw": "1048576",
+      "bytes": 1192
+    },
+    "descriptorLayout": {
+      "guid": "1048576",
+      "file": "1048592",
+      "data": "1048624",
+      "settings": "1048712",
+      "path": "1048744",
+      "end": "1049768"
+    },
+    "bootstrap": {
+      "natural": true,
+      "identity": true
+    },
+    "module": {
+      "natural": true,
+      "raw": "2097152"
+    },
+    "exports": {
+      "natural": true,
+      "identity": true
+    },
+    "addref": {
+      "natural": true,
+      "success": true
+    },
+    "rawHandle": {
+      "natural": true,
+      "formula": "256+8*ordinal"
+    },
+    "prepare": {
+      "natural": true,
+      "same": true,
+      "hfile": "256+8*ordinal",
+      "data": "1048624",
+      "file": "1048592",
+      "settings": "1048712",
+      "guid": "1048576",
+      "path": "1048744"
+    },
+    "verify": {
+      "natural": true,
+      "same": true,
+      "status": 0,
+      "state": "3145728+256*ordinal"
+    },
+    "provider": {
+      "natural": true,
+      "raw": "4194304+4096*ordinal",
+      "cb": 240,
+      "data": "1048624",
+      "action": "1048576",
+      "signers": 1,
+      "openedFile": false,
+      "error": 0,
+      "finalError": 0
+    },
+    "signer": {
+      "natural": true,
+      "raw": "8388608+4096*ordinal",
+      "cb": 64,
+      "certCount": 1,
+      "error": 0,
+      "chainError": 0,
+      "signatureIndex": 0
+    },
+    "leaf": {
+      "natural": true,
+      "extent": "per exact invented role",
+      "sha": "per exact invented role"
+    },
+    "close": {
+      "natural": true,
+      "status": 0,
+      "same": true
+    },
+    "repeat": {
+      "natural": true,
+      "same": true
+    },
+    "release": {
+      "natural": true
+    },
+    "moduleClose": {
+      "natural": true,
+      "success": true
+    },
+    "globalRepeat": {
+      "natural": true,
+      "same": true
+    },
+    "fileClose": {
+      "natural": true
+    },
+    "descriptorClose": {
+      "natural": true
+    }
+  },
+  "leaf": [
+    {
+      "ordinal": 0,
+      "sha256": "48e97168dfd2cd261bb38d4cda3397046b540d07908d9b4c5d5c12602e0e26e2",
+      "extent": 20
+    },
+    {
+      "ordinal": 1,
+      "sha256": "bd638fc27afd2ca639d05f9eff0b86b20af14f2024a9c0ffb0db939cdb8b8840",
+      "extent": 20
+    },
+    {
+      "ordinal": 2,
+      "sha256": "934e733939b7ab9f73591ca9e68136cdabb8e05b5d42270552d861f8730b78af",
+      "extent": 20
+    },
+    {
+      "ordinal": 3,
+      "sha256": "7b6992397d12d7c84ffe41db5912c882b2751646e4ed3360d1e680cb6042fba4",
+      "extent": 20
+    },
+    {
+      "ordinal": 4,
+      "sha256": "8290a487bfcd81f46de6848a8ea2fe17e204d34579c64c938cd91fd87b1acf84",
+      "extent": 20
+    },
+    {
+      "ordinal": 5,
+      "sha256": "dd41506a241d990c48da43a6359583f15082e94444430f75d77748ae6d9de49e",
+      "extent": 20
+    },
+    {
+      "ordinal": 6,
+      "sha256": "df2c09529d6cc2358441d9606275bc43770ae63445e947eac41f17acb6f58287",
+      "extent": 20
+    },
+    {
+      "ordinal": 7,
+      "sha256": "8e13eac7ec88e82f6a3b8c111f947d25cc3ab22214c0a55093970e8a2c282336",
+      "extent": 20
+    },
+    {
+      "ordinal": 8,
+      "sha256": "1b9cb5c0156a0fd5f69f4e838dffb4430e009b6a1f153636b28bf8d726f2b769",
+      "extent": 20
+    },
+    {
+      "ordinal": 9,
+      "sha256": "60d9605a19200205905db8da704264fc052c6131eda78e45b694935d6eb0932d",
+      "extent": 20
+    },
+    {
+      "ordinal": 10,
+      "sha256": "09d405f7558ffe9696140724e2dc60d34c01b03ffd60f9ef1e5b77f8529e8e8c",
+      "extent": 21
+    },
+    {
+      "ordinal": 11,
+      "sha256": "ed474cda52e241b6eac988b46c0f965d29d6c3e65875a80518d5981bf474967c",
+      "extent": 21
+    },
+    {
+      "ordinal": 12,
+      "sha256": "8fb3e33ebee7d12cbfa44ea93b7533671f172c403b06d224a2637e7e0d3dc661",
+      "extent": 21
+    },
+    {
+      "ordinal": 13,
+      "sha256": "8afe844b90ed04e9cc05d7f40fc669804a207ef6c975bde54fa357287f53f1bc",
+      "extent": 21
+    },
+    {
+      "ordinal": 14,
+      "sha256": "414dacf3a491d0be068b5bba8a0323432d76e3b13d531898a8178a196da25693",
+      "extent": 21
+    },
+    {
+      "ordinal": 15,
+      "sha256": "cd93ee3ac411c70df0e6a76e0f7cf52d605efc387d06c63a78c5870c6a2ffa0c",
+      "extent": 21
+    },
+    {
+      "ordinal": 16,
+      "sha256": "4a46e7072696e56d20e658c22e4f9a18988190cc28c0b9ba6a1beb5366f8bc4b",
+      "extent": 21
+    }
+  ],
+  "overrides": {
+    "allocation": {
+      "none": {
+        "natural": true,
+        "raw": "0",
+        "bytes": 0
+      },
+      "unknown": {
+        "natural": false,
+        "raw": "1048576",
+        "bytes": 1192
+      },
+      "invalid_geometry": {
+        "natural": true,
+        "raw": "1048579",
+        "bytes": 1192
+      }
+    },
+    "bootstrap": {
+      "natural": true,
+      "identity": false
+    },
+    "load": {
+      "natural": false,
+      "raw": "2097152"
+    },
+    "exports": {
+      "natural": true,
+      "identity": false
+    },
+    "role": {
+      "addref_refused": {
+        "event": "+",
+        "receipt": {
+          "natural": true,
+          "success": false
+        }
+      },
+      "addref_unknown": {
+        "event": "+",
+        "receipt": {
+          "natural": false,
+          "success": false
+        }
+      },
+      "addref_conflict": {
+        "event": "+",
+        "receipt": {
+          "natural": false,
+          "success": true
+        }
+      },
+      "raw_invalid": {
+        "event": "G",
+        "receipt": {
+          "natural": true,
+          "raw": "18446744073709551615"
+        }
+      },
+      "prepare_unknown": {
+        "event": "P",
+        "override": {
+          "same": false
+        }
+      },
+      "verify_unknown": {
+        "event": "V",
+        "override": {
+          "same": false
+        }
+      },
+      "verify_refused": {
+        "event": "V",
+        "override": {
+          "status": 1,
+          "state": "0"
+        }
+      },
+      "provider_refused": {
+        "event": "D",
+        "override": {
+          "raw": "0"
+        }
+      },
+      "provider_unknown": {
+        "event": "D",
+        "override": {
+          "natural": false
+        }
+      },
+      "signer_refused": {
+        "event": "S",
+        "override": {
+          "raw": "0"
+        }
+      },
+      "signer_unknown": {
+        "event": "S",
+        "override": {
+          "natural": false
+        }
+      },
+      "leaf_refused": {
+        "event": "H",
+        "override": {
+          "extent": 16385
+        }
+      },
+      "leaf_unknown": {
+        "event": "H",
+        "override": {
+          "natural": false
+        }
+      },
+      "signer_mismatch": {
+        "event": "H",
+        "override": {
+          "sha256": "48e97168dfd2cd261bb38d4cda3397046b540d07908d9b4c5d5c12602e0e26e2"
+        }
+      },
+      "close_unknown": {
+        "event": "C",
+        "override": {
+          "status": 1
+        }
+      },
+      "repeat_unknown": {
+        "event": "R",
+        "override": {
+          "same": false
+        }
+      },
+      "release_unknown": {
+        "event": "-",
+        "override": {
+          "natural": false
+        }
+      },
+      "c1_unbound": {
+        "event": "H",
+        "override": {
+          "sha256": "48e97168dfd2cd261bb38d4cda3397046b540d07908d9b4c5d5c12602e0e26e2"
+        }
+      }
+    },
+    "moduleClose": {
+      "natural": true,
+      "success": false
+    },
+    "globalRepeat": {
+      "natural": true,
+      "same": false
+    },
+    "fileClose": {
+      "natural": false
+    },
+    "descriptorClose": {
+      "natural": false
+    }
+  },
+  "ticketControls": [
+    {
+      "id": "unarmed_foreign_complete",
+      "steps": [
+        "complete_foreign"
+      ],
+      "expect": "QUARANTINED",
+      "calls": 0
+    },
+    {
+      "id": "double_reserve_same_owner",
+      "steps": [
+        "reserve_A",
+        "reserve_A_again"
+      ],
+      "expect": "QUARANTINED",
+      "calls": 1
+    },
+    {
+      "id": "wrong_ticket_identity",
+      "steps": [
+        "reserve_A",
+        "complete_equal_values_foreign_object"
+      ],
+      "expect": "QUARANTINED",
+      "calls": 1
+    },
+    {
+      "id": "stale_after_completed_A",
+      "steps": [
+        "reserve_A",
+        "complete_A_known",
+        "complete_old_A_again"
+      ],
+      "expect": "QUARANTINED",
+      "calls": 1
+    },
+    {
+      "id": "after_terminal_successor_refused",
+      "steps": [
+        "reserve_A",
+        "complete_A_unknown",
+        "reserve_again"
+      ],
+      "expect": "QUARANTINED",
+      "calls": 1
+    }
+  ],
+  "authority": "Each source policy Reserve returns one immutable-in-practice retained ticket object and marks pending before fake/native primitive; Complete accepts exact same object identity/ordinal/action and one natural known receipt, never stale, duplicate, foreign or unreserved. Any ticket anomaly immediately sticky quarantine without successor/cleanup, preserve prior known graph facts. Exact fake receipt source uses these fixed facts as inputs, expected output table never drives state. Source no arbitrary external ScriptBlock or native calls. Real adapter later separately proves exact current state/ACL/ABI/ownership and invokes one fixed primitive only."
+}

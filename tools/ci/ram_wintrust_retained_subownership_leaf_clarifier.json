@@ -1,0 +1,40 @@
+{
+  "scope": "Second narrow pre-source-stage numeric fake-receipt consistency clarification. Prior31 role outcome traces, five ticket controls with prior sticky clarification, all other supplied numeric fields unchanged.",
+  "prior": {
+    "path": "retained-helper-facts-r0-private-lineage",
+    "pin": {
+      "bytes": 9781,
+      "sha256": "4c2960bad37daf8f2ea17a4b729b4163e51a819e782b2d56504cb02c1f61dbe6",
+      "gitSha1": "1433dae9758eb2313c4675cd886f9eb36da3c8b3",
+      "gitSha256": "34f6ec711fa0072c9417d569eb229db32c62847e4a731cdc7e523b20fbccc42f"
+    }
+  },
+  "ticketClarifier": {
+    "path": "retained-helper-ticket-clarifier-r0-private-lineage",
+    "pin": {
+      "bytes": 1197,
+      "sha256": "7b54c3117966ee68cbadf1e23fc6aa60b5e07b206b993df80c4116bf392c53f4",
+      "gitSha1": "c669be53441c6b29f426b456affa71c41f9c48a5",
+      "gitSha256": "03d4914775cb93d901b418562a1c7da0f637b5bc17883c5446ed640d89b2e6d4"
+    }
+  },
+  "change": [
+    {
+      "roleFault": "signer_mismatch",
+      "event": "H",
+      "override": {
+        "extent": 20,
+        "sha256": "48e97168dfd2cd261bb38d4cda3397046b540d07908d9b4c5d5c12602e0e26e2"
+      }
+    },
+    {
+      "roleFault": "c1_unbound",
+      "event": "H",
+      "override": {
+        "extent": 20,
+        "sha256": "48e97168dfd2cd261bb38d4cda3397046b540d07908d9b4c5d5c12602e0e26e2"
+      }
+    }
+  ],
+  "reason": "These two invented controls specifically use role0 synthetic byte identity, so carry its exact extent as well as digest (different decimal role labels can have different lengths). No result/timing/case changes, no actual certificate or cryptographic trust. Future actual adapter only supplies measured leaf extent and digest from same bounded copy."
+}

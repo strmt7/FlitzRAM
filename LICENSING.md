@@ -2137,3 +2137,28 @@ authors and independent grants remain unchanged. The fixed controls use
 invented fixtures without external code, corpus, model, runtime, SDK or
 tool binaries. Protected portable checks do not qualify a native Windows
 toolchain, GPU/device, product/default, Store or commercial distribution.
+
+### Original dormant retained-helper synthetic ownership controls
+
+Only the newly authored copyrightable original expression owned by Efstratios
+Mitridis in the exact new roles listed below and their new original source
+registration is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, solely
+to the extent that he holds the applicable rights. Prior original and
+third-party attribution, notices, rights and independent grants remain
+unchanged. The fixtures are invented typed scalar and ownership-state
+controls, not actual certificates, provider addresses, installed binaries,
+SDK material, third-party source or supplier rights. The dormant route parses
+and exercises only original inert PowerShell source; it does not qualify
+Windows-native calls, WinTrust, a loaded module, stock tools, signing, a
+compiler, GPU/device, product/default, Store approval, commercial distribution
+or zero-fee deployment. No supplier code or binary is conveyed.
+
+- `tools/ci/ram_wintrust_retained_subownership_component.ps1`
+- `tools/ci/ram_wintrust_retained_subownership_neutral.ps1`
+- `tools/ci/ram_wintrust_retained_subownership_prereg.json`
+- `tools/ci/ram_wintrust_retained_subownership_facts.json`
+- `tools/ci/ram_wintrust_retained_subownership_ticket_clarifier.json`
+- `tools/ci/ram_wintrust_retained_subownership_leaf_clarifier.json`
+- `tools/ci/ram_wintrust_retained_subownership_borrowed_supplement.json`
+- `tools/ci/ram_wintrust_retained_subownership_custody_supplement.json`
+- `.github/workflows/flitz-ram-wintrust-retained-subownership-neutral.yml`
