@@ -282,6 +282,24 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/block_codec_v1_exact_rank_candidate.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/block_codec_v1_exact_rank_candidate_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/common_cpu_block/block_codec_v1_fast_nomatch.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -1183,6 +1201,18 @@
     },
     {
       "path": "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder_tests.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
       "disposition": "UNASSESSED"

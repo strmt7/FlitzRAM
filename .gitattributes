@@ -767,3 +767,12 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /research/tile_rank/authority/file_owner/file_owner_contract_tests.cpp text eol=lf
 /research/tile_rank/authority/file_owner/CMakeLists.txt text eol=lf
 /research/tile_rank/authority/file_owner/README.md text eol=lf
+
+# Original optional standalone exact-rank research, exact LF.
+/research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp text eol=lf
+/research/common_cpu_block/block_codec_v1_exact_rank_candidate.hpp text eol=lf
+/research/common_cpu_block/block_codec_v1_exact_rank_candidate_tests.cpp text eol=lf
+/research/common_cpu_block/exact_rank_standalone/CMakeLists.txt text eol=lf
+/research/common_cpu_block/exact_rank_standalone/README.md text eol=lf
+/research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder.hpp text eol=lf
+/research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder_tests.cpp text eol=lf

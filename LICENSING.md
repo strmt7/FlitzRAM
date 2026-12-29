@@ -2184,3 +2184,29 @@ deployment. No supplier code or binary is conveyed.
 - `research/tile_rank/authority/file_owner/file_owner_contract_tests.cpp`
 - `research/tile_rank/authority/file_owner/CMakeLists.txt`
 - `research/tile_rank/authority/file_owner/README.md`
+
+### Original optional standalone exact-rank comparison research
+
+Only the newly authored copyrightable original expression owned by Efstratios
+Mitridis in the exact new roles listed below is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that he holds the
+applicable rights. Prior original and third-party attribution, provenance,
+notices, rights and independent grants, the maintained V1 implementation,
+its existing SHA and phrase helpers and unrelated source remain unchanged.
+The original optional standalone research witnesses use invented fixed
+controls for exact candidate, work, plan, complete frame and cold decode
+parity, not a private selected benchmark input, external corpus, supplier
+source or binary. The standalone witness targets are default OFF and are
+never linked alongside the maintained V1 implementation. Source enrollment
+does not qualify CMake execution, native tools, Windows or GPU/device,
+product/default, signing/trust, Store approval, commercial distribution,
+zero-fee deployment or a performance result. No supplier code or binary is
+conveyed.
+
+- `research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp`
+- `research/common_cpu_block/block_codec_v1_exact_rank_candidate.hpp`
+- `research/common_cpu_block/block_codec_v1_exact_rank_candidate_tests.cpp`
+- `research/common_cpu_block/exact_rank_standalone/CMakeLists.txt`
+- `research/common_cpu_block/exact_rank_standalone/README.md`
+- `research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder.hpp`
+- `research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder_tests.cpp`

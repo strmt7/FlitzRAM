@@ -170,7 +170,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 293)
+        self.assertEqual(record["unassessed_roles"], 298)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -409,6 +409,11 @@ class DirectMaterialTests(unittest.TestCase):
     def test_twenty_four_exact_new_conventional_roles_remain_unassessed(self):
         record = self.observe()
         want = {
+            "research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp": "CXX_TU",
+            "research/common_cpu_block/block_codec_v1_exact_rank_candidate.hpp": "CXX_HEADER",
+            "research/common_cpu_block/block_codec_v1_exact_rank_candidate_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder_tests.cpp": "CXX_TU",
             "research/common_cpu_block/block_codec_v1_fast_nomatch.hpp": "CXX_HEADER",
             "research/common_cpu_block/block_codec_v1_fast_nomatch_tests.cpp": "CXX_TU",
             "research/common_cpu_block/owned_stable_radix_graph.hpp": "CXX_HEADER",
@@ -621,10 +626,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 305)
+        self.assertEqual(len(observed), 310)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 141, "CXX_HEADER": 160, "HLSL": 4},
+            {"CXX_TU": 144, "CXX_HEADER": 162, "HLSL": 4},
         )
         for before, after, kind in (
             (
@@ -818,6 +823,31 @@ class DirectMaterialTests(unittest.TestCase):
                 "CXX_HEADER",
             ),
             (
+                "research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp",
+                "research/common_cpu_block/foreign_exact_rank_0.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/common_cpu_block/block_codec_v1_exact_rank_candidate.hpp",
+                "research/common_cpu_block/foreign_exact_rank_1.cpp",
+                "CXX_TU",
+            ),
+            (
+                "research/common_cpu_block/block_codec_v1_exact_rank_candidate_tests.cpp",
+                "research/common_cpu_block/foreign_exact_rank_2.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder.hpp",
+                "research/private_app_cpu/owned_clean_phrase/foreign_exact_rank_3.cpp",
+                "CXX_TU",
+            ),
+            (
+                "research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder_tests.cpp",
+                "research/private_app_cpu/owned_clean_phrase/foreign_exact_rank_4.hpp",
+                "CXX_HEADER",
+            ),
+            (
                 "research/common_cpu_block/block_codec_v1_fast_nomatch.hpp",
                 "research/common_cpu_block/foreign_fast_nomatch_0.cpp",
                 "CXX_TU",
@@ -1005,6 +1035,11 @@ class DirectMaterialTests(unittest.TestCase):
             "research/common_cpu_block/owned_stable_radix_graph_tests.cpp",
             "research/common_cpu_block/owned_stable_radix_predecessor.hpp",
             "research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp",
+            "research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp",
+            "research/common_cpu_block/block_codec_v1_exact_rank_candidate.hpp",
+            "research/common_cpu_block/block_codec_v1_exact_rank_candidate_tests.cpp",
+            "research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder.hpp",
+            "research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder_tests.cpp",
             "research/common_cpu_block/block_codec_v1_fast_nomatch.hpp",
             "research/common_cpu_block/block_codec_v1_fast_nomatch_tests.cpp",
             "include/flitz/commerce/store_feature_policy.hpp",
@@ -1192,7 +1227,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 293)
+        self.assertEqual(len(unassessed), 298)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
