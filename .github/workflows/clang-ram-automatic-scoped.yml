@@ -114,17 +114,17 @@ jobs:
           import unittest
           
           PINS = {
-              ".gitattributes": (47745, "aa6f6a1f23e6006459f185675e758d8a31ee72656f6daafcafbfba18ee898167"),
-              ".github/workflows/clang-ram-direct-command.yml": (16756, "11eb9c5a77d24f707a493ff7487d706d3f1f2ea134859638345811a568c3847b"),
-              "LICENSING.md": (218464, "c930a6cfd26385b809dd2b81a37ccda61ea785ad60d9914a7fa5f44340bf95ac"),
-              "tools/ci/clang_known_calibration.py": (77391, "9047e056c14a6787d6b3a6e11fee8927864e314ecc8fdcb904a1edbd29f4087e"),
+              ".gitattributes": (48310, "ee52f9a20f05467e083d3dbceba8dd2b29e3dbbd710047648ce4ecc2d7930729"),
+              ".github/workflows/clang-ram-direct-command.yml": (16756, "6714c4f2cb8c28898a9c61607d4c334b4640da16b192dbf20a91e9131bb477a3"),
+              "LICENSING.md": (219962, "d99aee71255f07f137694d06224148f4c7d06b434e674cd02f3a37058f3d8768"),
+              "tools/ci/clang_known_calibration.py": (77391, "208e367d86125899afecb37e293e1c6bf9bb02542b30ebefd1ef5c83f654366e"),
               "tools/ci/clang_l0_dependency_report.py": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
               "tools/ci/clang_ram_automatic_child.py": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
               "tools/ci/clang_ram_automatic_host.py": (28455, "fa0c1f77a89a426b1eaeab4454a8eb0d86769769e0a3552a6da86b6116c29bbf"),
               "tools/ci/clang_ram_automatic_route.py": (13544, "a14587047e4adc46a870f730317cf59bba73ad748279e0c23693d378d5827602"),
-              "tools/ci/clang_ram_automatic_route_policy.json": (2698, "38588db93d3fe19d218c2b58a2d2aa96d4a1f09a591016c3ca14fbfbc46d6567"),
+              "tools/ci/clang_ram_automatic_route_policy.json": (2548, "e1615948ab2b84869dd284fed86d15722f33bd8676ea938bd3fe085dede1513e"),
               "tools/ci/clang_ram_automatic_scoped_sarif.py": (28093, "5a393eda77d431178517f5b236769e68f0b60ddcb91299da6e02a9f87f6c5622"),
-              "tools/ci/clang_ram_direct_analyzer.py": (90455, "b754e5bcf023500ac7ee364545befa51dbef25729a925894859c228fc2b31140"),
+              "tools/ci/clang_ram_direct_analyzer.py": (90455, "63c7db22049b0d25e54fda636cf9e74cdf7d4e8a88fc15771e702fcb615ab959"),
               "tools/ci/clang_ram_direct_enrollment.json": (60252, "d641e67f5ce33be94ee90e15514b90f9f5743eee12c2cb510acfc26434e42292"),
               "tools/ci/clang_ram_direct_material.py": (15843, "05eb349ba249b8e0ac850dd0a9c553fbcd12eeba2c93a3640c4eacf9603c3cd1"),
               "tools/ci/clang_ram_publisher_tools.py": (13102, "cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca"),
@@ -213,7 +213,7 @@ jobs:
           def retain_sources():
               global source_unknown
               need(len(PINS) == len(slots) == 25
-                   and sum(pair[0] for pair in PINS.values()) == 944461)
+                   and sum(pair[0] for pair in PINS.values()) == 946374)
               for i, (name, pin) in enumerate(PINS.items()):
                   path = source / name
                   need(path.resolve(strict=True) == path)

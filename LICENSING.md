@@ -2338,3 +2338,30 @@ supplier archives, compiler/runtime components or other third-party
 material. No binary distribution, product feature, native execution,
 repository-wide coverage, fee-free service, legal title or Store
 approval is established by this source enrollment.
+
+### Original dormant FL11 invented file, ACL and PE metadata controls
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the exact new roles listed below is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that he holds
+the applicable rights. The independently applicable AGPL clarification above,
+prior third-party attribution, provenance, independent grants, original
+fixture history and unrelated source rights remain unchanged. The dormant
+carrier uses only invented metadata and original finite shape/receipt
+controls; it does not convey an installed SDK, driver, native binary,
+certificate, private owner identity, native provider or supplier code. A
+static image extent limit is an experimental shape bound, not a reservation,
+physical memory footprint or loaded-module identity claim. This source-only
+carrier does not establish actual Windows file or ACL identity, WinTrust,
+loader or device authority, signing/WHCP, platform rights, GPU capability,
+commercial release, Store approval or fee-free deployment.
+
+- `.github/workflows/flitz-ram-fl11-file-acl-pe-neutral.yml`
+- `tools/ci/ram_fl11_file_acl_component.ps1`
+- `tools/ci/ram_fl11_file_acl_fixture.json`
+- `tools/ci/ram_fl11_file_acl_neutral.ps1`
+- `tools/ci/ram_fl11_pe_certificate_fixture.json`
+- `tools/ci/ram_fl11_pe_component.ps1`
+- `tools/ci/ram_fl11_pe_fixture.json`
+- `tools/ci/ram_fl11_pe_neutral.ps1`
+- `tools/ci/ram_fl11_pe_virtual_image_fixture.json`

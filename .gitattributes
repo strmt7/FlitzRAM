@@ -813,3 +813,14 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /tools/ci/test_clang_ram_automatic_route.py text eol=lf
 /tools/ci/test_clang_ram_automatic_scoped_sarif.py text eol=lf
 /tools/ci/test_flitz_unreaped_direct_child.py text eol=lf
+
+# Original dormant FL11 invented file/ACL/PE metadata controls, exact LF.
+/.github/workflows/flitz-ram-fl11-file-acl-pe-neutral.yml text eol=lf
+/tools/ci/ram_fl11_file_acl_component.ps1 text eol=lf
+/tools/ci/ram_fl11_file_acl_fixture.json text eol=lf
+/tools/ci/ram_fl11_file_acl_neutral.ps1 text eol=lf
+/tools/ci/ram_fl11_pe_certificate_fixture.json text eol=lf
+/tools/ci/ram_fl11_pe_component.ps1 text eol=lf
+/tools/ci/ram_fl11_pe_fixture.json text eol=lf
+/tools/ci/ram_fl11_pe_neutral.ps1 text eol=lf
+/tools/ci/ram_fl11_pe_virtual_image_fixture.json text eol=lf

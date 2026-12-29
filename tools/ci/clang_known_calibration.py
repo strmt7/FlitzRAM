@@ -753,7 +753,7 @@ AUTO_GIT_PREFIX = (
     "/usr/bin/git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
     "-c", "protocol.allow=never", "--no-replace-objects", "--no-optional-locks",
 )
-AUTO_ROUTE_POLICY = (2698, "38588db93d3fe19d218c2b58a2d2aa96d4a1f09a591016c3ca14fbfbc46d6567")
+AUTO_ROUTE_POLICY = (2548, "e1615948ab2b84869dd284fed86d15722f33bd8676ea938bd3fe085dede1513e")
 AUTO_MATERIAL_POLICY = (60252, "d641e67f5ce33be94ee90e15514b90f9f5743eee12c2cb510acfc26434e42292")
 AUTO_MODULES = {
     "clang_ram_automatic_route": (13544, "a14587047e4adc46a870f730317cf59bba73ad748279e0c23693d378d5827602"),
