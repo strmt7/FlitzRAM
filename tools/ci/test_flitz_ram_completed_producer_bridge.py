@@ -302,6 +302,52 @@ class TestRamCompletedBridge(unittest.TestCase):
         edit_manifest(f, lambda m: m.update(unassessed_roles=0))
         self.refusal(f, "BRIDGE_ROSTER")
 
+    def test_material_receipt_and_source_total_exact_boundaries(self):
+        # Invented extent-only records; the actual exact_material path calls
+        # this same predicate before any parse or upstream authority check.
+        self.assertEqual(B.MAX_MATERIAL, 256 * 1024)
+        self.assertEqual(B.MAX_SOURCE, 2 * P.MIB)
+        self.assertEqual(B.MAX_SOURCE_TOTAL, 6 * P.MIB)
+        self.assertEqual(B.MAX_MATERIAL_ROLES, 768)
+        for extent in (B.MAX_MATERIAL - 1, B.MAX_MATERIAL, B.MAX_MATERIAL + 1):
+            with self.subTest(material_extent=extent):
+                raw = b"x" * extent
+                if extent <= B.MAX_MATERIAL:
+                    self.assertIsNone(B.admit_material_extent(raw))
+                else:
+                    with self.assertRaisesRegex(B.Hold, "^BRIDGE_MATERIAL$"):
+                        B.admit_material_extent(raw)
+        # Reprice three existing invented UNASSESSED rows. Each exact SHA and
+        # native identity is independently derived from own bounded ASCII bytes.
+        # Only selected bodies are passed, as the real bridge contract requires.
+        for extra in (0, 1):
+            f = fixture()
+            manifest = P.closed_json(f["material_raw"])
+            candidates = [
+                row for row in manifest["source_roles"] if row["disposition"] == "UNASSESSED"
+            ][:3]
+            self.assertEqual(len(candidates), 3)
+            retained = manifest["source_bytes"] - sum(row["bytes"] for row in candidates)
+            tail = B.MAX_SOURCE_TOTAL - 2 * B.MAX_SOURCE - retained
+            self.assertTrue(0 < tail < B.MAX_SOURCE and tail + extra <= B.MAX_SOURCE)
+            for row, size, byte in zip(
+                candidates, (B.MAX_SOURCE, B.MAX_SOURCE, tail + extra), (b"A", b"B", b"C"), strict=True
+            ):
+                body = byte * size
+                row.update(**P.identity(body), git_sha256=P.native(body, 64))
+            manifest["source_bytes"] = sum(row["bytes"] for row in manifest["source_roles"])
+            self.assertEqual(manifest["source_bytes"], B.MAX_SOURCE_TOTAL + extra)
+            f["material_raw"] = P.canonical(manifest)
+            f["context"]["material_sha256"] = P.sha(f["material_raw"])
+            args = (f["context"], f["policy_raw"], f["material_raw"], f["bodies"], f["rights"])
+            with self.subTest(source_total=manifest["source_bytes"]):
+                if extra == 0:
+                    direct = B.exact_material(*args)
+                    self.assertEqual(tuple(row["source"] for row in direct), B.SOURCES)
+                else:
+                    with self.assertRaisesRegex(B.Hold, "^BRIDGE_SOURCE_CAP$"):
+                        B.exact_material(*args)
+
     def test_exact_plan_report_and_dependency_command(self):
         f = fixture()
         f["entries"][0]["plan"]["dependency_argv"][1] = "-std=c++23"

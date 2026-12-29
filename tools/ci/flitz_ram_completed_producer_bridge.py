@@ -16,9 +16,9 @@ from tools.ci import flitz_producer_custody as C
 PROFILE = "ram-direct7-v1"
 TARGET = "ram-direct-cpu-selected"
 MAX_POLICY = 64 * 1024
-MAX_MATERIAL = 128 * 1024
+MAX_MATERIAL = 256 * 1024
 MAX_SOURCE = 2 * P.MIB
-MAX_SOURCE_TOTAL = 4 * P.MIB
+MAX_SOURCE_TOTAL = 6 * P.MIB
 MAX_MATERIAL_ROLES = 768
 MAX_RETAINED_RAW = 64 * P.MIB
 SOURCES = tuple(sorted(G.RAM_DEPENDENCIES))
@@ -84,6 +84,11 @@ def scalar_pin(value):
     return {"bytes": value["bytes"], "sha256": value["sha256"]}
 
 
+def admit_material_extent(material_raw):
+    """The exact receipt extent only; not material shape or upstream authority."""
+    need(type(material_raw) is bytes and 0 < len(material_raw) <= MAX_MATERIAL, "BRIDGE_MATERIAL")
+
+
 def exact_material(context, policy_raw, material_raw, bodies, rights):
     """Check selected shapes; never replace the native material owner.
 
@@ -99,7 +104,7 @@ def exact_material(context, policy_raw, material_raw, bodies, rights):
     G.validate_context(context)
     need(context["profile"] == PROFILE, "BRIDGE_PROFILE")
     need(type(policy_raw) is bytes and 0 < len(policy_raw) <= MAX_POLICY, "BRIDGE_POLICY")
-    need(type(material_raw) is bytes and 0 < len(material_raw) <= MAX_MATERIAL, "BRIDGE_MATERIAL")
+    admit_material_extent(material_raw)
     need(
         P.sha(policy_raw) == context["policy_sha256"] and P.sha(material_raw) == context["material_sha256"],
         "BRIDGE_CONTEXT_PIN",

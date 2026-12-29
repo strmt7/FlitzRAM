@@ -506,7 +506,23 @@ class DirectRunnerTests(unittest.TestCase):
 
         # Exact material receive and final repeat share the existing bound.
         self.assertEqual(calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX, material.MAX_MATERIAL_RECEIPT_BYTES)
-        self.assertEqual(calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX, 128 * 1024)
+        self.assertEqual(calibration.RAM_DIRECT_MATERIAL_RECEIPT_MAX, 256 * 1024)
+        # Exercise the actual producer helper independently of valid material shape.
+        empty_extent = len(material.canonical_json({"boundary": ""}))
+        for extent in (
+            material.MAX_MATERIAL_RECEIPT_BYTES - 1,
+            material.MAX_MATERIAL_RECEIPT_BYTES,
+            material.MAX_MATERIAL_RECEIPT_BYTES + 1,
+        ):
+            with self.subTest(producer_receipt_extent=extent):
+                boundary = {"boundary": "x" * (extent - empty_extent)}
+                candidate = material.canonical_json(boundary)
+                self.assertEqual(len(candidate), extent)
+                if extent <= material.MAX_MATERIAL_RECEIPT_BYTES:
+                    self.assertEqual(actor.encode_material_receipt(material, boundary), candidate)
+                else:
+                    with self.assertRaisesRegex(ValueError, "^fixed RAM direct Clang admission$"):
+                        actor.encode_material_receipt(material, boundary)
         with tempfile.TemporaryDirectory() as work:
             for extent in (
                 65673,

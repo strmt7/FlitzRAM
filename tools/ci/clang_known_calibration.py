@@ -28,7 +28,7 @@ from urllib.parse import unquote, urlsplit
 GIB = 1024**3
 MIB = 1024**2
 # Exact bounded direct RAM material receipt, distinct from its enrollment policy.
-RAM_DIRECT_MATERIAL_RECEIPT_MAX = 128 * 1024
+RAM_DIRECT_MATERIAL_RECEIPT_MAX = 256 * 1024
 FILE_CAP = 16 * MIB
 MEMBER_CAP = 768 * MIB
 LLVM_COMMIT = "8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3"

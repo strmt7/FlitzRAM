@@ -188,7 +188,7 @@ class DirectMaterialTests(unittest.TestCase):
         record = self.observe()
         raw = gate.canonical_json(record)
         self.assertEqual(gate.MAX_POLICY_BYTES, 64 * 1024)
-        self.assertEqual(gate.MAX_MATERIAL_RECEIPT_BYTES, 128 * 1024)
+        self.assertEqual(gate.MAX_MATERIAL_RECEIPT_BYTES, 256 * 1024)
         self.assertGreater(len(raw), gate.MAX_POLICY_BYTES)
         self.assertLessEqual(len(raw), gate.MAX_MATERIAL_RECEIPT_BYTES)
         self.assertEqual(gate.verify_reobservation(raw, self.observe()), hashlib.sha256(raw).hexdigest())
@@ -313,7 +313,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(gate.MAX_SOURCE_TOTAL, 6 * 1024 * 1024)
         self.assertEqual(gate.MAX_ROWS, 768)
         self.assertEqual(gate.MAX_POLICY_BYTES, 64 * 1024)
-        self.assertEqual(gate.MAX_MATERIAL_RECEIPT_BYTES, 128 * 1024)
+        self.assertEqual(gate.MAX_MATERIAL_RECEIPT_BYTES, 256 * 1024)
         names = [row["path"] for row in self.policy["conventional"] if row["disposition"] == "UNASSESSED"][:3]
         self.assertEqual(len(names), 3)
         retained = sum(len(raw) for name, raw in self.bodies.items() if name not in names)

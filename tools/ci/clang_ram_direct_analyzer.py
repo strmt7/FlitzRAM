@@ -41,8 +41,8 @@ GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
 POLICY = (57962, "4ab4d96d109bfd929dbe047260b8416bb337ba0d87faabc1fb4688096169a568")
 MODULES = {
-    "clang_ram_direct_material": (15762, "c731d3dfc45741884fabdf168ba8ec756f6d07cb257875a0e6cde124fab7a381"),
-    "clang_known_calibration": (58654, "e0c3a9cb6d1e1c5c0b32d4b6d347744a8cf0dd5f3fe68db20834f55c2d830f1b"),
+    "clang_ram_direct_material": (15843, "bda784f50a33fab06687ceae7da0784e001b5f13de36ea25352244b422145264"),
+    "clang_known_calibration": (58654, "7207ba10fdf460ab5a918dd4bb525aff8d4a4c23927abf273976f700a1ced762"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -175,6 +175,13 @@ def need(ok):
 
 def identity(body):
     return {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+
+
+def encode_material_receipt(material, manifest):
+    """Use the exact producer extent gate before any material receipt write."""
+    raw = material.canonical_json(manifest)
+    need(0 < len(raw) <= material.MAX_MATERIAL_RECEIPT_BYTES)
+    return raw
 
 
 def stamp(info):
@@ -1572,8 +1579,7 @@ def main():
     if profile == PROFILE_PLANNER1:
         selected = planner1_selected(manifest)
     material_checkpoint("material-receipt-cap")
-    material_raw = material.canonical_json(manifest)
-    need(0 < len(material_raw) <= material.MAX_MATERIAL_RECEIPT_BYTES)
+    material_raw = encode_material_receipt(material, manifest)
     if sys.argv[1] == "material":
         material_checkpoint("material-write")
         write(work / "material.json", material_raw)

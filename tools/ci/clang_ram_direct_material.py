@@ -28,10 +28,11 @@ MAX_SOURCE_TOTAL = 6 * 1024 * 1024
 MAX_ROWS = 768
 MAX_POLICY_BYTES = 64 * 1024
 # Canonical retained role/profile objects fit the admitted 64-KiB policy.
-# At most 192 extra identity bytes for each of 310 source rows, 128 repeated
-# basis bytes for each of seven direct roles, and 4096 fixed outer bytes:
-# 65536 + 310*192 + 7*128 + 4096 = 130048 < 128 KiB.
-MAX_MATERIAL_RECEIPT_BYTES = 128 * 1024
+# At most 192 extra identity bytes for each of MAX_ROWS (768) source rows,
+# 128 repeated basis bytes for each of seven direct roles and 4096 outer bytes:
+# 65536 + 768*192 + 7*128 + 4096 = 217984 < 256 KiB.
+# The native row hard cap and exact enrolled census are separate predicates.
+MAX_MATERIAL_RECEIPT_BYTES = 256 * 1024
 MAX_PATH = 512
 ITEM = re.compile(rb"(040000 tree|100644 blob) ([0-9a-f]{64})\t([^\x00]+)")
 HEX = re.compile(r"[0-9a-f]{64}")
