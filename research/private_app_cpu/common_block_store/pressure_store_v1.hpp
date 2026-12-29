@@ -123,6 +123,7 @@ class PressureStoreV1 final {
                                  std::size_t stage_ceiling,const std::atomic_bool& stop) noexcept;
     [[nodiscard]] Receipt close(std::uint64_t generation,const std::atomic_bool& stop) noexcept;
   private:
+    friend class PressureSnapshotAccessV1;
     PressureStoreV1(std::unique_ptr<store::StoreV1> owner,Policy policy,Cursor cursor) noexcept;
     [[nodiscard]] Status ready(std::uint64_t generation,store::Info& info) noexcept;
     [[nodiscard]] Receipt admit(Plan plan,std::size_t ceiling,Sample sample,std::uint64_t now,

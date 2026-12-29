@@ -54,6 +54,14 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV
     message(FATAL_ERROR
         "Pressure controls require the explicit private V1 store profile.")
 endif()
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_SNAPSHOT_DEV
+    "Admit separate advisory private V1 snapshot access correctness" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_SNAPSHOT_DEV
+   AND (NOT FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV
+        OR NOT FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV))
+    message(FATAL_ERROR
+        "Pressure snapshot access requires explicit pressure and snapshot profiles.")
+endif()
 option(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV
     "Admit separate inert Win32 pressure sample model controls" OFF)
 if(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV
@@ -506,8 +514,8 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV)
     set(pressure_rel "research/private_app_cpu/common_block_store")
     require_exact_role(
         "${pressure_rel}/pressure_store_v1.hpp"
-        7577
-        "50d964f6cb3e244f7ad2da22520be8a99812681a80f093e13e79bb552db6e4c8")
+        7620
+        "ab2a0d37ce3dc9ea013f55e86ff912e5687974aa8e06661472628811d0bb0846")
     require_exact_role(
         "${pressure_rel}/pressure_store_v1.cpp"
         20372
@@ -559,6 +567,82 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV)
             WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
         if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
             set_tests_properties(${pressure_target} PROPERTIES
+                ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+        endif()
+    endforeach()
+endif()
+# Separate explicit advisory private-app snapshot access; no OS provider.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_SNAPSHOT_DEV)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+        message(FATAL_ERROR
+            "Pressure snapshot access requires qualified GNU correctness.")
+    endif()
+    require_exact_role(
+        "${pressure_rel}/pressure_snapshot_access_v1.hpp"
+        3971
+        "2eab82a7f71b4817535cd8d7c9af52523c1bfa762d43b1b50b53e4928f00b291")
+    require_exact_role(
+        "${pressure_rel}/pressure_snapshot_access_v1.cpp"
+        15360
+        "c61ddefc8e6a298f94055176f76c397eb4874b1b87dcc9a926a036a8cad0fe6f")
+    require_exact_role(
+        "${pressure_rel}/pressure_snapshot_access_v1_test_probe.hpp"
+        729
+        "0747e6787c42ff736aa97acbecd3b8542df75f019136e13f22c71a1131b6fbc0")
+    require_exact_role(
+        "${pressure_rel}/pressure_snapshot_access_v1_tests.cpp"
+        101691
+        "8b879de1db1546617edc0e4d49f74bf8c6160ea306f0fdcb9b9a56eaf2def8b7")
+    add_library(flitz_ram_private_v1_pressure_snapshot_normal STATIC
+        "${store_dir}/pressure_snapshot_access_v1.cpp")
+    target_link_libraries(flitz_ram_private_v1_pressure_snapshot_normal PRIVATE
+        flitz_ram_private_v1_pressure_normal flitz_ram_private_v1_snapshot_normal
+        flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
+    add_executable(flitz_ram_private_v1_pressure_snapshot_normal_controls
+        "${store_dir}/pressure_snapshot_access_v1_tests.cpp")
+    target_link_libraries(flitz_ram_private_v1_pressure_snapshot_normal_controls PRIVATE
+        flitz_ram_private_v1_pressure_snapshot_normal
+        flitz_ram_private_v1_pressure_normal flitz_ram_private_v1_snapshot_normal
+        flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
+    add_library(flitz_ram_private_v1_pressure_snapshot_probe STATIC
+        "${store_dir}/pressure_snapshot_access_v1.cpp")
+    target_link_libraries(flitz_ram_private_v1_pressure_snapshot_probe PRIVATE
+        flitz_ram_private_v1_pressure_probe flitz_ram_private_v1_snapshot_probe
+        flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1)
+    add_executable(flitz_ram_private_v1_pressure_snapshot_probe_controls
+        "${store_dir}/pressure_snapshot_access_v1_tests.cpp")
+    target_link_libraries(flitz_ram_private_v1_pressure_snapshot_probe_controls PRIVATE
+        flitz_ram_private_v1_pressure_snapshot_probe
+        flitz_ram_private_v1_pressure_probe flitz_ram_private_v1_snapshot_probe
+        flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1)
+    target_compile_definitions(flitz_ram_private_v1_pressure_snapshot_probe
+        PRIVATE FLITZ_PRIVATE_V1_PRESSURE_SNAPSHOT_TEST_PROBE=1)
+    target_compile_definitions(flitz_ram_private_v1_pressure_snapshot_probe_controls
+        PRIVATE FLITZ_PRIVATE_V1_PRESSURE_SNAPSHOT_TEST_PROBE=1
+        FLITZ_PRIVATE_V1_SNAPSHOT_TEST_PROBE=1 FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1)
+    foreach(snapshot_access_target IN ITEMS flitz_ram_private_v1_pressure_snapshot_normal
+        flitz_ram_private_v1_pressure_snapshot_probe)
+        block_compile_profile(${snapshot_access_target})
+        set_target_properties(${snapshot_access_target} PROPERTIES
+            ARCHIVE_OUTPUT_DIRECTORY "${binary_dir}")
+    endforeach()
+    foreach(snapshot_access_target IN ITEMS
+        flitz_ram_private_v1_pressure_snapshot_normal_controls
+        flitz_ram_private_v1_pressure_snapshot_probe_controls)
+        block_compile_profile(${snapshot_access_target})
+        set_target_properties(${snapshot_access_target} PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
+        target_link_options(${snapshot_access_target} PRIVATE -fno-lto)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            target_link_options(${snapshot_access_target} PRIVATE
+                -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie)
+        endif()
+        add_test(NAME ${snapshot_access_target}
+            COMMAND "$<TARGET_FILE:${snapshot_access_target}>")
+        set_tests_properties(${snapshot_access_target} PROPERTIES
+            WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
+        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+            set_tests_properties(${snapshot_access_target} PROPERTIES
                 ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
         endif()
     endforeach()

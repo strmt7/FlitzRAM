@@ -629,3 +629,9 @@ research/private_app_cpu/common_block_store/win32_pressure_session_v1.hpp text e
 # Original fixed direct pressure-session SDK header metadata source (exact LF).
 .github/workflows/flitz-ram-private-win32-pressure-header-metadata.yml text eol=lf
 tools/ci/ram_private_win32_pressure_header_metadata.ps1 text eol=lf
+
+# Original advisory private-app V1 pressure snapshot access controls (exact LF).
+research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.cpp text eol=lf
+research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.hpp text eol=lf
+research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_test_probe.hpp text eol=lf
+research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_tests.cpp text eol=lf

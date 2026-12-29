@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 246)
+        self.assertEqual(record["unassessed_roles"], 250)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -419,6 +419,10 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/common_block_store/block_store_v1.hpp": "CXX_HEADER",
             "research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp": "CXX_HEADER",
             "research/private_app_cpu/common_block_store/block_store_v1_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.cpp": "CXX_TU",
+            "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.hpp": "CXX_HEADER",
+            "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_test_probe.hpp": "CXX_HEADER",
+            "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_tests.cpp": "CXX_TU",
             "research/tile_rank/hardware_r7c/pe_embedded_range_plan.hpp": "CXX_HEADER",
             "research/tile_rank/hardware_r7c/test_pe_embedded_range_plan.cpp": "CXX_TU",
             "research/tile_rank/hardware_r7c/test_tile_r7c_compiled_declaration.cpp": "CXX_TU",
@@ -443,12 +447,32 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 258)
+        self.assertEqual(len(observed), 262)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 116, "CXX_HEADER": 138, "HLSL": 4},
+            {"CXX_TU": 118, "CXX_HEADER": 140, "HLSL": 4},
         )
         for before, after, kind in (
+            (
+                "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.cpp",
+                "research/private_app_cpu/common_block_store/foreign_pressure_snapshot_0.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.hpp",
+                "research/private_app_cpu/common_block_store/foreign_pressure_snapshot_1.cpp",
+                "CXX_TU",
+            ),
+            (
+                "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_test_probe.hpp",
+                "research/private_app_cpu/common_block_store/foreign_pressure_snapshot_2.cpp",
+                "CXX_TU",
+            ),
+            (
+                "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_tests.cpp",
+                "research/private_app_cpu/common_block_store/foreign_pressure_snapshot_3.hpp",
+                "CXX_HEADER",
+            ),
             (
                 "research/common_cpu_block/owned_stable_radix_graph.hpp",
                 "research/common_cpu_block/foreign_radix_0.cpp",
@@ -625,6 +649,10 @@ class DirectMaterialTests(unittest.TestCase):
             self.assertEqual((row["mode"], row["kind"], row["disposition"]), ("100644", kind, "UNASSESSED"))
             self.assertNotIn(name, selected)
         for name in (
+            "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.cpp",
+            "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.hpp",
+            "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_test_probe.hpp",
+            "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_tests.cpp",
             "research/common_cpu_block/owned_stable_radix_graph.hpp",
             "research/common_cpu_block/owned_stable_radix_graph_tests.cpp",
             "research/common_cpu_block/owned_stable_radix_predecessor.hpp",
@@ -788,7 +816,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 246)
+        self.assertEqual(len(unassessed), 250)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

@@ -379,3 +379,37 @@ Windows compilation, stock runtime, physical launcher, real notification
 handles, Store acceptance and GPU remain unqualified. The independently
 qualified inert model is not a native execution result; no prior target,
 application dispatch or common codec/default is changed.
+
+## Explicit advisory private V1 pressure snapshot access
+
+The separate fixed snapshot-access component extends the private pressure
+owner through one narrow friend declaration. It exposes no raw owner or
+generic callback. The same private lock, admission cursor and unchanged
+snapshot wire govern explicit caller-buffer export and fresh-owner restore.
+Geometry, alias, budget, cancellation and sample checks precede child work.
+Export stages a private complete snapshot and verifies its receipt and stable
+owner before one final caller copy. Restore cold-checks the exact existing
+snapshot through the child before transferring a fresh private owner.
+Unavailable, stale or pressured advisory observations do not authorize
+work. No eviction or pressure manipulation is performed.
+
+Direct GNU 14.2 strict and separate ASan/UBSan normal and probe executions
+passed the fixed 430 geometry cases, 60 admission cases and eight invented
+fixtures (127,251 logical bytes), with byte-identical result output per
+profile and no diagnostics. Each profile verified seven rows and seven
+full, slice and export comparisons, four malformed controls, exact existing
+wire and cold reconstruction. Normal had 1,257 checks and no injected faults;
+probe had 1,271 checks and eight injected faults. Leak sanitizer was not
+enabled in this explicitly scoped cloud run. This is portable own-data
+correctness, not actual OS measurement, persistence, crash durability,
+memory reservation, system-wide RAM, driver, native Windows, GPU or Store.
+
+Select the separate `FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_SNAPSHOT_DEV`
+option only with the explicit private V1 snapshot and pressure owner
+profiles. It is OFF by default. Separate normal and probe access libraries
+and controls use the exact corresponding prior codec, store, snapshot
+and pressure targets. The new access probe macro is confined to the probe
+access library and test; the probe test also uses the existing snapshot
+and store probe macros. Previous targets retain their profiles. CMake/archive
+invocation and the Windows physical launcher remain unqualified. No product
+or default dispatch, new wire or commercial binary qualification is claimed.
