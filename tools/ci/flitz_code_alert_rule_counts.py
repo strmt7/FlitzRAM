@@ -263,9 +263,7 @@ def main(B):
         job_authority(B, os.environ)
         token = os.environ.pop(B.TOKEN_ENV, None)
         B.need(B.token_ok(token), "TOKEN")
-        context = B.ssl.SSLContext(B.ssl.PROTOCOL_TLS_CLIENT)
-        context.load_verify_locations(cafile="/etc/ssl/certs/ca-certificates.crt")
-        B.need(context.check_hostname is True and context.verify_mode == B.ssl.CERT_REQUIRED, "TRANSPORT")
+        context = B.tls_context(B.ssl)
 
         def factory(host, timeout):
             B.need(host == B.API_HOST, "PATH")
