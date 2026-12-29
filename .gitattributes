@@ -704,3 +704,8 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /research/private_app_cpu/pressure_workspace_gui_fake_transport_v1_tests.cpp text eol=lf
 /research/private_app_cpu/pressure_workspace_gui_native_transport_policy_v1.hpp text eol=lf
 /research/private_app_cpu/pressure_workspace_gui_native_transport_policy_v1_tests.cpp text eol=lf
+
+# Original read-only code scanning count lane (exact LF).
+/.github/workflows/flitz-code-alert-counts.yml text eol=lf
+/tools/ci/flitz_code_alert_counts.py text eol=lf
+/tools/ci/test_flitz_code_alert_counts.py text eol=lf
