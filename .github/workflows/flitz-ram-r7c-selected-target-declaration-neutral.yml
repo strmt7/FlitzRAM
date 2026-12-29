@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   selected-target-declaration-neutral:
+    name: selected-target-declaration-neutral
     if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'f0b3c7dd58abaef7fffb910be5f69daedcb9382c87ef8ebb17abfb6e312da75a' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025-vs2026

@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   observe-inert-bootstrap:
+    name: observe-inert-bootstrap
     if: >-
       ${{ github.event_name == 'push' &&
           github.event.before == '20486ae32538121b31f09eb15307ab7d8b8d6504e755d2dbc52d4819ed962e72' &&
