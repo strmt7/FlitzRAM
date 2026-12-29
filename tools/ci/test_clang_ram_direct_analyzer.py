@@ -640,5 +640,118 @@ class Frontier0ProfileTests(unittest.TestCase):
             self.plan(profile=bad)
 
 
+class Planner1Tests(unittest.TestCase):
+    @staticmethod
+    def manifest():
+        # Invented receipt rows from fixed already maintained source pins.
+        # This does not read or authenticate current material.
+        fields = ("path", "kind", "disposition", "mode", "bytes", "sha256", "git_sha256")
+        return {"source_roles": [dict(zip(fields, row, strict=True)) for row in actor.PLANNER1_PINS]}
+
+    def plan(self, manifest=None, selected=None, basis=None, reports=None):
+        value = self.manifest() if manifest is None else manifest
+        chosen = actor.planner1_selected(value) if selected is None else selected
+        return actor.direct_plan(
+            value,
+            chosen,
+            material.BASIS if basis is None else basis,
+            Path("/synthetic/llvm/bin/clang++"),
+            Path("/synthetic/project"),
+            Path("/synthetic/reports") if reports is None else reports,
+            profile=actor.PROFILE_PLANNER1,
+        )
+
+    def test_planner1_exact_five_role_and_one_command_shape(self):
+        manifest = self.manifest()
+        extra = {
+            "path": "research/synthetic/other.hpp", "kind": "CXX_HEADER",
+            "disposition": "UNASSESSED", "mode": "100644", "bytes": 1,
+            "sha256": "a" * 64, "git_sha256": "b" * 64,
+        }
+        manifest["source_roles"].append(extra)
+        selected = actor.planner1_selected(manifest)
+        self.assertEqual(len(selected), 5)
+        self.assertEqual(sum(r["bytes"] for r in selected.values()), 92185)
+        self.assertEqual(set(selected), set(actor.PLANNER1_LOCAL))
+        self.assertEqual(
+            [r["path"] for r in selected.values() if r["disposition"] == "SELECTED_DIRECT"],
+            ["research/adaptive_page/adaptive_page.hpp"],
+        )
+        self.assertEqual(sum(r["disposition"] == "UNASSESSED" for r in selected.values()), 4)
+        self.assertTrue(actor.planner1_exact_selected(selected))
+        unit, = self.plan(manifest, selected)
+        source = "/synthetic/project/" + actor.PLANNER1_SOURCE
+        work = "/synthetic/reports/flitz_ram_unit_0000"
+        prefix = ["/synthetic/llvm/bin/clang++", *material.BASIS]
+        self.assertEqual(unit["target"], "ram-lane-lag-planner1")
+        self.assertEqual(unit["source"], source)
+        self.assertEqual(unit["local"], list(actor.PLANNER1_LOCAL))
+        self.assertEqual(unit["object"], work + "/never-built.o")
+        self.assertEqual(
+            unit["dependency_argv"], [*prefix, "-M", "-MF", work + "/dependencies.d",
+                                      "-MT", "flitz_clang_unit_0000", source],
+        )
+        self.assertEqual(
+            unit["analysis_argv"], [*prefix, "-fno-caret-diagnostics", "--analyze", "-Xanalyzer",
+                                    "-analyzer-output=sarif", "-o", work + "/report.sarif", source],
+        )
+        self.assertEqual(actor.selected_profile(actor.PROFILE_DIRECT), "ram-direct7-v1")
+        self.assertEqual(actor.selected_profile(actor.PROFILE_FRONTIER0), "ram-direct-frontier0-v1")
+        self.assertEqual(actor.selected_profile(actor.PROFILE_PLANNER1), "ram-lane-lag-planner1-v1")
+
+    def test_planner1_refuse_noncanonical_scope_wrong_pins_or_plan(self):
+        values = (
+            ("mode", "100755"), ("kind", "CXX_TU"), ("disposition", "UNASSESSED"),
+            ("bytes", 0), ("bytes", True), ("sha256", "0" * 64), ("git_sha256", "0" * 64),
+            ("path", "research/adaptive_page/./adaptive_page.hpp"),
+            ("path", "research/adaptive_page/ADAPTIVE_PAGE.hpp"),
+            ("path", "research\\adaptive_page\\adaptive_page.hpp"),
+        )
+        for field, altered in values:
+            with self.subTest(field=field, altered=altered):
+                manifest = self.manifest()
+                manifest["source_roles"][0][field] = altered
+                with self.assertRaises(ValueError):
+                    actor.planner1_selected(manifest)
+        for mutation in ("missing", "duplicate", "case-alias", "field"):
+            manifest = self.manifest()
+            rows = manifest["source_roles"]
+            if mutation == "missing":
+                rows.pop()
+            elif mutation == "duplicate":
+                rows.append(dict(rows[0]))
+            elif mutation == "case-alias":
+                rows.append(dict(rows[0], path=rows[0]["path"].upper()))
+            else:
+                rows[0]["extra"] = "unreviewed"
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                actor.planner1_selected(manifest)
+        manifest = self.manifest()
+        selected = actor.planner1_selected(manifest)
+        foreign = dict(selected)
+        foreign["other/path.hpp"] = dict(next(iter(selected.values())), path="other/path.hpp")
+        for changed in (foreign, {k: v for i, (k, v) in enumerate(selected.items()) if i != 0}):
+            with self.assertRaises(ValueError):
+                self.plan(manifest, changed)
+        with self.assertRaises(ValueError):
+            self.plan(basis=(*material.BASIS, "-I/synthetic/other"))
+        with self.assertRaises(ValueError):
+            self.plan(reports=Path("/synthetic/project/report"))
+        with self.assertRaises(ValueError):
+            actor.selected_profile("ram-lane-lag-planner2-v1")
+        class Tripwire:
+            def __eq__(self, _):
+                raise AssertionError("custom equality executed")
+
+            def __iter__(self):
+                raise AssertionError("custom iteration executed")
+        manifest = self.manifest()
+        manifest["source_roles"][0]["bytes"] = Tripwire()
+        with self.assertRaises(ValueError):
+            actor.planner1_selected(manifest)
+        with self.assertRaises(ValueError):
+            self.plan(basis=Tripwire())
+
+
 if __name__ == "__main__":
     unittest.main()

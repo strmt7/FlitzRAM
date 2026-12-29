@@ -6,6 +6,8 @@ Git commit/tree and all 289 enrolled conventional roles are observed; seven
 existing direct CPU TUs and their exact 12 local source roles are the unchanged
 default. A distinct owner-pulse frontier0 selects seven other pinned CPU TUs
 and 28 local-source candidate roles; actual dependency equality is mandatory.
+The separate owner-pulse planner1 profile selects one exact lane-lag planner
+TU and five local-source roles; no policy disposition or default is promoted.
 """
 
 from __future__ import annotations
@@ -902,8 +904,117 @@ def frontier0_profile(basis):
     ]
 
 
+PROFILE_PLANNER1 = "ram-lane-lag-planner1-v1"
+PLANNER1_PINS = (
+    (
+        "research/adaptive_page/adaptive_page.hpp",
+        "CXX_HEADER",
+        "SELECTED_DIRECT",
+        "100644",
+        12501,
+        "66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8",
+        "e2b1df5a1988b23729718d82b203d9e0736b09d03122e06435373b430f6266a9",
+    ),
+    (
+        "research/adaptive_page/lane_lag_equivalence_v1.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        5214,
+        "3413991330c8e11c77ba1528e6da48deaba0dbf4a4ed1805066c361d617c9cb7",
+        "1ea6ba904030ec8c5cf5907fcc4daead1e04bde29e0378ddfcc572ac5bd8ee31",
+    ),
+    (
+        "research/adaptive_page/lane_lag_equivalence_v1_tests.cpp",
+        "CXX_TU",
+        "UNASSESSED",
+        "100644",
+        55215,
+        "ee3dbfb4c50a074b9eb0d052ad854a4365fdc0750e96de6d053bdf7fd61f3027",
+        "fd571535f0dbd73f5b5da9d2559b59821742634cf21dee66479780fddb659442",
+    ),
+    (
+        "research/adaptive_page/lane_lag_page.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        15224,
+        "8251317203e72cafa2b3ce94bd60c12e1cf450fb56c0aaccdaed594007452181",
+        "26946ca777a559316b82fb66a52786b667b7400288f243934deaf39405c2cd2b",
+    ),
+    (
+        "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp",
+        "CXX_HEADER",
+        "UNASSESSED",
+        "100644",
+        4031,
+        "a8674defbd19a3b5844d5347af5ad4194b38a0c205cea64d3280956e4277553d",
+        "b38a79303135418e632584b5b9bf5b21cec8888c08416e53d4b4c6cc646427c0",
+    ),
+)
+PLANNER1_ROLES = 5
+PLANNER1_BYTES = 92185
+PLANNER1_SOURCE = "research/adaptive_page/lane_lag_equivalence_v1_tests.cpp"
+PLANNER1_LOCAL = (
+    "research/adaptive_page/lane_lag_equivalence_v1_tests.cpp",
+    "research/adaptive_page/lane_lag_equivalence_v1.hpp",
+    "research/adaptive_page/lane_lag_page.hpp",
+    "research/adaptive_page/adaptive_page.hpp",
+    "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp",
+)
+
+
+def planner1_selected(manifest):
+    """Fixed one-TU planner scope; current native material is separate authority."""
+    need(type(manifest) is dict and all(type(key) is str for key in manifest))
+    rows = manifest.get("source_roles")
+    need(type(rows) is list and PLANNER1_ROLES <= len(rows) <= 768)
+    fields = ("path", "kind", "disposition", "mode", "bytes", "sha256", "git_sha256")
+    expect = {row[0]: dict(zip(fields, row, strict=True)) for row in PLANNER1_PINS}
+    need(
+        len(expect) == PLANNER1_ROLES
+        and sum(row["bytes"] for row in expect.values()) == PLANNER1_BYTES
+        and PLANNER1_LOCAL[0] == PLANNER1_SOURCE
+        and set(PLANNER1_LOCAL) == set(expect)
+        and len(PLANNER1_LOCAL) == len(set(PLANNER1_LOCAL))
+    )
+    folded = {name.casefold() for name in expect}
+    out, seen = {}, set()
+    for row in rows:
+        need(type(row) is dict and all(type(key) is str for key in row) and set(row) == set(fields))
+        need(all(type(row[name]) is str for name in fields if name != "bytes") and type(row["bytes"]) is int)
+        path = row["path"]
+        need(
+            path not in seen and "\\" not in path
+            and all(part not in ("", ".", "..") for part in path.split("/"))
+        )
+        need(path.casefold() not in folded or path in expect)
+        seen.add(path)
+        if path in expect:
+            need(row == expect[path])
+            out[path] = row
+    need(set(out) == set(expect))
+    return out
+
+
+def planner1_profile(basis):
+    need(
+        type(basis) in (tuple, list)
+        and all(type(value) is str for value in basis)
+        and tuple(basis) == ("-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O2")
+    )
+    return [{"source": PLANNER1_SOURCE, "basis": list(basis), "local_dependencies": list(PLANNER1_LOCAL)}]
+
+
+def planner1_exact_selected(selected):
+    need(type(selected) is dict and all(type(key) is str for key in selected))
+    admitted = planner1_selected({"source_roles": list(selected.values())})
+    need(set(selected) == set(admitted) and all(selected[key] is admitted[key] for key in admitted))
+    return True
+
+
 def selected_profile(profile):
-    need(type(profile) is str and profile in (PROFILE_DIRECT, PROFILE_FRONTIER0))
+    need(type(profile) is str and profile in (PROFILE_DIRECT, PROFILE_FRONTIER0, PROFILE_PLANNER1))
     return profile
 
 
@@ -918,8 +1029,11 @@ def stage_material(stage, selected, bodies, *, profile=PROFILE_DIRECT):
     selected_profile(profile)
     if profile == PROFILE_DIRECT:
         need(not os.path.lexists(stage) and len(selected) == 12 and set(selected) <= set(bodies))
-    else:
+    elif profile == PROFILE_FRONTIER0:
         need(not os.path.lexists(stage) and frontier0_exact_selected(selected) and set(selected) <= set(bodies))
+    else:
+        need(profile == PROFILE_PLANNER1)
+        need(not os.path.lexists(stage) and planner1_exact_selected(selected) and set(selected) <= set(bodies))
     stage.mkdir(mode=0o700)
     for name, row in sorted(selected.items()):
         raw = bodies[name]
@@ -960,6 +1074,8 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports, *, profile=
     selected_profile(profile)
     if profile == PROFILE_FRONTIER0:
         need(type(basis) in (tuple, list) and all(type(value) is str for value in basis))
+    if profile == PROFILE_PLANNER1:
+        need(type(basis) in (tuple, list) and all(type(value) is str for value in basis))
     need(tuple(basis) == ("-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O2"))
     if profile == PROFILE_DIRECT:
         need(
@@ -976,7 +1092,7 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports, *, profile=
         )
         need(all(re.fullmatch(r"research/adaptive_page/[A-Za-z0-9._-]{1,120}", name) for name in selected))
         rows = manifest["direct_profile"]
-    else:
+    elif profile == PROFILE_FRONTIER0:
         need(
             isinstance(compiler, Path)
             and compiler.is_absolute()
@@ -990,6 +1106,21 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports, *, profile=
             and selected == frontier0_selected(manifest)
         )
         rows = frontier0_profile(basis)
+    else:
+        need(profile == PROFILE_PLANNER1)
+        need(
+            isinstance(compiler, Path)
+            and compiler.is_absolute()
+            and isinstance(stage, Path)
+            and stage.is_absolute()
+            and isinstance(reports, Path)
+            and reports.is_absolute()
+            and not stage.is_relative_to(reports)
+            and not reports.is_relative_to(stage)
+            and planner1_exact_selected(selected)
+            and selected == planner1_selected(manifest)
+        )
+        rows = planner1_profile(basis)
     out = []
     used = set()
     for ordinal, row in enumerate(rows):
@@ -1020,7 +1151,11 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports, *, profile=
                 "relative": source,
                 "source": str(unit_path),
                 "directory": str(stage),
-                "target": "ram-direct-cpu-selected" if profile == PROFILE_DIRECT else "ram-direct-cpu-frontier0",
+                "target": (
+                    "ram-lane-lag-planner1"
+                    if profile == PROFILE_PLANNER1
+                    else "ram-direct-cpu-selected" if profile == PROFILE_DIRECT else "ram-direct-cpu-frontier0"
+                ),
                 "object": str(work / "never-built.o"),
                 "report": str(report),
                 "work": str(work),
@@ -1043,8 +1178,13 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports, *, profile=
     need(
         used == set(selected)
         and [row["relative"] for row in out] == sorted(row["relative"] for row in out)
-        and len({row["report"] for row in out}) == 7
+        and len({row["report"] for row in out}) == (1 if profile == PROFILE_PLANNER1 else 7)
     )
+    if profile == PROFILE_PLANNER1:
+        need(
+            len(out) == 1 and out[0]["relative"] == PLANNER1_SOURCE
+            and out[0]["local"] == list(PLANNER1_LOCAL)
+        )
     return out
 
 
@@ -1149,6 +1289,8 @@ def analyze_selected(
     selected_profile(profile)
     if profile == PROFILE_FRONTIER0:
         need(frontier0_exact_selected(selected))
+    if profile == PROFILE_PLANNER1:
+        need(planner1_exact_selected(selected) and len(plan) == 1 and plan[0]["relative"] == PLANNER1_SOURCE)
     analysis_checkpoint("analysis-initialize")
     project = {name: {"bytes": row["bytes"], "sha256": row["sha256"]} for name, row in selected.items()}
     llvm = {
@@ -1285,31 +1427,50 @@ def analyze_selected(
         entries = route_records(doc, joined, unit, stage, selected, dep)
         routed_total += len(entries)
         routes.extend(entries[: max(0, 256 - len(routes))])
-        print(
-            (
-                "CLANG_RAM_DIRECT_UNIT "
-                if profile == PROFILE_DIRECT
-                else f"CLANG_RAM_DIRECT_FRONTIER_UNIT profile={profile} "
+        if profile == PROFILE_PLANNER1:
+            print(
+                f"CLANG_RAM_LANE_LAG_PLANNER_UNIT profile={profile} ordinal={unit['ordinal']} selected=1 "
+                f"state={joined['state']} findings={summary['findings']} local_roles={len(local)}",
+                flush=True,
             )
-            + f"ordinal={unit['ordinal']} selected=7 state={joined['state']} "
-            f"findings={summary['findings']} local_roles={len(local)}",
-            flush=True,
-        )
+        else:
+            print(
+                (
+                    "CLANG_RAM_DIRECT_UNIT "
+                    if profile == PROFILE_DIRECT
+                    else f"CLANG_RAM_DIRECT_FRONTIER_UNIT profile={profile} "
+                )
+                + f"ordinal={unit['ordinal']} selected=7 state={joined['state']} "
+                f"findings={summary['findings']} local_roles={len(local)}",
+                flush=True,
+            )
     analysis_checkpoint("reconcile", -1)
     observed = sarif.reconcile(
-        {"state": "ADMISSION_CONSISTENCY_ONLY_NO_EXECUTION", "selected_units": 7, "rows": admitted},
+        {
+            "state": "ADMISSION_CONSISTENCY_ONLY_NO_EXECUTION",
+            "selected_units": 1 if profile == PROFILE_PLANNER1 else 7,
+            "rows": admitted,
+        },
         terminal,
         raw_reports,
         banner,
     )
     analysis_checkpoint("reconcile-counts", -1)
     counts = observed["summary"]
-    need(
-        counts["selected"] == counts["attempted"] == counts["retired"] == counts["completed_reports"] == 7
-        and counts["reported_findings"] == findings
-        and counts["failed_or_held"] == 0
-        and len(completion) == 7
-    )
+    if profile == PROFILE_PLANNER1:
+        need(
+            counts["selected"] == counts["attempted"] == counts["retired"] == counts["completed_reports"] == 1
+            and counts["reported_findings"] == findings
+            and counts["failed_or_held"] == 0
+            and len(completion) == 1
+        )
+    else:
+        need(
+            counts["selected"] == counts["attempted"] == counts["retired"] == counts["completed_reports"] == 7
+            and counts["reported_findings"] == findings
+            and counts["failed_or_held"] == 0
+            and len(completion) == 7
+        )
     return observed, completion, findings, held, routes, routed_total
 
 
@@ -1408,6 +1569,8 @@ def main():
     selected = material.selected_material(manifest, policy_raw, head, manifest["tree"])
     if profile == PROFILE_FRONTIER0:
         selected = frontier0_selected(manifest)
+    if profile == PROFILE_PLANNER1:
+        selected = planner1_selected(manifest)
     material_checkpoint("material-receipt-cap")
     material_raw = material.canonical_json(manifest)
     need(0 < len(material_raw) <= material.MAX_MATERIAL_RECEIPT_BYTES)
@@ -1430,6 +1593,13 @@ def main():
         if profile == PROFILE_FRONTIER0:
             print(
                 f"CLANG_RAM_DIRECT_FRONTIER_MATERIAL profile={profile} selected_tu=7 "
+                f"local_roles={len(selected)} full_roles={len(manifest['source_roles'])} "
+                "dependency_graph=UNASSESSED analyzer=NO upload=NO",
+                flush=True,
+            )
+        if profile == PROFILE_PLANNER1:
+            print(
+                f"CLANG_RAM_LANE_LAG_PLANNER_MATERIAL profile={profile} selected_tu=1 "
                 f"local_roles={len(selected)} full_roles={len(manifest['source_roles'])} "
                 "dependency_graph=UNASSESSED analyzer=NO upload=NO",
                 flush=True,
@@ -1475,6 +1645,8 @@ def main():
     need(again == manifest and second_bodies == bodies)
     if profile == PROFILE_FRONTIER0:
         need(frontier0_selected(again) == selected)
+    if profile == PROFILE_PLANNER1:
+        need(planner1_selected(again) == selected)
     need(read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0] == previous)
     need(read_role(policy_path, POLICY[0])[0] == policy_raw)
     for name, module in modules.items():
@@ -1491,17 +1663,19 @@ def main():
         work / "private-summary.json",
         {
             "schema": (
-                "FLITZ_RAM_CLANG_DIRECT_REPORT_R2"
+                "FLITZ_RAM_CLANG_LANE_LAG_PLANNER_REPORT_R1"
+                if profile == PROFILE_PLANNER1
+                else "FLITZ_RAM_CLANG_DIRECT_REPORT_R2"
                 if profile == PROFILE_DIRECT
                 else "FLITZ_RAM_CLANG_DIRECT_FRONTIER_REPORT_R1"
             ),
-            **({"profile": profile, "containment": "UNASSESSED"} if profile == PROFILE_FRONTIER0 else {}),
+            **({"profile": profile, "containment": "UNASSESSED"} if profile in (PROFILE_FRONTIER0, PROFILE_PLANNER1) else {}),
             "source": head,
             "tree": manifest["tree"],
             "material": identity(previous),
             "calibration": identity(calibration_raw),
             "selected_roles": len(selected),
-            "selected_tu": 7,
+            "selected_tu": 1 if profile == PROFILE_PLANNER1 else 7,
             "unassessed_roles": len(manifest["source_roles"]) - len(selected),
             "observed": observed,
             "units": completed,
@@ -1520,13 +1694,15 @@ def main():
     )
     print(
         (
-            "CLANG_RAM_DIRECT_FIRST_PARTY_ROUTES "
+            "CLANG_RAM_LANE_LAG_PLANNER_FIRST_PARTY_ROUTES "
+            if profile == PROFILE_PLANNER1
+            else "CLANG_RAM_DIRECT_FIRST_PARTY_ROUTES "
             if profile == PROFILE_DIRECT
             else "CLANG_RAM_DIRECT_FRONTIER_FIRST_PARTY_ROUTES "
         )
         + json.dumps(
             {
-                **({"profile": profile} if profile == PROFILE_FRONTIER0 else {}),
+                **({"profile": profile} if profile in (PROFILE_FRONTIER0, PROFILE_PLANNER1) else {}),
                 "total": total,
                 "retained": len(routes),
                 "omitted": total - len(routes),
@@ -1544,6 +1720,15 @@ def main():
             f"completed={len(completed)} selected_roles=12 unassessed_roles=277 producer_findings={findings} "
             f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
             "upload=NO repository_coverage=UNASSESSED",
+            flush=True,
+        )
+    elif profile == PROFILE_PLANNER1:
+        print(
+            f"CLANG_RAM_LANE_LAG_PLANNER_ANALYSIS profile={profile} state={'HOLD' if held else 'OBSERVED'} "
+            f"selected_tu=1 completed={len(completed)} local_roles={len(selected)} "
+            f"outside_local_roles={len(manifest['source_roles']) - len(selected)} producer_findings={findings} "
+            f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
+            "containment=UNASSESSED upload=NO repository_coverage=UNASSESSED",
             flush=True,
         )
     else:
