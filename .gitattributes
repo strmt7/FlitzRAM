@@ -739,3 +739,8 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 # Original optional native-shaped invented transport source, exact LF.
 /research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1.hpp text eol=lf
 /research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1_tests.cpp text eol=lf
+
+# Original standalone optional entropy-proxy work-scale witness (LF).
+/research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp text eol=lf
+/research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp text eol=lf
+/research/private_app_cpu/owned_clean_phrase/work_scale/CMakeLists.txt text eol=lf

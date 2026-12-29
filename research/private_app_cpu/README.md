@@ -595,3 +595,31 @@ No real Windows API, thread, handle, pressure, GUI display, or user content is
 used. This is a separate default-OFF source research route, not a native
 application target, system memory manager, driver, signing, Store approval,
 product or commercial distribution claim.
+
+## Separate entropy-proxy work-scale routing witness
+
+The standalone `owned_clean_phrase/work_scale` project is default OFF and
+requires explicit `FLITZ_RAM_ENABLE_ENTROPY_PROXY_WORK_SCALE_DEV` on x64
+GNU/Linux. It is not part of a product build or the existing monotone project.
+The original and descending single-write Plan APIs remain unchanged. The
+separate wrapper selects exactly one existing path without fallback. Invalid
+geometry is delegated to the unchanged original refusal path. For valid row
+counts, the guaranteed suffix-tree child-visit reduction is counted exactly;
+optional starts and query covers are excluded. The fixed 65,792 operation
+count convention first selects the monotone path at logical extent 1,792.
+It is not a measured optimal crossover, elapsed time or machine-cost model.
+
+Protected strict and ASan/UBSan witnesses on 29 December 2026 returned exact
+identical output for 2,220,941 checks: 2,058 matched routed Plans and cold
+controls (2,052 original, six monotone), all 65,536 bounded arithmetic rows,
+15 independent brute controls and 11 route shape controls. All previous
+2,058 same-Plan and 2,062 alternate cold checks were retained. No default,
+wire, complete-codec, natural-corpus, hardware, pressure, Store, commercial
+distribution or timing qualification follows. LeakSanitizer remains
+unassessed. The registration itself is not a CMake configure/build/CTest
+receipt.
+
+The earlier separately paired, invented Plan-only timing study remains
+historical, including its sparse-case regression. This count convention was
+not fitted to those measurements and does not establish a performance
+guarantee.

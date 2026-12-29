@@ -1158,6 +1158,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

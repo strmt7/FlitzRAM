@@ -170,7 +170,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 285)
+        self.assertEqual(record["unassessed_roles"], 287)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -467,6 +467,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_oracle.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp": "CXX_HEADER",
+            "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp": "CXX_TU",
             "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp": "CXX_TU",
             "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp": "CXX_HEADER",
@@ -565,10 +567,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 297)
+        self.assertEqual(len(observed), 299)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 137, "CXX_HEADER": 156, "HLSL": 4},
+            {"CXX_TU": 138, "CXX_HEADER": 157, "HLSL": 4},
         )
         for before, after, kind in (
             (
@@ -810,6 +812,8 @@ class DirectMaterialTests(unittest.TestCase):
             ("research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp", "research/private_app_cpu/owned_clean_phrase/foreign_entropy_proxy_0.cpp", "CXX_TU"),
             ("research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_oracle.hpp", "research/private_app_cpu/owned_clean_phrase/foreign_entropy_proxy_1.cpp", "CXX_TU"),
             ("research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_tests.cpp", "research/private_app_cpu/owned_clean_phrase/foreign_entropy_proxy_2.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp", "research/private_app_cpu/owned_clean_phrase/foreign_work_scale_0.cpp", "CXX_TU"),
+            ("research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp", "research/private_app_cpu/owned_clean_phrase/foreign_work_scale_1.hpp", "CXX_HEADER"),
             ("research/decimal_lane/context_rank/cr_joint_residual_frame.hpp", "research/decimal_lane/context_rank/foreign_complete_jr_0.cpp", "CXX_TU"),
             ("research/decimal_lane/context_rank/cr_joint_residual_frame_oracle.hpp", "research/decimal_lane/context_rank/foreign_complete_jr_1.cpp", "CXX_TU"),
             ("research/decimal_lane/context_rank/cr_joint_residual_frame_tests.cpp", "research/decimal_lane/context_rank/foreign_complete_jr_2.hpp", "CXX_HEADER"),
@@ -1005,6 +1009,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp",
             "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_oracle.hpp",
             "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_tests.cpp",
+            "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp",
+            "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp",
             "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp",
             "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp",
             "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp",
@@ -1096,7 +1102,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 285)
+        self.assertEqual(len(unassessed), 287)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

@@ -2103,3 +2103,22 @@ compiler/tool/runtime binary, driver, external model or other third-party
 material is conveyed. Protected portable strict and ASan/UBSan checks do not
 qualify an actual native thread/handle, Windows API, pressure, physical memory,
 product/default, signing, commercial binary or Store distribution.
+
+### Original optional entropy-proxy work-scale routing research
+
+Only the newly authored copyrightable original expression owned by Efstratios
+Mitridis in the exact new header, test, standalone CMake paths below and the
+corresponding new original documentation and source-enrollment changes is
+designated under the existing `LICENSES/Flitz-Noncommercial-1.0.txt`, solely
+to the extent that he holds the applicable rights. The prior exact original
+and alternate Plan, independent oracle, primitive, SHA and test expression
+and all earlier attribution, licenses, notices and independent grants remain
+unchanged. No supplier body, dependency, corpus, binary, driver or native
+provider is conveyed. The separate default-off wrapper and portable research
+witness establish no product, default, wire, natural-corpus, timing, hardware,
+patent, commercial distribution, signing, Store approval, release or zero-fee
+deployment right.
+
+- `research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp`
+- `research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp`
+- `research/private_app_cpu/owned_clean_phrase/work_scale/CMakeLists.txt`
