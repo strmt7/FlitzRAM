@@ -2044,3 +2044,9 @@ does not assess Dependabot or repository security coverage, execute scanners,
 change analysis scope, suppress, dismiss or write alerts, establish
 third-party title, or grant commercial distribution, native, Store,
 signing, release or fee-free deployment rights.
+
+### Original bounded hosted CMake M0 interpreter metadata fixture
+
+Only the original copyrightable expression owned by Efstratios Mitridis in the exact workflow path below is designated under the existing source license. It is an isolated, initially dormant engineering-only stock interpreter metadata fixture, with embedded original source and closed receipt controls. It uses only the separately qualified existing hosted interpreter runtime, does not vendor, install or redistribute supplier source/binaries, execute candidate CMake or retrieved metadata, retrieve remote metadata in its current hardwired inert mode, modify security settings, establish publisher/title, or qualify CMake for the product. Existing grants, third-party notices, runtime licenses and prior workflow designations remain unchanged. No commercial-rights warranty, Store/package submission or production use follows from this fixture.
+
+- `.github/workflows/flitz-ram-cmake-m0-hosted-interpreter-metadata.yml`
