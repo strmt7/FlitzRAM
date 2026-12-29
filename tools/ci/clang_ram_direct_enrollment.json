@@ -318,6 +318,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/common_cpu_block/owned_paid_record_lane_v1.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/owned_paid_record_lane_v1.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/common_cpu_block/owned_stable_radix_graph.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -337,6 +349,12 @@
     },
     {
       "path": "research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/common_cpu_block/test_owned_paid_record_lane_v1.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
       "disposition": "UNASSESSED"

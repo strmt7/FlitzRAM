@@ -744,3 +744,8 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp text eol=lf
 /research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp text eol=lf
 /research/private_app_cpu/owned_clean_phrase/work_scale/CMakeLists.txt text eol=lf
+
+# Original optional common paid record-lane source, exact LF.
+/research/common_cpu_block/owned_paid_record_lane_v1.hpp text eol=lf
+/research/common_cpu_block/owned_paid_record_lane_v1.cpp text eol=lf
+/research/common_cpu_block/test_owned_paid_record_lane_v1.cpp text eol=lf

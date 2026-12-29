@@ -602,3 +602,28 @@ compile deadline with unchanged corrected source. Leak detection, actual
 Win32 threads, OS calls, pressure, physical memory, package/store, device,
 performance, default, and commercial distribution remain unassessed. No
 CMake configuration or new target execution is claimed here.
+
+## Explicit paid record-lane cross-column controls
+
+The separate `FLITZ_RAM_ENABLE_COMMON_CPU_PAID_RECORD_LANE_DEV` route is OFF
+by default and requires the explicit GNU common V1 correctness profile and
+a disjoint external build. It adds only the original bounded record-lane
+research wrapper and fixed KAT plus CASE0 through CASE8. The maintained
+clean core V1, no-match reference, original wire and default are unchanged.
+Each independently offered ordinary, within-lane or earlier-lane XOR arm
+uses exact old and fast frame/Meta/Work parity, complete frame price plus
+128-byte descriptor and 32-byte retained external authority, and full
+cold and selected slice proofs. Cross-lane references are acyclic within
+a row, reset each 128 rows, and leave the tail raw.
+
+Protected strict and ASan/UBSan runs on nine invented cases and separate
+KAT produced identical per-case output, all natural zero. On these invented
+fixtures only, complete paid selected bytes were 214,014 versus the
+strongest incumbent 299,370 (85,356 fewer); four of four specified target
+cases had strict cross-lane wins, with no cross-lane wins on five controls.
+The initial 240-second sanitizer case deadline expired with no result;
+the exact remaining case processes completed under a separately bounded
+480-second allowance without a source or parameter change. The new
+standalone CMake targets have not been configured or executed. Leak
+detection, timing, natural corpus, GPU/device, native Windows, Store,
+product-default and commercial distribution remain unassessed.

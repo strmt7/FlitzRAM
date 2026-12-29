@@ -2122,3 +2122,18 @@ deployment right.
 - `research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp`
 - `research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp`
 - `research/private_app_cpu/owned_clean_phrase/work_scale/CMakeLists.txt`
+
+### Original optional common paid record-lane controls
+
+Only newly authored copyrightable original expression owned by Efstratios
+Mitridis in the exact `research/common_cpu_block/owned_paid_record_lane_v1.hpp`,
+`research/common_cpu_block/owned_paid_record_lane_v1.cpp` and
+`research/common_cpu_block/test_owned_paid_record_lane_v1.cpp` roles, and
+corresponding new original opt-in CMake registration, documentation and
+source-enrollment changes, is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, to the extent he holds the applicable
+rights. Existing common V1, no-match, private phrase primitives, provenance,
+authors and independent grants remain unchanged. The fixed controls use
+invented fixtures without external code, corpus, model, runtime, SDK or
+tool binaries. Protected portable checks do not qualify a native Windows
+toolchain, GPU/device, product/default, Store or commercial distribution.

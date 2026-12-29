@@ -170,7 +170,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 287)
+        self.assertEqual(record["unassessed_roles"], 290)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -390,6 +390,9 @@ class DirectMaterialTests(unittest.TestCase):
             "research/adaptive_page/gpu_compact_warp_ladder.cpp": "CXX_TU",
             "research/adaptive_page/gpu_compact_warp_ladder_canary.hlsl": "HLSL",
             "research/aead/cng_aes_gcm_known_answer.cpp": "CXX_TU",
+            "research/common_cpu_block/owned_paid_record_lane_v1.cpp": "CXX_TU",
+            "research/common_cpu_block/owned_paid_record_lane_v1.hpp": "CXX_HEADER",
+            "research/common_cpu_block/test_owned_paid_record_lane_v1.cpp": "CXX_TU",
             "research/decimal_lane/adaptive_context/adaptive_context_frame.hpp": "CXX_HEADER",
             "research/decimal_lane/adaptive_context/adaptive_context_frame_oracle.hpp": "CXX_HEADER",
             "research/decimal_lane/adaptive_context/adaptive_context_frame_tests.cpp": "CXX_TU",
@@ -567,10 +570,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 299)
+        self.assertEqual(len(observed), 302)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 138, "CXX_HEADER": 157, "HLSL": 4},
+            {"CXX_TU": 140, "CXX_HEADER": 158, "HLSL": 4},
         )
         for before, after, kind in (
             (
@@ -726,6 +729,21 @@ class DirectMaterialTests(unittest.TestCase):
             (
                 "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_tests.cpp",
                 "research/private_app_cpu/common_block_store/foreign_pressure_snapshot_3.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/common_cpu_block/owned_paid_record_lane_v1.cpp",
+                "research/common_cpu_block/foreign_paid_record_lane_0.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/common_cpu_block/owned_paid_record_lane_v1.hpp",
+                "research/common_cpu_block/foreign_paid_record_lane_1.cpp",
+                "CXX_TU",
+            ),
+            (
+                "research/common_cpu_block/test_owned_paid_record_lane_v1.cpp",
+                "research/common_cpu_block/foreign_paid_record_lane_2.hpp",
                 "CXX_HEADER",
             ),
             (
@@ -914,6 +932,9 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.hpp",
             "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_test_probe.hpp",
             "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_tests.cpp",
+            "research/common_cpu_block/owned_paid_record_lane_v1.cpp",
+            "research/common_cpu_block/owned_paid_record_lane_v1.hpp",
+            "research/common_cpu_block/test_owned_paid_record_lane_v1.cpp",
             "research/common_cpu_block/owned_stable_radix_graph.hpp",
             "research/common_cpu_block/owned_stable_radix_graph_tests.cpp",
             "research/common_cpu_block/owned_stable_radix_predecessor.hpp",
@@ -1102,7 +1123,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 287)
+        self.assertEqual(len(unassessed), 290)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
