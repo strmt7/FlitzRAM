@@ -38,6 +38,8 @@ option(FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV
 option(FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV
     "Admit separate original inert PE certificate-table range controls only" OFF
 )
+option(FLITZ_RAM_ENABLE_R7C_WINTRUST_EXPORT_DECL_DEV
+    "Admit separate inert WinTrust PE export declaration controls only" OFF)
 if(NOT CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_GENERATOR STREQUAL "Ninja"
    OR NOT "${CMAKE_GENERATOR_PLATFORM}" STREQUAL ""
@@ -113,6 +115,15 @@ if(FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV)
     "research/tile_rank/hardware_r7c/test_pe_embedded_range_plan.cpp" 30590
         "9aebc9e6fa3211bc89c0685a9e6d4666dd99133ed018e21a556f0ff29afba705")
 endif()
+if(FLITZ_RAM_ENABLE_R7C_WINTRUST_EXPORT_DECL_DEV)
+  require_exact_role(
+    "research/tile_rank/hardware_r7c/wintrust_fixed3_export_decl.hpp" 14466
+        "5034933d3e8cc1dd8e6b602c0ebcf00929d8efc4de45aedd12f6a46025a89f36")
+  require_exact_role(
+    "research/tile_rank/hardware_r7c/wintrust_fixed3_export_decl_tests.cpp"
+    42553
+        "cb2b698624e7f57f3c98439d47b4ea0d11c910684831c1b31e446d3f7d279b68")
+endif()
 # The HLSL role is exact inert context, not a compilation input.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 function(add_original_control target source test_name)
@@ -158,6 +169,11 @@ if(FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV)
   add_original_control(flitz_ram_r7c_pe_embedded_range_controls
     test_pe_embedded_range_plan.cpp
         flitz_ram_r7c_pe_embedded_range_correctness)
+endif()
+if(FLITZ_RAM_ENABLE_R7C_WINTRUST_EXPORT_DECL_DEV)
+  add_original_control(flitz_ram_r7c_wintrust_export_decl_controls
+    wintrust_fixed3_export_decl_tests.cpp
+        flitz_ram_r7c_wintrust_export_decl_correctness)
 endif()
 # No install, package, supplier download,
 # native/physical, product/default or device target.

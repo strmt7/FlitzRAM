@@ -65,7 +65,7 @@ The independently opt-in `FLITZ_RAM_ENABLE_R7C_COMPILED_DECLARATION_DEV` correct
 (default OFF, within the already opt-in GNU profile above) additionally pins
 the two original compiled-declaration source roles. With that option enabled,
 there are eight pinned source/context roles, three executables and three tests
-when the independent PE range option remains OFF.
+when the PE range and WinTrust export declaration options remain OFF.
 It checks 68 independently frozen invented DXBC byte sequences: 14 admitted
 and 54 refused, 136 repeated observations, 71,779 input bytes, 67 bounded
 identity hashes and one pre-hash extent refusal across eight declared roles.
@@ -84,8 +84,9 @@ The independently opt-in `FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV` correctnes
 (default OFF, within the already opt-in GNU profile above) additionally pins
 the two original inert PE certificate-table range source roles. With just
 this option enabled, there are eight pinned source/context roles, three
-executables and three tests; with both independent additional options enabled,
-there are ten pinned roles, four executables and four tests.
+executables and three tests; with the compiled-declaration option also enabled
+and the WinTrust export declaration option OFF, there are ten pinned roles,
+four executables and four tests.
 It checks 71 independently preregistered invented PE declaration byte sequences:
 11 admitted, 60 typed refusals, 142 repeated observations, 35,916,560 input
 bytes and 203,644 selected range bytes. The exact test-only 617 raw and 12 range
@@ -98,5 +99,32 @@ geometry with one terminal aligned declared certificate table entry. It returns
 three inert numeric digest ranges and no digest, DER/PKCS#7 parsing, cryptographic
 signature/trust verification, supplier identity, executable validity, loader
 or device authority. It does not claim general PE or Authenticode conformance.
+No format-clean or CMake/CTest invocation claim is made. Existing profiles,
+application/default dispatch, native and stock/tool guards are unchanged.
+
+The independently opt-in
+`FLITZ_RAM_ENABLE_R7C_WINTRUST_EXPORT_DECL_DEV` correctness target (default OFF,
+within the already opt-in GNU profile above) additionally pins the two
+original inert PE export declaration source roles. With just this additional
+option enabled, there are eight pinned source/context roles, three
+executables and three tests; with all three additional options enabled,
+there are twelve pinned roles, five executables and five tests.
+
+It checks 100 independently frozen invented PE declaration byte sequences:
+13 admitted, 87 typed refusals, 200 repeated observations and 355,327 input
+bytes, with exact raw/native SHA-256 identities, full fixed-three typed
+result comparison and zero public result fields on refusal. Direct strict
+and ASan/UBSan correctness witnesses completed naturally, with 788 checks,
+exact three-role dependency closure, no diagnostics and identical output
+SHA-256 `6e84c6f85464e966dddd191bf97be3b8cdbb1a314b0c76c4dd92de59e4b42052`.
+Leak sanitizer was not enabled in the explicitly scoped cloud run.
+
+The bounded allocation-free parser checks only conservative PE32+ x64
+raw-backed declaration geometry, sorted case-sensitive export names and
+three exact named declared executable RVAs, rejecting selected forwarders,
+aliases, holes and ambiguous mappings. It does not resolve or call a
+function pointer, load a module, validate code, authenticate a library,
+verify signatures or providers, or establish commercial rights, actual
+Wintrust.dll export identities, native Windows, driver, GPU or Store.
 No format-clean or CMake/CTest invocation claim is made. Existing profiles,
 application/default dispatch, native and stock/tool guards are unchanged.

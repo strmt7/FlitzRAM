@@ -635,3 +635,7 @@ research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.cpp text
 research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.hpp text eol=lf
 research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_test_probe.hpp text eol=lf
 research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_tests.cpp text eol=lf
+
+# Original fixed-three WinTrust PE export declaration controls (exact LF).
+research/tile_rank/hardware_r7c/wintrust_fixed3_export_decl.hpp text eol=lf
+research/tile_rank/hardware_r7c/wintrust_fixed3_export_decl_tests.cpp text eol=lf
