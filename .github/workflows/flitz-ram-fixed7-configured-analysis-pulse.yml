@@ -17,7 +17,7 @@ on:
 
 permissions:
   contents: read
-  attestations: read
+  attestations: read # Read publisher attestations for exact pinned LLVM artifact verification.
 
 concurrency:
   group: flitz-ram-fixed7-configured-analysis-pulse

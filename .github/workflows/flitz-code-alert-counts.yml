@@ -199,7 +199,7 @@ jobs:
         '0000000000000000000000000000000000000000') &&
       needs.source-contract.result == 'success'
     permissions:
-      security-events: read
+      security-events: read # Read open main-branch code scanning counts only.
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:

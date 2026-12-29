@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
-      security-events: write
+      security-events: write # Upload source-analysis SARIF only after the license gate (currently HOLD).
     strategy:
       fail-fast: false
       matrix:

@@ -203,7 +203,7 @@ jobs:
       github.event.before == '42001d519c0710486702675cd70241cad702df3bce1274433db1eaa5b34c556d' &&
       needs.source-contract.result == 'success'
     permissions:
-      security-events: read
+      security-events: read # Read open main-branch rule classifications only.
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
