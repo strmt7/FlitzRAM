@@ -331,6 +331,66 @@ def consume_indent_record(rows, idx, line, column, source):
     return idx + 3
 
 
+def closed_indent_shape(rows, idx, line, column, source, message, path_ordinal, diagnostic_ordinal):
+    """Classify a previously refused C0307 shape; never admit or echo text.
+
+    The report and source have already passed outer primitive-type and size
+    gates. At most eight continuation-row classes are exposed. A source
+    prefix match is evidence for later review, not token or grammar authority.
+    """
+    if message != "Bad indentation:":
+        reason = "HEADER_MESSAGE"
+    elif source is None:
+        reason = "SOURCE_NONE"
+    elif idx + 2 >= len(rows):
+        reason = "TAIL_SHORT"
+    else:
+        snippet, _caret, blank = rows[idx:idx + 3]
+        if blank != "":
+            reason = "EXPECTED_BLANK"
+        elif len(snippet) <= column:
+            reason = "SNIPPET_SHORT"
+        elif snippet[:column] != " " * column:
+            reason = "SPACE_PREFIX"
+        elif snippet[column] == " ":
+            reason = "COLUMN_SPACE"
+        else:
+            reason = "UNCLASSIFIED_SHAPE"
+    source_rows = ()
+    if source is not None:
+        try:
+            source_rows = source.decode("utf-8", errors="strict").split("\n")
+        except UnicodeError:
+            pass
+    classes = []
+    for offset in range(8):
+        if idx + offset >= len(rows):
+            classes.append("EOF")
+            break
+        row = rows[idx + offset]
+        ordinal = line - 1 + offset
+        if not row:
+            kind = "EMPTY"
+        elif INDENT_CARET.fullmatch(row) is not None:
+            kind = "CARET"
+        elif line > 0 and ordinal < len(source_rows):
+            actual = source_rows[ordinal]
+            if actual == row:
+                kind = "SOURCE_EXACT"
+            elif actual.startswith(row):
+                kind = "SOURCE_PREFIX"
+            else:
+                kind = "OTHER"
+        else:
+            kind = "OTHER"
+        classes.append(kind)
+    return Hold(
+        f"LINT_INDENT_SHAPE pathOrdinal={path_ordinal} diagnosticOrdinal={diagnostic_ordinal} "
+        f"reportRowOrdinal={idx} line={line} column={column} reason={reason} "
+        f"probe={','.join(classes)}"
+    )
+
+
 def parse_report(raw, stderr, rc, paths, sources=None):
     need(type(rc) is int and rc in (0, 1), "LINT_EXIT")
     need(type(stderr) is bytes and not stderr, "LINT_STDERR")
@@ -374,8 +434,17 @@ def parse_report(raw, stderr, rc, paths, sources=None):
             line, column, code, message = match.groups()
             line_number, column_number = int(line or 0), int(column or 0)
             if code == "C0307":
-                need(message == "Bad indentation:" and sources is not None, "LINT_INDENT_SHAPE")
-                idx = consume_indent_record(rows, idx, line_number, column_number, sources[path_ordinal])
+                source = None if sources is None else sources[path_ordinal]
+                try:
+                    need(message == "Bad indentation:" and source is not None, "LINT_INDENT_SHAPE")
+                    idx = consume_indent_record(rows, idx, line_number, column_number, source)
+                except Hold as error:
+                    if error.args != ("LINT_INDENT_SHAPE",):
+                        raise
+                    raise closed_indent_shape(
+                        rows, idx, line_number, column_number, source, message,
+                        path_ordinal, len(findings)
+                    ) from None
             findings.append(Finding(path, line_number, column_number, code))
             counts[code[0]] += 1
             need(len(findings) <= DIAGNOSTIC_CAP, "LINT_COUNT")

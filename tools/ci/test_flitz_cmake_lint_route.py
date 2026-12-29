@@ -211,6 +211,49 @@ class RouteTests(unittest.TestCase):
             with self.assertRaises(m.Hold):
                 m.parse_report(body, b"", 1, paths, sources)
 
+    def test_indent_shape_first_refusal_closed_no_acceptance(self):
+        paths = ("CMakeLists.txt", "cmake/local.cmake")
+        sources = (b"message(x)\n", b'if(X)\n    "red\nblue"\nendif()\n')
+        p, q = paths
+        records = (
+            (p, p + ":01,02: [C0301] ordinary"),
+            (q, q + ":02,04: [C0307] Bad indentation:"),
+            (q, '    "red'),
+            (q, 'blue"'),
+            (q, "  ^----BodyNode: 1:0->StatementNode: 2:4"),
+            (q, ""),
+        )
+        raw = report(paths, records, (("Convention", 2),))
+        with self.assertRaises(m.Hold) as held:
+            m.parse_report(raw, b"", 1, paths, sources)
+        text = str(held.exception)
+        self.assertEqual(
+            text,
+            "LINT_INDENT_SHAPE pathOrdinal=1 diagnosticOrdinal=1 reportRowOrdinal=7 "
+            "line=2 column=4 reason=EXPECTED_BLANK "
+            "probe=SOURCE_EXACT,SOURCE_EXACT,CARET,EMPTY,EMPTY,OTHER,OTHER,OTHER",
+        )
+        for forbidden in ('red', 'blue', p, q, 'BodyNode'):
+            self.assertNotIn(forbidden, text)
+        for changed, selected, reason in (
+            (raw, None, "SOURCE_NONE"),
+            (raw.replace(b"Bad indentation:", b"untrusted string"), sources, "HEADER_MESSAGE"),
+            (raw.replace(b'    "red\nblue"\n', b' x\n'), sources, "SNIPPET_SHORT"),
+            (raw.replace(b'    "red\nblue"\n', b'abcde\n'), sources, "SPACE_PREFIX"),
+            (raw.replace(b'    "red\nblue"\n', b'     x\n'), sources, "COLUMN_SPACE"),
+        ):
+            with self.subTest(reason=reason):
+                with self.assertRaises(m.Hold) as held:
+                    m.parse_report(changed, b"", 1, paths, selected)
+                self.assertIn("reason=" + reason + " ", str(held.exception))
+                self.assertNotIn("untrusted string", str(held.exception))
+        # TAIL_SHORT is a separate finite internal shape (the outer parser
+        # can reject some truncated inputs before the C0307 continuation).
+        self.assertIn(
+            "reason=TAIL_SHORT probe=EOF",
+            str(m.closed_indent_shape([], 0, 2, 4, sources[1], "Bad indentation:", 0, 0)),
+        )
+
     def test_report_never_fake_green_or_hidden_operational(self):
         paths = ("CMakeLists.txt", "cmake/local.cmake")
         clean = report(paths)
