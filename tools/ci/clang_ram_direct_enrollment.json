@@ -1680,6 +1680,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/tile_rank/split16_predecessor_bridge.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/split16_predecessor_bridge_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/tile_rank/tile_dispatch_ledger.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

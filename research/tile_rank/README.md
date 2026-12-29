@@ -197,3 +197,27 @@ owner source does not contain a generated compiled-input role or qualify a
 Windows compiler, loader, GPU or physical resource; the dormant fixed SDK
 metadata source requires its own separate exact event. There is no native
 CMake, product/default or device route in these portable controls.
+
+### Optional split16 stable-rank predecessor bridge (portable CPU witness)
+
+The separate `split16_bridge/CMakeLists.txt` research source is explicitly
+opt-in and is not included by the default or product build. The original
+portable bridge leaves the existing HLSL, tile ledger and scalar reference
+unchanged. It makes eight stable nibble passes over two exact 16-bit halves
+of the full four-byte key, with chronological ordinal tie order. Every
+private intermediate role and inverse is checked by exact cold values
+before the next step; a digest is receipt consistency, not authority.
+The final predecessor vector matches the maintained independent CPU
+stable-byte-radix path, including the tail sentinel and full-key equality,
+not half-key collision equality.
+
+The fixed direct GNU strict and ASan/UBSan source witnesses passed the
+38 invented profiles (19 source shapes at each width 128 and 256), including
+six no-key profiles, 256 passes, 2,271,808 positions and 56,420,608 bytes of
+canonical role frames. The probe also refused 34 directed malformed cases.
+The checked model's maximum named charge is 5,193,924 bytes; it is not an
+allocator overhead, residency, physical memory or device reservation claim.
+LeakSanitizer and the CMake-configured route remain unassessed. No hardware
+or supplier provider, HLSL compilation, actual GPU dispatch, production
+codec selection, performance, corpus, product wire or default change is
+established by these controls.

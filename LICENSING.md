@@ -2007,3 +2007,20 @@ Dependabot alerts, execute scanners, alter analysis scope, suppress, dismiss
 or write alerts, publish raw alert detail or credentials, establish repository
 security coverage, prove third-party title, or grant commercial distribution,
 native or Store qualification, signing, release or fee-free deployment rights.
+
+### Original portable split16 stable-rank predecessor bridge research
+
+Only the original copyrightable expression in the separately introduced
+`research/tile_rank/split16_predecessor_bridge.hpp`,
+`research/tile_rank/split16_predecessor_bridge_tests.cpp`,
+`research/tile_rank/split16_bridge/CMakeLists.txt` and the newly appended
+original explanatory text for these roles is designated under this
+repository's existing source license to the extent actually owned by the
+copyright holder or covered by an applicable grant. The existing tile
+ledger, HLSL, independent CPU predecessor and first-party SHA recurrence
+are retained under their respective prior terms; all prior attribution,
+notices, grants and third-party rights are unchanged. This optional portable
+CPU witness uses fixed invented data and no outside code, corpus, driver,
+supplier binary or native GPU provider. No patent clearance, commercial
+distribution, fee-free deployment, signing, Store approval, system-wide
+RAM, performance, product or release assurance is implied.
