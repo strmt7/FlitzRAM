@@ -116,10 +116,10 @@ COMMERCE_SOURCE_ROLES = (
 SHIPPING_REVIEWED = json.loads(r'''{
   "strmt7/FlitzFS": {
     ".gitattributes": [
-      15986,
-      "be68f7a84f92240fc09aa47907b4bc3457b5dcdcdae957c383dfa74113cd794d",
-      "c8321b850baceacfeda68f790defd34c5dd0d030",
-      "8a42bb09840b28afa271708e57ea6dfafdc6877999bc916467d2c1a214d00cd2"
+      15791,
+      "9364bb67fcd7811cf9ddaf87efba80730045a6e3e746ba149f6f75770dfa2043",
+      "475e4a5669beb5c22eb34106857ce19f31a5cdd9",
+      "c662150545d67d0a1c486c5b34b65630356b7d5e7f9a70177c584298a8cab978"
     ],
     "LICENSE": [
       2413,
@@ -140,10 +140,10 @@ SHIPPING_REVIEWED = json.loads(r'''{
       "243d5c5e28f2e95678596d21cfaf97e1ad1f3815f7e75ee7257f690869b1336a"
     ],
     "LICENSING.md": [
-      149143,
-      "3a5ba238a701182789b43a693fff9e0a177c10f9f28129d2702f2b8521693be0",
-      "7e2f5d0b0dbee78aec1e14fa77b57517dbf068bd",
-      "a91e8d458f652f5fa9739b57422ded7be79c1031ac795e2f34131d962a8d989a"
+      147690,
+      "f80c3f86b7f3ac3b19ddb577c3936fdd1c616e0039401a57656f911e04e8a672",
+      "d5543476abf7c94fa2140e5ab2c4e1e404541c5a",
+      "9d7e43e907faee9e5982b32fb2c8887a43583edb25bf180dcbd0976f44c13824"
     ],
     "clean_product/CMakeLists.txt": [
       13628,
@@ -202,10 +202,10 @@ SHIPPING_REVIEWED = json.loads(r'''{
   },
   "strmt7/FlitzZip": {
     ".gitattributes": [
-      9972,
-      "87d775f0e9e4bb7124bd9f925dc128c09edeba96feabd72559a8a676821a95af",
-      "835a2282adc0654eb504437a8774472cc1d1c689",
-      "188288fc30399e785c5cdb613739113efac2f6f80579e81105d80b8784afab7e"
+      10147,
+      "ba37f9bf2c1a8829c223e8ffd99481e834bee03bed983d2c038b0d79eadd97c8",
+      "d00068412b46eaea59d61af4bca74cd04c6adf2d",
+      "dbcd92a9cbeaf84ec6d1320615aaf5629d815de926ab4e9b8fd2f37db8c13a38"
     ],
     "LICENSE": [
       2413,
@@ -232,10 +232,10 @@ SHIPPING_REVIEWED = json.loads(r'''{
       "243d5c5e28f2e95678596d21cfaf97e1ad1f3815f7e75ee7257f690869b1336a"
     ],
     "LICENSING.md": [
-      233476,
-      "bb9751c9edfc3ffcbc38383d574bc64f1a3359599df9616432c105b2f63bc199",
-      "8f0ca59525d56aabc96536faaf644968cab6c811",
-      "4c0ae63db501355fb639e7cad18758d52a61924ff489ace2719b974b1a896b11"
+      232023,
+      "649733eb197d2df00e21530f230bd239493a4d1184958b9f1180ffbc76ddced5",
+      "b64c5b8412a1444cb67a736fb0c0d3e0fca2ddc5",
+      "5a0c35146280fd0b3c72cd9e65e251510bbc86f3979e398d7e310040cd252dbd"
     ],
     "clean_product/CMakeLists.txt": [
       5179,
