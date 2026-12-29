@@ -79,7 +79,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 258)
+        self.assertEqual(record["unassessed_roles"], 263)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -399,6 +399,11 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/ram_private_cpu_gui_win32.cpp": "CXX_TU",
             "research/private_app_cpu/ram_private_cpu_harness.hpp": "CXX_HEADER",
             "research/private_app_cpu/ram_private_cpu_harness_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/pressure_workspace_v1.cpp": "CXX_TU",
+            "research/private_app_cpu/pressure_workspace_v1.hpp": "CXX_HEADER",
+            "research/private_app_cpu/pressure_workspace_v1_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/private_workspace_command_v1.cpp": "CXX_TU",
+            "research/private_app_cpu/private_workspace_command_v1.hpp": "CXX_HEADER",
             "research/private_app_cpu/private_workspace_v1.cpp": "CXX_TU",
             "research/private_app_cpu/private_workspace_v1.hpp": "CXX_HEADER",
             "research/private_app_cpu/private_workspace_v1_cli.cpp": "CXX_TU",
@@ -455,12 +460,37 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 270)
+        self.assertEqual(len(observed), 275)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 123, "CXX_HEADER": 143, "HLSL": 4},
+            {"CXX_TU": 126, "CXX_HEADER": 145, "HLSL": 4},
         )
         for before, after, kind in (
+            (
+                "research/private_app_cpu/pressure_workspace_v1.cpp",
+                "research/private_app_cpu/foreign_pressure_workspace_0.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/private_app_cpu/pressure_workspace_v1.hpp",
+                "research/private_app_cpu/foreign_pressure_workspace_1.cpp",
+                "CXX_TU",
+            ),
+            (
+                "research/private_app_cpu/pressure_workspace_v1_tests.cpp",
+                "research/private_app_cpu/foreign_pressure_workspace_2.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/private_app_cpu/private_workspace_command_v1.cpp",
+                "research/private_app_cpu/foreign_pressure_workspace_3.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/private_app_cpu/private_workspace_command_v1.hpp",
+                "research/private_app_cpu/foreign_pressure_workspace_4.cpp",
+                "CXX_TU",
+            ),
             (
                 "research/private_app_cpu/private_workspace_v1.cpp",
                 "research/private_app_cpu/foreign_workspace_0.hpp",
@@ -825,6 +855,11 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/ram_private_cpu_gui_win32.cpp",
             "research/private_app_cpu/ram_private_cpu_harness.hpp",
             "research/private_app_cpu/ram_private_cpu_harness_tests.cpp",
+            "research/private_app_cpu/pressure_workspace_v1.cpp",
+            "research/private_app_cpu/pressure_workspace_v1.hpp",
+            "research/private_app_cpu/pressure_workspace_v1_tests.cpp",
+            "research/private_app_cpu/private_workspace_command_v1.cpp",
+            "research/private_app_cpu/private_workspace_command_v1.hpp",
             "research/private_app_cpu/private_workspace_v1.cpp",
             "research/private_app_cpu/private_workspace_v1.hpp",
             "research/private_app_cpu/private_workspace_v1_cli.cpp",
@@ -872,7 +907,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 258)
+        self.assertEqual(len(unassessed), 263)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

@@ -51,6 +51,13 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV
   message(FATAL_ERROR
     "Internal workspace requires the explicit private V1 indexed store.")
 endif()
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKSPACE_DEV
+    "Admit separate advisory private V1 pressure workspace controls" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKSPACE_DEV
+   AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV)
+  message(FATAL_ERROR
+    "Pressure workspace requires the explicit private V1 pressure store.")
+endif()
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
     "Admit separate private-app V1 sparse snapshot manifest correctness" OFF)
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
@@ -952,6 +959,29 @@ if(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV)
             PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
   endif()
 endif()
+# Shared pure ASCII parser; no direct owner/CLI object in the pressure target.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV
+   OR FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKSPACE_DEV)
+  if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+    message(FATAL_ERROR
+      "Workspace command controls require separately observed GNU correctness.")
+  endif()
+  require_exact_role(
+    "research/private_app_cpu/private_workspace_command_v1.hpp"
+    2377
+    "cd96ab006274266382400c915b935af23a96eb1cb8ac3c9c195b0bfe2ae5292f"
+  )
+  require_exact_role(
+    "research/private_app_cpu/private_workspace_command_v1.cpp"
+    5507
+    "34b1244cfc3d775a71a64f1e2cdc6fdb69460369d13a315320e13dda83a2112e"
+  )
+  set(WORKSPACE_COMMAND_DIR "${repo_root}/research/private_app_cpu")
+  add_library(flitz_ram_private_v1_workspace_command OBJECT
+    "${WORKSPACE_COMMAND_DIR}/private_workspace_command_v1.cpp"
+  )
+  block_compile_profile(flitz_ram_private_v1_workspace_command)
+endif()
 # Explicit original internal volatile V1 workspace; no pressure or product UI.
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
   if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
@@ -960,13 +990,13 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
   endif()
   require_exact_role(
     "research/private_app_cpu/private_workspace_v1.hpp"
-    4210
-    "05b2dbd352c5efeefea76f702ecdd4cb949da83123e0fc36f0d3c22302554600"
+    2359
+    "2c31e10a01efed375502eca5cbe746a8035fe20dad59f55b0c41743b48992158"
   )
   require_exact_role(
     "research/private_app_cpu/private_workspace_v1.cpp"
-    17541
-    "ddb14992b8d609c1947c752dca0c5b0f5952891e95aab21449148e7972de58de"
+    12418
+    "21274cb8d4a34ce9140c320f2f294188a5ecfdb754f7e6e860275a2482a7a8da"
   )
   require_exact_role(
     "research/private_app_cpu/private_workspace_v1_cli.cpp"
@@ -1025,6 +1055,7 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
   )
   add_executable(flitz_ram_private_v1_workspace_internal_cli
     "${WORKSPACE_DIR}/private_workspace_v1_cli.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
     $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
     $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_main>
   )
@@ -1033,6 +1064,7 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
   )
   add_executable(flitz_ram_private_v1_workspace_normal_controls
     "${WORKSPACE_DIR}/private_workspace_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
     $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
   )
   target_link_libraries(flitz_ram_private_v1_workspace_normal_controls PRIVATE
@@ -1040,6 +1072,7 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
   )
   add_executable(flitz_ram_private_v1_workspace_probe_controls
     "${WORKSPACE_DIR}/private_workspace_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
     $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
   )
   target_link_libraries(flitz_ram_private_v1_workspace_probe_controls PRIVATE
@@ -1091,6 +1124,84 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
     )
     if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
       set_tests_properties(${workspace_test} PROPERTIES
+        ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
+      )
+    endif()
+  endforeach()
+endif()
+# Explicit advisory private V1 pressure workspace; no OS samples or UI.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKSPACE_DEV)
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_v1.hpp"
+    4802
+    "f11ab032b91ab1e56e952696440743ae39fec6d2d4c82aedacf7e7842e0afad2"
+  )
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_v1.cpp"
+    26925
+    "193dad5eb32161682da4f2e91a3a4fcdff3b3544ca555deb199d56a2b027c39c"
+  )
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_v1_tests.cpp"
+    20152
+    "a79606a6f44582c0d7765d16185d92a859ddcb43d3ad74de9af6d369ca7c0dcd"
+  )
+  add_library(flitz_ram_private_v1_pressure_workspace_normal OBJECT
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_v1.cpp"
+  )
+  add_library(flitz_ram_private_v1_pressure_workspace_probe OBJECT
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_v1.cpp"
+  )
+  block_compile_profile(flitz_ram_private_v1_pressure_workspace_normal)
+  block_compile_profile(flitz_ram_private_v1_pressure_workspace_probe)
+  target_compile_definitions(flitz_ram_private_v1_pressure_workspace_probe
+    PRIVATE FLITZ_PRIVATE_V1_PRESSURE_WORKSPACE_TEST_PROBE=1
+  )
+  add_executable(flitz_ram_private_v1_pressure_workspace_normal_controls
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_normal>
+  )
+  target_link_libraries(flitz_ram_private_v1_pressure_workspace_normal_controls
+    PRIVATE flitz_ram_private_v1_pressure_normal
+    flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
+  )
+  add_executable(flitz_ram_private_v1_pressure_workspace_probe_controls
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_probe>
+  )
+  target_link_libraries(flitz_ram_private_v1_pressure_workspace_probe_controls
+    PRIVATE flitz_ram_private_v1_pressure_probe
+    flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1
+  )
+  target_compile_definitions(
+    flitz_ram_private_v1_pressure_workspace_probe_controls
+    PRIVATE FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
+    FLITZ_PRIVATE_V1_PRESSURE_WORKSPACE_TEST_PROBE=1
+  )
+  foreach(pressure_workspace_target IN ITEMS
+    flitz_ram_private_v1_pressure_workspace_normal_controls
+    flitz_ram_private_v1_pressure_workspace_probe_controls
+  )
+    block_compile_profile(${pressure_workspace_target})
+    set_target_properties(${pressure_workspace_target} PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${binary_dir}"
+    )
+    target_link_options(${pressure_workspace_target} PRIVATE -fno-lto)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      target_link_options(${pressure_workspace_target} PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+      )
+    endif()
+    add_test(NAME ${pressure_workspace_target}
+      COMMAND "$<TARGET_FILE:${pressure_workspace_target}>"
+    )
+    set_tests_properties(${pressure_workspace_target} PROPERTIES
+      WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness
+    )
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      set_tests_properties(${pressure_workspace_target} PROPERTIES
         ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
       )
     endif()

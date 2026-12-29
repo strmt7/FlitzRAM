@@ -466,8 +466,8 @@ grant or Store qualification is claimed.
 requires the explicit private V1 indexed store profile. The original common V1
 wire, prior store/pressure/snapshot/batch targets and existing Windows
 pre-project HOLD remain unchanged. The separate GNU correctness targets use
-one common exact core object and a separate main object with only the exact
-internal workspace macro. The legacy main and all default profiles do not
+one pure command parser object, one exact direct core object and a separate
+main object with only the exact internal workspace macro. The legacy main and all default profiles do not
 receive that macro. Normal and probe controls link their exact existing store
 profiles; the probe test alone receives the prior fixture-only store macro.
 The fixed CTest registration only invokes the two `--self-test` and two
@@ -475,3 +475,26 @@ controller correctness entries, not interactive workspace work. CMake/archive
 actual configuration is unqualified; the exact separate direct compiler and
 runtime controls were observed. See [the private-app workspace scope and
 commands](../private_app_cpu/README.md#explicit-internal-volatile-v1-workspace-portable-correctness-only).
+
+## Explicit advisory private V1 pressure workspace controls
+
+The separate `FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKSPACE_DEV` option is
+OFF by default and requires the explicit private V1 pressure store profile.
+It does not require the direct internal workspace option. The two profiles
+may share the separately compiled pure command parser object; the pressure
+normal and probe executables do not link the direct workspace owner, CLI or
+main object. The respective existing pressure/store/common codec libraries
+remain explicit. Only the pressure probe core and probe controls receive the
+new pressure-workspace test macro, and only the probe controls also receive
+the existing store test macro. The separate explicit CTest entries run
+invented advisory correctness only, never interactive or native work.
+
+The separate GNU strict and ASan/UBSan controls actually exercised exact
+admission, cursor/replay, old data and cancellation receipts, including a
+deterministic test-only stop between the controller and pressure store's
+early READ check. Prior direct controller/CLI/legacy controls remained
+byte-identical. See [the pressure workspace
+scope](../private_app_cpu/README.md#explicit-advisory-pressure-workspace-portable-correctness-only).
+No CMake/archive actual, OS pressure, product, persistence, native Windows,
+system-wide RAM, driver, signing, GPU, commercial binary or Store
+qualification is claimed. The Windows pre-project HOLD remains unchanged.

@@ -281,8 +281,12 @@ its configure/build invocation is not yet observed.
 
 The original `private_workspace_v1.hpp`, `private_workspace_v1.cpp`,
 `private_workspace_v1_cli.cpp` and `private_workspace_v1_tests.cpp` provide a
-bounded command controller over the existing common V1 indexed owner and batch
-logical-read contract. A separate explicitly compiled console profile accepts
+bounded direct command controller over the existing common V1 indexed owner
+and batch logical-read contract. The original pure grammar and canonical
+command shape now live in `private_workspace_command_v1.hpp` and
+`private_workspace_command_v1.cpp`, shared without linking any direct
+workspace owner into the separate pressure route. A separate explicitly
+compiled console profile accepts
 exactly `--workspace` in addition to the unchanged legacy `--self-test`.
 Without the explicit compile profile, `--workspace` continues to refuse with
 exit 64. The workspace holds at most eight process-owned volatile slots, each
@@ -336,3 +340,55 @@ before any new event. The current GUI still exercises its fixed synthetic
 worker; keyboard navigation, focus, accessible status, DPI/layout and actual
 clean-device Narrator/WACK remain distinct. No default target or distribution
 route is enabled by this source addition.
+
+## Explicit advisory pressure workspace (portable correctness only)
+
+The separate `pressure_workspace_v1.hpp` and `pressure_workspace_v1.cpp`
+controller accepts the same bounded canonical command shape. It owns only the
+existing pressure-admitted V1 store, with no direct-owner or unpressured
+fallback. The common pure command parser is separately compiled. No console
+or GUI dispatch invokes this controller yet.
+
+The controller requires an explicit advisory sample for NEW, PUT, REPLACE,
+READ and BATCH. STATUS, confirmed ERASE and confirmed volatile CLOSE require
+the canonical absence of a sample. The separately supplied base reserve
+must be from 1 MiB through 16 GiB minus 512 KiB, and the maximum observation
+age from 1 through 1,000 ms. The full 512 KiB conservative outer allowance is
+added to that reserve. The fixed eight-slot, 16 KiB-per-slot and 197,120-byte
+retained ceilings remain unchanged. Named maximum wrapper charges for
+mutation, individual read and batch read are 31,600,888, 10,426,684 and
+10,672,700 bytes, respectively; these are neither measured working set nor
+OS reservation or a guarantee of available memory.
+
+Only the actual pressure store can admit a child operation. A valid consumed
+sample remains recorded even when NEW is refused or fails with no owner.
+Unconsumed invalid, stale or early-cancelled attempts do not advance the
+cursor. A monotonic cancellation request between the controller preflight
+and the pressure store's early READ check yields a known refusal with zero
+stage/charge and no child or sample consumption. The caller must use a
+distinct fresh stop for an explicitly new operation; the old flag is never
+reset. READ/BATCH expose only an explicitly requested fully verified preview.
+Contradictory owner or receipt states quarantine, not a claimed rollback.
+No automatic erase, hidden retry, synthetic clear or persistence is added.
+
+Independent GNU C++20 strict and separate ASan/UBSan actual profiles passed
+the frozen nine configuration controls (three valid), 32 lifecycle steps,
+10 consumed samples, 12 allocating/retiring wrapper calls, eight accepted
+steps, three consumed failed-create attempts, 10 preview bytes and eight
+additional shape controls. Normal/probe had 258/297 checks and 0/2 existing
+store faults, with the probe additionally exercising the real early READ
+receipt at the deterministic test-only stop boundary. Retrying the same
+unconsumed sample with a distinct fresh flag restored the prior exact bytes. The
+strict and sanitizer output matched per profile. All old direct normal/probe,
+legacy self-test and six exact stdin/stdout controls remained byte-identical.
+The pressure links used the separate parser object, not the direct workspace
+controller, CLI or main object. The test-only injection is excluded from
+the normal pressure core and all direct and legacy profiles.
+
+These are invented advisory samples and portable private-owner correctness
+tests, not real system pressure, process residency, native Windows, driver,
+GPU, persistent storage, commercial binary, product UI, Store or
+system-wide RAM qualification. The existing GUI and native pressure-sampler
+source are separate, still unqualified for this integration. The standalone
+CMake option is default OFF; no CMake/archive actual, installation or default
+application path is asserted by this source addition.
