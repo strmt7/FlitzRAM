@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   admit-tile-dxc-push:
+    name: admit-tile-dxc-push
     if: >-
       ${{ github.event_name == 'push' &&
         github.event.before == 'd98b89f054a2423e0c729f85b06b46526ff6fc3fae8d6040c27c4b91ffb05935' &&
@@ -141,6 +142,7 @@ jobs:
           PY
 
   qualify-tile-dxc-push:
+    name: qualify-tile-dxc-push
     needs: admit-tile-dxc-push
     if: >-
       ${{ needs['admit-tile-dxc-push'].result == 'success' &&

@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   qualify-fixed7-configure:
+    name: qualify-fixed7-configure
     if: >-
       ${{ 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' == 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' &&
           github.event_name == 'push' &&

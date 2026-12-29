@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   stock-only:
+    name: stock-only
     if: ${{ github.actor == 'strmt7' && github.triggering_actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '15eb4fcac20f6f4b4075352bd268068017cab0f4c3da0fec62aaac69ea218592' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 7

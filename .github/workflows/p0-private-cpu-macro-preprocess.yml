@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   macro:
+    name: macro
     if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'aae6f4c9279061529b4cc3c76e7cbe6fecb209103fb055659ff06ba58ea782a3' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 5

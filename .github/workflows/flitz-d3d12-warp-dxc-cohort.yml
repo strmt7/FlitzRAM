@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   qualify-warp-dxc-cohort:
+    name: qualify-warp-dxc-cohort
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&

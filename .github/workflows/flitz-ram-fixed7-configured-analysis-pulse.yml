@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   qualify-fixed7-configured-analysis:
+    name: qualify-fixed7-configured-analysis
     if: >-
       ${{ 'EXACT_PRIOR_STOCK_CONFIGURED_ANALYSIS_ADMITTED' == 'EXACT_PRIOR_STOCK_CONFIGURED_ANALYSIS_ADMITTED' &&
           github.event_name == 'push' &&

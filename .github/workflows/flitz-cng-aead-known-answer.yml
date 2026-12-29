@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   qualify-cng-kat:
+    name: qualify-cng-kat
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&

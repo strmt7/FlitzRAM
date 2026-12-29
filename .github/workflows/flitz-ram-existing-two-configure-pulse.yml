@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   qualify-existing-two-configure:
+    name: qualify-existing-two-configure
     if: >-
       ${{ 'EXACT_PRIOR_STOCK_EXISTING_TWO_CONFIGURE_ADMITTED' == 'EXACT_PRIOR_STOCK_EXISTING_TWO_CONFIGURE_ADMITTED' &&
           github.event_name == 'push' &&

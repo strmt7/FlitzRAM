@@ -22,6 +22,7 @@ concurrency:
 
 jobs:
   qualify-warp-selected:
+    name: qualify-warp-selected
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
