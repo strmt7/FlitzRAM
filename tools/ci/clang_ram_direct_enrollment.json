@@ -18,6 +18,12 @@
   },
   "conventional": [
     {
+      "path": "include/flitz/commerce/store_entitlement_adapter_r0.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "include/flitz/commerce/store_entitlement_gate.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
@@ -1909,6 +1915,12 @@
     },
     {
       "path": "tests/aead_envelope_preflight_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "tests/store_entitlement_adapter_r0_tests.cpp",
       "mode": "100644",
       "kind": "CXX_TU",
       "disposition": "UNASSESSED"

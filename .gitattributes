@@ -789,3 +789,9 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /research/tile_rank/authority/fixed7_bridge/fixed7_shapes.hpp text eol=lf
 /research/tile_rank/authority/fixed7_bridge/CMakeLists.txt text eol=lf
 /research/tile_rank/authority/fixed7_bridge/README.md text eol=lf
+
+# Original bounded Store adapter and clean shipping source relations (LF).
+/include/flitz/commerce/store_entitlement_adapter_r0.hpp text eol=lf
+/tests/store_entitlement_adapter_r0_tests.cpp text eol=lf
+/tools/ci/flitz_clean_shipping_closure.py text eol=lf
+/tools/ci/test_flitz_clean_shipping_closure.py text eol=lf
