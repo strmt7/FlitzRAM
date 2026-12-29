@@ -2365,3 +2365,30 @@ commercial release, Store approval or fee-free deployment.
 - `tools/ci/ram_fl11_pe_fixture.json`
 - `tools/ci/ram_fl11_pe_neutral.ps1`
 - `tools/ci/ram_fl11_pe_virtual_image_fixture.json`
+
+### Original optional app-owned buffer workspace and bounded ledger controls
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the exact new roles listed below is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that he holds
+the applicable rights. Earlier source lineage, independently applicable
+licenses, grants and third-party notices remain unchanged. Nothing in
+this designation limits any rights available under applicable AGPL terms
+in a covered modified or combined work; where AGPL applies, the work as a
+whole, including these changes, remains available under those terms.
+
+The independently optional, default-off research workspace uses original
+bounded app-owned buffer operations, private logical export, existing
+free recovery and deterministic ledger prefix controls. The prototype
+caps and invented pressure/cancellation tests are not production memory
+limits, physical RAM savings, timing, secure erasure or arbitrary native
+pressure proof. The linked original Store/block source retains its previous
+license lineage. No native driver, SDK, supplier binary, system-wide RAM
+compression, product feature activation, title, package, signing, Store
+submission, commercial release or fee-free deployment is established.
+
+- `research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt`
+- `research/private_app_cpu/owned_buffer_standalone/README.md`
+- `research/private_app_cpu/owned_buffer_workspace_ledger_prefix_tests.cpp`
+- `research/private_app_cpu/owned_buffer_workspace_v1.hpp`
+- `research/private_app_cpu/owned_buffer_workspace_v1_tests.cpp`

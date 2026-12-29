@@ -824,3 +824,10 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /tools/ci/ram_fl11_pe_fixture.json text eol=lf
 /tools/ci/ram_fl11_pe_neutral.ps1 text eol=lf
 /tools/ci/ram_fl11_pe_virtual_image_fixture.json text eol=lf
+
+# Original optional app-owned buffer workspace and bounded ledger controls (LF).
+/research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt text eol=lf
+/research/private_app_cpu/owned_buffer_standalone/README.md text eol=lf
+/research/private_app_cpu/owned_buffer_workspace_ledger_prefix_tests.cpp text eol=lf
+/research/private_app_cpu/owned_buffer_workspace_v1.hpp text eol=lf
+/research/private_app_cpu/owned_buffer_workspace_v1_tests.cpp text eol=lf

@@ -114,29 +114,29 @@ jobs:
           import unittest
           
           PINS = {
-              ".gitattributes": (48310, "ee52f9a20f05467e083d3dbceba8dd2b29e3dbbd710047648ce4ecc2d7930729"),
-              ".github/workflows/clang-ram-direct-command.yml": (16756, "6714c4f2cb8c28898a9c61607d4c334b4640da16b192dbf20a91e9131bb477a3"),
-              "LICENSING.md": (219962, "d99aee71255f07f137694d06224148f4c7d06b434e674cd02f3a37058f3d8768"),
-              "tools/ci/clang_known_calibration.py": (77391, "208e367d86125899afecb37e293e1c6bf9bb02542b30ebefd1ef5c83f654366e"),
+              ".gitattributes": (48768, "6e8f5291faf67c2c00cfef2a5408a535153f79a8d2461782104972135038272e"),
+              ".github/workflows/clang-ram-direct-command.yml": (16756, "0fa44bc6d39d93e152d6e74068d9f3c4b97de761218bbec19295d186336931e7"),
+              "LICENSING.md": (221599, "b49ba56078182d8db129eeea34f0d1e6ee3596818616de9e570c73b0c4c810fd"),
+              "tools/ci/clang_known_calibration.py": (77391, "3d2cb634ee1b4ce605e206a9aaceeeb8778f75fc97784dd7c1db1a53b6098593"),
               "tools/ci/clang_l0_dependency_report.py": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
               "tools/ci/clang_ram_automatic_child.py": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
               "tools/ci/clang_ram_automatic_host.py": (28455, "fa0c1f77a89a426b1eaeab4454a8eb0d86769769e0a3552a6da86b6116c29bbf"),
               "tools/ci/clang_ram_automatic_route.py": (13544, "a14587047e4adc46a870f730317cf59bba73ad748279e0c23693d378d5827602"),
-              "tools/ci/clang_ram_automatic_route_policy.json": (2548, "e1615948ab2b84869dd284fed86d15722f33bd8676ea938bd3fe085dede1513e"),
+              "tools/ci/clang_ram_automatic_route_policy.json": (2478, "305675b2a1616a1eaf3f56703fe65b32145c545893e5e73272ea145dc1696836"),
               "tools/ci/clang_ram_automatic_scoped_sarif.py": (28093, "5a393eda77d431178517f5b236769e68f0b60ddcb91299da6e02a9f87f6c5622"),
-              "tools/ci/clang_ram_direct_analyzer.py": (90455, "63c7db22049b0d25e54fda636cf9e74cdf7d4e8a88fc15771e702fcb615ab959"),
-              "tools/ci/clang_ram_direct_enrollment.json": (60252, "d641e67f5ce33be94ee90e15514b90f9f5743eee12c2cb510acfc26434e42292"),
-              "tools/ci/clang_ram_direct_material.py": (15843, "05eb349ba249b8e0ac850dd0a9c553fbcd12eeba2c93a3640c4eacf9603c3cd1"),
+              "tools/ci/clang_ram_direct_analyzer.py": (90455, "d0cc2e2092bc402a710be13399867a0bc9eca50ab2f665677dd1893793665ede"),
+              "tools/ci/clang_ram_direct_enrollment.json": (60780, "65a62d40d70f20ae17df126545b7685964ac9511ccab058abdd8a36ee5da2728"),
+              "tools/ci/clang_ram_direct_material.py": (15843, "d1e80b08797446adb796deae3418b533416ac1943a531542cf2122109ac78a22"),
               "tools/ci/clang_ram_publisher_tools.py": (13102, "cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca"),
               "tools/ci/clang_sarif_observation.py": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
               "tools/ci/flitz_automatic_scoped_sarif.py": (16973, "73f69e2abc9deb01da184114fecf86ae874de2404ef0215e9ad56211e6df0241"),
               "tools/ci/flitz_unreaped_direct_child.py": (4186, "ff987c3019b1f5d5d15e553754bfe34636dbb4273f0629c582ba9acad3c649ff"),
               "tools/ci/test_clang_ram_automatic_child.py": (9721, "24374fd92ccdd5a28720287f343cc346cb5b3e4bd7fa3aff9ac5be187cf50edc"),
-              "tools/ci/test_clang_ram_automatic_host.py": (26023, "aa0b6b361f86d9dae762aa8806cf874bcf40be355a67771200b44756d0007dd2"),
-              "tools/ci/test_clang_ram_automatic_route.py": (57807, "aea67fd85f153ddfbc9d398fa021a1909930018b29b8896f42a2d849d7c5ab6d"),
+              "tools/ci/test_clang_ram_automatic_host.py": (26023, "57166f67a4eb81993e72b25b0d219ff988d9d15e5ed99eef315c9a26fcc51d27"),
+              "tools/ci/test_clang_ram_automatic_route.py": (57807, "3dff82c0f19872f2e5b557ab80f3b41882a667708362ba4c15eeba098f948d14"),
               "tools/ci/test_clang_ram_automatic_scoped_sarif.py": (22229, "4a7abb9de652ce86f80d57ff538e40039f5e7a10b026e0b7c3db39e2c18dd50d"),
-              "tools/ci/test_clang_ram_direct_analyzer.py": (38227, "578e022d2d14472e8cad5fd5cdde71872a526f2f27c0721612f5b537fe7d6631"),
-              "tools/ci/test_clang_ram_direct_material.py": (98147, "da08f200a3934a31a7120308e69754f2499ec352dea37661c4104a823abc6cd8"),
+              "tools/ci/test_clang_ram_direct_analyzer.py": (38227, "530dd3d6bfca5711836bc5414f7c60e5493676b410fbfeac17047f11711c7da4"),
+              "tools/ci/test_clang_ram_direct_material.py": (99089, "bf401cc720f6adeec0646d205c8bd3d06aa1f490ae1f48afc000fd6258c7d8a6"),
               "tools/ci/test_flitz_automatic_scoped_sarif.py": (13087, "cd7620ee829a32973217ba91c8429afab0f5f158074a3f551b532124b51f1ba9"),
               "tools/ci/test_flitz_unreaped_direct_child.py": (7880, "2002058d850cd98953e62b86d7c66dda4ae9553e6ba16456df1934542da88058"),
           }
@@ -213,7 +213,7 @@ jobs:
           def retain_sources():
               global source_unknown
               need(len(PINS) == len(slots) == 25
-                   and sum(pair[0] for pair in PINS.values()) == 946374)
+                   and sum(pair[0] for pair in PINS.values()) == 949869)
               for i, (name, pin) in enumerate(PINS.items()):
                   path = source / name
                   need(path.resolve(strict=True) == path)
@@ -324,7 +324,7 @@ jobs:
               value = strict_json(raw, 262144)
               need(type(value) is dict and value.get("source") == os.environ["EXPECTED_HEAD"]
                    and type(value.get("tree")) is str and re.fullmatch(r"[a-f0-9]{64}", value["tree"])
-                   and type(value.get("source_roles")) is list and len(value["source_roles"]) == 323
+                   and type(value.get("source_roles")) is list and len(value["source_roles"]) == 326
                    and type(value.get("direct_profile")) is list and len(value["direct_profile"]) == 7)
               route = fixed_aux(stage / "automatic-route.json", 16 * 1024 * 1024)
               receipt = strict_json(route, 16 * 1024 * 1024)
