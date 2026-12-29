@@ -182,6 +182,50 @@ class RuffRouteTests(unittest.TestCase):
         p = plan(new, event="push", **prior_inputs(old))
         self.assertEqual((p.selection, p.reason), ("ALL", "PYTHON_REMOVED"))
 
+    def test_legacy_windows_lint_controls_preserve_full_scope(self):
+        # The old Windows route expanded all tracked Python for any one of
+        # these five controls. They must not become required source roles
+        # in the other repositories, and unrelated near names stay NONE.
+        legacy = (
+            ".github/requirements/requirements-lint-windows.in",
+            ".github/requirements/requirements-lint-windows.txt",
+            ".github/workflows/lint.yml",
+            "tools/bootstrap_lint_env.ps1",
+            "tools/lint.ps1",
+        )
+        self.assertEqual(M.LEGACY_WINDOWS_LINT_CONTROLS, legacy)
+        def route(repository, width, before, after):
+            tree, rows = independent_metadata(after, width)
+            return M.route(
+                repository,
+                "push",
+                "refs/heads/main",
+                "a" * width,
+                tree,
+                rows,
+                **prior_inputs(before, width),
+            )
+
+        for repository, width in (
+            ("strmt7/FlitzZip", 40),
+            ("strmt7/FlitzFS", 40),
+            ("strmt7/FlitzRAM", 64),
+        ):
+            base = fixture_files()
+            for path in legacy:
+                previous = dict(base, **{path: b"old exact control\n"})
+                changed = dict(previous, **{path: b"new exact control\n"})
+                for before, after in ((base, previous), (previous, changed), (previous, base)):
+                    with self.subTest(repository=repository, path=path):
+                        result = route(repository, width, before, after)
+                        self.assertEqual((result.selection, result.reason), ("ALL", "POLICY_CHANGED"))
+                        self.assertEqual(result.current_python_roles, 6)
+                        self.assertEqual(len(result.controls), len(M.CONTROLS))
+                        self.assertNotIn(path, {row.path for row in result.controls})
+                near = dict(base, **{path + ".extra": b"unrelated near control\n"})
+                result = route(repository, width, base, near)
+                self.assertEqual((result.selection, result.reason), ("NONE", "NO_CURRENT_PYTHON_CHANGES"))
+
     def test_native_tree_identity_and_complete_rows(self):
         files = fixture_files()
         tree, rows = independent_metadata(files, 40)

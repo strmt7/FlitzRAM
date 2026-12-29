@@ -186,8 +186,8 @@ jobs:
               return raw, stamp(before)
 
           pins = {
-              "tools/ci/flitz_ruff_route.py": (17022, "0e957697f4292c4bcb1d08d0d81b3ef69becb1b72fddb9183ced21de86ee173d"),
-              "tools/ci/test_flitz_ruff_route.py": (12915, "9a90f1d171d210cefcb2f81521162c7394728d30705a5442b8a6ae2dc7cf07f0"),
+              "tools/ci/flitz_ruff_route.py": (17484, "4e0ef8bcd6ca516d4f575f657884c0396e22a85d5735b2509eb3fe19c6424057"),
+              "tools/ci/test_flitz_ruff_route.py": (15118, "0ab326ab88f7d56c727650a61e7def412fc79880aa75ed6f27c1242fef4b2491"),
           }
           admitted = {name: held(workspace / name, 1048576, *pin) for name, pin in pins.items()}
           need(len({mark[:2] for _, mark in admitted.values()}) == 2)
@@ -217,7 +217,7 @@ jobs:
           exec(compile(admitted[fixture_name][0], fixture_name, "exec", dont_inherit=True, optimize=0), fixture.__dict__)
           suite = unittest.defaultTestLoader.loadTestsFromTestCase(fixture.RuffRouteTests)
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          need(result.testsRun == 13 and result.wasSuccessful() and not result.skipped
+          need(result.testsRun == 14 and result.wasSuccessful() and not result.skipped
                and not result.expectedFailures and not result.unexpectedSuccesses)
 
           head, tree, ancestry, prior_tree = sys.argv[2:]
@@ -260,7 +260,7 @@ jobs:
                 + " source_sha256=" + receipt["source_sha256"]
                 + " directive_comments=" + str(sum(count for _, count in counts))
                 + " directive_tokenization_unassessed=" + str(sum(kind == "TOKENIZATION_UNASSESSED" for kind, _ in counts))
-                + " fixture_tests=13 source_repeat=YES supplier=UNASSESSED actual_ruff=NO"
+                + " fixture_tests=14 source_repeat=YES supplier=UNASSESSED actual_ruff=NO"
                 + " repository_coverage=UNASSESSED auditDenied=0")
           PY
           rm -- "$scratch/current.tree"

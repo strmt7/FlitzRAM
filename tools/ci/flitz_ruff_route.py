@@ -21,6 +21,15 @@ ACTOR = "tools/ci/flitz_ruff_route.py"
 TEST = "tools/ci/test_flitz_ruff_route.py"
 WORKFLOW = ".github/workflows/flitz-ruff.yml"
 CONTROLS = (CONFIG, LOCK, ACTOR, TEST, WORKFLOW)
+# Preserve the existing ZIP Windows lint full-source trigger if the shared
+# main/scheduled route later qualifies. These are optional policy paths.
+LEGACY_WINDOWS_LINT_CONTROLS = (
+    ".github/requirements/requirements-lint-windows.in",
+    ".github/requirements/requirements-lint-windows.txt",
+    ".github/workflows/lint.yml",
+    "tools/bootstrap_lint_env.ps1",
+    "tools/lint.ps1",
+)
 BASELINE = (
     ACTOR,
     "tools/ci/flitz_zizmor_scope.py",
@@ -128,7 +137,11 @@ def policy_role(path: str) -> bool:
     # Nested configuration changes also request an all-source scan. The
     # fixed explicit root Ruff configuration is still the only configuration
     # that a planned invocation may use.
-    return path in CONTROLS or parts[-1].casefold() in (".ruff.toml", "ruff.toml", "pyproject.toml")
+    return (
+        path in CONTROLS
+        or path in LEGACY_WINDOWS_LINT_CONTROLS
+        or parts[-1].casefold() in (".ruff.toml", "ruff.toml", "pyproject.toml")
+    )
 
 
 def canonical_tree(roles: tuple[Role, ...], width: int) -> str:
