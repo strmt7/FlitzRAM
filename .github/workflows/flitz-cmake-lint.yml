@@ -24,7 +24,7 @@ jobs:
           toJSON(github.event.forced) == 'false' &&
           toJSON(github.event.created) == 'false' &&
           toJSON(github.event.deleted) == 'false' &&
-          github.event.before == '823f912db2adf889ad17aae9ceaad34a7e4f1f04017507e418c4ce8f55d5bd16' }}
+          github.event.before == 'e7adc90804706eb6b9ab2503dc9a6a96e8c8a72211e131faa0a9e48534b06960' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -111,7 +111,7 @@ jobs:
           PY
           mode=$("$py" -I -S -B "$actor" event "$GITHUB_EVENT_PATH" \
             "$GITHUB_REPOSITORY" "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_WORKFLOW_SHA")
-          test "$mode" = '823f912db2adf889ad17aae9ceaad34a7e4f1f04017507e418c4ce8f55d5bd16'
+          test "$mode" = 'e7adc90804706eb6b9ab2503dc9a6a96e8c8a72211e131faa0a9e48534b06960'
           git ls-tree -r -l -z --full-tree "$GITHUB_SHA" > "$scratch/tree"
           : > "$scratch/changes"
           case "$mode" in
