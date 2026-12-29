@@ -10,12 +10,15 @@ if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR
    OR NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL source_dir
    OR NOT CMAKE_CURRENT_BINARY_DIR STREQUAL binary_dir
    OR inside_repo EQUAL 0)
-    message(FATAL_ERROR "Select this standalone source and a fresh canonical external build.")
+  message(FATAL_ERROR
+    "Select this standalone source and a fresh canonical external build.")
 endif()
 
-option(FLITZ_RAM_ENABLE_CLEAN_COMPACT_DISCOVERY_DEV "Admit separate original exact compact discovery controls" OFF)
+option(FLITZ_RAM_ENABLE_CLEAN_COMPACT_DISCOVERY_DEV
+  "Admit separate original exact compact discovery controls" OFF)
 if(NOT FLITZ_RAM_ENABLE_CLEAN_COMPACT_DISCOVERY_DEV)
-    message(FATAL_ERROR "Explicit standalone development opt-in required; not a product mode.")
+  message(FATAL_ERROR
+    "Explicit standalone development opt-in required; not a product mode.")
 endif()
 project(FlitzRamOwnedCompactDiscoveryDev LANGUAGES CXX)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
@@ -27,22 +30,24 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_BUILD_TYPE STREQUAL ""
    OR NOT CMAKE_CXX_FLAGS STREQUAL ""
    OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)
-    message(FATAL_ERROR "Select the separately qualified x64 GNU 14.2.0 direct profile, no default build flags or LTO.")
+  message(FATAL_ERROR "Select the separately qualified x64 GNU 14.2.0 direct profile, no default build flags or LTO.")
 endif()
-option(FLITZ_RAM_CLEAN_COMPACT_DISCOVERY_SANITIZERS "Select separate ASan/UBSan controls" OFF)
+option(FLITZ_RAM_CLEAN_COMPACT_DISCOVERY_SANITIZERS
+  "Select separate ASan/UBSan controls" OFF)
 
 function(require_exact_role name extent digest)
-    set(path "${phrase_dir}/${name}")
-    file(REAL_PATH "${path}" canonical)
-    if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
+  set(path "${phrase_dir}/${name}")
+  file(REAL_PATH "${path}" canonical)
+  if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
        OR NOT EXISTS "${path}" OR IS_DIRECTORY "${path}")
-        message(FATAL_ERROR "Exact original ordinary source role required.")
-    endif()
-    file(SIZE "${path}" observed_extent)
-    file(SHA256 "${path}" observed_digest)
-    if(NOT observed_extent EQUAL extent OR NOT observed_digest STREQUAL digest)
-        message(FATAL_ERROR "Original source role changed; requalification required.")
-    endif()
+    message(FATAL_ERROR "Exact original ordinary source role required.")
+  endif()
+  file(SIZE "${path}" observed_extent)
+  file(SHA256 "${path}" observed_digest)
+  if(NOT observed_extent EQUAL extent OR NOT observed_digest STREQUAL digest)
+    message(FATAL_ERROR
+      "Original source role changed; requalification required.")
+  endif()
 endfunction()
 
 require_exact_role("owned_phrase_primitives.hpp" 22230
@@ -58,21 +63,28 @@ require_exact_role("owned_v2_sha256.hpp" 4031
 
 add_executable(flitz_ram_owned_clean_compact_discovery_controls
     "${phrase_dir}/owned_compact_discovery_tests.cpp")
-target_compile_features(flitz_ram_owned_clean_compact_discovery_controls PRIVATE cxx_std_20)
-set_target_properties(flitz_ram_owned_clean_compact_discovery_controls PROPERTIES
+target_compile_features(flitz_ram_owned_clean_compact_discovery_controls PRIVATE
+  cxx_std_20)
+set_target_properties(flitz_ram_owned_clean_compact_discovery_controls
+  PROPERTIES
     CXX_EXTENSIONS OFF
     INTERPROCEDURAL_OPTIMIZATION FALSE
     RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
 target_compile_options(flitz_ram_owned_clean_compact_discovery_controls PRIVATE
-    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror -fno-lto)
-target_link_options(flitz_ram_owned_clean_compact_discovery_controls PRIVATE -fno-lto)
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror
+  -fno-lto)
+target_link_options(flitz_ram_owned_clean_compact_discovery_controls PRIVATE
+  -fno-lto)
 if(FLITZ_RAM_CLEAN_COMPACT_DISCOVERY_SANITIZERS)
-    target_compile_options(flitz_ram_owned_clean_compact_discovery_controls PRIVATE
-        -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
-    target_link_options(flitz_ram_owned_clean_compact_discovery_controls PRIVATE
+  target_compile_options(flitz_ram_owned_clean_compact_discovery_controls
+    PRIVATE
+        -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
+    -fno-sanitize-recover=all)
+  target_link_options(flitz_ram_owned_clean_compact_discovery_controls PRIVATE
         -fsanitize=address,undefined -fno-sanitize-recover=all)
 else()
-    target_compile_options(flitz_ram_owned_clean_compact_discovery_controls PRIVATE -O2)
+  target_compile_options(flitz_ram_owned_clean_compact_discovery_controls
+    PRIVATE -O2)
 endif()
 
 # Original fixed directed synthetic fixtures; no codecs, owner, corpus, device,
