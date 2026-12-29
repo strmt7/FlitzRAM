@@ -1044,6 +1044,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/common_block_store/win32_pressure_session_v1.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/common_block_store/win32_pressure_session_v1.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/owned_clean_phrase/owned_compact_discovery.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

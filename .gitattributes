@@ -621,3 +621,11 @@ research/private_app_cpu/common_block_store/pressure_store_v1_tests.cpp text eol
 # Original inert Win32 private-app pressure sample model controls (exact LF).
 research/private_app_cpu/common_block_store/win32_pressure_sample_model.hpp text eol=lf
 research/private_app_cpu/common_block_store/win32_pressure_sample_model_tests.cpp text eol=lf
+
+# Original prospective private-app native pressure session source (exact LF).
+research/private_app_cpu/common_block_store/win32_pressure_session_v1.cpp text eol=lf
+research/private_app_cpu/common_block_store/win32_pressure_session_v1.hpp text eol=lf
+
+# Original fixed direct pressure-session SDK header metadata source (exact LF).
+.github/workflows/flitz-ram-private-win32-pressure-header-metadata.yml text eol=lf
+tools/ci/ram_private_win32_pressure_header_metadata.ps1 text eol=lf

@@ -349,3 +349,33 @@ The new model target is just the test-only executable without a native API
 source or new link to the codec/owner. GNU correctness only; CMake invocation
 and Windows physical launcher remain unqualified. Every prior target and all
 application dispatch remain unchanged.
+
+## Prospective native Win32 pressure session source
+
+The separate native session is an original Windows-only source component,
+not built or registered in any current target. Its caller-owned nonmoving
+two-slot graph reserves each low/high notification slot before acquisition.
+It retains an ambiguous acquisition, query or close identity and stops
+successor native operations. Known explicit retirement is reverse order;
+the destructor does not close anything or prove process-exit reclamation.
+The caller must preserve an uncertain graph and externally synchronize its
+lifetime. Native structured-exception recovery is not asserted.
+
+The intended sample brackets one fixed memory-status observation with two
+low/high notification-state pairs and coarse monotonic timestamps. The
+private pressure store would receive only typed advisory available physical
+memory, process-available commit, level and sequence; it still applies its
+own independent charge and cursor checks. There is no global memory
+interception, reservation, physical-residency guarantee, pressure stress,
+automatic eviction, driver or new wire. A separate current native clock
+observation is required at actual use, not a stale sample-end value.
+
+The separately dormant fixed four SDK direct-header metadata workflow is
+source-only. Its intended scope is exact held header extent/hash/ACL and
+known retirement on the admitted hosted SDK profile, not compilation,
+trust verification, supplier-source export or native execution. It does not
+establish header dependency closure, signature, rights or actual OS pressure.
+Windows compilation, stock runtime, physical launcher, real notification
+handles, Store acceptance and GPU remain unqualified. The independently
+qualified inert model is not a native execution result; no prior target,
+application dispatch or common codec/default is changed.
