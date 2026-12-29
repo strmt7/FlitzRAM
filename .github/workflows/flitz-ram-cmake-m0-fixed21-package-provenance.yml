@@ -15,7 +15,7 @@ jobs:
   observe-package-provenance:
     name: "One exact isolated stock package metadata receipt"
     if: >-
-      ${{ false && github.repository == 'strmt7/FlitzRAM' &&
+      ${{ github.repository == 'strmt7/FlitzRAM' &&
            toJSON(github.event.repository.private) == 'false' &&
            github.event_name == 'push' &&
            github.ref == 'refs/heads/main' &&
@@ -28,7 +28,7 @@ jobs:
            toJSON(github.event.created) == 'false' &&
            toJSON(github.event.deleted) == 'false' &&
            toJSON(github.event.forced) == 'false' &&
-           github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+           github.event.before == '59ea68e79b437c0303bc97f18439a25b89bc1f0fdb5137e0ae7910eaa629571e' &&
            github.event.before != github.sha &&
            github.event.after == github.sha &&
            github.event.head_commit.id == github.sha }}
@@ -126,7 +126,7 @@ jobs:
           import types
           from pathlib import Path
           
-          PARENT = "0000000000000000000000000000000000000000000000000000000000000000"
+          PARENT = "59ea68e79b437c0303bc97f18439a25b89bc1f0fdb5137e0ae7910eaa629571e"
           WORKFLOW = (
               "strmt7/FlitzRAM/.github/workflows/"
               "flitz-ram-cmake-m0-fixed21-package-provenance.yml@refs/heads/main"
