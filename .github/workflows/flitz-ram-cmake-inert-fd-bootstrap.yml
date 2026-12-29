@@ -16,7 +16,7 @@ jobs:
   observe-inert-bootstrap:
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.before == '20486ae32538121b31f09eb15307ab7d8b8d6504e755d2dbc52d4819ed962e72' &&
           github.event.after == github.sha &&
           github.repository == 'strmt7/FlitzRAM' &&
           github.ref == 'refs/heads/main' &&
@@ -63,7 +63,7 @@ jobs:
           import types
           from pathlib import Path
 
-          PARENT = "0000000000000000000000000000000000000000000000000000000000000000"
+          PARENT = "20486ae32538121b31f09eb15307ab7d8b8d6504e755d2dbc52d4819ed962e72"
           WORKFLOW = (
               "strmt7/FlitzRAM/.github/workflows/"
               "flitz-ram-cmake-inert-fd-bootstrap.yml@refs/heads/main"
