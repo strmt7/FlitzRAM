@@ -16,7 +16,7 @@ jobs:
   observe-cmake-stock:
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.before == 'f98d882860c39aec904aec4ebf2564ca6f306ecd3042d335e4eac59477a9384f' &&
           github.event.after == github.sha &&
           github.repository == 'strmt7/FlitzRAM' &&
           github.ref == 'refs/heads/main' &&
@@ -57,7 +57,7 @@ jobs:
           import types
           from pathlib import Path
           
-          PARENT = "0000000000000000000000000000000000000000000000000000000000000000"
+          PARENT = "f98d882860c39aec904aec4ebf2564ca6f306ecd3042d335e4eac59477a9384f"
           WORKFLOW = (
               "strmt7/FlitzRAM/.github/workflows/"
               "flitz-ram-cmake-native-stock-metadata.yml@refs/heads/main"
