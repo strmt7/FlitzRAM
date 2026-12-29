@@ -1638,6 +1638,24 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/tile_rank/authority/file_owner/file_owner.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/file_owner/file_owner_contract_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/file_owner/fixture.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/tile_rank/authority/native_queue_readback_lifecycle.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

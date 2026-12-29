@@ -2162,3 +2162,25 @@ or zero-fee deployment. No supplier code or binary is conveyed.
 - `tools/ci/ram_wintrust_retained_subownership_borrowed_supplement.json`
 - `tools/ci/ram_wintrust_retained_subownership_custody_supplement.json`
 - `.github/workflows/flitz-ram-wintrust-retained-subownership-neutral.yml`
+
+### Original optional fixed-two file-owner portable contract
+
+Only the newly authored copyrightable original expression owned by Efstratios
+Mitridis in the exact new roles listed below and their new original source
+registration is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, solely
+to the extent that he holds the applicable rights. Prior original and
+third-party attribution, provenance, independent grants, the existing SHA
+helper and unrelated source rights remain unchanged. The portable fixtures
+contain only invented typed identity records, symbolic ownership facts and
+state-transition controls, not actual file identities, installed binaries,
+platform data, provider addresses, certificates, SDK material or third-party
+source. The optional engineering target and source enrollment do not qualify
+Windows-native calls, stock binaries, signing or trust, actual FileID, GPU or
+device, product/default, Store approval, commercial distribution or zero-fee
+deployment. No supplier code or binary is conveyed.
+
+- `research/tile_rank/authority/file_owner/file_owner.hpp`
+- `research/tile_rank/authority/file_owner/fixture.hpp`
+- `research/tile_rank/authority/file_owner/file_owner_contract_tests.cpp`
+- `research/tile_rank/authority/file_owner/CMakeLists.txt`
+- `research/tile_rank/authority/file_owner/README.md`

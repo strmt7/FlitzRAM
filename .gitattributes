@@ -760,3 +760,10 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /tools/ci/ram_wintrust_retained_subownership_borrowed_supplement.json text eol=lf
 /tools/ci/ram_wintrust_retained_subownership_custody_supplement.json text eol=lf
 /.github/workflows/flitz-ram-wintrust-retained-subownership-neutral.yml text eol=lf
+
+# Original optional portable fixed-two file-owner contract, exact LF.
+/research/tile_rank/authority/file_owner/file_owner.hpp text eol=lf
+/research/tile_rank/authority/file_owner/fixture.hpp text eol=lf
+/research/tile_rank/authority/file_owner/file_owner_contract_tests.cpp text eol=lf
+/research/tile_rank/authority/file_owner/CMakeLists.txt text eol=lf
+/research/tile_rank/authority/file_owner/README.md text eol=lf
