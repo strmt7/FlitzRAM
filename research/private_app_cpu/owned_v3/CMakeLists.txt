@@ -38,6 +38,7 @@ endif()
 option(FLITZ_RAM_CLEAN_OWNER_V3_SANITIZERS "Select separate ASan/UBSan controls"
   OFF)
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role relative extent digest)
   set(path "${repo_root}/${relative}")
   file(REAL_PATH "${path}" canonical)
@@ -194,12 +195,12 @@ add_executable(flitz_ram_owned_v3_geometry
 target_include_directories(flitz_ram_owned_v3_geometry PRIVATE
     "${repo_root}/research/private_app_cpu/owned_v2_geometry")
 
-set(rank_dir "${repo_root}/research/decimal_lane/context_rank")
+set(RANK_DIR "${repo_root}/research/decimal_lane/context_rank")
 add_executable(flitz_ram_owned_v3_js
-  "${rank_dir}/cr_joint_schedule_frame_tests.cpp")
+  "${RANK_DIR}/cr_joint_schedule_frame_tests.cpp")
 add_executable(flitz_ram_owned_v3_jl
-  "${rank_dir}/cr_joint_literal_frame_tests.cpp")
-add_executable(flitz_ram_owned_v3_jt "${rank_dir}/cr_joint_tail_frame_tests.cpp"
+  "${RANK_DIR}/cr_joint_literal_frame_tests.cpp")
+add_executable(flitz_ram_owned_v3_jt "${RANK_DIR}/cr_joint_tail_frame_tests.cpp"
 )
 foreach(target IN ITEMS flitz_ram_owned_v3_js flitz_ram_owned_v3_jl
   flitz_ram_owned_v3_jt)
@@ -207,12 +208,12 @@ foreach(target IN ITEMS flitz_ram_owned_v3_js flitz_ram_owned_v3_jl
     FLITZ_RAM_CLEAN_PHRASE_PROFILE=1)
 endforeach()
 
-set(test_targets flitz_ram_owned_v3_controls flitz_ram_owned_v3_geometry
+set(TEST_TARGETS flitz_ram_owned_v3_controls flitz_ram_owned_v3_geometry
     flitz_ram_owned_v3_js flitz_ram_owned_v3_jl flitz_ram_owned_v3_jt)
-foreach(target IN ITEMS flitz_ram_owned_v3_dev ${test_targets})
+foreach(target IN ITEMS flitz_ram_owned_v3_dev ${TEST_TARGETS})
   target_compile_features("${target}" PRIVATE cxx_std_20)
   target_include_directories("${target}" PRIVATE
-        "${repo_root}" "${rank_dir}"
+        "${repo_root}" "${RANK_DIR}"
         "${repo_root}/research/decimal_lane/adaptive_context"
         "${repo_root}/research/adaptive_page"
         "${repo_root}/research/decimal_lane/tagged_context"
@@ -244,7 +245,7 @@ endforeach()
 # These five standalone correctness tests are not automatic product builds.
 # Actual CMake invocation and other platforms require separate qualification.
 enable_testing()
-foreach(target IN LISTS test_targets)
+foreach(target IN LISTS TEST_TARGETS)
   add_test(NAME "${target}" COMMAND "$<TARGET_FILE:${target}>")
   set_tests_properties("${target}" PROPERTIES
         WORKING_DIRECTORY "${binary_dir}" TIMEOUT 120 LABELS correctness)

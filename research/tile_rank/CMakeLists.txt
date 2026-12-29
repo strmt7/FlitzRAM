@@ -25,6 +25,7 @@ endif()
 option(FLITZ_RAM_TILE_RECEIPT_SANITIZERS
        "Enable the separate ASan/UBSan correctness witness" OFF)
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role name extent digest)
   set(path "${standalone_source}/${name}")
   file(REAL_PATH "${path}" canonical)

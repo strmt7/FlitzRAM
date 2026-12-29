@@ -29,6 +29,7 @@ endif()
 option(FLITZ_RAM_LANE_LAG_SANITIZERS
        "Enable the separate ASan/UBSan correctness witness" OFF)
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role path extent digest)
   file(REAL_PATH "${path}" canonical)
   if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
@@ -42,9 +43,9 @@ function(require_exact_role path extent digest)
   endif()
 endfunction()
 
-set(owner "${source_dir}/owned_adaptive_page.hpp")
+set(OWNER "${source_dir}/owned_adaptive_page.hpp")
 require_exact_role(
-    "${owner}" 122892
+    "${OWNER}" 122892
     "5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd")
 require_exact_role(
     "${source_dir}/adaptive_page.hpp" 12501
@@ -65,26 +66,26 @@ require_exact_role(
     "${source_dir}/lane_lag_page_fixture.cpp" 24007
     "b46f1ceb018446c07bddc5aa67ac3d892c4dd6b985e04fb36cdfdbde49a7e162")
 
-set(fixture_directory "${binary_dir}/private-fixture")
-set(generated "${fixture_directory}/lane_lag_fixture_owner.hpp")
-set(temporary "${fixture_directory}/owner.pending")
-if(EXISTS "${fixture_directory}" OR IS_SYMLINK "${fixture_directory}"
+set(FIXTURE_DIRECTORY "${binary_dir}/private-fixture")
+set(GENERATED "${FIXTURE_DIRECTORY}/lane_lag_fixture_owner.hpp")
+set(TEMPORARY "${FIXTURE_DIRECTORY}/owner.pending")
+if(EXISTS "${FIXTURE_DIRECTORY}" OR IS_SYMLINK "${FIXTURE_DIRECTORY}"
    OR EXISTS "${source_dir}/lane_lag_fixture_owner.hpp"
    OR IS_SYMLINK "${source_dir}/lane_lag_fixture_owner.hpp")
   message(FATAL_ERROR
         "Fresh fixture directory required; no source clone permitted.")
 endif()
 
-file(READ "${owner}" owner_text)
-set(anchor "class OwnedAdaptivePage final {\n")
-set(friend
+file(READ "${OWNER}" owner_text)
+set(ANCHOR "class OwnedAdaptivePage final {\n")
+set(FRIEND
     "    friend struct PrivateLaneLagFixtureAccess; // Read-only private benchmark witness only.\n")
-string(FIND "${owner_text}" "${anchor}" anchor_at)
-string(FIND "${owner_text}" "${friend}" existing_friend)
+string(FIND "${owner_text}" "${ANCHOR}" anchor_at)
+string(FIND "${owner_text}" "${FRIEND}" existing_friend)
 if(anchor_at LESS 0 OR NOT existing_friend EQUAL -1)
   message(FATAL_ERROR "Exact private fixture insertion point required.")
 endif()
-string(REPLACE "${anchor}" "${anchor}${friend}" derived "${owner_text}")
+string(REPLACE "${ANCHOR}" "${ANCHOR}${FRIEND}" derived "${owner_text}")
 string(LENGTH "${owner_text}" owner_length)
 string(LENGTH "${derived}" derived_length)
 string(SHA256 derived_digest "${derived}")
@@ -93,25 +94,25 @@ if(NOT owner_length EQUAL 122892 OR NOT derived_length EQUAL 122984
        "3bc6641da538497788138c551a920ce6b0817c247c9457dac70e583c873605d7")
   message(FATAL_ERROR "Private fixture derivative mismatch.")
 endif()
-string(REPLACE "${friend}" "" inverse "${derived}")
+string(REPLACE "${FRIEND}" "" inverse "${derived}")
 if(NOT inverse STREQUAL owner_text)
   message(FATAL_ERROR "Private fixture inverse mismatch.")
 endif()
 
-file(MAKE_DIRECTORY "${fixture_directory}")
-file(WRITE "${temporary}" "${derived}")
+file(MAKE_DIRECTORY "${FIXTURE_DIRECTORY}")
+file(WRITE "${TEMPORARY}" "${derived}")
 require_exact_role(
-    "${temporary}" 122984
+    "${TEMPORARY}" 122984
     "3bc6641da538497788138c551a920ce6b0817c247c9457dac70e583c873605d7")
-file(RENAME "${temporary}" "${generated}" RESULT rename_result NO_REPLACE)
+file(RENAME "${TEMPORARY}" "${GENERATED}" RESULT rename_result NO_REPLACE)
 if(NOT rename_result STREQUAL "0")
   message(FATAL_ERROR "Private fixture was not published.")
 endif()
 require_exact_role(
-    "${generated}" 122984
+    "${GENERATED}" 122984
     "3bc6641da538497788138c551a920ce6b0817c247c9457dac70e583c873605d7")
 require_exact_role(
-    "${owner}" 122892
+    "${OWNER}" 122892
     "5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd")
 unset(owner_text)
 unset(derived)
@@ -121,7 +122,7 @@ add_executable(
     flitz_ram_lane_lag_research
     "${source_dir}/lane_lag_page_fixture.cpp")
 target_include_directories(flitz_ram_lane_lag_research PRIVATE
-    "${source_dir}" "${fixture_directory}")
+    "${source_dir}" "${FIXTURE_DIRECTORY}")
 target_compile_features(flitz_ram_lane_lag_research PRIVATE cxx_std_20)
 set_target_properties(flitz_ram_lane_lag_research PROPERTIES
     CXX_EXTENSIONS OFF)
@@ -143,9 +144,9 @@ add_test(NAME flitz_ram_lane_lag_research
 set_tests_properties(flitz_ram_lane_lag_research PROPERTIES
     TIMEOUT 300 LABELS correctness)
 if(FLITZ_RAM_LANE_LAG_SANITIZERS)
-  set(sanitizer_environment
+  set(SANITIZER_ENVIRONMENT
         "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1"
         "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
   set_tests_properties(flitz_ram_lane_lag_research PROPERTIES
-        ENVIRONMENT "${sanitizer_environment}")
+        ENVIRONMENT "${SANITIZER_ENVIRONMENT}")
 endif()

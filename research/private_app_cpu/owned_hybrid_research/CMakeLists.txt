@@ -32,6 +32,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
 endif()
 option(FLITZ_RAM_HYBRID_SANITIZERS "Select the separate ASan/UBSan witness" OFF)
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role relative extent digest)
   set(path "${repo_root}/${relative}")
   file(REAL_PATH "${path}" canonical)

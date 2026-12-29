@@ -37,6 +37,7 @@ endif()
 option(FLITZ_RAM_T21_CLEAN_PROFILE_SANITIZERS
   "Select separate ASan/UBSan controls" OFF)
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role name extent digest)
   set(path "${repo_root}/${name}")
   file(REAL_PATH "${path}" canonical)

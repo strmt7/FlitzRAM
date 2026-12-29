@@ -39,6 +39,7 @@ endif()
 option(FLITZ_RAM_CLEAN_DATASET_V3_SANITIZERS
   "Select separate ASan/UBSan controls" OFF)
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role relative extent digest)
   set(path "${repo_root}/${relative}")
   file(REAL_PATH "${path}" canonical)
@@ -186,12 +187,12 @@ add_executable(flitz_ram_owned_v3_dataset_controls
 target_link_libraries(flitz_ram_owned_v3_dataset_controls PRIVATE
   flitz_ram_owned_v3_dataset_dev)
 
-set(test_targets flitz_ram_owned_v3_dataset_controls)
-set(rank_dir "${repo_root}/research/decimal_lane/context_rank")
-foreach(target IN ITEMS flitz_ram_owned_v3_dataset_dev ${test_targets})
+set(TEST_TARGETS flitz_ram_owned_v3_dataset_controls)
+set(RANK_DIR "${repo_root}/research/decimal_lane/context_rank")
+foreach(target IN ITEMS flitz_ram_owned_v3_dataset_dev ${TEST_TARGETS})
   target_compile_features("${target}" PRIVATE cxx_std_20)
   target_include_directories("${target}" PRIVATE
-        "${repo_root}" "${rank_dir}"
+        "${repo_root}" "${RANK_DIR}"
         "${repo_root}/research/decimal_lane/adaptive_context"
         "${repo_root}/research/adaptive_page"
         "${repo_root}/research/decimal_lane/tagged_context"
@@ -223,7 +224,7 @@ endforeach()
 # This standalone dataset correctness test is not an automatic product build.
 # Actual CMake invocation and other platforms require separate qualification.
 enable_testing()
-foreach(target IN LISTS test_targets)
+foreach(target IN LISTS TEST_TARGETS)
   add_test(NAME "${target}" COMMAND "$<TARGET_FILE:${target}>")
   set_tests_properties("${target}" PROPERTIES
         WORKING_DIRECTORY "${binary_dir}" TIMEOUT 120 LABELS correctness)

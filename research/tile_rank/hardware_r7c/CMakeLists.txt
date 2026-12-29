@@ -69,6 +69,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_CXX_COMPILER_ID STREQUAL
   )
 endif()
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role name extent digest)
   set(path "${repo_root}/${name}")
   file(REAL_PATH "${path}" canonical)
@@ -126,6 +127,7 @@ if(FLITZ_RAM_ENABLE_R7C_WINTRUST_EXPORT_DECL_DEV)
 endif()
 # The HLSL role is exact inert context, not a compilation input.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# Define one original C++20 correctness executable and its CTest.
 function(add_original_control target source test_name)
   add_executable("${target}" "${source}")
   target_compile_features("${target}" PRIVATE cxx_std_20)

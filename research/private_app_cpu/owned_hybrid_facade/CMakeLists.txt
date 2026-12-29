@@ -39,6 +39,7 @@ endif()
 option(FLITZ_RAM_HYBRID_STATIC_SANITIZERS
   "Select the separate ASan/UBSan development witness" OFF)
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role relative extent digest)
   set(path "${repo_root}/${relative}")
   file(REAL_PATH "${path}" canonical)

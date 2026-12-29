@@ -62,6 +62,7 @@ foreach(fixed7_forbidden IN ITEMS
   endif()
 endforeach()
 
+# Require a canonical fixed-seven source role and its exact source pin.
 function(fixed7_exact relative extent digest)
   set(role_path "${fixed7_src}/${relative}")
   if(NOT EXISTS "${role_path}" OR IS_DIRECTORY "${role_path}" OR
@@ -111,21 +112,21 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR
    NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   message(FATAL_ERROR "fixed7-host-compiler-profile")
 endif()
-set(fixed7_page research/adaptive_page)
+set(FIXED7_PAGE research/adaptive_page)
 
 add_executable(ram_fixed7_decoder
-    "${fixed7_page}/adaptive_page_contract.cpp"
-    "${fixed7_page}/link_peer.cpp")
+    "${FIXED7_PAGE}/adaptive_page_contract.cpp"
+    "${FIXED7_PAGE}/link_peer.cpp")
 add_library(ram_fixed7_buffer OBJECT
-    "${fixed7_page}/owned_adaptive_buffer_contract.cpp")
+    "${FIXED7_PAGE}/owned_adaptive_buffer_contract.cpp")
 add_executable(ram_fixed7_owner
-    "${fixed7_page}/owned_adaptive_page_contract.cpp"
-    "${fixed7_page}/owned_adaptive_anchor_pool_contract.cpp"
+    "${FIXED7_PAGE}/owned_adaptive_page_contract.cpp"
+    "${FIXED7_PAGE}/owned_adaptive_anchor_pool_contract.cpp"
     $<TARGET_OBJECTS:ram_fixed7_buffer>)
 add_executable(ram_fixed7_transport
-    "${fixed7_page}/gpu_compact_predecessor_contract.cpp")
+    "${FIXED7_PAGE}/gpu_compact_predecessor_contract.cpp")
 add_executable(ram_fixed7_arena
-    "${fixed7_page}/owned_adaptive_arena_contract.cpp"
+    "${FIXED7_PAGE}/owned_adaptive_arena_contract.cpp"
     $<TARGET_OBJECTS:ram_fixed7_buffer>)
 
 foreach(fixed7_target IN ITEMS ram_fixed7_decoder ram_fixed7_buffer

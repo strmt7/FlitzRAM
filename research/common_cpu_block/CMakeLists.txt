@@ -180,6 +180,7 @@ else()
   endif()
 endif()
 
+# Require a canonical source role and its exact extent and SHA-256.
 function(require_exact_role name extent digest)
   set(path "${repo_root}/${name}")
   file(REAL_PATH "${path}" canonical)
@@ -302,6 +303,7 @@ require_exact_role(
     "9e2cb1dde3919306bb7dedcd53ff7d7bc8517b92964607aead5f2224a94e77e9")
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+# Apply the selected strict C++20 development compile profile.
 function(block_compile_profile name)
   target_compile_features(${name} PRIVATE cxx_std_20)
   set_target_properties(${name} PROPERTIES CXX_EXTENSIONS OFF
@@ -326,6 +328,7 @@ function(block_compile_profile name)
   endif()
 endfunction()
 
+# Enable the clean phrase profile and private include roots.
 function(block_private_profile name)
   target_compile_definitions(${name} PRIVATE FLITZ_RAM_CLEAN_PHRASE_PROFILE=1)
   target_include_directories(${name} PRIVATE
@@ -448,12 +451,12 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
   require_exact_role(
     "research/private_app_cpu/common_block_store/block_store_v1_tests.cpp" 22884
         "29c35d3e15224521ab5684d385ccde0b629dae90cc09eaa4c5031b335e0adb99")
-  set(store_dir "${repo_root}/research/private_app_cpu/common_block_store")
+  set(STORE_DIR "${repo_root}/research/private_app_cpu/common_block_store")
   add_library(flitz_ram_private_v1_store_normal STATIC
-    "${store_dir}/block_store_v1.cpp"
+    "${STORE_DIR}/block_store_v1.cpp"
   )
   add_library(flitz_ram_private_v1_store_probe STATIC
-    "${store_dir}/block_store_v1.cpp"
+    "${STORE_DIR}/block_store_v1.cpp"
   )
   target_link_libraries(flitz_ram_private_v1_store_normal PRIVATE
     flitz_ram_common_cpu_block_v1
@@ -465,10 +468,10 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
     FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
   )
   add_executable(flitz_ram_private_v1_store_normal_controls
-    "${store_dir}/block_store_v1_tests.cpp"
+    "${STORE_DIR}/block_store_v1_tests.cpp"
   )
   add_executable(flitz_ram_private_v1_store_probe_controls
-    "${store_dir}/block_store_v1_tests.cpp"
+    "${STORE_DIR}/block_store_v1_tests.cpp"
   )
   target_link_libraries(flitz_ram_private_v1_store_normal_controls PRIVATE
     flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
@@ -579,10 +582,10 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV)
     34514
         "02e0c184ed1aaf97656951449d52c602edcfe644a63697545fce27683e3e772a")
   add_library(flitz_ram_private_v1_snapshot_normal STATIC
-    "${store_dir}/snapshot_manifest_v1.cpp"
+    "${STORE_DIR}/snapshot_manifest_v1.cpp"
   )
   add_library(flitz_ram_private_v1_snapshot_probe STATIC
-    "${store_dir}/snapshot_manifest_v1.cpp"
+    "${STORE_DIR}/snapshot_manifest_v1.cpp"
   )
   target_link_libraries(flitz_ram_private_v1_snapshot_normal PRIVATE
         flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
@@ -591,9 +594,9 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV)
   target_compile_definitions(flitz_ram_private_v1_snapshot_probe PRIVATE
         FLITZ_PRIVATE_V1_SNAPSHOT_TEST_PROBE=1)
   add_executable(flitz_ram_private_v1_snapshot_normal_controls
-        "${store_dir}/snapshot_manifest_v1_tests.cpp")
+        "${STORE_DIR}/snapshot_manifest_v1_tests.cpp")
   add_executable(flitz_ram_private_v1_snapshot_probe_controls
-        "${store_dir}/snapshot_manifest_v1_tests.cpp")
+        "${STORE_DIR}/snapshot_manifest_v1_tests.cpp")
   target_link_libraries(flitz_ram_private_v1_snapshot_normal_controls PRIVATE
         flitz_ram_private_v1_snapshot_normal flitz_ram_private_v1_store_normal
         flitz_ram_common_cpu_block_v1)
@@ -656,10 +659,10 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DELTA_DEV)
     53169
         "11d66328197095516614919aecf4cdf39d5e09d8b927dd8c1c03e8d127cd8451")
   add_library(flitz_ram_private_v1_delta_normal STATIC
-    "${store_dir}/snapshot_delta_v1.cpp"
+    "${STORE_DIR}/snapshot_delta_v1.cpp"
   )
   add_library(flitz_ram_private_v1_delta_probe STATIC
-    "${store_dir}/snapshot_delta_v1.cpp"
+    "${STORE_DIR}/snapshot_delta_v1.cpp"
   )
   target_link_libraries(flitz_ram_private_v1_delta_normal PRIVATE
         flitz_ram_private_v1_snapshot_normal flitz_ram_private_v1_store_normal
@@ -670,9 +673,9 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DELTA_DEV)
   target_compile_definitions(flitz_ram_private_v1_delta_probe PRIVATE
         FLITZ_PRIVATE_V1_DELTA_TEST_PROBE=1)
   add_executable(flitz_ram_private_v1_delta_normal_controls
-        "${store_dir}/snapshot_delta_v1_tests.cpp")
+        "${STORE_DIR}/snapshot_delta_v1_tests.cpp")
   add_executable(flitz_ram_private_v1_delta_probe_controls
-        "${store_dir}/snapshot_delta_v1_tests.cpp")
+        "${STORE_DIR}/snapshot_delta_v1_tests.cpp")
   target_link_libraries(flitz_ram_private_v1_delta_normal_controls PRIVATE
         flitz_ram_private_v1_delta_normal flitz_ram_private_v1_snapshot_normal
         flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
@@ -716,31 +719,31 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV)
     message(FATAL_ERROR
             "Private V1 pressure controls require qualified GNU correctness.")
   endif()
-  set(pressure_rel "research/private_app_cpu/common_block_store")
+  set(PRESSURE_REL "research/private_app_cpu/common_block_store")
   require_exact_role(
-        "${pressure_rel}/pressure_store_v1.hpp"
+        "${PRESSURE_REL}/pressure_store_v1.hpp"
         9070
         "c59026b72f788123516a7b55d766465bf1a297935a359f856a21e5f37427b55f")
   require_exact_role(
-        "${pressure_rel}/pressure_store_v1.cpp"
+        "${PRESSURE_REL}/pressure_store_v1.cpp"
         27728
         "70150a09ef77a769db65eb1d00b7c3ab15ab4e9cf79cce9a0362bbb751ba2ec7")
   require_exact_role(
-        "${pressure_rel}/pressure_store_v1_tests.cpp"
+        "${PRESSURE_REL}/pressure_store_v1_tests.cpp"
         41412
         "0c5e329312a3e193e35de49f700a35eddd65114027e261e062c67b57f1de7179")
   add_library(flitz_ram_private_v1_pressure_normal STATIC
-        "${store_dir}/pressure_store_v1.cpp")
+        "${STORE_DIR}/pressure_store_v1.cpp")
   add_library(flitz_ram_private_v1_pressure_probe STATIC
-        "${store_dir}/pressure_store_v1.cpp")
+        "${STORE_DIR}/pressure_store_v1.cpp")
   target_link_libraries(flitz_ram_private_v1_pressure_normal PRIVATE
         flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
   target_link_libraries(flitz_ram_private_v1_pressure_probe PRIVATE
         flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1)
   add_executable(flitz_ram_private_v1_pressure_normal_controls
-        "${store_dir}/pressure_store_v1_tests.cpp")
+        "${STORE_DIR}/pressure_store_v1_tests.cpp")
   add_executable(flitz_ram_private_v1_pressure_probe_controls
-        "${store_dir}/pressure_store_v1_tests.cpp")
+        "${STORE_DIR}/pressure_store_v1_tests.cpp")
   target_link_libraries(flitz_ram_private_v1_pressure_normal_controls PRIVATE
         flitz_ram_private_v1_pressure_normal flitz_ram_private_v1_store_normal
         flitz_ram_common_cpu_block_v1)
@@ -783,40 +786,40 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_SNAPSHOT_DEV)
             "Pressure snapshot access requires qualified GNU correctness.")
   endif()
   require_exact_role(
-        "${pressure_rel}/pressure_snapshot_access_v1.hpp"
+        "${PRESSURE_REL}/pressure_snapshot_access_v1.hpp"
         3971
         "2eab82a7f71b4817535cd8d7c9af52523c1bfa762d43b1b50b53e4928f00b291")
   require_exact_role(
-        "${pressure_rel}/pressure_snapshot_access_v1.cpp"
+        "${PRESSURE_REL}/pressure_snapshot_access_v1.cpp"
         15360
         "c61ddefc8e6a298f94055176f76c397eb4874b1b87dcc9a926a036a8cad0fe6f")
   require_exact_role(
-        "${pressure_rel}/pressure_snapshot_access_v1_test_probe.hpp"
+        "${PRESSURE_REL}/pressure_snapshot_access_v1_test_probe.hpp"
         729
         "0747e6787c42ff736aa97acbecd3b8542df75f019136e13f22c71a1131b6fbc0")
   require_exact_role(
-        "${pressure_rel}/pressure_snapshot_access_v1_tests.cpp"
+        "${PRESSURE_REL}/pressure_snapshot_access_v1_tests.cpp"
         101691
         "8b879de1db1546617edc0e4d49f74bf8c6160ea306f0fdcb9b9a56eaf2def8b7")
   add_library(flitz_ram_private_v1_pressure_snapshot_normal STATIC
-        "${store_dir}/pressure_snapshot_access_v1.cpp")
+        "${STORE_DIR}/pressure_snapshot_access_v1.cpp")
   target_link_libraries(flitz_ram_private_v1_pressure_snapshot_normal PRIVATE
     flitz_ram_private_v1_pressure_normal flitz_ram_private_v1_snapshot_normal
         flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
   add_executable(flitz_ram_private_v1_pressure_snapshot_normal_controls
-        "${store_dir}/pressure_snapshot_access_v1_tests.cpp")
+        "${STORE_DIR}/pressure_snapshot_access_v1_tests.cpp")
   target_link_libraries(flitz_ram_private_v1_pressure_snapshot_normal_controls
     PRIVATE
         flitz_ram_private_v1_pressure_snapshot_normal
     flitz_ram_private_v1_pressure_normal flitz_ram_private_v1_snapshot_normal
         flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
   add_library(flitz_ram_private_v1_pressure_snapshot_probe STATIC
-        "${store_dir}/pressure_snapshot_access_v1.cpp")
+        "${STORE_DIR}/pressure_snapshot_access_v1.cpp")
   target_link_libraries(flitz_ram_private_v1_pressure_snapshot_probe PRIVATE
         flitz_ram_private_v1_pressure_probe flitz_ram_private_v1_snapshot_probe
         flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1)
   add_executable(flitz_ram_private_v1_pressure_snapshot_probe_controls
-        "${store_dir}/pressure_snapshot_access_v1_tests.cpp")
+        "${STORE_DIR}/pressure_snapshot_access_v1_tests.cpp")
   target_link_libraries(flitz_ram_private_v1_pressure_snapshot_probe_controls
     PRIVATE
         flitz_ram_private_v1_pressure_snapshot_probe
@@ -863,34 +866,34 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_BATCH_READ_DEV)
     message(FATAL_ERROR "Batch read requires qualified GNU correctness.")
   endif()
   require_exact_role(
-        "${pressure_rel}/batch_read_v1_test_probe.hpp"
+        "${PRESSURE_REL}/batch_read_v1_test_probe.hpp"
         1015
         "2d1cad942e9707634b863080a6544a277d9d70d79b6aabbd816cb55c0be03d5d")
   require_exact_role(
-        "${pressure_rel}/batch_read_v1_tests.cpp"
+        "${PRESSURE_REL}/batch_read_v1_tests.cpp"
         141303
         "25b2e5823379b82ae96f4922b110b9e9d885231942fa2a8cb29caf7c09a60b88")
   add_library(flitz_ram_private_v1_batch_store_probe STATIC
-        "${store_dir}/block_store_v1.cpp")
+        "${STORE_DIR}/block_store_v1.cpp")
   target_link_libraries(flitz_ram_private_v1_batch_store_probe PRIVATE
         flitz_ram_common_cpu_block_v1)
   target_compile_definitions(flitz_ram_private_v1_batch_store_probe PRIVATE
         FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
         FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE=1)
   add_library(flitz_ram_private_v1_batch_pressure_probe STATIC
-        "${store_dir}/pressure_store_v1.cpp")
+        "${STORE_DIR}/pressure_store_v1.cpp")
   target_link_libraries(flitz_ram_private_v1_batch_pressure_probe PRIVATE
         flitz_ram_private_v1_batch_store_probe flitz_ram_common_cpu_block_v1)
   target_compile_definitions(flitz_ram_private_v1_batch_pressure_probe
         PRIVATE FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
         FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE=1)
   add_executable(flitz_ram_private_v1_batch_read_normal_controls
-        "${store_dir}/batch_read_v1_tests.cpp")
+        "${STORE_DIR}/batch_read_v1_tests.cpp")
   target_link_libraries(flitz_ram_private_v1_batch_read_normal_controls
         PRIVATE flitz_ram_private_v1_pressure_normal
         flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
   add_executable(flitz_ram_private_v1_batch_read_probe_controls
-        "${store_dir}/batch_read_v1_tests.cpp")
+        "${STORE_DIR}/batch_read_v1_tests.cpp")
   target_link_libraries(flitz_ram_private_v1_batch_read_probe_controls
         PRIVATE flitz_ram_private_v1_batch_pressure_probe
         flitz_ram_private_v1_batch_store_probe flitz_ram_common_cpu_block_v1)
@@ -930,15 +933,15 @@ if(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV)
             "Pressure sample model requires qualified GNU correctness.")
   endif()
   require_exact_role(
-        "${pressure_rel}/win32_pressure_sample_model.hpp"
+        "${PRESSURE_REL}/win32_pressure_sample_model.hpp"
         8520
         "6f76a4e6d79c21f6fa4f0a8133a17874ffa299020ac1b1771969cc24eb4af038")
   require_exact_role(
-        "${pressure_rel}/win32_pressure_sample_model_tests.cpp"
+        "${PRESSURE_REL}/win32_pressure_sample_model_tests.cpp"
         45412
         "9829af27ef288f15aff137b4a6666c8f34ddbebe93e653b661216d81a1abba91")
   add_executable(flitz_ram_win32_pressure_sample_model_controls
-        "${store_dir}/win32_pressure_sample_model_tests.cpp")
+        "${STORE_DIR}/win32_pressure_sample_model_tests.cpp")
   block_compile_profile(flitz_ram_win32_pressure_sample_model_controls)
   set_target_properties(flitz_ram_win32_pressure_sample_model_controls
         PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
