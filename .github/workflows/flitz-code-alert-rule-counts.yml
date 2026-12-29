@@ -185,7 +185,6 @@ jobs:
     name: Observe read-only RAM main rule classifications
     needs: source-contract
     if: >-
-      false &&
       github.event_name == 'push' &&
       github.ref == 'refs/heads/main' &&
       github.repository == 'strmt7/FlitzRAM' &&
@@ -201,7 +200,7 @@ jobs:
       github.event.forced == false &&
       github.event.before != github.event.after &&
       github.event.after == github.sha &&
-      github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+      github.event.before == '141ab1e64236e9211ca82bfc9b95b7651ae0a6bc6d99007ea2eea2a7ade560a5' &&
       needs.source-contract.result == 'success'
     permissions:
       security-events: read
@@ -210,8 +209,7 @@ jobs:
     steps:
       - name: Observe only stable repeated literal rule count classes
         if: >-
-          false &&
-          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.before == '141ab1e64236e9211ca82bfc9b95b7651ae0a6bc6d99007ea2eea2a7ade560a5' &&
           github.event.before != github.event.after
         shell: bash
         env:
@@ -221,7 +219,7 @@ jobs:
           FLITZ_ALERT_COUNT_DELETED: ${{ github.event.deleted }}
           FLITZ_ALERT_COUNT_FORCED: ${{ github.event.forced }}
           FLITZ_ALERT_COUNT_BEFORE: ${{ github.event.before }}
-          FLITZ_ALERT_COUNT_REQUIRED_PARENT: "0000000000000000000000000000000000000000000000000000000000000000"
+          FLITZ_ALERT_COUNT_REQUIRED_PARENT: "141ab1e64236e9211ca82bfc9b95b7651ae0a6bc6d99007ea2eea2a7ade560a5"
           FLITZ_ALERT_COUNT_AFTER: ${{ github.event.after }}
           FLITZ_ALERT_COUNT_SOURCE_00: |2
             """Original read-only GitHub main code alert counts; Dependabot unassessed."""
