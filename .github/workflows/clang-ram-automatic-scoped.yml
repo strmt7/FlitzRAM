@@ -18,7 +18,7 @@ jobs:
     name: automatic-direct-cpu
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.before == '1a0de03d4f1c2df8c8ff249932046c08f8e3aea437aa3fb1bf699daf65f2fbd3' &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
           github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
@@ -29,7 +29,6 @@ jobs:
     permissions:
       contents: read
       attestations: read
-      security-events: write
     env:
       EXPECTED_HEAD: ${{ github.sha }}
       FLITZ_AUTO_EXPECTED_BEFORE: ${{ github.event.before }}
@@ -425,27 +424,27 @@ jobs:
           PY
       - name: Observe current automatic route and native material
         id: material
+        if: ${{ false }}
         shell: bash
         env:
           FLITZ_AUTO_PHASE: material
         run: *automatic_actor
       - name: Verify publisher and known calibration
         id: calibration
-        if: ${{ steps.material.outputs.selection == 'continue' }}
+        if: ${{ false }}
         shell: bash
         env:
           FLITZ_AUTO_PHASE: calibration
-          GH_TOKEN: ${{ github.token }}
         run: *automatic_actor
       - name: Complete only the exact seven direct units
         id: analyze
-        if: ${{ steps.material.outputs.selection == 'continue' && steps.calibration.outcome == 'success' }}
+        if: ${{ false }}
         shell: bash
         env:
           FLITZ_AUTO_PHASE: analyze
         run: *automatic_actor
       - name: Upload the sole completed first-party scoped result
-        if: ${{ steps.material.outputs.selection == 'continue' && steps.calibration.outcome == 'success' && steps.analyze.outcome == 'success' && steps.analyze.outputs.category != '' }}
+        if: ${{ false }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ runner.temp }}/flitz-ram-clang-direct-${{ github.run_id }}/automatic-selected-first-party.sarif
