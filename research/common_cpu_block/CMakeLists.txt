@@ -74,7 +74,7 @@ option(FLITZ_RAM_ENABLE_PRIVATE_V1_BATCH_READ_DEV
     "Admit separate generation-consistent private V1 batch read controls" OFF)
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_BATCH_READ_DEV
    AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV)
-    message(FATAL_ERROR
+  message(FATAL_ERROR
         "Batch read controls require the explicit private V1 pressure store.")
 endif()
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_SNAPSHOT_DEV
@@ -421,9 +421,11 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
       "separately observed GNU correctness."
     )
   endif()
-    require_exact_role("research/private_app_cpu/common_block_store/block_store_v1.hpp" 7071
+  require_exact_role(
+    "research/private_app_cpu/common_block_store/block_store_v1.hpp" 7071
         "dfbd1eb7ea3f054351a4a3dafd7952d94d96c85fd6accfa8d30bb8a66dc3cf0d")
-    require_exact_role("research/private_app_cpu/common_block_store/block_store_v1.cpp" 26234
+  require_exact_role(
+    "research/private_app_cpu/common_block_store/block_store_v1.cpp" 26234
         "4401af8ceaeb658e9a5ec2ff8cb14f34346891e2a2cb041c61c7f67b45eaf732")
   require_exact_role(
     "research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp"
@@ -843,69 +845,69 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_SNAPSHOT_DEV)
 endif()
 # Separate original private-app batch logical read controls; no OS provider.
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_BATCH_READ_DEV)
-    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
-        message(FATAL_ERROR "Batch read requires qualified GNU correctness.")
-    endif()
-    require_exact_role(
+  if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+    message(FATAL_ERROR "Batch read requires qualified GNU correctness.")
+  endif()
+  require_exact_role(
         "${pressure_rel}/batch_read_v1_test_probe.hpp"
         1015
         "2d1cad942e9707634b863080a6544a277d9d70d79b6aabbd816cb55c0be03d5d")
-    require_exact_role(
+  require_exact_role(
         "${pressure_rel}/batch_read_v1_tests.cpp"
         141303
         "25b2e5823379b82ae96f4922b110b9e9d885231942fa2a8cb29caf7c09a60b88")
-    add_library(flitz_ram_private_v1_batch_store_probe STATIC
+  add_library(flitz_ram_private_v1_batch_store_probe STATIC
         "${store_dir}/block_store_v1.cpp")
-    target_link_libraries(flitz_ram_private_v1_batch_store_probe PRIVATE
+  target_link_libraries(flitz_ram_private_v1_batch_store_probe PRIVATE
         flitz_ram_common_cpu_block_v1)
-    target_compile_definitions(flitz_ram_private_v1_batch_store_probe PRIVATE
+  target_compile_definitions(flitz_ram_private_v1_batch_store_probe PRIVATE
         FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
         FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE=1)
-    add_library(flitz_ram_private_v1_batch_pressure_probe STATIC
+  add_library(flitz_ram_private_v1_batch_pressure_probe STATIC
         "${store_dir}/pressure_store_v1.cpp")
-    target_link_libraries(flitz_ram_private_v1_batch_pressure_probe PRIVATE
+  target_link_libraries(flitz_ram_private_v1_batch_pressure_probe PRIVATE
         flitz_ram_private_v1_batch_store_probe flitz_ram_common_cpu_block_v1)
-    target_compile_definitions(flitz_ram_private_v1_batch_pressure_probe
+  target_compile_definitions(flitz_ram_private_v1_batch_pressure_probe
         PRIVATE FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
         FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE=1)
-    add_executable(flitz_ram_private_v1_batch_read_normal_controls
+  add_executable(flitz_ram_private_v1_batch_read_normal_controls
         "${store_dir}/batch_read_v1_tests.cpp")
-    target_link_libraries(flitz_ram_private_v1_batch_read_normal_controls
+  target_link_libraries(flitz_ram_private_v1_batch_read_normal_controls
         PRIVATE flitz_ram_private_v1_pressure_normal
         flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1)
-    add_executable(flitz_ram_private_v1_batch_read_probe_controls
+  add_executable(flitz_ram_private_v1_batch_read_probe_controls
         "${store_dir}/batch_read_v1_tests.cpp")
-    target_link_libraries(flitz_ram_private_v1_batch_read_probe_controls
+  target_link_libraries(flitz_ram_private_v1_batch_read_probe_controls
         PRIVATE flitz_ram_private_v1_batch_pressure_probe
         flitz_ram_private_v1_batch_store_probe flitz_ram_common_cpu_block_v1)
-    target_compile_definitions(flitz_ram_private_v1_batch_read_probe_controls
+  target_compile_definitions(flitz_ram_private_v1_batch_read_probe_controls
         PRIVATE FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
         FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE=1)
-    foreach(batch_target IN ITEMS flitz_ram_private_v1_batch_store_probe
+  foreach(batch_target IN ITEMS flitz_ram_private_v1_batch_store_probe
         flitz_ram_private_v1_batch_pressure_probe)
-        block_compile_profile(${batch_target})
-        set_target_properties(${batch_target} PROPERTIES
+    block_compile_profile(${batch_target})
+    set_target_properties(${batch_target} PROPERTIES
             ARCHIVE_OUTPUT_DIRECTORY "${binary_dir}")
-    endforeach()
-    foreach(batch_target IN ITEMS
+  endforeach()
+  foreach(batch_target IN ITEMS
         flitz_ram_private_v1_batch_read_normal_controls
         flitz_ram_private_v1_batch_read_probe_controls)
-        block_compile_profile(${batch_target})
-        set_target_properties(${batch_target} PROPERTIES
+    block_compile_profile(${batch_target})
+    set_target_properties(${batch_target} PROPERTIES
             RUNTIME_OUTPUT_DIRECTORY "${binary_dir}")
-        target_link_options(${batch_target} PRIVATE -fno-lto)
-        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
-            target_link_options(${batch_target} PRIVATE
+    target_link_options(${batch_target} PRIVATE -fno-lto)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      target_link_options(${batch_target} PRIVATE
                 -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie)
-        endif()
-        add_test(NAME ${batch_target} COMMAND "$<TARGET_FILE:${batch_target}>")
-        set_tests_properties(${batch_target} PROPERTIES
+    endif()
+    add_test(NAME ${batch_target} COMMAND "$<TARGET_FILE:${batch_target}>")
+    set_tests_properties(${batch_target} PROPERTIES
             WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness)
-        if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
-            set_tests_properties(${batch_target} PROPERTIES
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      set_tests_properties(${batch_target} PROPERTIES
                 ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
-        endif()
-    endforeach()
+    endif()
+  endforeach()
 endif()
 # Separate explicit original inert Win32 pressure sample model; no native API.
 if(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV)
