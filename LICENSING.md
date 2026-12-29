@@ -2210,3 +2210,32 @@ conveyed.
 - `research/common_cpu_block/exact_rank_standalone/README.md`
 - `research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder.hpp`
 - `research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder_tests.cpp`
+
+### Original optional fixed-seven portable ownership contract
+
+Only the newly authored copyrightable original expression owned by Efstratios
+Mitridis in the exact new roles listed below and their new original source
+registration is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, solely
+to the extent that he holds the applicable rights. Prior original and
+third-party attribution, provenance, independent grants, the existing
+fixed-two FileID and SHA helpers and unrelated source rights remain unchanged.
+The optional portable witness uses only invented declaration, ACL, read,
+identity-digest and synchronous owner-transition controls, not actual file
+identities, installed binaries, platform data, provider addresses,
+certificates, SDK material, owner data or third-party source. Default-OFF
+standalone source registration does not qualify CMake execution, native
+Windows calls, stock binaries, signing/trust, actual FileID, GPU/device,
+product/default, Store approval, commercial distribution or zero-fee
+deployment. No supplier code or binary is conveyed.
+
+- `research/tile_rank/authority/fixed7_bridge/fixed7_acl_shape.hpp`
+- `research/tile_rank/authority/fixed7_bridge/fixed7_bytes_sha.hpp`
+- `research/tile_rank/authority/fixed7_bridge/fixed7_contract_tests.cpp`
+- `research/tile_rank/authority/fixed7_bridge/fixed7_fake_ops.hpp`
+- `research/tile_rank/authority/fixed7_bridge/fixed7_fixture_composition.hpp`
+- `research/tile_rank/authority/fixed7_bridge/fixed7_fixture_shapes.hpp`
+- `research/tile_rank/authority/fixed7_bridge/fixed7_graph.hpp`
+- `research/tile_rank/authority/fixed7_bridge/fixed7_ops.hpp`
+- `research/tile_rank/authority/fixed7_bridge/fixed7_shapes.hpp`
+- `research/tile_rank/authority/fixed7_bridge/CMakeLists.txt`
+- `research/tile_rank/authority/fixed7_bridge/README.md`

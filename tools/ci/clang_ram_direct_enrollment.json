@@ -1686,6 +1686,60 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_acl_shape.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_bytes_sha.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_contract_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_fake_ops.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_fixture_composition.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_fixture_shapes.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_graph.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_ops.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/tile_rank/authority/fixed7_bridge/fixed7_shapes.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/tile_rank/authority/native_queue_readback_lifecycle.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
