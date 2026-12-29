@@ -71,7 +71,7 @@ jobs:
           printf '%s\n' 'FLITZ_STORE_PREFLIGHT_HOSTED_R2 state=ADMITTED_PROVIDER_METADATA source=UNASSESSED scanner=NO package=NO upload=NO'
 
       - name: Check out exact current revision and at most its immediate parent
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: "${{ github.sha }}"
           fetch-depth: 2
