@@ -65,6 +65,13 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV
   message(FATAL_ERROR
     "Pressure worker requires explicit pressure workspace controls.")
 endif()
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_BRIDGE_DEV
+    "Admit separate portable pressure workspace GUI bridge controls" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_BRIDGE_DEV
+   AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV)
+  message(FATAL_ERROR
+    "GUI bridge requires explicit pressure worker controls.")
+endif()
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
     "Admit separate private-app V1 sparse snapshot manifest correctness" OFF)
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
@@ -1271,6 +1278,86 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV)
       PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
     )
   endif()
+endif()
+# Separate explicit GUI intent/model and mailbox fixtures; no real UI or OS.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_BRIDGE_DEV)
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_gui_mailbox_v1_tests.cpp"
+    28480
+    "c1eac874fb93d02e1056d546b5022ec8eb76a7e2d70c998e85af84da7990e383"
+  )
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_gui_mailbox_v1.hpp"
+    15371
+    "20ca34a2bdd694a3d3939a364b58c028bf44c45b40246ad84c520263604eb0bb"
+  )
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_gui_model_v1_tests.cpp"
+    70591
+    "024b6758ebcbe010dfc413b10d3700f1cbeca746f21ceec655def41ace3cf7ca"
+  )
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_gui_model_v1.hpp"
+    15132
+    "0d824439c83cf35353086321250eee947d9928acdbfd08a2f5f442044bc3a2d2"
+  )
+  add_executable(flitz_ram_private_v1_gui_model_normal_controls
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_gui_model_v1_tests.cpp"
+  )
+  add_executable(flitz_ram_private_v1_gui_model_probe_controls
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_gui_model_v1_tests.cpp"
+  )
+  target_compile_definitions(flitz_ram_private_v1_gui_model_probe_controls
+    PRIVATE FLITZ_PRIVATE_V1_PRESSURE_GUI_MODEL_TEST_PROBE
+  )
+  add_executable(flitz_ram_private_v1_gui_mailbox_normal_controls
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_gui_mailbox_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_normal>
+  )
+  add_executable(flitz_ram_private_v1_gui_mailbox_probe_controls
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_gui_mailbox_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_normal>
+  )
+  target_compile_definitions(flitz_ram_private_v1_gui_mailbox_probe_controls
+    PRIVATE FLITZ_PRIVATE_V1_PRESSURE_GUI_MAILBOX_TEST_PROBE
+  )
+  foreach(target IN ITEMS
+    flitz_ram_private_v1_gui_mailbox_normal_controls
+    flitz_ram_private_v1_gui_mailbox_probe_controls
+  )
+    target_link_libraries(${target}
+      PRIVATE flitz_ram_private_v1_pressure_normal
+      flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
+    )
+  endforeach()
+  foreach(target IN ITEMS
+    flitz_ram_private_v1_gui_model_normal_controls
+    flitz_ram_private_v1_gui_model_probe_controls
+    flitz_ram_private_v1_gui_mailbox_normal_controls
+    flitz_ram_private_v1_gui_mailbox_probe_controls
+  )
+    block_compile_profile(${target})
+    set_target_properties(${target} PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${binary_dir}"
+    )
+    target_link_options(${target} PRIVATE -fno-lto)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      target_link_options(${target} PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+      )
+    endif()
+    add_test(NAME ${target} COMMAND "$<TARGET_FILE:${target}>")
+    set_tests_properties(${target} PROPERTIES
+      WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness
+    )
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      set_tests_properties(${target}
+        PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
+      )
+    endif()
+  endforeach()
 endif()
 # No install, package, external dependency, product/default or device target.
 # Direct three-TU correctness is separately observed;

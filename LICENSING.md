@@ -1913,3 +1913,23 @@ A later exact public hosted supplier and runtime qualification must be authorize
 ### Original inert descriptor-bootstrap development carrier
 
 Only the original copyrightable expression owned by Efstratios Mitridis in the exact `.github/workflows/flitz-ram-cmake-inert-fd-bootstrap.yml` path, including the separately embedded first-party inert descriptor-bootstrap and bounded direct-child transport, is designated under the existing source license. It is an opt-in, exact one-event engineering observation for the selected hosted Linux image. It invokes only the expressly reviewed original Python bootstrap; it does not install, acquire, execute or open the CMake stock candidate, implement a product dispatch, qualify third-party binary rights, or confer trust or descendant-containment status. This designation applies only to original expression actually owned by the licensor; prior third-party grants, notices, rights and all existing source designations remain unchanged. No supplier code or binary is included or redistributed by this designation.
+
+### Original portable private pressure workspace GUI bridge research
+
+The separately introduced
+`research/private_app_cpu/pressure_workspace_gui_model_v1.hpp`,
+`research/private_app_cpu/pressure_workspace_gui_model_v1_tests.cpp`,
+`research/private_app_cpu/pressure_workspace_gui_mailbox_v1.hpp` and
+`research/private_app_cpu/pressure_workspace_gui_mailbox_v1_tests.cpp`,
+and only the new original opt-in CMake registration and accompanying
+documentation added for these roles, are original research expression
+subject to this repository's licensing terms to the extent owned by the
+copyright holder or covered by an applicable grant. This notice does
+not change, revoke, narrow or replace prior grants, third-party notices,
+independent rights, existing file provenance or terms for other
+components. The mailbox uses the retained existing first-party parser,
+pressure worker, controller and block codec under their existing
+respective terms; the separate registration does not relicense those
+donors. No endorsement, patent clearance, third-party ownership, native
+Windows API redistribution right, driver signing route, certification,
+Store entitlement or fee-free deployment assurance is implied.

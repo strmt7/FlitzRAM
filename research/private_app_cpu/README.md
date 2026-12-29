@@ -449,3 +449,58 @@ pressure workspace profile. CMake/archive invocation and the Windows
 physical launcher are still unqualified. The concrete Win32 wrapper remains
 source-only pending independent exact native compiler, dependency/rights and
 worker-lifetime qualification.
+
+## Bounded pressure workspace GUI intent and portable mailbox
+
+This separate research route prepares an eventual user-facing private
+workspace without changing the existing synthetic self-test window or
+enabling a native UI. It is not system-wide memory compression. The
+pure intent model keeps one monotonic operation ticket and reserves the
+last representable ticket for an explicit confirmed close. It rejects
+busy/stale UI intents without inventing a completion, distinguishes a
+late cancellation request from a successful mutation, and never
+publishes an uncertain result as current data. Wrong active custody or
+inconsistent typed receipts enter a sticky held state. ERASE and CLOSE
+remain explicit, not reactions to a pressure event. A bounded preview
+of at most 256 bytes is displayed only for a valid restored operation;
+named retained bytes are not RSS or guaranteed resident bytes.
+
+The separate portable mailbox uses the actual maintained canonical
+parser and pressure worker with an invented sampler. The caller retains
+the nonmoving mailbox, its embedded worker core and the external
+sampler through any uncertainty. No destructor is an explicit retirement
+receipt. A bounded try-lock is released before actual worker work;
+a single direct-return receipt is consumed only after the known direct
+invocation return. Busy at take, join or acknowledgement is no
+completion, retirement or retry of actual work. Each acknowledged
+operation ends its own atomic cancellation lifetime; a new ticket
+creates a fresh flag rather than resetting an old one. A direct-return
+receipt is not proof of an external Windows thread join. The future
+native transport must separately establish that authority. No operating
+system, driver, native thread, actual pressure or user data is observed.
+
+Dated direct GNU C++20 strict and ASan/UBSan runs on 29 December 2026
+completed all four pure-model profiles normally with empty diagnostics.
+The normal profile observed 40 scenarios and 217 events, 846 checks;
+the separate probe observed all 42 scenarios and 244 events, 589 checks.
+The root output bytes were independently identical across strict and
+sanitizer modes. The separate portable mailbox also completed all four
+profiles normally: 16 scenarios, 61 steps, 43 direct actual worker
+invocations, four held outcomes, 17 refused input/control steps, seven
+preview bytes, 13 start, 23 sample, 20 tick and 10 retirement calls.
+The probe independently joined the 35 actual controller-call flags and
+eight deterministic probe controls. No genuine Windows handle, UI
+thread or sampler was used. Exact normal and probe stdout digests:
+
+    pure model normal: dc54728c721c9c5f6fd1e90fe7cbc819d99f182221fc4e4f529e4a080d56d108
+    pure model probe: 88eb19ac9d28e28d3105edc04fa5808b5006d6bb870a2d2830869a3c041a1068
+    mailbox normal: bb0a16d25c44ce926e93f88769a6998ff89349feb7df152a0c4de1b7fe0f54f2
+    mailbox probe: eaf4e1d9359f11b2c4eacadab1c840558fb9a2cbd4533d654937a9b74b8a60f5
+
+LeakSanitizer was not qualified. The portable tests forward an
+additional 512 KiB named outer allowance above the 1 MiB existing
+worker/controller allowance, with the original child charge limit
+unchanged. This is not a reservation of physical RAM, process commit,
+thread stack or an operating-system safety guarantee. The explicit
+CMake source route is not an observed configure/build/CTest, shipping
+build, default product control, driver or Store qualification.

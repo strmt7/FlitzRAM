@@ -526,3 +526,27 @@ nine-role size/hash guard blocks against the current source bytes, including
 its own test role dynamically. The joint protected pure material/analyzer
 source controls passed 17 plus 19 tests. No direct analyzer, scanner or
 workflow activation is authorized by that source-only regression.
+
+## Explicit private-app pressure workspace GUI bridge controls
+
+The separate opt-in
+`FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_BRIDGE_DEV` route requires the
+existing explicit pressure worker fixture. It admits four GNU research
+tests only: normal and probe pure GUI intent models, and normal and probe
+portable single-flight mailbox controls. The model tests do not link the
+worker. The mailbox tests link the maintained pure parser and normal
+pressure workspace, pressure store, block store and common codec; the
+mailbox owns the exact existing `WorkerCore` in a caller-retained fixed
+object, while the external sampler must outlive it. Probe macros apply
+only to the matching test translation units.
+
+Direct strict and ASan/UBSan normal/probe results for the pure model and
+portable mailbox are separately observed. The model makes no actual
+worker, parser or operating-system call; the mailbox uses the actual
+maintained parser and worker with an invented sampler and invented data.
+The additional 512 KiB named outer allowance is counted above the
+existing 1 MiB worker/controller allowance. It is not a physical or
+system commit reservation. There is no native window, thread launch,
+real pressure observation, direct fallback, default, install or package
+target. CMake configure/build/CTest and native UI execution remain
+unqualified; LeakSanitizer is unassessed.
