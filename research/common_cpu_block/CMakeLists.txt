@@ -44,6 +44,13 @@ option(FLITZ_RAM_ENABLE_COMMON_CPU_BLOCK_FAST_NOMATCH_DEV
     "Admit separate explicit V1 no-match correctness controls" OFF)
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV
     "Admit separate private-app indexed common V1 block store correctness" OFF)
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV
+    "Admit separate internal volatile V1 workspace correctness" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV
+   AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
+  message(FATAL_ERROR
+    "Internal workspace requires the explicit private V1 indexed store.")
+endif()
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
     "Admit separate private-app V1 sparse snapshot manifest correctness" OFF)
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
@@ -944,6 +951,150 @@ if(FLITZ_RAM_ENABLE_WIN32_PRESSURE_SAMPLE_MODEL_DEV)
     set_tests_properties(flitz_ram_win32_pressure_sample_model_controls
             PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
   endif()
+endif()
+# Explicit original internal volatile V1 workspace; no pressure or product UI.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
+  if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV)
+    message(FATAL_ERROR
+      "Internal workspace requires separately observed GNU correctness.")
+  endif()
+  require_exact_role(
+    "research/private_app_cpu/private_workspace_v1.hpp"
+    4210
+    "05b2dbd352c5efeefea76f702ecdd4cb949da83123e0fc36f0d3c22302554600"
+  )
+  require_exact_role(
+    "research/private_app_cpu/private_workspace_v1.cpp"
+    17541
+    "ddb14992b8d609c1947c752dca0c5b0f5952891e95aab21449148e7972de58de"
+  )
+  require_exact_role(
+    "research/private_app_cpu/private_workspace_v1_cli.cpp"
+    4982
+    "60fd08777075b60d61db6567b701a24edf9b01fb0be0b901ef8e80e21d882fec"
+  )
+  require_exact_role(
+    "research/private_app_cpu/private_workspace_v1_tests.cpp"
+    14110
+    "a4529e1e16f17a78bd1a992383e29371bc81a194c1a02f01e9510877ec6cceac"
+  )
+  require_exact_role(
+    "research/private_app_cpu/ram_private_cpu_main.cpp"
+    2936
+    "2d60dcfc28b68b74412649d58dcb7fbce296753f72738462539d6e156c904a7e"
+  )
+  require_exact_role(
+    "research/adaptive_page/adaptive_page.hpp"
+    12501
+    "66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8"
+  )
+  require_exact_role(
+    "research/adaptive_page/owned_adaptive_arena.hpp"
+    13064
+    "2851f2a9956775551936722f00d269736035df136949e99829c88cd921ab4f78"
+  )
+  require_exact_role(
+    "research/adaptive_page/owned_adaptive_buffer.hpp"
+    13051
+    "5802df0fc9d52a094521f831e35ee3710d2bbee4b9406ce51106fe118ca4586b"
+  )
+  require_exact_role(
+    "research/adaptive_page/owned_adaptive_page.hpp"
+    122892
+    "5d45e4263caccfcb6b5078176119b3eda16736abf6de8851ad63aa1f568b18bd"
+  )
+  require_exact_role(
+    "research/private_app_cpu/ram_private_cpu_harness.hpp"
+    17153
+    "53114f7f90649c50028378deabbb695091b1e41a87b86e64d766751a81a12528"
+  )
+  set(workspace_dir "${repo_root}/research/private_app_cpu")
+  add_library(flitz_ram_private_v1_workspace_core OBJECT
+    "${workspace_dir}/private_workspace_v1.cpp"
+  )
+  add_library(flitz_ram_private_v1_workspace_main OBJECT
+    "${workspace_dir}/ram_private_cpu_main.cpp"
+  )
+  target_compile_definitions(flitz_ram_private_v1_workspace_main PRIVATE
+    FLITZ_PRIVATE_V1_INTERNAL_WORKSPACE=1
+  )
+  block_compile_profile(flitz_ram_private_v1_workspace_core)
+  block_compile_profile(flitz_ram_private_v1_workspace_main)
+  add_executable(flitz_ram_private_v1_workspace_legacy_cli
+    "${workspace_dir}/ram_private_cpu_main.cpp"
+  )
+  add_executable(flitz_ram_private_v1_workspace_internal_cli
+    "${workspace_dir}/private_workspace_v1_cli.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_main>
+  )
+  target_link_libraries(flitz_ram_private_v1_workspace_internal_cli PRIVATE
+    flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
+  )
+  add_executable(flitz_ram_private_v1_workspace_normal_controls
+    "${workspace_dir}/private_workspace_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
+  )
+  target_link_libraries(flitz_ram_private_v1_workspace_normal_controls PRIVATE
+    flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
+  )
+  add_executable(flitz_ram_private_v1_workspace_probe_controls
+    "${workspace_dir}/private_workspace_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
+  )
+  target_link_libraries(flitz_ram_private_v1_workspace_probe_controls PRIVATE
+    flitz_ram_private_v1_store_probe flitz_ram_common_cpu_block_v1
+  )
+  target_compile_definitions(flitz_ram_private_v1_workspace_probe_controls
+    PRIVATE
+    FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
+  )
+  foreach(workspace_target IN ITEMS
+    flitz_ram_private_v1_workspace_legacy_cli
+    flitz_ram_private_v1_workspace_internal_cli
+    flitz_ram_private_v1_workspace_normal_controls
+    flitz_ram_private_v1_workspace_probe_controls
+  )
+    block_compile_profile(${workspace_target})
+    set_target_properties(${workspace_target} PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${binary_dir}"
+    )
+    target_link_options(${workspace_target} PRIVATE -fno-lto)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      target_link_options(${workspace_target} PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+      )
+    endif()
+  endforeach()
+  add_test(NAME flitz_ram_private_v1_workspace_legacy_self_test
+    COMMAND "$<TARGET_FILE:flitz_ram_private_v1_workspace_legacy_cli>"
+      --self-test
+  )
+  add_test(NAME flitz_ram_private_v1_workspace_internal_self_test
+    COMMAND "$<TARGET_FILE:flitz_ram_private_v1_workspace_internal_cli>"
+      --self-test
+  )
+  add_test(NAME flitz_ram_private_v1_workspace_normal_controls
+    COMMAND "$<TARGET_FILE:flitz_ram_private_v1_workspace_normal_controls>"
+  )
+  add_test(NAME flitz_ram_private_v1_workspace_probe_controls
+    COMMAND "$<TARGET_FILE:flitz_ram_private_v1_workspace_probe_controls>"
+  )
+  foreach(workspace_test IN ITEMS
+    flitz_ram_private_v1_workspace_legacy_self_test
+    flitz_ram_private_v1_workspace_internal_self_test
+    flitz_ram_private_v1_workspace_normal_controls
+    flitz_ram_private_v1_workspace_probe_controls
+  )
+    set_tests_properties(${workspace_test} PROPERTIES
+      WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness
+    )
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      set_tests_properties(${workspace_test} PROPERTIES
+        ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
+      )
+    endif()
+  endforeach()
 endif()
 # No install, package, external dependency, product/default or device target.
 # Direct three-TU correctness is separately observed;

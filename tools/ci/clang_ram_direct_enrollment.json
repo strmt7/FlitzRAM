@@ -1326,6 +1326,30 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/private_workspace_v1.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/private_workspace_v1.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/private_workspace_v1_cli.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/private_workspace_v1_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/ram_private_cpu_gui_win32.cpp",
       "mode": "100644",
       "kind": "CXX_TU",

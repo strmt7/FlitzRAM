@@ -1,6 +1,6 @@
 # Private CPU application ingredient (research only)
 
-This original opt-in harness operates on bounded synthetic process-owned data using the existing anchored adaptive arena. It does not manage system memory, install a driver, access files or user data, activate a default product route, or provide a Windows Store package. No GPU runtime is invoked. The separate fixed-argument console exposes the same sealed result only on complete success; it accepts exactly `--self-test`. Any other arguments or no arguments refuse before work with exit 64. No path argument is accepted.
+This original opt-in harness operates on bounded synthetic process-owned data using the existing anchored adaptive arena. It does not manage system memory, install a driver, access files or user data, activate a default product route, or provide a Windows Store package. No GPU runtime is invoked. The legacy, unopted fixed-argument console exposes the same sealed result only on complete success; it accepts exactly `--self-test`. Any other arguments or no arguments refuse before work with exit 64. No path argument is accepted. A separate explicit internal workspace source profile is described below; the legacy mode and original synthetic GUI remain intact.
 
 The harness exercises three independent initial fixtures (one, two and three 64 KiB chunks), then a replacement of the third fixture. Every accepted cold read is byte-compared with an independent fixture rule, with an outward canary and exact retained charge. Refusal controls preserve the previously selected private state. Cancellation is cooperative at safe checkpoints, and no partial metrics are returned after cancellation or refusal. Neither process memory commit nor working set is measured.
 
@@ -276,3 +276,63 @@ or historical corpus, speed, product/default, physical memory, native GPU,
 driver or Store claim is established. LeakSanitizer remained unassessed.
 The separate explicit development CMake target pins all five source roles;
 its configure/build invocation is not yet observed.
+
+## Explicit internal volatile V1 workspace (portable correctness only)
+
+The original `private_workspace_v1.hpp`, `private_workspace_v1.cpp`,
+`private_workspace_v1_cli.cpp` and `private_workspace_v1_tests.cpp` provide a
+bounded command controller over the existing common V1 indexed owner and batch
+logical-read contract. A separate explicitly compiled console profile accepts
+exactly `--workspace` in addition to the unchanged legacy `--self-test`.
+Without the explicit compile profile, `--workspace` continues to refuse with
+exit 64. The workspace holds at most eight process-owned volatile slots, each
+at most 16,384 logical bytes; raw fallback fits the exact retained quota of
+197,120 named bytes. A 32 MiB child ceiling and separate 512 KiB conservative
+outer allowance bound named requested storage to 34,078,720 bytes, not RSS,
+working set, OS resource reservation or a guarantee against load pressure.
+This direct internal development route uses **no pressure sample**. Actual
+product or GUI enablement requires a separately qualified pressure-admitted
+controller and native owner/integration route; no synthetic clear or fallback
+from such a route is permitted.
+
+The exact bounded ASCII input grammar uses zero-based slots, canonical decimal
+generation/offset/size and lowercase hex data. Explicit commands are `NEW`,
+`STATUS`, `PUT g slot hex` (empty only), `REPLACE g slot hex` (occupied only),
+`READ g slot offset size`, `BATCH g slot offset size ...` (one through eight
+strictly increasing distinct slots), `ERASE g slot CONFIRM` and
+`CLOSE g CONFIRM_VOLATILE`. All content vanishes when this process exits; there
+is no disk save or file argument. For example, after `NEW`, enter
+`PUT 0 2 000102ff`, `READ 1 2 1 3` and `CLOSE 1 CONFIRM_VOLATILE` on separate
+lines. The explicit read returns the three verified bytes `0102ff`. Status
+rows show scalar revision, named retained and byte counts, never automatically
+print content or raw command text. Only explicit READ/BATCH returns preview
+bytes. One complete owner generation, no unconfirmed replacement/erase,
+private full cold verification and no partial preview are enforced. The
+stream is capped at 32,832 characters per LF-terminated line and 128 commands;
+EOF/overlong/transport failure without confirmed close is a HOLD, not a
+successful close or persistent recovery. Existing data are never overwritten
+on ordinary refusal. Unexpected contradictory child observations quarantine
+rather than assert rollback. No OS secure wipe or atomic stdout is promised.
+
+Fresh independent GNU C++20 strict and separate ASan/UBSan actual profiles
+passed the exact frozen 47 syntax controls (9 accepted/38 refused), 32 lifecycle
+steps, five commits, five reads, 17 refusals, 22 preview bytes and seven forged
+command controls. Normal/probe had 222/236 checks and 0/2 existing store fault
+injections; both profiles produced the same per-profile output under strict and
+sanitizers. The independent 16,384-byte fixture had 16,381 distinct four-byte
+windows and retained the exact raw wire. The fixed seven-command stream matched
+the entire preregistered 1,671-byte output, and four hard transport refusals
+plus a syntax-then-confirmed-close stream matched their exact expected output.
+The old macro-off/opt-in `--self-test` result remained byte-identical (815 bytes);
+macro-off `--workspace` refused as before. No LeakSanitizer, speed, natural
+corpus, Windows runtime, owner-data, file, persistence, pressure, device, driver,
+SAC, Store, commercial binary or system-wide RAM qualification is claimed.
+
+The original fixed historical source graph and native engineering compile-only
+workflow still pin the historical main body and their separately guarded prior
+source/parent. They are intentionally unchanged; future native qualification
+must rebind the new source graph and actual compiler/import/rights/lifetime
+before any new event. The current GUI still exercises its fixed synthetic
+worker; keyboard navigation, focus, accessible status, DPI/layout and actual
+clean-device Narrator/WACK remain distinct. No default target or distribution
+route is enabled by this source addition.

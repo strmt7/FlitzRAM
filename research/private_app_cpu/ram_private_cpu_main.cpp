@@ -1,6 +1,13 @@
 // Original fixed-argument private CPU console ingredient. No package or GUI.
 #include "ram_private_cpu_harness.hpp"
 
+#if defined(FLITZ_PRIVATE_V1_INTERNAL_WORKSPACE)
+#if FLITZ_PRIVATE_V1_INTERNAL_WORKSPACE != 1
+#error "Internal private workspace requires the exact explicit source profile."
+#endif
+#include "private_workspace_v1.hpp"
+#endif
+
 #include <array>
 #include <cstddef>
 #include <cstdio>
@@ -38,6 +45,12 @@ bool emit(const p::Result& result) noexcept {
 } // namespace
 
 int main(int argc, char** argv) {
+#if defined(FLITZ_PRIVATE_V1_INTERNAL_WORKSPACE)
+    if (argc == 2 && argv != nullptr && argv[1] != nullptr &&
+        std::string_view(argv[1]) == "--workspace") {
+        return flitz::research::private_v1_workspace::run_stdio();
+    }
+#endif
     if (argc != 2 || argv == nullptr || argv[1] == nullptr ||
         std::string_view(argv[1]) != "--self-test") {
         (void)std::fputs("FLITZ_RAM_PRIVATE_CPU_REFUSED reason=arguments\n", stdout);

@@ -649,3 +649,9 @@ research/private_app_cpu/common_block_store/batch_read_v1_tests.cpp text eol=lf
 tools/ci/ram_wintrust_fixed3_export_decl_helper.ps1 text eol=lf
 tools/ci/ram_wintrust_fixed3_export_decl_neutral.ps1 text eol=lf
 tools/ci/ram_wintrust_fixed3_export_decl_prereg.json text eol=lf
+
+# Original explicit internal private-app V1 workspace command controls (exact LF).
+research/private_app_cpu/private_workspace_v1.cpp text eol=lf
+research/private_app_cpu/private_workspace_v1.hpp text eol=lf
+research/private_app_cpu/private_workspace_v1_cli.cpp text eol=lf
+research/private_app_cpu/private_workspace_v1_tests.cpp text eol=lf

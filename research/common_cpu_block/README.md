@@ -459,3 +459,19 @@ altered; CMake/archive invocation and the Windows physical launcher remain
 unqualified. No actual OS pressure, persistence, crash durability, native
 Windows, system-wide RAM, driver, signing, GPU, product, commercial binary
 grant or Store qualification is claimed.
+
+## Explicit internal private-app V1 workspace controls
+
+`FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV` is default OFF and
+requires the explicit private V1 indexed store profile. The original common V1
+wire, prior store/pressure/snapshot/batch targets and existing Windows
+pre-project HOLD remain unchanged. The separate GNU correctness targets use
+one common exact core object and a separate main object with only the exact
+internal workspace macro. The legacy main and all default profiles do not
+receive that macro. Normal and probe controls link their exact existing store
+profiles; the probe test alone receives the prior fixture-only store macro.
+The fixed CTest registration only invokes the two `--self-test` and two
+controller correctness entries, not interactive workspace work. CMake/archive
+actual configuration is unqualified; the exact separate direct compiler and
+runtime controls were observed. See [the private-app workspace scope and
+commands](../private_app_cpu/README.md#explicit-internal-volatile-v1-workspace-portable-correctness-only).
