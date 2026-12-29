@@ -1344,6 +1344,24 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/private_workspace_command_v1.cpp",
       "mode": "100644",
       "kind": "CXX_TU",

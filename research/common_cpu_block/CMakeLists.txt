@@ -58,6 +58,13 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKSPACE_DEV
   message(FATAL_ERROR
     "Pressure workspace requires the explicit private V1 pressure store.")
 endif()
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV
+    "Admit separate advisory private V1 pressure worker controls" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV
+   AND NOT FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKSPACE_DEV)
+  message(FATAL_ERROR
+    "Pressure worker requires explicit pressure workspace controls.")
+endif()
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
     "Admit separate private-app V1 sparse snapshot manifest correctness" OFF)
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
@@ -1209,6 +1216,61 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKSPACE_DEV)
       )
     endif()
   endforeach()
+endif()
+# Separate explicit pressure worker fixture; no real sampler or native target.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV)
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp"
+    18667
+    "a059c0627db0bb4019a8ae07e5e2b34ccdf34befc65143fd9268bc69359619ed"
+  )
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp"
+    24015
+    "7af4c912e50eece19194164cf049447d44f9b695832a98dbf13f1e958bb9d72b"
+  )
+  require_exact_role(
+    "research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp"
+    2182
+    "e6b106968b30f2434165e3a742a1d9c8e3f58cf0fcf395d68f942f27e83d82b3"
+  )
+  require_exact_role(
+    "research/private_app_cpu/common_block_store/win32_pressure_session_v1.hpp"
+    3812
+    "8b44e104642e3956809b8520d9d9d36b66968974858ea5b58674a7c336bd7592"
+  )
+  add_executable(flitz_ram_private_v1_pressure_worker_controls
+    "${WORKSPACE_COMMAND_DIR}/pressure_workspace_worker_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_normal>
+  )
+  target_link_libraries(flitz_ram_private_v1_pressure_worker_controls
+    PRIVATE flitz_ram_private_v1_pressure_normal
+    flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
+  )
+  block_compile_profile(flitz_ram_private_v1_pressure_worker_controls)
+  set_target_properties(flitz_ram_private_v1_pressure_worker_controls PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${binary_dir}"
+  )
+  target_link_options(flitz_ram_private_v1_pressure_worker_controls PRIVATE
+    -fno-lto
+  )
+  if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+    target_link_options(flitz_ram_private_v1_pressure_worker_controls PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+    )
+  endif()
+  add_test(NAME flitz_ram_private_v1_pressure_worker_controls
+    COMMAND "$<TARGET_FILE:flitz_ram_private_v1_pressure_worker_controls>"
+  )
+  set_tests_properties(flitz_ram_private_v1_pressure_worker_controls PROPERTIES
+    WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness
+  )
+  if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+    set_tests_properties(flitz_ram_private_v1_pressure_worker_controls
+      PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
+    )
+  endif()
 endif()
 # No install, package, external dependency, product/default or device target.
 # Direct three-TU correctness is separately observed;

@@ -27,9 +27,9 @@ MAX_SOURCE_TOTAL = 4 * 1024 * 1024
 MAX_ROWS = 768
 MAX_POLICY_BYTES = 64 * 1024
 # Canonical retained role/profile objects fit the admitted 64-KiB policy.
-# At most 192 extra identity bytes for each of 275 source rows, 128 repeated
+# At most 192 extra identity bytes for each of 278 source rows, 128 repeated
 # basis bytes for each of seven direct roles, and 4096 fixed outer bytes:
-# 65536 + 275*192 + 7*128 + 4096 = 123328 < 128 KiB.
+# 65536 + 278*192 + 7*128 + 4096 = 123904 < 128 KiB.
 MAX_MATERIAL_RECEIPT_BYTES = 128 * 1024
 MAX_PATH = 512
 ITEM = re.compile(rb"(040000 tree|100644 blob) ([0-9a-f]{64})\t([^\x00]+)")
@@ -130,7 +130,7 @@ def enrollment(raw):
     )
     need(type(table["scope"]) is str and 0 < len(table["scope"]) <= 512, "scope-shape")
     rows = table["conventional"]
-    need(type(rows) is list and len(rows) == 275, "conventional-role-count")
+    need(type(rows) is list and len(rows) == 278, "conventional-role-count")
     by_path = {}
     previous = ""
     for row in rows:
@@ -147,13 +147,13 @@ def enrollment(raw):
         )
         by_path[name] = row
     need(
-        sum(row["kind"] == "CXX_TU" for row in rows) == 126
-        and sum(row["kind"] == "CXX_HEADER" for row in rows) == 145
+        sum(row["kind"] == "CXX_TU" for row in rows) == 127
+        and sum(row["kind"] == "CXX_HEADER" for row in rows) == 147
         and sum(row["kind"] == "HLSL" for row in rows) == 4,
         "enrolled-kind-census",
     )
     selected = {name for name, row in by_path.items() if row["disposition"] == "SELECTED_DIRECT"}
-    need(len(selected) == 12 and len(rows) - len(selected) == 263, "selected-material-count")
+    need(len(selected) == 12 and len(rows) - len(selected) == 266, "selected-material-count")
     direct = table["direct_roles"]
     need(type(direct) is list and len(direct) == 7, "direct-role-count")
     seen = set()
@@ -308,7 +308,7 @@ def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path):
         "source_bytes": total,
         "selected_roles": 12,
         "selected_bytes": selected_bytes,
-        "unassessed_roles": 263,
+        "unassessed_roles": 266,
         "selected_direct_units": 7,
         "direct_profile": profile,
         "cmake": "NO",
@@ -349,14 +349,14 @@ def selected_material(manifest, policy_raw, expected_head, expected_tree):
         and manifest.get("git_object_format") == "sha256"
         and manifest.get("enrollment_sha256") == hashlib.sha256(policy_raw).hexdigest()
         and manifest.get("selected_roles") == 12
-        and manifest.get("unassessed_roles") == 263
+        and manifest.get("unassessed_roles") == 266
         and manifest.get("selected_direct_units") == 7
         and manifest.get("compiler") == "NO"
         and manifest.get("analysis") == "NO",
         "selected-material-state",
     )
     rows = manifest.get("source_roles")
-    need(type(rows) is list and len(rows) == 275, "selected-source-rows")
+    need(type(rows) is list and len(rows) == 278, "selected-source-rows")
     approved = {row["path"]: row for row in policy["conventional"]}
     out = {}
     total = 0

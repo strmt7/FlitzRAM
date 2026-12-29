@@ -392,3 +392,60 @@ system-wide RAM qualification. The existing GUI and native pressure-sampler
 source are separate, still unqualified for this integration. The standalone
 CMake option is default OFF; no CMake/archive actual, installation or default
 application path is asserted by this source addition.
+
+## Explicit pressure workspace worker adapter (portable correctness only)
+
+The original internal `pressure_workspace_worker_v1_detail.hpp` ingredient
+joins the separate pressure workspace controller and a caller-retained sampler
+graph. Its portable correctness fixture uses an invented sampler with the real
+maintained controller, indexed store and common codec. The separate concrete
+`pressure_workspace_worker_v1_win32.hpp` source owns the declared Win32
+sampler and the same adapter, but is not compiled or linked by the portable
+test. No existing console, GUI or default application invokes this path.
+
+The adapter adds a separate conservative 512 KiB named outer allowance to
+the existing controller's 512 KiB reserve adjustment. The explicitly chosen
+base reserve is from 1 MiB through 16 GiB minus 1 MiB. Maximum sample age and
+observation bracket are each 1 through 1,000 ms, with bracket no greater than
+age. This is a conservative named admission budget, not actual memory use,
+physical residency, process working set or an OS reservation. Future UI and
+worker thread allocations require their own separately bounded admission.
+
+Only canonical NEW, PUT, REPLACE, READ and BATCH with admissible state and
+generation may request one sampler observation and one fresh tick before
+the actual controller operation. An observed low or unavailable condition
+is never fabricated into a clear condition. The controller's consumed
+cursor is distinct from the sampler's increasing observed sequence. A known
+late cancellation before the tick discards that sample without advancing the
+controller cursor; an explicit new operation has a distinct fresh stop.
+No requested stop is reset. A known sampler failure blocks further samples
+and erases, while allowing only explicit STATUS and confirmed CLOSE. Unknown
+ownership or contradictory typed results hold the complete caller-owned graph
+and forbid successors; this is not a claimed rollback or OS cleanup.
+
+The worker's outward preview is limited to 256 bytes total, checked before
+sampling. Ordinary status and mutation replies expose only typed scalar
+metadata, not raw system memory availability, sampler pointers or native
+handles. Low memory alone does not erase any user data. Explicit confirmed
+CLOSE retires a known open private owner first, then the sampler; a subsequent
+unknown sampler retirement remains a retained graph and is not reported as
+all retired. Neither hidden retries nor direct/unpressured fallback is used.
+
+Independent GNU C++20 strict and separate ASan/UBSan actual profiles passed
+all 10 configuration controls (three valid), 19 scenarios and 74 frozen
+steps against the real maintained controller. The invented sampler observed
+18 start calls, 33 sample calls, 25 fresh ticks and seven retirement calls;
+the actual controller was called 32 times. Both portable profiles produced
+the same output, including 11 preview bytes, one late-stop control, 20 held
+step outcomes, 13 known-retired step outcomes and 893 checks. The fixed
+fixture graphs remained retained until isolated process terminal, including
+the fake unknown cases. The corrected identifier-shadow compile hold is
+historical; no warnings were suppressed. No actual native sampler, real
+memory observation, driver, GPU, product GUI, persistence, Store,
+commercial binary or system-wide RAM qualification is asserted.
+
+The separate standalone option is default OFF and requires the explicit
+pressure workspace profile. CMake/archive invocation and the Windows
+physical launcher are still unqualified. The concrete Win32 wrapper remains
+source-only pending independent exact native compiler, dependency/rights and
+worker-lifetime qualification.

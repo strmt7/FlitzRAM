@@ -498,3 +498,31 @@ scope](../private_app_cpu/README.md#explicit-advisory-pressure-workspace-portabl
 No CMake/archive actual, OS pressure, product, persistence, native Windows,
 system-wide RAM, driver, signing, GPU, commercial binary or Store
 qualification is claimed. The Windows pre-project HOLD remains unchanged.
+
+## Explicit advisory private V1 pressure workspace worker controls
+
+The separate `FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV` option is
+OFF by default and requires the existing explicit pressure workspace profile.
+The one portable fixture executable joins the existing normal pressure
+workspace and pure command parser objects with the matching normal pressure
+store, indexed store and common codec. It does not link the direct workspace
+owner, CLI, legacy main, native sampler implementation or concrete Win32
+wrapper. No pressure or store test-probe macro is selected for this worker
+fixture. The concrete Win32 wrapper is pinned as source only, not a native
+target.
+
+The separate GNU strict and ASan/UBSan actual controls passed all
+19 scenarios and 74 steps using an invented sampler with the real maintained
+private controller, including fixed reserve adjustment, known/unknown
+ownership, cancellation, sample replay boundaries and explicit volatile
+retirement. See [the worker
+scope](../private_app_cpu/README.md#explicit-pressure-workspace-worker-adapter-portable-correctness-only).
+No CMake/archive actual, real native pressure, system residency, product,
+driver, GPU, persistent storage, commercial binary or Store qualification is
+claimed. The existing Windows pre-project HOLD remains.
+
+The separate pure direct-material regression checks the four exact
+nine-role size/hash guard blocks against the current source bytes, including
+its own test role dynamically. The joint protected pure material/analyzer
+source controls passed 17 plus 19 tests. No direct analyzer, scanner or
+workflow activation is authorized by that source-only regression.

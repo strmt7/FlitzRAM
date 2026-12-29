@@ -11,6 +11,97 @@ from pathlib import Path
 from tools.ci import clang_ram_direct_material as gate
 
 
+# The workflow owns four identical, deliberately closed source-pin blocks.
+# This is a raw source consistency check, not YAML interpretation or execution.
+_GUARD_WORKFLOW = ".github/workflows/clang-ram-direct-command.yml"
+_GUARD_ROLE_ORDER = (
+    "tools/ci/clang_ram_direct_material.py",
+    "tools/ci/clang_ram_direct_enrollment.json",
+    "tools/ci/test_clang_ram_direct_material.py",
+    "tools/ci/clang_ram_publisher_tools.py",
+    "tools/ci/clang_known_calibration.py",
+    "tools/ci/clang_l0_dependency_report.py",
+    "tools/ci/clang_sarif_observation.py",
+    "tools/ci/clang_ram_direct_analyzer.py",
+    "tools/ci/test_clang_ram_direct_analyzer.py",
+)
+_GUARD_WORKFLOW_CAP = 65536
+_GUARD_ROLE_CAP = 1048576
+_GUARD_GROUPS = 4
+_GUARD_SIZE_MARK = b"wc -c <"
+_GUARD_HASH_MARK = b"sha256sum --check --status"
+
+
+def _guard_pair_lines(role: str, extent: int, digest: str) -> tuple[bytes, bytes]:
+    """The exact maintained workflow guard text, without a line terminator."""
+    return (
+        (
+            f'            [[ "$(wc -c < \'{role}\')"'
+            f" == {extent} ]] || return 78"
+        ).encode("ascii"),
+        (
+            f"            printf '%s  %s\\n' '{digest}' '{role}'"
+            " | sha256sum --check --status || return 78"
+        ).encode("ascii"),
+    )
+
+
+def _guard_pairs_exact(workflow: bytes, expected: dict[str, tuple[int, str]]) -> bool:
+    """Compare the complete closed four-by-nine guard roster to actual role pins."""
+    if type(workflow) is not bytes or not 1 <= len(workflow) <= _GUARD_WORKFLOW_CAP:
+        return False
+    if b"\r" in workflow or b"\x00" in workflow or not workflow.endswith(b"\n"):
+        return False
+    try:
+        workflow.decode("utf-8", errors="strict")
+    except UnicodeDecodeError:
+        return False
+    if type(expected) is not dict or set(expected) != set(_GUARD_ROLE_ORDER):
+        return False
+    for role in _GUARD_ROLE_ORDER:
+        pin = expected[role]
+        if type(pin) is not tuple or len(pin) != 2:
+            return False
+        extent, digest = pin
+        if type(extent) is not int or not 1 <= extent <= _GUARD_ROLE_CAP:
+            return False
+        if type(digest) is not str or len(digest) != 64:
+            return False
+        if any(ch not in "0123456789abcdef" for ch in digest):
+            return False
+    wanted = _GUARD_ROLE_ORDER * _GUARD_GROUPS
+    if workflow.count(_GUARD_SIZE_MARK) != len(wanted):
+        return False
+    if workflow.count(_GUARD_HASH_MARK) != len(wanted):
+        return False
+    lines = workflow.split(b"\n")
+    sizes = [i for i, line in enumerate(lines) if _GUARD_SIZE_MARK in line]
+    hashes = [i for i, line in enumerate(lines) if _GUARD_HASH_MARK in line]
+    if len(sizes) != len(wanted) or hashes != [i + 1 for i in sizes]:
+        return False
+    for ordinal, (index, role) in enumerate(zip(sizes, wanted, strict=True)):
+        if ordinal % len(_GUARD_ROLE_ORDER) and index != sizes[ordinal - 1] + 2:
+            return False
+        size_line, hash_line = _guard_pair_lines(role, *expected[role])
+        if lines[index] != size_line or lines[index + 1] != hash_line:
+            return False
+    return True
+
+
+def _bounded_guard_role(path: Path, limit: int) -> bytes:
+    """Read only a caller-selected fixed source role within a finite extent."""
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("guard role is not a regular source file")
+    before = path.stat().st_size
+    if not 1 <= before <= limit:
+        raise ValueError("guard role extent")
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    if len(raw) != before or path.stat().st_size != before:
+        raise ValueError("guard role changed")
+    return raw
+
+
 def git_fixture(files):
     """Independent finite native tree serializer for these tiny authored controls."""
     members = defaultdict(list)
@@ -79,7 +170,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 263)
+        self.assertEqual(record["unassessed_roles"], 266)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -402,6 +493,9 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/pressure_workspace_v1.cpp": "CXX_TU",
             "research/private_app_cpu/pressure_workspace_v1.hpp": "CXX_HEADER",
             "research/private_app_cpu/pressure_workspace_v1_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp": "CXX_HEADER",
+            "research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp": "CXX_TU",
+            "research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp": "CXX_HEADER",
             "research/private_app_cpu/private_workspace_command_v1.cpp": "CXX_TU",
             "research/private_app_cpu/private_workspace_command_v1.hpp": "CXX_HEADER",
             "research/private_app_cpu/private_workspace_v1.cpp": "CXX_TU",
@@ -460,12 +554,27 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 275)
+        self.assertEqual(len(observed), 278)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 126, "CXX_HEADER": 145, "HLSL": 4},
+            {"CXX_TU": 127, "CXX_HEADER": 147, "HLSL": 4},
         )
         for before, after, kind in (
+            (
+                "research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp",
+                "research/private_app_cpu/foreign_worker_workspace_0.cpp",
+                "CXX_TU",
+            ),
+            (
+                "research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp",
+                "research/private_app_cpu/foreign_worker_workspace_1.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp",
+                "research/private_app_cpu/foreign_worker_workspace_2.cpp",
+                "CXX_TU",
+            ),
             (
                 "research/private_app_cpu/pressure_workspace_v1.cpp",
                 "research/private_app_cpu/foreign_pressure_workspace_0.hpp",
@@ -858,6 +967,9 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/pressure_workspace_v1.cpp",
             "research/private_app_cpu/pressure_workspace_v1.hpp",
             "research/private_app_cpu/pressure_workspace_v1_tests.cpp",
+            "research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp",
+            "research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp",
+            "research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp",
             "research/private_app_cpu/private_workspace_command_v1.cpp",
             "research/private_app_cpu/private_workspace_command_v1.hpp",
             "research/private_app_cpu/private_workspace_v1.cpp",
@@ -907,12 +1019,106 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 263)
+        self.assertEqual(len(unassessed), 266)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
         self.assertEqual(record["compiler"], "NO")
         self.assertEqual(record["analysis"], "NO")
+
+
+    def test_current_workflow_guard_pairs_exact(self):
+        # The test file itself is one of the nine paired source roles. Measure
+        # its current bytes dynamically, never embed a recursive self-hash.
+        root = Path(__file__).absolute().parents[2]
+        raw = _bounded_guard_role(root / _GUARD_WORKFLOW, _GUARD_WORKFLOW_CAP)
+        pins = {}
+        for role in _GUARD_ROLE_ORDER:
+            source = _bounded_guard_role(root / role, _GUARD_ROLE_CAP)
+            pins[role] = (len(source), hashlib.sha256(source).hexdigest())
+        self.assertTrue(_guard_pairs_exact(raw, pins))
+
+    def test_workflow_guard_pair_literal_refusals(self):
+        # Frozen independent invented nine-role corpus and four exact groups.
+        pins = {}
+        for i, role in enumerate(_GUARD_ROLE_ORDER):
+            invented = f"invented-role-{i:02d}\n".encode("ascii")
+            pins[role] = (len(invented), hashlib.sha256(invented).hexdigest())
+        roles = _GUARD_ROLE_ORDER * _GUARD_GROUPS
+        pairs = tuple(_guard_pair_lines(role, *pins[role]) for role in roles)
+
+        def join_pairs(items):
+            return b"\n".join(line for pair in items for line in pair) + b"\n"
+
+        positive = join_pairs(pairs)
+        self.assertEqual(len(positive), 9772)
+        self.assertEqual(
+            hashlib.sha256(positive).hexdigest(),
+            "5c0f0318b8804b81e3fa13ea315ed1b0fff85ca437eb32770171621a5f4d171f",
+        )
+        self.assertTrue(_guard_pairs_exact(positive, pins))
+        size_line, hash_line = pairs[0]
+        first_digest = pins[roles[0]][1].encode("ascii")
+        second_digest = pins[roles[1]][1].encode("ascii")
+
+        def first_pair(size: bytes = size_line, digest: bytes = hash_line) -> bytes:
+            return join_pairs(((size, digest),) + pairs[1:])
+
+        def with_size(extent: bytes) -> bytes:
+            return first_pair(
+                size_line.replace(b" == 17 ]]", b" == " + extent + b" ]]", 1)
+            )
+
+        def with_digest(digest: bytes) -> bytes:
+            return first_pair(digest=hash_line.replace(first_digest, digest, 1))
+
+        wrong_pins = dict(pins)
+        del wrong_pins[roles[0]]
+        controls = (
+            ("size_minus", with_size(b"16"), pins),
+            ("size_plus", with_size(b"18"), pins),
+            ("leading_zero", with_size(b"017"), pins),
+            ("zero_size", with_size(b"0"), pins),
+            ("oversize", with_size(b"1048577"), pins),
+            ("stale_sha", with_digest(second_digest), pins),
+            ("uppercase_sha", with_digest(first_digest.upper()), pins),
+            ("short_sha", with_digest(first_digest[:-1]), pins),
+            ("nonhex_sha", with_digest(b"z" + first_digest[1:]), pins),
+            (
+                "path_disagree",
+                first_pair(digest=hash_line.replace(
+                    roles[0].encode("ascii"), roles[1].encode("ascii"), 1
+                )),
+                pins,
+            ),
+            ("missing_pair", join_pairs(pairs[1:]), pins),
+            ("extra_pair", join_pairs(pairs + pairs[:1]), pins),
+            ("orphan_hash", join_pairs(((hash_line,),) + pairs[1:]), pins),
+            ("orphan_size", join_pairs(((size_line,),) + pairs[1:]), pins),
+            ("reorder_first_two", join_pairs((pairs[1], pairs[0]) + pairs[2:]), pins),
+            ("duplicate_role", join_pairs((pairs[1],) + pairs[1:]), pins),
+            (
+                "bad_adjacency",
+                join_pairs(((size_line, b"", hash_line),) + pairs[1:]),
+                pins,
+            ),
+            ("bad_indent", first_pair(size=size_line[1:]), pins),
+            ("bad_trailing_command", first_pair(size=size_line + b" ; true"), pins),
+            ("CR", first_pair(size=size_line + b"\r"), pins),
+            ("NUL", first_pair(size=size_line + b"\x00"), pins),
+            ("invalid_utf8", positive + b"\xff\n", pins),
+            (
+                "workflow_oversize",
+                positive + b"#" * (_GUARD_WORKFLOW_CAP - len(positive)) + b"\n",
+                pins,
+            ),
+            ("wrong_expected_map", positive, wrong_pins),
+        )
+        self.assertEqual(len(controls), 24)
+        self.assertEqual(len(controls[22][1]), _GUARD_WORKFLOW_CAP + 1)
+        for label, raw, expected in controls:
+            with self.subTest(control=label):
+                self.assertFalse(_guard_pairs_exact(raw, expected))
 
 
 if __name__ == "__main__":

@@ -665,3 +665,8 @@ research/private_app_cpu/private_workspace_command_v1.hpp text eol=lf
 
 # Original fixed CMake native-tool stock metadata transport (exact LF).
 .github/workflows/flitz-ram-cmake-native-stock-metadata.yml text eol=lf
+
+# Original advisory pressure workspace worker controls (exact LF).
+research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp text eol=lf
+research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp text eol=lf
+research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
