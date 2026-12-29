@@ -200,7 +200,7 @@ jobs:
       github.event.forced == false &&
       github.event.before != github.event.after &&
       github.event.after == github.sha &&
-      github.event.before == '365280d302837369c0a93aebfb99f7581133b8645346734103e0f0ca92ab8ad7' &&
+      github.event.before == '4a798dd5ee2df252019c3949b85460b765d95dc6fee10b22d6c1288f65ef5cbc' &&
       needs.source-contract.result == 'success'
     permissions:
       security-events: read # Read open main-branch rule classifications only.
@@ -209,7 +209,7 @@ jobs:
     steps:
       - name: Observe only stable repeated literal rule count classes
         if: >-
-          github.event.before == '365280d302837369c0a93aebfb99f7581133b8645346734103e0f0ca92ab8ad7' &&
+          github.event.before == '4a798dd5ee2df252019c3949b85460b765d95dc6fee10b22d6c1288f65ef5cbc' &&
           github.event.before != github.event.after
         shell: bash
         env:
@@ -219,7 +219,7 @@ jobs:
           FLITZ_ALERT_COUNT_DELETED: ${{ github.event.deleted }}
           FLITZ_ALERT_COUNT_FORCED: ${{ github.event.forced }}
           FLITZ_ALERT_COUNT_BEFORE: ${{ github.event.before }}
-          FLITZ_ALERT_COUNT_REQUIRED_PARENT: "365280d302837369c0a93aebfb99f7581133b8645346734103e0f0ca92ab8ad7"
+          FLITZ_ALERT_COUNT_REQUIRED_PARENT: "4a798dd5ee2df252019c3949b85460b765d95dc6fee10b22d6c1288f65ef5cbc"
           FLITZ_ALERT_COUNT_AFTER: ${{ github.event.after }}
           FLITZ_ALERT_COUNT_SOURCE_00: |2
             """Original read-only GitHub main code alert counts; Dependabot unassessed."""
