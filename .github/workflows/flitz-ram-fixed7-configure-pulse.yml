@@ -24,9 +24,9 @@ concurrency:
 jobs:
   qualify-fixed7-configure:
     name: qualify-fixed7-configure
+    # Historical admission label (not a runtime predicate): EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED
     if: >-
-      ${{ 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' == 'EXACT_PRIOR_STOCK_CONFIGURE_ADMITTED' &&
-          github.event_name == 'push' &&
+      ${{ github.event_name == 'push' &&
           github.event.before == '56f0964bae7e31cb1f3bfba8a50158f9065a20d8a749670c6741c3610e0dcc5b' &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&

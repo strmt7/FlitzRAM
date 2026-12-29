@@ -19,9 +19,9 @@ concurrency:
 
 jobs:
   observe-fixed30-stock:
+    # Historical admission label (not a runtime predicate): EXACT_FIXED30_METADATA_ONLY_ADMITTED
     if: >-
-      ${{ 'EXACT_FIXED30_METADATA_ONLY_ADMITTED' == 'EXACT_FIXED30_METADATA_ONLY_ADMITTED' &&
-          github.event_name == 'push' &&
+      ${{ github.event_name == 'push' &&
           github.event.before == '27a43e66628886635c9bc94d6131af7b8acae381d7c1cb5920f868737072f0a9' &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&

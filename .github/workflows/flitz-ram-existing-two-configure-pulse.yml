@@ -25,9 +25,9 @@ concurrency:
 jobs:
   qualify-existing-two-configure:
     name: qualify-existing-two-configure
+    # Historical admission label (not a runtime predicate): EXACT_PRIOR_STOCK_EXISTING_TWO_CONFIGURE_ADMITTED
     if: >-
-      ${{ 'EXACT_PRIOR_STOCK_EXISTING_TWO_CONFIGURE_ADMITTED' == 'EXACT_PRIOR_STOCK_EXISTING_TWO_CONFIGURE_ADMITTED' &&
-          github.event_name == 'push' &&
+      ${{ github.event_name == 'push' &&
           github.event.before == '0f46825a22bc5cb23a963da631291037e6b15a1be974c8b4a5c20c5274de8697' &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&

@@ -26,9 +26,9 @@ concurrency:
 jobs:
   qualify-fixed7-configured-analysis:
     name: qualify-fixed7-configured-analysis
+    # Historical admission label (not a runtime predicate): EXACT_PRIOR_STOCK_CONFIGURED_ANALYSIS_ADMITTED
     if: >-
-      ${{ 'EXACT_PRIOR_STOCK_CONFIGURED_ANALYSIS_ADMITTED' == 'EXACT_PRIOR_STOCK_CONFIGURED_ANALYSIS_ADMITTED' &&
-          github.event_name == 'push' &&
+      ${{ github.event_name == 'push' &&
           github.event.before == '0a1c93240a5c6c0b9af358e70381fd6f258204600653496cfb48342f69ee393d' &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
