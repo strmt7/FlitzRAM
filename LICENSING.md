@@ -1969,3 +1969,22 @@ rights remain unchanged. No generated owner header is designated as
 maintained repository source. No external model, supplier binary, driver,
 corpus, patent clearance, commercial distribution, signing, Store or
 native/GPU entitlement is implied.
+
+### Original portable retained fake pressure GUI transport research
+
+The separately introduced
+`research/private_app_cpu/pressure_workspace_gui_fake_transport_v1.hpp`,
+`research/private_app_cpu/pressure_workspace_gui_fake_transport_v1_tests.cpp`,
+`research/private_app_cpu/pressure_workspace_gui_native_transport_policy_v1.hpp` and
+`research/private_app_cpu/pressure_workspace_gui_native_transport_policy_v1_tests.cpp`,
+and only the new original opt-in CMake registration and accompanying
+documentation added for these roles, are original research expression
+under this repository's current source license to the extent actually
+owned by the copyright holder or covered by an applicable grant.
+All existing source, donor provenance, independent grants, notices
+and third-party rights remain unchanged. The retained fake transport
+uses the existing first-party portable parser, worker, controller and
+scalar codec under their respective prior terms. No native Windows
+thread or handle implementation, driver, supplier binary, patent
+clearance, commercial distribution right, Store entitlement, signing,
+release or fee-free deployment assurance is implied.

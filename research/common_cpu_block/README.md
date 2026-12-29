@@ -550,3 +550,30 @@ system commit reservation. There is no native window, thread launch,
 real pressure observation, direct fallback, default, install or package
 target. CMake configure/build/CTest and native UI execution remain
 unqualified; LeakSanitizer is unassessed.
+
+## Explicit retained fake pressure GUI transport controls
+
+The separate default-off
+`FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_FAKE_TRANSPORT_DEV` option
+requires the existing explicit portable pressure GUI bridge and worker
+profiles and the existing explicit GNU-only source route. It registers
+two standalone typed transport policy targets (normal and probe) and
+two separate retained fake transport targets (normal and probe). The
+latter link the existing actual portable parser, pressure worker,
+controller, indexed store and scalar codec; the test-only pressure
+sampler and transport Ops are invented. The normal targets have no
+probe definitions, the fake transport probe has only its exact own
+and existing mailbox probe definitions. No direct owner fallback or
+native thread is introduced.
+
+Direct strict and separate ASan/UBSan tests observed both typed policy
+profiles and both retained fake transport profiles. Every required
+compile/link/run completed normally with zero diagnostics. The
+fake transport normal/probe receipts used 13/15 scenarios, 29/33
+steps, 22/27 fake entries and 21/25 actual portable mailbox
+invocations. Known fake transport closes were 14/19, held outcomes
+8/8 and read previews 4/4 bytes. Checks were 840/1105. This source
+registration has no separate CMake configure/build/CTest receipt.
+LeakSanitizer, real Windows handles, native thread scheduling,
+actual memory pressure, device, timing, Store and production
+qualification are unassessed.

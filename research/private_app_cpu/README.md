@@ -504,3 +504,50 @@ unchanged. This is not a reservation of physical RAM, process commit,
 thread stack or an operating-system safety guarantee. The explicit
 CMake source route is not an observed configure/build/CTest, shipping
 build, default product control, driver or Store qualification.
+
+## Explicit retained fake transport graph
+
+The separate typed transport policy models only closed owner/attempt
+facts. It requires exact identity, wait, signal, identity, exit and
+cell observation before one transport close; only a known natural
+transport closure admits the opaque portable mailbox receipt.
+A later portable worker HOLD cannot retroactively make that closed
+transport unknown, nor retire the remaining uncertain graph.
+
+The portable retained fake-Ops graph contains the nonmoving mailbox
+and exact per-attempt cell. The external Ops and sampler outlive the
+graph. The cell exists before the fake start and contains any live
+opaque return receipt; an unexpected raw start or close result is
+retained before interpretation. Known no-entry start refusal accepts
+only an explicit retry of the same portable ticket and atomic flag
+lifetime. A contradictory start or ambiguous closure retains the
+complete graph and stops successors, without destructor retirement
+authority. Known transport close and portable completion remain
+separate. Busy cell or join observation does not replay a completed
+handle-close operation; a known portable acknowledgement is followed
+by a separate observation and is never replayed merely because that
+observation is busy. No implicit close, wait loop on a UI thread,
+native thread creation, HWND, driver, system pressure manipulation
+or actual user data is involved.
+
+The direct GNU C++20 strict and ASan/UBSan controls on 29 December 2026
+completed all four pure typed transport profiles and all four retained
+fake-Ops profiles. The fake normal/probe observed 13/15 scenarios,
+29/33 steps, 22/27 attempts and fake entries, 21/25 actual portable
+mailbox invocations, 14/19 known fake transport closures, 8/8 held
+outcomes and four preview bytes per profile. The profiles checked
+840/1105 assertions; the separate probe joined 22 actual controller
+call flags. Source closure and strict/sanitizer outputs were exact,
+with zero diagnostics. Exact normal and probe stdout digests:
+
+    fake transport normal: ccedbfd1f9d2a1ec862519cf77cd307b2e490c77e105a4d2d7b507319a72d69a
+    fake transport probe: df3351694709f26ebed34b917928dba3c369fa47e82196ee6e6ae93693256fb7
+
+An additional 128 KiB named outer allowance above the existing
+1.5 MiB GUI/worker allowance is private accounting only. It is not a
+reservation of physical RAM, process commit, a native stack, or an OS
+safety guarantee. The source route is explicit default-off, and the
+CMake registration itself is not a configure/build/CTest receipt.
+Actual Windows transport, accessibility/UI, native sampler/device,
+system-wide RAM compression, persistence, Store and distribution
+qualification remain unassessed. LeakSanitizer was not qualified.

@@ -72,6 +72,14 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_BRIDGE_DEV
   message(FATAL_ERROR
     "GUI bridge requires explicit pressure worker controls.")
 endif()
+option(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_FAKE_TRANSPORT_DEV
+    "Admit separate retained fake transport correctness controls" OFF)
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_FAKE_TRANSPORT_DEV
+   AND (NOT FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_BRIDGE_DEV
+        OR FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_MSVC_DEV))
+  message(FATAL_ERROR
+    "Fake transport requires explicit GNU portable GUI bridge controls.")
+endif()
 option(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
     "Admit separate private-app V1 sparse snapshot manifest correctness" OFF)
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_SNAPSHOT_DEV
@@ -1337,6 +1345,102 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_BRIDGE_DEV)
     flitz_ram_private_v1_gui_model_probe_controls
     flitz_ram_private_v1_gui_mailbox_normal_controls
     flitz_ram_private_v1_gui_mailbox_probe_controls
+  )
+    block_compile_profile(${target})
+    set_target_properties(${target} PROPERTIES
+      RUNTIME_OUTPUT_DIRECTORY "${binary_dir}"
+    )
+    target_link_options(${target} PRIVATE -fno-lto)
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      target_link_options(${target} PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+      )
+    endif()
+    add_test(NAME ${target} COMMAND "$<TARGET_FILE:${target}>")
+    set_tests_properties(${target} PROPERTIES
+      WORKING_DIRECTORY "${binary_dir}" TIMEOUT 300 LABELS correctness
+    )
+    if(FLITZ_RAM_COMMON_CPU_BLOCK_CODEC_V1_SANITIZERS)
+      set_tests_properties(${target}
+        PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0"
+      )
+    endif()
+  endforeach()
+endif()
+# Separate typed transport policy and invented transport/pressure controls.
+if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_GUI_FAKE_TRANSPORT_DEV)
+  set(TRANSPORT_ROLE_DIR "research/private_app_cpu")
+  set(FAKE_TRANSPORT_HEADER
+    "pressure_workspace_gui_fake_transport_v1.hpp"
+  )
+  set(FAKE_TRANSPORT_TEST
+    "pressure_workspace_gui_fake_transport_v1_tests.cpp"
+  )
+  set(NATIVE_TRANSPORT_POLICY_HEADER
+    "pressure_workspace_gui_native_transport_policy_v1.hpp"
+  )
+  set(NATIVE_TRANSPORT_POLICY_TEST
+    "pressure_workspace_gui_native_transport_policy_v1_tests.cpp"
+  )
+  require_exact_role(
+    "${TRANSPORT_ROLE_DIR}/${FAKE_TRANSPORT_HEADER}"
+    17423
+    "97d92f8988bd84835cedd3a1a52c85a04e409c8d7f8f2460e13d916dfa2a82c8"
+  )
+  require_exact_role(
+    "${TRANSPORT_ROLE_DIR}/${FAKE_TRANSPORT_TEST}"
+    27759
+    "86e7213534735d0ff2a89a370e95e90c3d3e0b06501fa8ec86aace205be76caa"
+  )
+  require_exact_role(
+    "${TRANSPORT_ROLE_DIR}/${NATIVE_TRANSPORT_POLICY_HEADER}"
+    12491
+    "67814470ba31d5345f6266c44036537809757fd6e51c3bd4ea6ef8d353d3ca75"
+  )
+  require_exact_role(
+    "${TRANSPORT_ROLE_DIR}/${NATIVE_TRANSPORT_POLICY_TEST}"
+    124717
+    "93225bc25e98417c89d45637ad01d8e8cc27ac1bac314dda281dab09d8c10b49"
+  )
+  add_executable(flitz_ram_private_v1_gui_transport_policy_normal_controls
+    "${WORKSPACE_COMMAND_DIR}/${NATIVE_TRANSPORT_POLICY_TEST}"
+  )
+  add_executable(flitz_ram_private_v1_gui_transport_policy_probe_controls
+    "${WORKSPACE_COMMAND_DIR}/${NATIVE_TRANSPORT_POLICY_TEST}"
+  )
+  target_compile_definitions(
+    flitz_ram_private_v1_gui_transport_policy_probe_controls
+    PRIVATE FLITZ_PRIVATE_V1_NATIVE_TRANSPORT_POLICY_TEST_PROBE
+  )
+  add_executable(flitz_ram_private_v1_gui_fake_transport_normal_controls
+    "${WORKSPACE_COMMAND_DIR}/${FAKE_TRANSPORT_TEST}"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_normal>
+  )
+  add_executable(flitz_ram_private_v1_gui_fake_transport_probe_controls
+    "${WORKSPACE_COMMAND_DIR}/${FAKE_TRANSPORT_TEST}"
+    $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_command>
+    $<TARGET_OBJECTS:flitz_ram_private_v1_pressure_workspace_normal>
+  )
+  target_compile_definitions(
+    flitz_ram_private_v1_gui_fake_transport_probe_controls
+    PRIVATE FLITZ_PRIVATE_V1_PRESSURE_GUI_FAKE_TRANSPORT_TEST_PROBE
+            FLITZ_PRIVATE_V1_PRESSURE_GUI_MAILBOX_TEST_PROBE
+  )
+  foreach(target IN ITEMS
+    flitz_ram_private_v1_gui_fake_transport_normal_controls
+    flitz_ram_private_v1_gui_fake_transport_probe_controls
+  )
+    target_link_libraries(${target}
+      PRIVATE flitz_ram_private_v1_pressure_normal
+      flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
+    )
+  endforeach()
+  foreach(target IN ITEMS
+    flitz_ram_private_v1_gui_transport_policy_normal_controls
+    flitz_ram_private_v1_gui_transport_policy_probe_controls
+    flitz_ram_private_v1_gui_fake_transport_normal_controls
+    flitz_ram_private_v1_gui_fake_transport_probe_controls
   )
     block_compile_profile(${target})
     set_target_properties(${target} PROPERTIES
