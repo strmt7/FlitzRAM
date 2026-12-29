@@ -612,3 +612,8 @@ tools/ci/test_flitz_cmake_lint_route.py text eol=lf
 /.github/requirements/requirements-zizmor-linux.txt text eol=lf
 /tools/ci/flitz_zizmor_scope.py text eol=lf
 /tools/ci/test_flitz_zizmor_scope.py text eol=lf
+
+# Original private-app advisory V1 pressure store controls (exact LF).
+research/private_app_cpu/common_block_store/pressure_store_v1.cpp text eol=lf
+research/private_app_cpu/common_block_store/pressure_store_v1.hpp text eol=lf
+research/private_app_cpu/common_block_store/pressure_store_v1_tests.cpp text eol=lf

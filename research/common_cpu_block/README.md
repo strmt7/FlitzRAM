@@ -263,3 +263,61 @@ The new option is OFF by default, previous targets and all application
 dispatch remain unchanged. CMake/archive invocation and the Windows
 physical launcher remain unqualified; no product, GPU, commercial binary
 grant or Store claim.
+
+## Explicit private-app advisory pressure V1 owner
+
+The separate pressure owner wraps the existing indexed private V1 owner
+without changing any V1 frame, snapshot or delta format. It privately owns
+the existing store; no owned address, mutable view or reusable admission
+permit escapes. Read-only typed observation and slot metadata use the
+same nonblocking owner guard and generation checks.
+
+A caller supplies a finite advisory sample containing a strictly newer
+sequence, measured and current monotonic timestamps, a closed pressure
+level and available physical-memory and process-commit values. These
+are normalized caller values rather than actual OS observations. Each
+valid fresh resource refusal consumes its sequence, so replay cannot
+admit another operation. The configured reserve, maximum sample age and
+maximum additional charge are explicit. Both headroom limits must pass;
+there is no automatic eviction, hidden retry, fallback or deletion of
+a sole retained frame.
+
+For create, apply, recover, read and export, the wrapper conservatively
+charges the existing complete named algorithm stage, all supplied caller
+payload bytes and 65,536 bytes of fixed wrapper allowance against each
+advisory headroom. It deliberately double-charges retained and borrowed
+bytes. These are bounded requested-storage figures rather than an RSS,
+allocator, system reservation or physical-residency guarantee. The
+largest named stage is 48,787,640 bytes for an eight-edit apply; the
+associated maximum additional advisory charge is 49,377,464 bytes.
+Existing retained quotas and exact codec/owner preflights still apply.
+Explicit caller-requested erase/close can retire data without a pressure
+sample; they do not automatically reclaim or discard existing frames.
+Borrowed ranges must remain valid, stable and disjoint, and the owner
+lifetime must be externally synchronized. Cancellation remains a
+monotonic sequentially consistent request.
+
+Direct GNU 14.2 strict and separate ASan/UBSan normal and store-probe
+executions passed on six invented inputs totaling 78,115 logical bytes:
+53 geometry controls (20 planned, 33 refused), 51 stage boundaries,
+8 policy configurations and 2,400 sample-grid rows (300 consumed,
+36 admitted). Both actual paired-owner profiles made 5 commits and 9
+exact full cold reads, 9 exact slices and 9 byte-identical wire exports.
+Normal recorded 25 refusals and 5,115 checks; the store-probe recorded
+29 refusals, 3 injected child faults and 5,125 checks. All four corrected
+test compile/link/run routes completed without diagnostics and had
+byte-identical strict/sanitizer outputs by profile. These are invented
+correctness controls, not timing or real OS memory results; leak
+sanitizer qualification is not claimed.
+
+The three exact new source roles and separate normal and store-probe
+tests use the explicit `FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_STORE_DEV`
+option, default OFF, requiring the existing explicit private V1 indexed
+store profile. The existing common/codec private build macro is not
+defined on the pressure source or its tests; the existing store probe
+macro is defined only for the separate probe test and store probe
+library. The previous targets and all application dispatch remain
+unchanged. CMake/archive invocation and the Windows physical launcher
+remain unqualified. No actual OS pressure, driver, native Windows,
+system-wide RAM, persistence, GPU, commercial binary grant or Store
+qualification follows from this portable test lane.
