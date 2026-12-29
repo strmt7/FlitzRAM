@@ -10,7 +10,7 @@ if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR
    OR NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL standalone_source
    OR NOT CMAKE_CURRENT_BINARY_DIR STREQUAL binary_dir
    OR inside_repo OR contains_repo)
-    message(FATAL_ERROR
+  message(FATAL_ERROR
         "Select this standalone source and a fresh canonical external build.")
 endif()
 
@@ -20,23 +20,23 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
    OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8
    OR NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
-    message(FATAL_ERROR "Select a separate x64 GNU/Linux research build.")
+  message(FATAL_ERROR "Select a separate x64 GNU/Linux research build.")
 endif()
 
 option(FLITZ_RAM_TILE_AUTHORITY_SANITIZERS
        "Enable the separate ASan/UBSan correctness witness" OFF)
 
 function(require_exact_role path extent digest)
-    file(REAL_PATH "${path}" canonical)
-    if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
+  file(REAL_PATH "${path}" canonical)
+  if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
        OR NOT EXISTS "${path}" OR IS_DIRECTORY "${path}")
-        message(FATAL_ERROR "Exact ordinary research source role required.")
-    endif()
-    file(SIZE "${path}" observed_extent)
-    file(SHA256 "${path}" observed_digest)
-    if(NOT observed_extent EQUAL extent OR NOT observed_digest STREQUAL digest)
-        message(FATAL_ERROR "Research role changed; requalification is required.")
-    endif()
+    message(FATAL_ERROR "Exact ordinary research source role required.")
+  endif()
+  file(SIZE "${path}" observed_extent)
+  file(SHA256 "${path}" observed_digest)
+  if(NOT observed_extent EQUAL extent OR NOT observed_digest STREQUAL digest)
+    message(FATAL_ERROR "Research role changed; requalification is required.")
+  endif()
 endfunction()
 
 file(REAL_PATH "${standalone_source}/.." tile_source)
@@ -51,7 +51,9 @@ require_exact_role("${tile_source}/tile_dxil_shape.hpp" 9586
 
 add_executable(flitz_ram_tile_native_authority_tests
     tile_native_authority_tests.cpp)
-target_include_directories(flitz_ram_tile_native_authority_tests PRIVATE "${tile_source}")
+target_include_directories(
+  flitz_ram_tile_native_authority_tests PRIVATE "${tile_source}"
+)
 set_target_properties(flitz_ram_tile_native_authority_tests PROPERTIES
     CXX_STANDARD 20
     CXX_STANDARD_REQUIRED TRUE
@@ -59,12 +61,12 @@ set_target_properties(flitz_ram_tile_native_authority_tests PROPERTIES
 target_compile_options(flitz_ram_tile_native_authority_tests PRIVATE
     -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Werror)
 if(FLITZ_RAM_TILE_AUTHORITY_SANITIZERS)
-    target_compile_options(flitz_ram_tile_native_authority_tests PRIVATE
+  target_compile_options(flitz_ram_tile_native_authority_tests PRIVATE
         -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -fno-pie)
-    target_link_options(flitz_ram_tile_native_authority_tests PRIVATE
+  target_link_options(flitz_ram_tile_native_authority_tests PRIVATE
         -fsanitize=address,undefined -no-pie)
 else()
-    target_compile_options(flitz_ram_tile_native_authority_tests PRIVATE -O2)
+  target_compile_options(flitz_ram_tile_native_authority_tests PRIVATE -O2)
 endif()
 
 enable_testing()
@@ -72,6 +74,8 @@ add_test(NAME tile_native_authority_model
          COMMAND flitz_ram_tile_native_authority_tests)
 set_tests_properties(tile_native_authority_model PROPERTIES TIMEOUT 300)
 if(FLITZ_RAM_TILE_AUTHORITY_SANITIZERS)
-    set_tests_properties(tile_native_authority_model PROPERTIES
-        ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0:abort_on_error=1;UBSAN_OPTIONS=halt_on_error=1")
+  set_tests_properties(tile_native_authority_model PROPERTIES
+    ENVIRONMENT
+    "ASAN_OPTIONS=detect_leaks=0:abort_on_error=1;UBSAN_OPTIONS=halt_on_error=1"
+  )
 endif()

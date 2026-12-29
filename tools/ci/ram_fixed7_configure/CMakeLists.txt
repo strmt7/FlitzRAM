@@ -1,10 +1,11 @@
 # Original private configured fixed-seven graph; configure only.
-# The separate outer custody gate owns source, stock, argv and fresh build authority.
+# The separate outer custody gate owns source, stock, argv
+# and fresh build authority.
 cmake_minimum_required(VERSION 3.28)
 
 if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR OR
    NOT CMAKE_BINARY_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
-    message(FATAL_ERROR "fixed7-top-only")
+  message(FATAL_ERROR "fixed7-top-only")
 endif()
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" fixed7_src)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" fixed7_bin)
@@ -13,7 +14,7 @@ cmake_path(IS_PREFIX fixed7_bin "${fixed7_src}" NORMALIZE fixed7_contains)
 if(NOT fixed7_src STREQUAL CMAKE_CURRENT_SOURCE_DIR OR
    NOT fixed7_bin STREQUAL CMAKE_CURRENT_BINARY_DIR OR
    fixed7_inside OR fixed7_contains)
-    message(FATAL_ERROR "fixed7-external-canonical")
+  message(FATAL_ERROR "fixed7-external-canonical")
 endif()
 
 if(NOT CMAKE_VERSION STREQUAL "4.5.2" OR
@@ -23,7 +24,7 @@ if(NOT CMAKE_VERSION STREQUAL "4.5.2" OR
    NOT DEFINED CMAKE_BUILD_TYPE OR NOT CMAKE_BUILD_TYPE STREQUAL "" OR
    NOT DEFINED CMAKE_CXX_FLAGS OR NOT CMAKE_CXX_FLAGS STREQUAL "" OR
    NOT CMAKE_UNITY_BUILD STREQUAL "OFF")
-    message(FATAL_ERROR "fixed7-configure-profile")
+  message(FATAL_ERROR "fixed7-configure-profile")
 endif()
 # Both CLI registry controls remain exact OFF even if no package is sought.
 # Bind the cache entry and the effective value; never suppress unused warnings.
@@ -33,17 +34,17 @@ if(NOT DEFINED CACHE{CMAKE_FIND_USE_PACKAGE_REGISTRY} OR
    NOT "$CACHE{CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY}" STREQUAL "OFF" OR
    NOT "${CMAKE_FIND_USE_PACKAGE_REGISTRY}" STREQUAL "OFF" OR
    NOT "${CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY}" STREQUAL "OFF")
-    message(FATAL_ERROR "fixed7-registry-policy")
+  message(FATAL_ERROR "fixed7-registry-policy")
 endif()
 foreach(fixed7_tool IN ITEMS
         CMAKE_CXX_COMPILER CMAKE_MAKE_PROGRAM CMAKE_AR CMAKE_RANLIB
         CMAKE_CXX_COMPILER_AR CMAKE_CXX_COMPILER_RANLIB)
-    if(NOT DEFINED ${fixed7_tool} OR
+  if(NOT DEFINED ${fixed7_tool} OR
        NOT IS_ABSOLUTE "${${fixed7_tool}}" OR
        NOT EXISTS "${${fixed7_tool}}" OR
        IS_DIRECTORY "${${fixed7_tool}}")
-        message(FATAL_ERROR "fixed7-explicit-stock")
-    endif()
+    message(FATAL_ERROR "fixed7-explicit-stock")
+  endif()
 endforeach()
 # Defense in depth, not a way to admit arbitrary CMake command lines.
 foreach(fixed7_forbidden IN ITEMS
@@ -56,26 +57,26 @@ foreach(fixed7_forbidden IN ITEMS
         CMAKE_USER_MAKE_RULES_OVERRIDE CMAKE_USER_MAKE_RULES_OVERRIDE_CXX
         CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES CMAKE_SYSROOT
         CMAKE_CXX_COMPILER_TARGET CMAKE_CXX_COMPILER_EXTERNAL_TOOLCHAIN)
-    if(DEFINED ${fixed7_forbidden})
-        message(FATAL_ERROR "fixed7-unexpected-injection")
-    endif()
+  if(DEFINED ${fixed7_forbidden})
+    message(FATAL_ERROR "fixed7-unexpected-injection")
+  endif()
 endforeach()
 
 function(fixed7_exact relative extent digest)
-    set(role_path "${fixed7_src}/${relative}")
-    if(NOT EXISTS "${role_path}" OR IS_DIRECTORY "${role_path}" OR
+  set(role_path "${fixed7_src}/${relative}")
+  if(NOT EXISTS "${role_path}" OR IS_DIRECTORY "${role_path}" OR
        IS_SYMLINK "${role_path}")
-        message(FATAL_ERROR "fixed7-source-role")
-    endif()
-    file(REAL_PATH "${role_path}" role_real)
-    if(NOT role_real STREQUAL role_path)
-        message(FATAL_ERROR "fixed7-source-alias")
-    endif()
-    file(SIZE "${role_path}" role_extent)
-    file(SHA256 "${role_path}" role_digest)
-    if(NOT role_extent STREQUAL extent OR NOT role_digest STREQUAL digest)
-        message(FATAL_ERROR "fixed7-source-pin")
-    endif()
+    message(FATAL_ERROR "fixed7-source-role")
+  endif()
+  file(REAL_PATH "${role_path}" role_real)
+  if(NOT role_real STREQUAL role_path)
+    message(FATAL_ERROR "fixed7-source-alias")
+  endif()
+  file(SIZE "${role_path}" role_extent)
+  file(SHA256 "${role_path}" role_digest)
+  if(NOT role_extent STREQUAL extent OR NOT role_digest STREQUAL digest)
+    message(FATAL_ERROR "fixed7-source-pin")
+  endif()
 endfunction()
 fixed7_exact("research/adaptive_page/adaptive_page.hpp" 12501
     "66cd1e8339e6b7d66c6b940c4337a904ddbd1caa303eab2dd9e3b2638b5857a8")
@@ -87,7 +88,8 @@ fixed7_exact("research/adaptive_page/gpu_compact_predecessor_contract.cpp" 10479
     "245318b1308fedabf7588531c7d9e49597fb653791dbc8b5ab4447d5baca43b4")
 fixed7_exact("research/adaptive_page/link_peer.cpp" 354
     "95ca9ee5c83db232ed96448e5bdc13bffd55463e0880a2caa8a2b43e760181c8")
-fixed7_exact("research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp" 23299
+fixed7_exact(
+  "research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp" 23299
     "6a03f2a5dc062558e0257a3d24ae24b484b14a244147d2431f2ecdfb811cb50a")
 fixed7_exact("research/adaptive_page/owned_adaptive_arena.hpp" 13064
     "2851f2a9956775551936722f00d269736035df136949e99829c88cd921ab4f78")
@@ -107,7 +109,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR
    NOT CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64" OR
    CMAKE_CROSSCOMPILING OR
    NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-    message(FATAL_ERROR "fixed7-host-compiler-profile")
+  message(FATAL_ERROR "fixed7-host-compiler-profile")
 endif()
 set(fixed7_page research/adaptive_page)
 
@@ -128,7 +130,7 @@ add_executable(ram_fixed7_arena
 
 foreach(fixed7_target IN ITEMS ram_fixed7_decoder ram_fixed7_buffer
         ram_fixed7_owner ram_fixed7_transport ram_fixed7_arena)
-    set_target_properties("${fixed7_target}" PROPERTIES
+  set_target_properties("${fixed7_target}" PROPERTIES
         CXX_STANDARD 20
         CXX_STANDARD_REQUIRED TRUE
         CXX_EXTENSIONS FALSE
@@ -136,7 +138,7 @@ foreach(fixed7_target IN ITEMS ram_fixed7_decoder ram_fixed7_buffer
         EXCLUDE_FROM_ALL TRUE
         EXPORT_COMPILE_COMMANDS TRUE
         UNITY_BUILD FALSE)
-    target_compile_options("${fixed7_target}" PRIVATE
+  target_compile_options("${fixed7_target}" PRIVATE
         -Wall -Wextra -Wpedantic -Werror -O2)
 endforeach()
 # No install, fetch, generated selected C++, custom action, build, link or run.

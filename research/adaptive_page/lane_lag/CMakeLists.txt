@@ -11,7 +11,7 @@ if(NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR
    OR NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL standalone_source
    OR NOT CMAKE_CURRENT_BINARY_DIR STREQUAL binary_dir
    OR inside_repo EQUAL 0)
-    message(FATAL_ERROR
+  message(FATAL_ERROR
         "Select this standalone source and a fresh canonical external build.")
 endif()
 
@@ -23,23 +23,23 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU"
    OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8
    OR NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
-    message(FATAL_ERROR "Select a separate x64 GNU/Linux research build.")
+  message(FATAL_ERROR "Select a separate x64 GNU/Linux research build.")
 endif()
 
 option(FLITZ_RAM_LANE_LAG_SANITIZERS
        "Enable the separate ASan/UBSan correctness witness" OFF)
 
 function(require_exact_role path extent digest)
-    file(REAL_PATH "${path}" canonical)
-    if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
+  file(REAL_PATH "${path}" canonical)
+  if(NOT canonical STREQUAL path OR IS_SYMLINK "${path}"
        OR NOT EXISTS "${path}" OR IS_DIRECTORY "${path}")
-        message(FATAL_ERROR "Exact ordinary research donor required.")
-    endif()
-    file(SIZE "${path}" observed_extent)
-    file(SHA256 "${path}" observed_digest)
-    if(NOT observed_extent EQUAL extent OR NOT observed_digest STREQUAL digest)
-        message(FATAL_ERROR "Research donor changed; requalification is required.")
-    endif()
+    message(FATAL_ERROR "Exact ordinary research donor required.")
+  endif()
+  file(SIZE "${path}" observed_extent)
+  file(SHA256 "${path}" observed_digest)
+  if(NOT observed_extent EQUAL extent OR NOT observed_digest STREQUAL digest)
+    message(FATAL_ERROR "Research donor changed; requalification is required.")
+  endif()
 endfunction()
 
 set(owner "${source_dir}/owned_adaptive_page.hpp")
@@ -71,7 +71,7 @@ set(temporary "${fixture_directory}/owner.pending")
 if(EXISTS "${fixture_directory}" OR IS_SYMLINK "${fixture_directory}"
    OR EXISTS "${source_dir}/lane_lag_fixture_owner.hpp"
    OR IS_SYMLINK "${source_dir}/lane_lag_fixture_owner.hpp")
-    message(FATAL_ERROR
+  message(FATAL_ERROR
         "Fresh fixture directory required; no source clone permitted.")
 endif()
 
@@ -82,7 +82,7 @@ set(friend
 string(FIND "${owner_text}" "${anchor}" anchor_at)
 string(FIND "${owner_text}" "${friend}" existing_friend)
 if(anchor_at LESS 0 OR NOT existing_friend EQUAL -1)
-    message(FATAL_ERROR "Exact private fixture insertion point required.")
+  message(FATAL_ERROR "Exact private fixture insertion point required.")
 endif()
 string(REPLACE "${anchor}" "${anchor}${friend}" derived "${owner_text}")
 string(LENGTH "${owner_text}" owner_length)
@@ -91,11 +91,11 @@ string(SHA256 derived_digest "${derived}")
 if(NOT owner_length EQUAL 122892 OR NOT derived_length EQUAL 122984
    OR NOT derived_digest STREQUAL
        "3bc6641da538497788138c551a920ce6b0817c247c9457dac70e583c873605d7")
-    message(FATAL_ERROR "Private fixture derivative mismatch.")
+  message(FATAL_ERROR "Private fixture derivative mismatch.")
 endif()
 string(REPLACE "${friend}" "" inverse "${derived}")
 if(NOT inverse STREQUAL owner_text)
-    message(FATAL_ERROR "Private fixture inverse mismatch.")
+  message(FATAL_ERROR "Private fixture inverse mismatch.")
 endif()
 
 file(MAKE_DIRECTORY "${fixture_directory}")
@@ -105,7 +105,7 @@ require_exact_role(
     "3bc6641da538497788138c551a920ce6b0817c247c9457dac70e583c873605d7")
 file(RENAME "${temporary}" "${generated}" RESULT rename_result NO_REPLACE)
 if(NOT rename_result STREQUAL "0")
-    message(FATAL_ERROR "Private fixture was not published.")
+  message(FATAL_ERROR "Private fixture was not published.")
 endif()
 require_exact_role(
     "${generated}" 122984
@@ -128,13 +128,13 @@ set_target_properties(flitz_ram_lane_lag_research PROPERTIES
 target_compile_options(flitz_ram_lane_lag_research PRIVATE
     -Wall -Wextra -Wpedantic -Werror)
 if(FLITZ_RAM_LANE_LAG_SANITIZERS)
-    target_compile_options(flitz_ram_lane_lag_research PRIVATE
+  target_compile_options(flitz_ram_lane_lag_research PRIVATE
         -O1 -g -fsanitize=address,undefined
         -fno-omit-frame-pointer -fno-sanitize-recover=all)
-    target_link_options(flitz_ram_lane_lag_research PRIVATE
+  target_link_options(flitz_ram_lane_lag_research PRIVATE
         -fsanitize=address,undefined -fno-sanitize-recover=all)
 else()
-    target_compile_options(flitz_ram_lane_lag_research PRIVATE -O2)
+  target_compile_options(flitz_ram_lane_lag_research PRIVATE -O2)
 endif()
 
 enable_testing()
@@ -143,9 +143,9 @@ add_test(NAME flitz_ram_lane_lag_research
 set_tests_properties(flitz_ram_lane_lag_research PROPERTIES
     TIMEOUT 300 LABELS correctness)
 if(FLITZ_RAM_LANE_LAG_SANITIZERS)
-    set(sanitizer_environment
+  set(sanitizer_environment
         "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1"
         "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1")
-    set_tests_properties(flitz_ram_lane_lag_research PROPERTIES
+  set_tests_properties(flitz_ram_lane_lag_research PROPERTIES
         ENVIRONMENT "${sanitizer_environment}")
 endif()
