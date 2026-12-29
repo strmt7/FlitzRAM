@@ -195,7 +195,7 @@ jobs:
       github.event.forced == false &&
       github.event.after == github.sha &&
       github.event.before == (github.repository == 'strmt7/FlitzRAM' &&
-        '0000000000000000000000000000000000000000000000000000000000000000' ||
+        '513dd3a4fea21260a4bf10dd74e6f304feeb0a7312f951f8bcbb552a7afc9206' ||
         '0000000000000000000000000000000000000000') &&
       needs.source-contract.result == 'success'
     permissions:
@@ -212,7 +212,7 @@ jobs:
           FLITZ_ALERT_COUNT_DELETED: ${{ github.event.deleted }}
           FLITZ_ALERT_COUNT_FORCED: ${{ github.event.forced }}
           FLITZ_ALERT_COUNT_BEFORE: ${{ github.event.before }}
-          FLITZ_ALERT_COUNT_REQUIRED_PARENT: ${{ github.repository == 'strmt7/FlitzRAM' && '0000000000000000000000000000000000000000000000000000000000000000' || '0000000000000000000000000000000000000000' }}
+          FLITZ_ALERT_COUNT_REQUIRED_PARENT: ${{ github.repository == 'strmt7/FlitzRAM' && '513dd3a4fea21260a4bf10dd74e6f304feeb0a7312f951f8bcbb552a7afc9206' || '0000000000000000000000000000000000000000' }}
           FLITZ_ALERT_COUNT_AFTER: ${{ github.event.after }}
           FLITZ_ALERT_COUNT_SOURCE_00: |2
             """Original read-only GitHub main code alert counts; Dependabot unassessed."""
