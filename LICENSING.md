@@ -2024,3 +2024,23 @@ CPU witness uses fixed invented data and no outside code, corpus, driver,
 supplier binary or native GPU provider. No patent clearance, commercial
 distribution, fee-free deployment, signing, Store approval, system-wide
 RAM, performance, product or release assurance is implied.
+
+### Original read-only RAM code scanning rule classification
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the separately introduced
+`.github/workflows/flitz-code-alert-rule-counts.yml`,
+`tools/ci/flitz_code_alert_rule_counts.py` and
+`tools/ci/test_flitz_code_alert_rule_counts.py` is designated under the
+existing `LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that
+he holds the applicable rights. The already maintained base count actor
+continues under its existing terms. Factual published rule identifiers,
+prior source, attribution, independent grants, notices, external service and
+scanner terms remain unchanged. The separately dormant read-only classifier
+compares two complete private maps and emits only fixed rule-count labels
+and bounded aggregate page metadata. Unknown names remain unassessed.
+No raw alert detail, location, identifier or credential is output; this
+does not assess Dependabot or repository security coverage, execute scanners,
+change analysis scope, suppress, dismiss or write alerts, establish
+third-party title, or grant commercial distribution, native, Store,
+signing, release or fee-free deployment rights.
