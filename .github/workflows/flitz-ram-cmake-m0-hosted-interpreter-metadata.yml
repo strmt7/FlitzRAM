@@ -15,7 +15,7 @@ jobs:
   inert-interpreter:
     name: "One exact isolated stock interpreter metadata receipt"
     if: >-
-      ${{ false && github.repository == 'strmt7/FlitzRAM' &&
+      ${{ github.repository == 'strmt7/FlitzRAM' &&
            toJSON(github.event.repository.private) == 'false' &&
            github.event_name == 'push' &&
            github.ref == 'refs/heads/main' &&
@@ -28,7 +28,7 @@ jobs:
            toJSON(github.event.created) == 'false' &&
            toJSON(github.event.deleted) == 'false' &&
            toJSON(github.event.forced) == 'false' &&
-           github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+           github.event.before == '6bdfbf014c501c9bd22591e3977a6d1ab593ca29f9fe35c70d9a976ca986bd31' &&
            github.event.before != github.sha &&
            github.event.after == github.sha &&
            github.event.head_commit.id == github.sha }}
@@ -73,7 +73,7 @@ jobs:
           test "${FLITZ_M0_CREATED:-}" = false
           test "${FLITZ_M0_DELETED:-}" = false
           test "${FLITZ_M0_FORCED:-}" = false
-          test "${FLITZ_M0_BEFORE:-}" = 0000000000000000000000000000000000000000000000000000000000000000
+          test "${FLITZ_M0_BEFORE:-}" = 6bdfbf014c501c9bd22591e3977a6d1ab593ca29f9fe35c70d9a976ca986bd31
           [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{64}$ ]]
           test "${GITHUB_SHA:-}" != 0000000000000000000000000000000000000000000000000000000000000000
           test "${GITHUB_WORKFLOW_SHA:-}" = "${GITHUB_SHA:-}"
