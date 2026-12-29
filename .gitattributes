@@ -662,3 +662,6 @@ research/private_app_cpu/pressure_workspace_v1.hpp text eol=lf
 research/private_app_cpu/pressure_workspace_v1_tests.cpp text eol=lf
 research/private_app_cpu/private_workspace_command_v1.cpp text eol=lf
 research/private_app_cpu/private_workspace_command_v1.hpp text eol=lf
+
+# Original fixed CMake native-tool stock metadata transport (exact LF).
+.github/workflows/flitz-ram-cmake-native-stock-metadata.yml text eol=lf

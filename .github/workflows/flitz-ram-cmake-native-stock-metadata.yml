@@ -1,0 +1,408 @@
+name: RAM CMake native stock metadata (dormant one-shot)
+
+# No checkout, supplier acquisition, stock invocation, or native oracle run.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/flitz-ram-cmake-native-stock-metadata.yml'
+permissions: {}
+concurrency:
+  group: flitz-ram-cmake-native-stock-metadata
+  cancel-in-progress: false
+
+jobs:
+  observe-cmake-stock:
+    if: >-
+      ${{ github.event_name == 'push' &&
+          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.after == github.sha &&
+          github.repository == 'strmt7/FlitzRAM' &&
+          github.ref == 'refs/heads/main' &&
+          github.run_attempt == '1' &&
+          toJSON(github.event.repository.private) == 'false' &&
+          toJSON(github.event.created) == 'false' &&
+          toJSON(github.event.deleted) == 'false' &&
+          toJSON(github.event.forced) == 'false' &&
+          github.actor == 'strmt7' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+      EXPECTED_PARENT: ${{ github.event.before }}
+      EXPECTED_HEAD: ${{ github.sha }}
+      CMAKE_STOCK_ACTOR_0: "IiIiRml4ZWQgQ01ha2Ugc3RvY2sgbWV0YWRhdGEgY2FuZGlkYXRlIGZvciBvbmUgcmV2aWV3ZWQgTGludXggaW1hZ2UuCgpObyBleGVjdXRhYmxlIGludm9jYXRpb24sIHN1cHBsaWVyIGFjcXVpc2l0aW9uLCBQQVRIIGxvb2t1cCwgbG9hZGVyLCBwYWNrYWdlCm1hbmFnZXIsIGluc3RhbGwsIHByb2plY3QgY29uZmlndXJlL2J1aWxkIG9yIGZhbGxiYWNrLiBBIG1ldGFkYXRhIHN1Y2Nlc3MgaXMKbm90IGV4ZWN1dGFibGUgaWRlbnRpdHksIGRlcGVuZGVuY3kgY2xvc3VyZSwgc2lnbmF0dXJlIG9yIHJpZ2h0cyBhcHByb3ZhbC4KIiIiCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBlcnJubwppbXBvcnQgaGFzaGxpYgppbXBvcnQganNvbgppbXBvcnQgb3MKaW1wb3J0IHN0YXQKaW1wb3J0IHN0cnVjdAppbXBvcnQgc3lzCmZyb20gY29sbGVjdGlvbnMuYWJjIGltcG9ydCBDYWxsYWJsZQoKSU1BR0VfT1MgPSAidWJ1bnR1MjQiCklNQUdFX1ZFUlNJT04gPSAiMjAyNjExMjkuMjkuMSIKTUFOSUZFU1RfVkVSU0lPTiA9ICIzLjMxLjYiCk1BWF9CSU5BUlkgPSAxMjggKiAxMDI0ICogMTAyNApNQVhfUFJFQUQgPSAxMDI0ICogMTAyNApNQVhfT1dORVJTID0gMTIKCiMgRml4ZWQgcm9vdC10by1sZWFmLCBzaW5nbGUtY29tcG9uZW50IHJlbGF0aXZlIG5hbWVzLiBObyBzZWFyY2hlZCBhbGlhc2VzLgpESVJTID0gKAogICAgKCJyb290IiwgTm9uZSwgIi8iKSwKICAgICgidXNyIiwgInJvb3QiLCAidXNyIiksCiAgICAoImxvY2FsIiwgInVzciIsICJsb2NhbCIpLAogICAgKCJiaW4iLCAibG9jYWwiLCAiYmluIiksCiAgICAoImRvYyIsICJsb2NhbCIsICJkb2MiKSwKICAgICgiZG9jLXZlcnNpb24iLCAiZG9jIiwgImNtYWtlLTMuMzEiKSwKICAgICgic2hhcmUiLCAibG9jYWwiLCAic2hhcmUiKSwKICAgICgiZGF0YS12ZXJzaW9uIiwgInNoYXJlIiwgImNtYWtlLTMuMzEiKSwKICAgICgibW9kdWxlcyIsICJkYXRhLXZlcnNpb24iLCAiTW9kdWxlcyIpLAopCiMgQ2FuZGlkYXRlIGJpbmFyeSwgZXhhY3QgdXBzdHJlYW0gbm90aWNlLCBleGFjdCBDTUFLRV9ST09UIG1hcmtlci4KRklMRVMgPSAoCiAgICAoImJpbiIsICJjbWFrZSIsIE5vbmUsIE5vbmUpLAogICAgKCJkb2MtdmVyc2lvbiIsICJDb3B5cmlnaHQudHh0IiwgNTQ3NywKICAgICAiMDY3NmUzMDgyNzY4NDQ4N2FhMGVhOGY3MmYwMWU5NDYwYTYzMjBmYTM0YTI4ODhkZjBhZDFkZDNlOGEwNmViOCIpLAogICAgKCJtb2R1bGVzIiwgIkNNYWtlLmNtYWtlIiwgMzA3LAogICAgICI5Mzk1ZDEzMzgyNzQwMzc4NzFlMmI1ODE4OGM4ZDU4OTYwOGQ5NTRmYmIzM2U5Mjg1ZjBmMDVlZTc0YjU2Yjk2IiksCikKS05PV05fTkVFREVEID0gKAogICAgYiJsaWJjLnNvLjYiLCBiImxpYm0uc28uNiIsIGIibGliZGwuc28uMiIsIGIibGlicHRocmVhZC5zby4wIiwKICAgIGIibGlicnQuc28uMSIsIGIibGlic3RkYysrLnNvLjYiLCBiImxpYmdjY19zLnNvLjEiLCBiImxpYnouc28uMSIsCikKSU5URVJQUkVURVIgPSBiIi9saWI2NC9sZC1saW51eC14ODYtNjQuc28uMlwwIgoKCmNsYXNzIEhvbGQoRXhjZXB0aW9uKToKICAgICIiIk9ubHkgZml4ZWQgY2xvc2VkIHJlYXNvbi9vcmRpbmFsIGlzIGVtaXR0ZWQsIG5ldmVyIGV4Y2VwdGlvbiBvciBwYXRoIHRleHQuIiIiCgogICAgZGVmIF9faW5pdF9fKHNlbGYsIGNvZGU6IHN0ciwgb3JkaW5hbDogaW50ID0gLTEpOgogICAgICAgIHN1cGVyKCkuX19pbml0X18oY29kZSkKICAgICAgICBzZWxmLmNvZGUgPSBjb2RlCiAgICAgICAgc2VsZi5vcmRpbmFsID0gb3JkaW5hbAoKCmRlZiBfY2hlY2tlZF9leHRlbnQob2Zmc2V0OiBpbnQsIHNpemU6IGludCwgZXh0ZW50OiBpbnQpIC0+IGJvb2w6CiAgICByZXR1cm4gKAogICAgICAgIHR5cGUob2Zmc2V0KSBpcyBpbnQgYW5kIHR5cGUoc2l6ZSkgaXMgaW50CiAgICAgICAgYW5kIDAgPD0gb2Zmc2V0IDw9IGV4dGVudCBhbmQgMCA8PSBzaXplIDw9IGV4dGVudCAtIG9mZnNldAogICAgKQoKCmRlZiBwYXJzZV9lbGYocmVhZDogQ2FsbGFibGVbW2ludCwgaW50XSwgYnl0ZXNdLCBleHRlbnQ6IGludCkgLT4gZGljdDoKICAgICIiIkJvdW5kZWQgaW5lcnQgRUxGNjQgeDg2LTY0IG1ldGFkYXRhIG9ubHk7IG5vdCBhIGxvYWRlciBvciB0cnVzdCBvcmFjbGUuIiIiCiAgICBpZiB0eXBlKGV4dGVudCkgaXMgbm90IGludCBvciBub3QgNjQgPD0gZXh0ZW50IDw9IE1BWF9CSU5BUlk6CiAgICAgICAgcmFpc2UgSG9sZCgiRUxGX0VYVEVOVCIpCgogICAgZGVmIGdldChvZmZzZXQ6IGludCwgc2l6ZTogaW50KSAtPiBieXRlczoKICAgICAgICBpZiBub3QgX2NoZWNrZWRfZXh0ZW50KG9mZnNldCwgc2l6ZSwgZXh0ZW50KSBvciBzaXplID4gTUFYX1BSRUFEOgogICAgICAgICAgICByYWlzZSBIb2xkKCJFTEZfUkVBRF9FWFRFTlQiKQogICAgICAgIGJvZHkgPSByZWFkKG9mZnNldCwgc2l6ZSkKICAgICAgICBpZiB0eXBlKGJvZHkpIGlzIG5vdCBieXRlcyBvciBsZW4oYm9keSkgIT0gc2l6ZToKICAgICAgICAgICAgcmFpc2UgSG9sZCgiRUxGX1NIT1JUIikKICAgICAgICByZXR1cm4gYm9keQoKICAgIGhkciA9IHN0cnVjdC51bnBhY2soIjwxNnNISElRUVFJSEhISEhIIiwgZ2V0KDAsIDY0KSkKICAgIGlkZW50LCBldHlwZSwgbWFjaGluZSwgdmVyc2lvbiwgZW50cnksIHBob2ZmLCBfc2hvZmYsIF9mbGFncyA9IGhkcls6OF0KICAgIGVoc2l6ZSwgcGhlbnRzaXplLCBwaG51bSA9IGhkcls4OjExXQogICAgaWYgKAogICAgICAgIGlkZW50Wzo3XSAhPSBiIlx4N2ZFTEZceDAyXHgwMVx4MDEiCiAgICAgICAgb3IgaWRlbnRbN10gbm90IGluICgwLCAzKSBvciBpZGVudFs4Ol0gIT0gYnl0ZXMoOCkKICAgICAgICBvciBldHlwZSBub3QgaW4gKDIsIDMpIG9yIG1hY2hpbmUgIT0gNjIgb3IgdmVyc2lvbiAhPSAxCiAgICAgICAgb3IgZW50cnkgPT0gMCBvciBlaHNpemUgIT0gNjQgb3IgcGhlbnRzaXplICE9IDU2CiAgICAgICAgb3Igbm90IDEgPD0gcGhudW0gPD0gMTI4IG9yIHBob2ZmIDwgNjQKICAgICk6CiAgICAgICAgcmFpc2UgSG9sZCgiRUxGX0hFQURFUiIpCiAgICB0YWJsZSA9IGdldChwaG9mZiwgcGhudW0gKiBwaGVudHNpemUpCiAgICBsb2FkczogbGlzdFt0dXBsZVtpbnQsIGludCwgaW50XV0gPSBbXQogICAgaW50ZXJwczogbGlzdFt0dXBsZVtpbnQsIGludCwgaW50XV0gPSBbXQogICAgZHluYW1pY3M6IGxpc3RbdHVwbGVbaW50LCBpbnQsIGludF1dID0gW10KICAgIGZvciBvcmRpbmFsIGluIHJhbmdlKHBobnVtKToKICAgICAgICB0eXAsIF9wZmxhZ3MsIG9mZiwgdmFkZHIsIF9wYWRkciwgZmlsZXN6LCBtZW1zeiwgX2FsaWduID0gKAogICAgICAgICAgICBzdHJ1Y3QudW5wYWNrX2Zyb20oIjxJSVFRUVFRUSIsIHRhYmxlLCBvcmRpbmFsICogcGhlbnRzaXplKQogICAgICAgICkKICAgICAgICBpZiAoCiAgICAgICAgICAgIG5vdCBfY2hlY2tlZF9leHRlbnQob2ZmLCBmaWxlc3osIGV4dGVudCkKICAgICAgICAgICAgb3IgZmlsZXN6ID4gbWVtc3ogb3IgdmFkZHIgKyBtZW1zeiA+IDEgPDwgNjQKICAgICAgICApOgogICAgICAgICAgICByYWlzZSBIb2xkKCJFTEZfUFJPR1JBTV9FWFRFTlQiLCBvcmRpbmFsKQogICAgICAgIHJvdyA9IChvZmYsIHZhZGRyLCBmaWxlc3opCiAgICAgICAgaWYgdHlwID09IDEgYW5kIGZpbGVzejoKICAgICAgICAgICAgbG9hZHMuYXBwZW5kKHJvdykKICAgICAgICBlbGlmIHR5cCA9PSAzOgogICAgICAgICAgICBpbnRlcnBzLmFwcGVuZChyb3cpCiAgICAgICAgZWxpZiB0eXAgPT0gMjoKICAgICAgICAgICAgZHluYW1pY3MuYXBwZW5kKHJvdykKCiAgICBkZWYgZmlsZV9vZmZzZXQoYWRkcjogaW50LCBzaXplOiBpbnQpIC0+IGludDoKICAgICAgICBmb3VuZCA9IFsKICAgICAgICAgICAgb2ZmICsgYWRkciAtIHZhZGRyIGZvciBvZmYsIHZhZGRyLCBzcGFuIGluIGxvYWRzCiAgICAgICAgICAgIGlmIGFkZHIgPj0gdmFkZHIgYW5kIGFkZHIgLSB2YWRkciA8PSBzcGFuCiAgICAgICAgICAgIGFuZCBzaXplIDw9IHNwYW4gLSAoYWRkciAtIHZhZGRyKQogICAgICAgIF0KICAgICAgICBpZiBsZW4oZm91bmQpICE9IDE6CiAgICAgICAgICAgIHJhaXNlIEhvbGQoIkVMRl9NQVBQSU5HIikKICAgICAgICByZXR1cm4gZm91bmRbMF0KCiAgICBpZiBub3QgbG9hZHMgb3IgbGVuKGludGVycHMpICE9IDEgb3IgbGVuKGR5bmFtaWNzKSAhPSAxOgogICAgICAgIHJhaXNlIEhvbGQoIkVMRl9EWU5BTUlDX1NIQVBFIikKICAgIG9mZiwgYWRkciwgc2l6ZSA9IGludGVycHNbMF0KICAgIGlmIHNpemUgIT0gbGVuKElOVEVSUFJFVEVSKSBvciBmaWxlX29mZnNldChhZGRyLCBzaXplKSAhPSBvZmY6CiAgICAgICAgcmFpc2UgSG9sZCgiRUxGX0lOVEVSUFJFVEVSIikKICAgIGlmIGdldChvZmYsIHNpemUpICE9IElOVEVSUFJFVEVSOgogICAgICAgIHJhaXNlIEhvbGQoIkVMRl9JTlRFUlBSRVRFUiIpCiAgICBvZmYsIGFkZHIsIHNpemUgPSBkeW5hbWlj"
+      CMAKE_STOCK_ACTOR_1: "c1swXQogICAgaWYgKAogICAgICAgIG5vdCAxNiA8PSBzaXplIDw9IDY1XzUzNiBvciBzaXplICUgMTYKICAgICAgICBvciBmaWxlX29mZnNldChhZGRyLCBzaXplKSAhPSBvZmYKICAgICk6CiAgICAgICAgcmFpc2UgSG9sZCgiRUxGX0RZTkFNSUNfRVhURU5UIikKICAgIGJvZHkgPSBnZXQob2ZmLCBzaXplKQogICAgbmVlZGVkOiBsaXN0W2ludF0gPSBbXQogICAgc3RydGFiOiBsaXN0W2ludF0gPSBbXQogICAgc3Ryc3o6IGxpc3RbaW50XSA9IFtdCiAgICB0ZXJtaW5hdGVkID0gRmFsc2UKICAgIGZvciBvcmRpbmFsLCAodGFnLCB2YWx1ZSkgaW4gZW51bWVyYXRlKHN0cnVjdC5pdGVyX3VucGFjaygiPHFRIiwgYm9keSkpOgogICAgICAgIGlmIHRlcm1pbmF0ZWQ6CiAgICAgICAgICAgIGlmIHRhZyAhPSAwIG9yIHZhbHVlICE9IDA6CiAgICAgICAgICAgICAgICByYWlzZSBIb2xkKCJFTEZfRFlOQU1JQ19UQUlMIiwgb3JkaW5hbCkKICAgICAgICAgICAgY29udGludWUKICAgICAgICBpZiB0YWcgPT0gMDoKICAgICAgICAgICAgaWYgdmFsdWUgIT0gMDoKICAgICAgICAgICAgICAgIHJhaXNlIEhvbGQoIkVMRl9EWU5BTUlDX05VTEwiLCBvcmRpbmFsKQogICAgICAgICAgICB0ZXJtaW5hdGVkID0gVHJ1ZQogICAgICAgIGVsaWYgdGFnID09IDE6CiAgICAgICAgICAgIG5lZWRlZC5hcHBlbmQodmFsdWUpCiAgICAgICAgICAgIGlmIGxlbihuZWVkZWQpID4gMzI6CiAgICAgICAgICAgICAgICByYWlzZSBIb2xkKCJFTEZfTkVFREVEX0NBUCIsIG9yZGluYWwpCiAgICAgICAgZWxpZiB0YWcgPT0gNToKICAgICAgICAgICAgc3RydGFiLmFwcGVuZCh2YWx1ZSkKICAgICAgICBlbGlmIHRhZyA9PSAxMDoKICAgICAgICAgICAgc3Ryc3ouYXBwZW5kKHZhbHVlKQogICAgICAgIGVsaWYgdGFnIGluICgxNSwgMjkpOgogICAgICAgICAgICAjIE5vIFJQQVRIL1JVTlBBVEggaW5mZXJlbmNlLCBleHBhbnNpb24gb3IgZmFsbGJhY2suCiAgICAgICAgICAgIHJhaXNlIEhvbGQoIkVMRl9TRUFSQ0hfUEFUSCIsIG9yZGluYWwpCiAgICBpZiBub3QgdGVybWluYXRlZCBvciBsZW4oc3RydGFiKSAhPSAxIG9yIGxlbihzdHJzeikgIT0gMSBvciBub3QgbmVlZGVkOgogICAgICAgIHJhaXNlIEhvbGQoIkVMRl9EWU5BTUlDX1NIQVBFIikKICAgIGlmIG5vdCAxIDw9IHN0cnN6WzBdIDw9IE1BWF9QUkVBRDoKICAgICAgICByYWlzZSBIb2xkKCJFTEZfU1RSSU5HX0VYVEVOVCIpCiAgICBzdHJpbmdzID0gZ2V0KGZpbGVfb2Zmc2V0KHN0cnRhYlswXSwgc3Ryc3pbMF0pLCBzdHJzelswXSkKICAgIG5hbWVzOiBsaXN0W2J5dGVzXSA9IFtdCiAgICBmb3Igb3JkaW5hbCwgc3RhcnQgaW4gZW51bWVyYXRlKG5lZWRlZCk6CiAgICAgICAgaWYgc3RhcnQgPj0gbGVuKHN0cmluZ3MpOgogICAgICAgICAgICByYWlzZSBIb2xkKCJFTEZfTkVFREVEX09GRlNFVCIsIG9yZGluYWwpCiAgICAgICAgZW5kID0gc3RyaW5ncy5maW5kKGIiXDAiLCBzdGFydCwgbWluKGxlbihzdHJpbmdzKSwgc3RhcnQgKyAxMjgpKQogICAgICAgIGlmIGVuZCA8IDA6CiAgICAgICAgICAgIHJhaXNlIEhvbGQoIkVMRl9ORUVERURfU1RSSU5HIiwgb3JkaW5hbCkKICAgICAgICBuYW1lID0gc3RyaW5nc1tzdGFydDplbmRdCiAgICAgICAgaWYgbmFtZSBub3QgaW4gS05PV05fTkVFREVEOgogICAgICAgICAgICByYWlzZSBIb2xkKCJFTEZfTkVFREVEX09USEVSIiwgb3JkaW5hbCkKICAgICAgICBpZiBuYW1lIGluIG5hbWVzOgogICAgICAgICAgICByYWlzZSBIb2xkKCJFTEZfTkVFREVEX0RVUExJQ0FURSIsIG9yZGluYWwpCiAgICAgICAgbmFtZXMuYXBwZW5kKG5hbWUpCiAgICByZXR1cm4gewogICAgICAgICJlbGYiOiAiRUxGNjRfTEVfWDY0IiwKICAgICAgICAidHlwZSI6ICJEWU4iIGlmIGV0eXBlID09IDMgZWxzZSAiRVhFQyIsCiAgICAgICAgImludGVycHJldGVyIjogIkZJWEVEX1g2NF9HTElCQ19DQU5ESURBVEUiLAogICAgICAgICJuZWVkZWQiOiBbbmFtZS5kZWNvZGUoImFzY2lpIikgZm9yIG5hbWUgaW4gbmFtZXNdLAogICAgICAgICJzZWFyY2hQYXRoIjogIkFCU0VOVCIsCiAgICAgICAgImxvYWRlckNsb3N1cmUiOiAiVU5BU1NFU1NFRCIsCiAgICB9CgoKY2xhc3MgU2xvdDoKICAgICIiIlJldGFpbmVkIG93bmVyIHNsb3Q7IG5ldmVyIHJlcGxhY2VkIHVudGlsIGtub3duIHJldGlyZW1lbnQuIiIiCgogICAgZGVmIF9faW5pdF9fKHNlbGYsIHBhcmVudDogaW50IHwgTm9uZSwgbmFtZTogc3RyLCBtYXJrOiB0dXBsZVtpbnQsIC4uLl0pOgogICAgICAgIHNlbGYucGFyZW50ID0gcGFyZW50CiAgICAgICAgc2VsZi5uYW1lID0gbmFtZQogICAgICAgIHNlbGYubWFyayA9IG1hcmsKICAgICAgICBzZWxmLnN0YXRlID0gIlJFU0VSVkVEIgogICAgICAgIHNlbGYub3duZXI6IG9iamVjdCA9IE5vbmUKCgpjbGFzcyBMZWRnZXI6CiAgICAiIiJGaXhlZCBib3VuZGVkIGRpcmVjdCBkZXNjcmlwdG9yIGdyYXBoOyB1bmtub3duIHN0YXRlIGlzIHN0aWNreS4iIiIKCiAgICBkZWYgX19pbml0X18oc2VsZik6CiAgICAgICAgc2VsZi5zbG90czogbGlzdFtTbG90XSA9IFtdCiAgICAgICAgc2VsZi51bmtub3duID0gRmFsc2UKICAgICAgICBzZWxmLnJldGlyZV9zdGFydGVkID0gRmFsc2UKICAgICAgICBzZWxmLmtub3duID0gMAoKICAgIGRlZiBhY3F1aXJlKHNlbGYsIHNsb3Q6IFNsb3QsIG9wZW5lcjogQ2FsbGFibGVbW10sIGludF0pIC0+IGludDoKICAgICAgICBpZiBzZWxmLnVua25vd24gb3Igc2VsZi5yZXRpcmVfc3RhcnRlZCBvciBsZW4oc2VsZi5zbG90cykgPj0gTUFYX09XTkVSUzoKICAgICAgICAgICAgcmFpc2UgSG9sZCgiT1dORVJfQURNSVNTSU9OIikKICAgICAgICBzZWxmLnNsb3RzLmFwcGVuZChzbG90KSAgIyByZXNlcnZlIGJlZm9yZSBhY3F1aXJpbmcgYW55IGRlc2NyaXB0b3IKICAgICAgICB0cnk6CiAgICAgICAgICAgIHNsb3Qub3duZXIgPSBvcGVuZXIoKQogICAgICAgIGV4Y2VwdCBCYXNlRXhjZXB0aW9uOgogICAgICAgICAgICBzbG90LnN0YXRlID0gIlVOS05PV04iCiAgICAgICAgICAgIHNlbGYudW5rbm93biA9IFRydWUKICAgICAgICAgICAgcmFpc2UgSG9sZCgiT1dORVJfQUNRVUlSRV9VTktOT1dOIikgZnJvbSBOb25lCiAgICAgICAgb3duZXIgPSBzbG90Lm93bmVyCiAgICAgICAgaWYgdHlwZShvd25lcikgaXMgbm90IGludCBvciBvd25lciA8IDMgb3IgYW55KAogICAgICAgICAgICB0eXBlKHByaW9yLm93bmVyKSBpcyBpbnQgYW5kIHByaW9yLm93bmVyID09IG93bmVyCiAgICAgICAgICAgIGZvciBwcmlvciBpbiBzZWxmLnNsb3RzWzotMV0KICAgICAgICApOgogICAgICAgICAgICBzbG90LnN0YXRlID0gIlVOS05PV04iCiAgICAgICAgICAgIHNlbGYudW5rbm93biA9IFRydWUKICAgICAgICAgICAgcmFpc2UgSG9sZCgiT1dORVJfQUNRVUlSRV9VTktOT1dOIikKICAgICAgICBzbG90LnN0YXRlID0gIkxJVkUiCiAgICAgICAgcmV0dXJuIG93bmVyCgogICAgZGVmIHJldGlyZSgKICAgICAgICBzZWxmLAogICAgICAgIGJlZm9yZTogQ2FsbGFibGVbW1Nsb3RdLCBib29sXSwKICAgICAgICBjbG9zZXI6IENhbGxhYmxlW1tpbnRdLCBOb25lXSwKICAgICAgICBkZWFkOiBDYWxsYWJsZVtbaW50XSwgYm9vbF0sCiAgICAgICAgYWZ0ZXI6IENhbGxhYmxlW1tTbG90XSwgYm9vbF0sCiAgICApIC0+IGJvb2w6CiAgICAgICAgaWYgc2VsZi51bmtub3duIG9yIHNlbGYucmV0aXJlX3N0YXJ0ZWQ6CiAgICAgICAgICAgIHJldHVybiBGYWxzZQogICAgICAgIHNlbGYucmV0aXJlX3N0YXJ0ZWQgPSBUcnVlCiAgICAgICAgZm9yIHNsb3QgaW4gcmV2ZXJzZWQoc2VsZi5zbG90cyk6CiAgICAgICAgICAgIGlmIHNsb3Quc3RhdGUgIT0gIkxJVkUiIG9yIHR5cGUoc2xvdC5vd25lcikgaXMgbm90IGludDoKICAgICAgICAgICAgICAgIHNlbGYudW5rbm93biA9IFRydWUKICAgICAgICAgICAgICAgIHJldHVybiBGYWxzZQogICAgICAgICAgICBvd25lciA9IHNsb3Qub3duZXIKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgaWYgbm90IGJlZm9yZShzbG90KToKICAgICAgICAgICAgICAgICAgICByYWlzZSBIb2xkKCJPV05FUl9QUkVfUkVUSVJFIikKICAgICAgICAgICAgICAgIHNsb3Quc3RhdGUgPSAiUkVUSVJJTkciCiAgICAgICAgICAgICAgICBjbG9zZXIob3duZXIpCiAgICAgICAgICAgICAgICBpZiBub3QgZGVhZChvd25lcik6CiAgICAgICAgICAgICAgICAgICAgcmFpc2UgSG9sZCgiT1dORVJfUkVUSVJFX1VOS05PV04iKQogICAgICAgICAgICBleGNlcHQgQmFzZUV4Y2VwdGlvbjoKICAgICAgICAgICAgICAgICMgVGhlIGV4YWN0IG93bmVyIG9iamVjdCBhbmQgYWxsIHJlbWFpbmluZyBzbG90cyBzdGF5IHJldGFpbmVkLgogICAgICAgICAgICAgICAgc2xvdC5zdGF0ZSA9ICJVTktOT1dOIgogICAgICAgICAgICAgICAgc2VsZi51bmtub3duID0gVHJ1ZQogICAgICAgICAgICAgICAgcmV0dXJuIEZhbHNlCiAgICAgICAgICAgIHNsb3Qu"
+      CMAKE_STOCK_ACTOR_2: "c3RhdGUgPSAiS05PV05fQ0xPU0VEIgogICAgICAgICAgICBzbG90Lm93bmVyID0gTm9uZQogICAgICAgICAgICBzZWxmLmtub3duICs9IDEKICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgaWYgbm90IGFmdGVyKHNsb3QpOgogICAgICAgICAgICAgICAgICAgIHJhaXNlIEhvbGQoIk9XTkVSX1BPU1RfTkFNRSIpCiAgICAgICAgICAgIGV4Y2VwdCBCYXNlRXhjZXB0aW9uOgogICAgICAgICAgICAgICAgc2VsZi51bmtub3duID0gVHJ1ZQogICAgICAgICAgICAgICAgcmV0dXJuIEZhbHNlCiAgICAgICAgcmV0dXJuIFRydWUKCgpkZWYgX21hcmsoc3Q6IG9zLnN0YXRfcmVzdWx0KSAtPiB0dXBsZVtpbnQsIC4uLl06CiAgICByZXR1cm4gKAogICAgICAgIHN0LnN0X2Rldiwgc3Quc3RfaW5vLCBzdC5zdF9tb2RlLCBzdC5zdF91aWQsIHN0LnN0X2dpZCwKICAgICAgICBzdC5zdF9ubGluaywgc3Quc3Rfc2l6ZSwgc3Quc3RfY3RpbWVfbnMsIHN0LnN0X210aW1lX25zLAogICAgKQoKCmRlZiBfbmFtZWQocGFyZW50OiBpbnQgfCBOb25lLCBuYW1lOiBzdHIpIC0+IG9zLnN0YXRfcmVzdWx0OgogICAgcmV0dXJuIG9zLnN0YXQobmFtZSwgZGlyX2ZkPXBhcmVudCwgZm9sbG93X3N5bWxpbmtzPUZhbHNlKQoKCmRlZiBfb3duZXJfbW9kZV9hbGxvd2VkKG1vZGU6IGludCwgdWlkOiBpbnQsIGRpcmVjdG9yeTogYm9vbCkgLT4gYm9vbDoKICAgICMgU3BlY2lhbCBleGVjdXRhYmxlL2ZpbGUgYml0cyBhcmUgbm90IGV4cGVjdGVkIGluIHRoaXMgc3RvY2sgY2FuZGlkYXRlLgogICAgbWFzayA9IDBvMDIyIGlmIGRpcmVjdG9yeSBlbHNlIDBvNzAyMgogICAgcmV0dXJuIHVpZCA9PSAwIGFuZCBub3QgbW9kZSAmIG1hc2sKCgpkZWYgX2hvbGRfbmFtZWQoCiAgICBsZWRnZXI6IExlZGdlciwgcGFyZW50OiBpbnQgfCBOb25lLCBuYW1lOiBzdHIsCiAgICBkaXJlY3Rvcnk6IGJvb2wsIGV4ZWN1dGFibGU6IGJvb2wgPSBGYWxzZSwKKSAtPiBpbnQ6CiAgICB0cnk6CiAgICAgICAgaW5pdGlhbCA9IF9uYW1lZChwYXJlbnQsIG5hbWUpCiAgICBleGNlcHQgT1NFcnJvciBhcyBleGM6CiAgICAgICAgY29kZSA9ICJOQU1FX0FCU0VOVCIgaWYgZXhjLmVycm5vID09IGVycm5vLkVOT0VOVCBlbHNlICJOQU1FX1NUQVQiCiAgICAgICAgcmFpc2UgSG9sZChjb2RlKSBmcm9tIE5vbmUKICAgIGlmIG5vdCBfb3duZXJfbW9kZV9hbGxvd2VkKGluaXRpYWwuc3RfbW9kZSwgaW5pdGlhbC5zdF91aWQsIGRpcmVjdG9yeSk6CiAgICAgICAgcmFpc2UgSG9sZCgiTkFNRV9PV05FUl9NT0RFIikKICAgIGlmIGRpcmVjdG9yeToKICAgICAgICBpZiBub3Qgc3RhdC5TX0lTRElSKGluaXRpYWwuc3RfbW9kZSk6CiAgICAgICAgICAgIHJhaXNlIEhvbGQoIk5BTUVfVFlQRSIpCiAgICBlbHNlOgogICAgICAgIGlmIG5vdCBzdGF0LlNfSVNSRUcoaW5pdGlhbC5zdF9tb2RlKSBvciBpbml0aWFsLnN0X25saW5rICE9IDE6CiAgICAgICAgICAgIHJhaXNlIEhvbGQoIk5BTUVfVFlQRSIpCiAgICAgICAgaWYgZXhlY3V0YWJsZSAhPSBib29sKGluaXRpYWwuc3RfbW9kZSAmIDBvMTExKToKICAgICAgICAgICAgcmFpc2UgSG9sZCgiTkFNRV9FWEVDVVRBQkxFX01PREUiKQogICAgICAgIGlmIG5vdCAxIDw9IGluaXRpYWwuc3Rfc2l6ZSA8PSBNQVhfQklOQVJZOgogICAgICAgICAgICByYWlzZSBIb2xkKCJOQU1FX0VYVEVOVCIpCiAgICBmbGFncyA9IG9zLk9fUkRPTkxZIHwgb3MuT19OT0ZPTExPVyB8IG9zLk9fTk9OQkxPQ0sgfCBvcy5PX0NMT0VYRUMKICAgIGlmIGRpcmVjdG9yeToKICAgICAgICBmbGFncyB8PSBvcy5PX0RJUkVDVE9SWQogICAgc2xvdCA9IFNsb3QocGFyZW50LCBuYW1lLCBfbWFyayhpbml0aWFsKSkKICAgIGZkID0gbGVkZ2VyLmFjcXVpcmUoc2xvdCwgbGFtYmRhOiBvcy5vcGVuKG5hbWUsIGZsYWdzLCBkaXJfZmQ9cGFyZW50KSkKICAgIGlmIF9tYXJrKG9zLmZzdGF0KGZkKSkgIT0gc2xvdC5tYXJrIG9yIF9tYXJrKF9uYW1lZChwYXJlbnQsIG5hbWUpKSAhPSBzbG90Lm1hcms6CiAgICAgICAgbGVkZ2VyLnVua25vd24gPSBUcnVlCiAgICAgICAgcmFpc2UgSG9sZCgiTkFNRV9JREVOVElUWSIpCiAgICBpZiBhbnkoCiAgICAgICAgcHJpb3IubWFya1s6Ml0gPT0gc2xvdC5tYXJrWzoyXSBmb3IgcHJpb3IgaW4gbGVkZ2VyLnNsb3RzWzotMV0KICAgICk6CiAgICAgICAgbGVkZ2VyLnVua25vd24gPSBUcnVlCiAgICAgICAgcmFpc2UgSG9sZCgiTkFNRV9BTElBUyIpCiAgICByZXR1cm4gZmQKCgpkZWYgX2hhc2hfcmVhZGVyKHJlYWQ6IENhbGxhYmxlW1tpbnRdLCBieXRlc10sIGV4dGVudDogaW50KSAtPiBzdHI6CiAgICBpZiB0eXBlKGV4dGVudCkgaXMgbm90IGludCBvciBub3QgMSA8PSBleHRlbnQgPD0gTUFYX0JJTkFSWToKICAgICAgICByYWlzZSBIb2xkKCJGSUxFX0VYVEVOVCIpCiAgICByZW1haW4gPSBleHRlbnQKICAgIGNhcCA9IChleHRlbnQgKyBNQVhfUFJFQUQgLSAxKSAvLyBNQVhfUFJFQUQgKyA4CiAgICBjYWxscyA9IDAKICAgIGggPSBoYXNobGliLnNoYTI1NigpCiAgICB3aGlsZSByZW1haW46CiAgICAgICAgaWYgY2FsbHMgPj0gY2FwOgogICAgICAgICAgICByYWlzZSBIb2xkKCJGSUxFX1JFQURfQ0FQIikKICAgICAgICByZXF1ZXN0ID0gbWluKE1BWF9QUkVBRCwgcmVtYWluKQogICAgICAgIGJsb2NrID0gcmVhZChyZXF1ZXN0KQogICAgICAgIGNhbGxzICs9IDEKICAgICAgICBpZiB0eXBlKGJsb2NrKSBpcyBub3QgYnl0ZXMgb3IgbGVuKGJsb2NrKSA+IHJlcXVlc3Q6CiAgICAgICAgICAgIHJhaXNlIEhvbGQoIkZJTEVfUkVBRF9SRVNVTFQiKQogICAgICAgIGlmIG5vdCBibG9jazoKICAgICAgICAgICAgcmFpc2UgSG9sZCgiRklMRV9TSE9SVCIpCiAgICAgICAgaC51cGRhdGUoYmxvY2spCiAgICAgICAgcmVtYWluIC09IGxlbihibG9jaykKICAgIHRhaWwgPSByZWFkKDEpICAjIG9uZSBzZXBhcmF0ZWx5IGJvdW5kZWQgZXhhY3QgRU9GIHByb2JlCiAgICBpZiB0eXBlKHRhaWwpIGlzIG5vdCBieXRlcyBvciBsZW4odGFpbCkgPiAxOgogICAgICAgIHJhaXNlIEhvbGQoIkZJTEVfUkVBRF9SRVNVTFQiKQogICAgaWYgdGFpbCAhPSBiIiI6CiAgICAgICAgcmFpc2UgSG9sZCgiRklMRV9MT05HIikKICAgIHJldHVybiBoLmhleGRpZ2VzdCgpCgoKZGVmIF9zdHJlYW1faGFzaChmZDogaW50LCBleHRlbnQ6IGludCkgLT4gc3RyOgogICAgb3MubHNlZWsoZmQsIDAsIG9zLlNFRUtfU0VUKQogICAgcmV0dXJuIF9oYXNoX3JlYWRlcihsYW1iZGEgcmVxdWVzdDogb3MucmVhZChmZCwgcmVxdWVzdCksIGV4dGVudCkKCgpkZWYgX3JhbmdlX3JlYWRlcigKICAgIHJlYWQ6IENhbGxhYmxlW1tpbnQsIGludF0sIGJ5dGVzXSwgb2Zmc2V0OiBpbnQsIHNpemU6IGludCwKKSAtPiBieXRlczoKICAgIGlmIG5vdCBfY2hlY2tlZF9leHRlbnQob2Zmc2V0LCBzaXplLCBNQVhfQklOQVJZKSBvciBzaXplID4gTUFYX1BSRUFEOgogICAgICAgIHJhaXNlIEhvbGQoIkVMRl9SRUFEX0VYVEVOVCIpCiAgICBib2R5ID0gYnl0ZWFycmF5KCkKICAgIGNhcCA9IChzaXplICsgTUFYX1BSRUFEIC0gMSkgLy8gTUFYX1BSRUFEICsgOAogICAgY2FsbHMgPSAwCiAgICB3aGlsZSBsZW4oYm9keSkgPCBzaXplOgogICAgICAgIGlmIGNhbGxzID49IGNhcDoKICAgICAgICAgICAgcmFpc2UgSG9sZCgiRUxGX1JFQURfQ0FQIikKICAgICAgICByZXF1ZXN0ID0gc2l6ZSAtIGxlbihib2R5KQogICAgICAgIGJsb2NrID0gcmVhZChvZmZzZXQgKyBsZW4oYm9keSksIHJlcXVlc3QpCiAgICAgICAgY2FsbHMgKz0gMQogICAgICAgIGlmIHR5cGUoYmxvY2spIGlzIG5vdCBieXRlcyBvciBsZW4oYmxvY2spID4gcmVxdWVzdDoKICAgICAgICAgICAgcmFpc2UgSG9sZCgiRUxGX1JFQURfUkVTVUxUIikKICAgICAgICBpZiBub3QgYmxvY2s6CiAgICAgICAgICAgIHJhaXNlIEhvbGQoIkVMRl9TSE9SVCIpCiAgICAgICAgYm9keS5leHRlbmQoYmxvY2spCiAgICByZXR1cm4gYnl0ZXMoYm9keSkKCgpkZWYgX3ByZWFkX2V4YWN0KGZkOiBpbnQsIG9mZnNldDogaW50LCBzaXplOiBpbnQpIC0+IGJ5dGVzOgogICAgcmV0dXJuIF9yYW5nZV9yZWFkZXIobGFtYmRhIG9mZiwgbjogb3MucHJlYWQoZmQsIG4sIG9mZiksIG9mZnNldCwgc2l6ZSkKCgpkZWYgX2RlYWQoZmQ6IGludCkgLT4gYm9vbDoKICAgIHRyeToKICAgICAgICBvcy5mc3RhdChmZCkKICAgIGV4Y2VwdCBPU0Vycm9yIGFzIGV4YzoKICAgICAgICByZXR1cm4gZXhjLmVycm5vID09IGVycm5vLkVCQURGCiAgICByZXR1cm4gRmFsc2UKCgpjbGFzcyBCYXNlbGluZToKICAgICIiIkJvdW5kZWQgcHJlLXN0b2NrIGRlc2NyaXB0b3Igcm9zdGVyIG9ic2VydmF0aW9uLCBubyB0YXJnZXQgcmVhZGxpbmsuCgogICAgTGludXggcHJvY2ZzIGxpc3RzIG9wZW4gZGVzY3JpcHRvciBlbnRyaWVzLiBUaGUgZml4ZWQgdHJ1c3RlZCBDUHl0aG9uCiAgICBzY2FuZGlyIGl0ZXJhdG9yIGlzIGF1dG9tYXRpY2FsbHkgcmV0aXJl"
+      CMAKE_STOCK_ACTOR_3: "ZCBvbiBleGhhdXN0aW9uOyBhbiBlYXJseSBib3VuZGVkCiAgICBzdG9wIGNsb3NlcyBpdCBvbmNlLiBBIGZhaWxlZCBvcGVyYXRpb24gcmV0YWlucyBpdHMgb2JqZWN0IHdpdGggbm8gcmV0cnkuCiAgICAiIiIKCiAgICBkZWYgX19pbml0X18oc2VsZik6CiAgICAgICAgc2VsZi5pdGVyYXRvcjogb2JqZWN0ID0gTm9uZQogICAgICAgIHNlbGYuc3RhdGUgPSAiVU5TVEFSVEVEIgogICAgICAgIHNlbGYudW5rbm93biA9IEZhbHNlCgogICAgZGVmIG9ic2VydmUoCiAgICAgICAgc2VsZiwKICAgICAgICBvcGVuZXI6IENhbGxhYmxlLAogICAgICAgIHN0ZGlvOiBDYWxsYWJsZSwKICAgICAgICBkZWFkOiBDYWxsYWJsZVtbaW50XSwgYm9vbF0sCiAgICApIC0+IE5vbmU6CiAgICAgICAgaWYgc2VsZi5zdGF0ZSAhPSAiVU5TVEFSVEVEIjoKICAgICAgICAgICAgcmFpc2UgSG9sZCgiRkRfQkFTRUxJTkVfUkVQRUFUIikKICAgICAgICBzZWxmLnN0YXRlID0gIlBSRUNIRUNLIgogICAgICAgIHRyeToKICAgICAgICAgICAgZmlyc3QgPSBzdGRpbygpCiAgICAgICAgICAgIGlmIG5vdCBkZWFkKDMpOgogICAgICAgICAgICAgICAgcmFpc2UgSG9sZCgiRkRfQkFTRUxJTkUiKQogICAgICAgIGV4Y2VwdCBCYXNlRXhjZXB0aW9uOgogICAgICAgICAgICBzZWxmLnN0YXRlID0gIlJFRlVTRUQiCiAgICAgICAgICAgIHJhaXNlIEhvbGQoIkZEX0JBU0VMSU5FIikgZnJvbSBOb25lCiAgICAgICAgc2VsZi5zdGF0ZSA9ICJSRVNFUlZFRCIKICAgICAgICBuYW1lczogbGlzdFtzdHJdID0gW10KICAgICAgICB0cnk6CiAgICAgICAgICAgIHNlbGYuaXRlcmF0b3IgPSBvcGVuZXIoKQogICAgICAgICAgICBzZWxmLnN0YXRlID0gIkxJVkUiCiAgICAgICAgICAgIGZvciBfIGluIHJhbmdlKDUpOgogICAgICAgICAgICAgICAgdHJ5OgogICAgICAgICAgICAgICAgICAgIGVudHJ5ID0gbmV4dChzZWxmLml0ZXJhdG9yKQogICAgICAgICAgICAgICAgZXhjZXB0IFN0b3BJdGVyYXRpb246CiAgICAgICAgICAgICAgICAgICAgIyBFeGhhdXN0aW9uIGNsb3NlcyB0aGUgdHJ1c3RlZCBDUHl0aG9uIGl0ZXJhdG9yIGl0c2VsZi4KICAgICAgICAgICAgICAgICAgICBzZWxmLnN0YXRlID0gIlJFVElSSU5HIgogICAgICAgICAgICAgICAgICAgIGJyZWFrCiAgICAgICAgICAgICAgICBuYW1lID0gZW50cnkubmFtZQogICAgICAgICAgICAgICAgaWYgdHlwZShuYW1lKSBpcyBub3Qgc3RyOgogICAgICAgICAgICAgICAgICAgIHJhaXNlIEhvbGQoIkZEX0JBU0VMSU5FX1VOS05PV04iKQogICAgICAgICAgICAgICAgbmFtZXMuYXBwZW5kKG5hbWUpCiAgICAgICAgICAgIGVsc2U6CiAgICAgICAgICAgICAgICAjIEZpZnRoIGVudHJ5IGlzIGEgYm91bmRlZCByZWZ1c2FsOyBubyBmdXJ0aGVyIGVudW1lcmF0aW9uLgogICAgICAgICAgICAgICAgc2VsZi5zdGF0ZSA9ICJSRVRJUklORyIKICAgICAgICAgICAgICAgIHNlbGYuaXRlcmF0b3IuY2xvc2UoKQogICAgICAgICAgICBpZiBub3QgZGVhZCgzKToKICAgICAgICAgICAgICAgIHJhaXNlIEhvbGQoIkZEX0JBU0VMSU5FX1VOS05PV04iKQogICAgICAgIGV4Y2VwdCBCYXNlRXhjZXB0aW9uOgogICAgICAgICAgICBzZWxmLnN0YXRlID0gIlVOS05PV04iCiAgICAgICAgICAgIHNlbGYudW5rbm93biA9IFRydWUKICAgICAgICAgICAgcmFpc2UgSG9sZCgiRkRfQkFTRUxJTkVfVU5LTk9XTiIpIGZyb20gTm9uZQogICAgICAgIHNlbGYuc3RhdGUgPSAiS05PV05fQ0xPU0VEIgogICAgICAgIHNlbGYuaXRlcmF0b3IgPSBOb25lCiAgICAgICAgaWYgc29ydGVkKG5hbWVzKSAhPSBbIjAiLCAiMSIsICIyIiwgIjMiXSBvciBzdGRpbygpICE9IGZpcnN0OgogICAgICAgICAgICByYWlzZSBIb2xkKCJGRF9CQVNFTElORSIpCgoKZGVmIF9zdGRpb19pZGVudGl0eSgpIC0+IHR1cGxlOgogICAgdmFsdWVzID0gW10KICAgIGZvciBmZCBpbiAoMCwgMSwgMik6CiAgICAgICAgc3QgPSBvcy5mc3RhdChmZCkKICAgICAgICB2YWx1ZXMuYXBwZW5kKChzdC5zdF9kZXYsIHN0LnN0X2lubywgc3Quc3RfbW9kZSkpCiAgICByZXR1cm4gdHVwbGUodmFsdWVzKQoKCmRlZiBfc2FtZV9uYW1lKHNsb3Q6IFNsb3QpIC0+IGJvb2w6CiAgICByZXR1cm4gX21hcmsoX25hbWVkKHNsb3QucGFyZW50LCBzbG90Lm5hbWUpKSA9PSBzbG90Lm1hcmsKCgpkZWYgX3NhbWVfaGVsZChzbG90OiBTbG90KSAtPiBib29sOgogICAgcmV0dXJuICgKICAgICAgICB0eXBlKHNsb3Qub3duZXIpIGlzIGludAogICAgICAgIGFuZCBfbWFyayhvcy5mc3RhdChzbG90Lm93bmVyKSkgPT0gc2xvdC5tYXJrCiAgICAgICAgYW5kIF9zYW1lX25hbWUoc2xvdCkKICAgICkKCgpkZWYgbWFpbigpIC0+IGludDoKICAgIGxlZGdlciA9IExlZGdlcigpCiAgICBiYXNlbGluZSA9IEJhc2VsaW5lKCkKICAgIHJvd3M6IGxpc3RbZGljdF0gPSBbXQogICAgZWxmID0gTm9uZQogICAgcmVhc29uLCBvcmRpbmFsID0gIk5PTkUiLCAtMQogICAgcGhhc2UgPSAiSU1BR0UiCiAgICB0cnk6CiAgICAgICAgaWYgKAogICAgICAgICAgICBsZW4oc3lzLmFyZ3YpICE9IDEgb3Igc3lzLnBsYXRmb3JtICE9ICJsaW51eCIgb3Igb3MuZ2V0ZXVpZCgpID09IDAKICAgICAgICAgICAgb3Igb3MudW5hbWUoKS5tYWNoaW5lICE9ICJ4ODZfNjQiCiAgICAgICAgICAgIG9yIG9zLmVudmlyb24uZ2V0KCJJbWFnZU9TIikgIT0gSU1BR0VfT1MKICAgICAgICAgICAgb3Igb3MuZW52aXJvbi5nZXQoIkltYWdlVmVyc2lvbiIpICE9IElNQUdFX1ZFUlNJT04KICAgICAgICApOgogICAgICAgICAgICByYWlzZSBIb2xkKCJJTUFHRV9DT05URVhUIikKICAgICAgICBwaGFzZSA9ICJGRF9CQVNFTElORSIKICAgICAgICBiYXNlbGluZS5vYnNlcnZlKGxhbWJkYTogb3Muc2NhbmRpcigiL3Byb2Mvc2VsZi9mZCIpLCBfc3RkaW9faWRlbnRpdHksIF9kZWFkKQogICAgICAgIGRpcnM6IGRpY3Rbc3RyLCBpbnRdID0ge30KICAgICAgICBwaGFzZSA9ICJESVJFQ1RPUlkiCiAgICAgICAgZm9yIG9yZGluYWwsIChyb2xlLCBwYXJlbnQsIG5hbWUpIGluIGVudW1lcmF0ZShESVJTKToKICAgICAgICAgICAgZGlyc1tyb2xlXSA9IF9ob2xkX25hbWVkKAogICAgICAgICAgICAgICAgbGVkZ2VyLCBOb25lIGlmIHBhcmVudCBpcyBOb25lIGVsc2UgZGlyc1twYXJlbnRdLCBuYW1lLCBUcnVlLAogICAgICAgICAgICApCiAgICAgICAgcGhhc2UgPSAiRklMRSIKICAgICAgICBmb3Igb3JkaW5hbCwgKHBhcmVudCwgbmFtZSwgZXhwZWN0ZWRfZXh0ZW50LCBleHBlY3RlZF9zaGEpIGluIGVudW1lcmF0ZShGSUxFUyk6CiAgICAgICAgICAgIGZkID0gX2hvbGRfbmFtZWQobGVkZ2VyLCBkaXJzW3BhcmVudF0sIG5hbWUsIEZhbHNlLCBvcmRpbmFsID09IDApCiAgICAgICAgICAgIHNsb3QgPSBsZWRnZXIuc2xvdHNbLTFdCiAgICAgICAgICAgIGV4dGVudCA9IHNsb3QubWFya1s2XQogICAgICAgICAgICBpZiBleHBlY3RlZF9leHRlbnQgaXMgbm90IE5vbmUgYW5kIGV4dGVudCAhPSBleHBlY3RlZF9leHRlbnQ6CiAgICAgICAgICAgICAgICByYWlzZSBIb2xkKCJTVE9DS19FWFBFQ1RFRF9FWFRFTlQiLCBvcmRpbmFsKQogICAgICAgICAgICBzdHJvbmcgPSBfc3RyZWFtX2hhc2goZmQsIGV4dGVudCkKICAgICAgICAgICAgaWYgX3N0cmVhbV9oYXNoKGZkLCBleHRlbnQpICE9IHN0cm9uZyBvciBub3QgX3NhbWVfaGVsZChzbG90KToKICAgICAgICAgICAgICAgIGxlZGdlci51bmtub3duID0gVHJ1ZQogICAgICAgICAgICAgICAgcmFpc2UgSG9sZCgiU1RPQ0tfUkVQRUFUIiwgb3JkaW5hbCkKICAgICAgICAgICAgaWYgZXhwZWN0ZWRfc2hhIGlzIG5vdCBOb25lIGFuZCBzdHJvbmcgIT0gZXhwZWN0ZWRfc2hhOgogICAgICAgICAgICAgICAgcmFpc2UgSG9sZCgiU1RPQ0tfRVhQRUNURURfRElHRVNUIiwgb3JkaW5hbCkKICAgICAgICAgICAgaWYgb3JkaW5hbCA9PSAwOgogICAgICAgICAgICAgICAgcGhhc2UgPSAiRUxGIgogICAgICAgICAgICAgICAgZWxmID0gcGFyc2VfZWxmKGxhbWJkYSBvZmYsIG46IF9wcmVhZF9leGFjdChmZCwgb2ZmLCBuKSwgZXh0ZW50KQogICAgICAgICAgICAgICAgaWYgbm90IF9zYW1lX2hlbGQoc2xvdCk6CiAgICAgICAgICAgICAgICAgICAgbGVkZ2VyLnVua25vd24gPSBUcnVlCiAgICAgICAgICAgICAgICAgICAgcmFpc2UgSG9sZCgiU1RPQ0tfUkVQRUFUIiwgb3JkaW5hbCkKICAgICAgICAgICAgICAgIHBoYXNlID0gIkZJTEUiCiAgICAgICAgICAgIHJvd3MuYXBwZW5kKHsib3JkaW5hbCI6IG9yZGluYWwsICJieXRlcyI6IGV4dGVudCwgInNoYTI1NiI6IHN0cm9uZ30pCiAgICBleGNlcHQgSG9sZCBhcyBleGM6CiAgICAgICAgcmVhc29uID0gZXhjLmNvZGUKICAgICAgICBpZiBleGMub3JkaW5hbCA+PSAwOgogICAgICAgICAgICBvcmRpbmFsID0gZXhjLm9yZGluYWwKICAgIGV4Y2VwdCBCYXNlRXhjZXB0aW9uOgogICAgICAgIGxlZGdlci51bmtub3duID0gVHJ1ZQogICAgICAgIHJlYXNvbiA9"
+      CMAKE_STOCK_ACTOR_4: "ICJDT05UUk9MX1VOS05PV04iCiAgICBmaXJzdF9yZWFzb24gPSByZWFzb24KICAgIGlmIGJhc2VsaW5lLnVua25vd246CiAgICAgICAgbGVkZ2VyLnVua25vd24gPSBUcnVlCiAgICBrbm93biA9IGxlZGdlci5yZXRpcmUoX3NhbWVfaGVsZCwgb3MuY2xvc2UsIF9kZWFkLCBfc2FtZV9uYW1lKQogICAgaWYgbm90IGtub3duOgogICAgICAgIHJlYXNvbiA9ICJPV05FUl9VTktOT1dOIgogICAgaWYgcmVhc29uID09ICJOT05FIiBhbmQgKAogICAgICAgIGxlbihyb3dzKSAhPSAzIG9yIGVsZiBpcyBOb25lIG9yIGxlZGdlci5rbm93biAhPSBNQVhfT1dORVJTCiAgICApOgogICAgICAgIHJlYXNvbiA9ICJDT0hPUlRfU0hBUEUiCiAgICBpZiByZWFzb24gIT0gIk5PTkUiOgogICAgICAgIHByaW50KGpzb24uZHVtcHMoewogICAgICAgICAgICAic3RhdHVzIjogIkhPTEQiLCAicmVhc29uIjogcmVhc29uLCAiZmlyc3RSZWFzb24iOiBmaXJzdF9yZWFzb24sCiAgICAgICAgICAgICJwaGFzZSI6IHBoYXNlLCAib3JkaW5hbCI6IG9yZGluYWwsCiAgICAgICAgICAgICJrbm93bkNsb3NlIjoga25vd24sICJvd25lcnNLbm93biI6IGxlZGdlci5rbm93biwKICAgICAgICAgICAgInN0b2NrRXhlY3V0ZWQiOiBGYWxzZSwgInN1cHBsaWVyIjogRmFsc2UsICJzdWNjZXNzb3IiOiBGYWxzZSwKICAgICAgICB9LCBzZXBhcmF0b3JzPSgiLCIsICI6IiksIHNvcnRfa2V5cz1UcnVlKSkKICAgICAgICByZXR1cm4gNzgKICAgIHByaW50KGpzb24uZHVtcHMoewogICAgICAgICJzdGF0dXMiOiAiU1RPQ0tfTUVUQURBVEFfT05MWSIsICJtYW5pZmVzdFZlcnNpb24iOiBNQU5JRkVTVF9WRVJTSU9OLAogICAgICAgICJleGVjdXRhYmxlVmVyc2lvbiI6ICJVTkFTU0VTU0VEIiwgInJvbGVzIjogcm93cywgImVsZiI6IGVsZiwKICAgICAgICAibm90aWNlTWF0Y2giOiBUcnVlLCAicm9vdE1hcmtlck1hdGNoIjogVHJ1ZSwKICAgICAgICAidGhpcmRQYXJ0eVJpZ2h0cyI6ICJVTkFTU0VTU0VEIiwgImF1dGhlbnRpY2l0eSI6ICJVTkFTU0VTU0VEIiwKICAgICAgICAiYWNjZXNzQWNsIjogIlVOQVNTRVNTRUQiLCAia25vd25DbG9zZSI6IFRydWUsCiAgICAgICAgInN0ZGlvQmFzZWxpbmUiOiAiRVhBQ1RfMF8xXzIiLAogICAgICAgICJvd25lcnNLbm93biI6IGxlZGdlci5rbm93biwgInN0b2NrRXhlY3V0ZWQiOiBGYWxzZSwKICAgICAgICAic3VwcGxpZXIiOiBGYWxzZSwgInN1Y2Nlc3NvciI6IEZhbHNlLAogICAgfSwgc2VwYXJhdG9ycz0oIiwiLCAiOiIpLCBzb3J0X2tleXM9VHJ1ZSkpCiAgICByZXR1cm4gMAoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICByYWlzZSBTeXN0ZW1FeGl0KG1haW4oKSkK"
+    steps:
+      - name: Observe fixed CMake stock identity metadata without invocation
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ ! -v GH_TOKEN && ! -v GITHUB_TOKEN ]]
+          exec /usr/bin/python3.12 -I -S -B - <<'PY'
+          """Dormant exact stock metadata transport. No checkout or tool invocation."""
+          import base64
+          import contextlib
+          import errno
+          import hashlib
+          import json
+          import os
+          import re
+          import stat
+          import sys
+          import types
+          from pathlib import Path
+          
+          PARENT = "0000000000000000000000000000000000000000000000000000000000000000"
+          WORKFLOW = (
+              "strmt7/FlitzRAM/.github/workflows/"
+              "flitz-ram-cmake-native-stock-metadata.yml@refs/heads/main"
+          )
+          CHUNKS = (
+              ("CMAKE_STOCK_ACTOR_0", 6000), ("CMAKE_STOCK_ACTOR_1", 6000),
+              ("CMAKE_STOCK_ACTOR_2", 6000), ("CMAKE_STOCK_ACTOR_3", 6000),
+              ("CMAKE_STOCK_ACTOR_4", 1808),
+          )
+          ACTOR_BYTES = 19356
+          ACTOR_SHA = "4c92355ca34a9a4fd58bb51e3c098e33023281f6d45758398d12888b96cc6aa7"
+          ACTOR_NATIVE = "ea46d3f474445daf71dcf151e533ab35677336078a15cd7892a5d61277d53018"
+          NOTICE_SHA = "0676e30827684487aa0ea8f72f01e9460a6320fa34a2888df0ad1dd3e8a06eb8"
+          MARKER_SHA = "9395d1338274037871e2b58188c8d589608d954fbb33e9285f0f05ee74b56b96"
+          NEEDED = (
+              "libc.so.6", "libm.so.6", "libdl.so.2", "libpthread.so.0",
+              "librt.so.1", "libstdc++.so.6", "libgcc_s.so.1", "libz.so.1",
+          )
+          REASONS = (
+              "COHORT_SHAPE", "CONTROL_UNKNOWN", "ELF_DYNAMIC_EXTENT", "ELF_DYNAMIC_NULL",
+              "ELF_DYNAMIC_SHAPE", "ELF_DYNAMIC_TAIL", "ELF_EXTENT", "ELF_HEADER",
+              "ELF_INTERPRETER", "ELF_MAPPING", "ELF_NEEDED_CAP", "ELF_NEEDED_DUPLICATE",
+              "ELF_NEEDED_OFFSET", "ELF_NEEDED_OTHER", "ELF_NEEDED_STRING",
+              "ELF_PROGRAM_EXTENT", "ELF_READ_CAP", "ELF_READ_EXTENT", "ELF_READ_RESULT",
+              "ELF_SEARCH_PATH", "ELF_SHORT", "ELF_STRING_EXTENT", "FD_BASELINE",
+              "FD_BASELINE_REPEAT", "FD_BASELINE_UNKNOWN", "FILE_EXTENT", "FILE_LONG",
+              "FILE_READ_CAP", "FILE_READ_RESULT", "FILE_SHORT", "IMAGE_CONTEXT",
+              "NAME_ABSENT", "NAME_ALIAS", "NAME_EXECUTABLE_MODE", "NAME_EXTENT",
+              "NAME_IDENTITY", "NAME_OWNER_MODE", "NAME_STAT", "NAME_TYPE", "NONE",
+              "OWNER_ACQUIRE_UNKNOWN", "OWNER_ADMISSION", "OWNER_POST_NAME",
+              "OWNER_PRE_RETIRE", "OWNER_RETIRE_UNKNOWN", "OWNER_UNKNOWN",
+              "STOCK_EXPECTED_DIGEST", "STOCK_EXPECTED_EXTENT", "STOCK_REPEAT",
+          )
+          MAX_EVENT = 4 * 1024 * 1024
+          EVENT_CHUNK = 65536
+          MAX_CAPTURE = 32768
+          MAX_BINARY = 128 * 1024 * 1024
+          PHASE = "CONTEXT"
+          
+          
+          class CarrierHold(Exception):
+              """Fixed closed carrier refusal."""
+          
+          
+          def need(ok, code="CARRIER_HOLD"):
+              if not ok:
+                  raise CarrierHold(code)
+          
+          
+          def pairs(items):
+              result = {}
+              for key, value in items:
+                  need(type(key) is str and key not in result, "JSON_DUPLICATE")
+                  result[key] = value
+              return result
+          
+          
+          def sha(value):
+              return type(value) is str and re.fullmatch(r"[a-f0-9]{64}", value) is not None
+          
+          
+          def read_event_chunks(read, extent):
+              need(type(extent) is int and 0 < extent <= MAX_EVENT, "EVENT_EXTENT")
+              body = bytearray()
+              cap = (extent + EVENT_CHUNK - 1) // EVENT_CHUNK + 8
+              calls = 0
+              while len(body) < extent:
+                  need(calls < cap, "EVENT_READ_CAP")
+                  count = min(EVENT_CHUNK, extent - len(body))
+                  value = read(count)
+                  calls += 1
+                  need(type(value) is bytes and 0 < len(value) <= count, "EVENT_READ")
+                  body.extend(value)
+              tail = read(1)
+              need(type(tail) is bytes and tail == b"", "EVENT_EOF")
+              return bytes(body)
+          
+          
+          def mark(st):
+              return (
+                  st.st_dev, st.st_ino, st.st_mode, st.st_uid, st.st_gid,
+                  st.st_nlink, st.st_size, st.st_ctime_ns, st.st_mtime_ns,
+              )
+          
+          
+          class EventOwner:
+              """Retain the exact event descriptor until known close, no retry."""
+          
+              def __init__(self):
+                  self.state = "EMPTY"
+                  self.fd = None
+          
+              def read(self, path):
+                  need(self.state == "EMPTY", "EVENT_REPEAT")
+                  first = mark(os.lstat(path))
+                  need(stat.S_ISREG(first[2]) and first[3] == os.geteuid()
+                       and first[5] == 1 and not first[2] & 0o7022
+                       and 0 < first[6] <= MAX_EVENT, "EVENT_NAME")
+                  self.state = "RESERVED"
+                  try:
+                      self.fd = os.open(
+                          path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                      )
+                      need(type(self.fd) is int and self.fd >= 3, "EVENT_OWNER")
+                      self.state = "LIVE"
+                      need(mark(os.fstat(self.fd)) == first == mark(os.lstat(path)),
+                           "EVENT_IDENTITY")
+          
+                      def once():
+                          os.lseek(self.fd, 0, os.SEEK_SET)
+                          return read_event_chunks(lambda n: os.read(self.fd, n), first[6])
+          
+                      raw = once()
+                      need(raw == once()
+                           and first == mark(os.fstat(self.fd)) == mark(os.lstat(path)),
+                           "EVENT_REPEAT")
+                      self.state = "RETIRING"
+                      os.close(self.fd)
+                      known = False
+                      try:
+                          os.fstat(self.fd)
+                      except OSError as exc:
+                          known = exc.errno == errno.EBADF
+                      need(known, "EVENT_RETIRE")
+                  except BaseException:
+                      self.state = "UNKNOWN"
+                      raise CarrierHold("EVENT_UNKNOWN") from None
+                  self.state = "KNOWN_CLOSED"
+                  self.fd = None
+                  need(mark(os.lstat(path)) == first, "EVENT_POST")
+                  return raw
+          
+          
+          EVENT_OWNER = EventOwner()
+          
+          
+          def check_event(event, parent, current):
+              need(sha(parent) and sha(current) and current not in (parent, "0" * 64),
+                   "EVENT_HEAD")
+              need(type(event) is dict and event.get("ref") == "refs/heads/main"
+                   and event.get("before") == parent and event.get("after") == current
+                   and event.get("created") is False and event.get("deleted") is False
+                   and event.get("forced") is False, "EVENT_SHAPE")
+              repo = event.get("repository")
+              need(type(repo) is dict and repo.get("full_name") == "strmt7/FlitzRAM"
+                   and repo.get("private") is False and repo.get("visibility") == "public",
+                   "EVENT_REPOSITORY")
+              commits, last = event.get("commits"), event.get("head_commit")
+              need(type(commits) is list and len(commits) == 1 and type(commits[0]) is dict
+                   and type(last) is dict and commits[0].get("id") == last.get("id") == current
+                   and commits[0].get("distinct") is True and last.get("distinct") is True,
+                   "EVENT_COMMIT")
+          
+          
+          def decode_actor(env):
+              chunks = []
+              for key, extent in CHUNKS:
+                  value = env.get(key)
+                  need(type(value) is str and len(value) == extent and 0 < extent <= 6000,
+                       "ACTOR_CHUNK")
+                  chunks.append(value)
+              encoded = "".join(chunks)
+              try:
+                  body = base64.b64decode(encoded, validate=True)
+              except (ValueError, TypeError):
+                  raise CarrierHold("ACTOR_ENCODING") from None
+              native = b"blob " + str(len(body)).encode("ascii") + b"\0" + body
+              need(len(body) == ACTOR_BYTES
+                   and base64.b64encode(body).decode("ascii") == encoded
+                   and hashlib.sha256(body).hexdigest() == ACTOR_SHA
+                   and hashlib.sha256(native).hexdigest() == ACTOR_NATIVE, "ACTOR_IDENTITY")
+              return body
+          
+          
+          class Capture:
+              """Bounded single actor terminal receipt, no raw spill."""
+          
+              def __init__(self):
+                  self.parts = []
+                  self.length = 0
+          
+              def write(self, text):
+                  need(type(text) is str and len(text) <= MAX_CAPTURE - self.length,
+                       "ACTOR_CAPTURE_CAP")
+                  if text:
+                      self.parts.append(text)
+                      self.length += len(text)
+                  return len(text)
+          
+              def flush(self):
+                  return None
+          
+              def getvalue(self):
+                  return "".join(self.parts)
+          
+          
+          def validate_receipt(rc, raw):
+              need(type(rc) is int and rc in (0, 78)
+                   and type(raw) is str and 0 < len(raw) <= MAX_CAPTURE
+                   and raw.isascii() and raw.endswith("\n") and raw.count("\n") == 1,
+                   "RECEIPT_TRANSPORT")
+              receipt = json.loads(
+                  raw, object_pairs_hook=pairs, parse_constant=lambda _: need(False),
+              )
+              need(type(receipt) is dict, "RECEIPT_TYPE")
+              need(all(receipt.get(key) is False for key in (
+                  "stockExecuted", "supplier", "successor"
+              )),
+                   "RECEIPT_NO_EXECUTION")
+              if rc == 78:
+                  need(set(receipt) == {
+                      "status", "reason", "firstReason", "phase", "ordinal", "knownClose",
+                      "ownersKnown", "stockExecuted", "supplier", "successor",
+                  }, "RECEIPT_FIELDS")
+                  reason = receipt["reason"]
+                  need(receipt["status"] == "HOLD" and type(reason) is str
+                       and reason in REASONS and reason != "NONE"
+                       and type(receipt["firstReason"]) is str
+                       and receipt["firstReason"] in REASONS
+                       and type(receipt["phase"]) is str
+                       and receipt["phase"] in (
+                           "IMAGE", "FD_BASELINE", "DIRECTORY", "FILE", "ELF"
+                       )
+                       and type(receipt["ordinal"]) is int and -1 <= receipt["ordinal"] <= 4095
+                       and type(receipt["ownersKnown"]) is int
+                       and 0 <= receipt["ownersKnown"] <= 12
+                       and type(receipt["knownClose"]) is bool
+                       and receipt["knownClose"] == (reason != "OWNER_UNKNOWN"), "RECEIPT_HOLD")
+                  return receipt
+              need(set(receipt) == {
+                  "status", "manifestVersion", "executableVersion", "roles", "elf",
+                  "noticeMatch", "rootMarkerMatch", "thirdPartyRights", "authenticity",
+                  "accessAcl", "knownClose", "stdioBaseline", "ownersKnown",
+                  "stockExecuted", "supplier", "successor",
+              }, "RECEIPT_FIELDS")
+              need(receipt["status"] == "STOCK_METADATA_ONLY"
+                   and receipt["manifestVersion"] == "3.31.6"
+                   and all(receipt[key] == "UNASSESSED" for key in (
+                       "executableVersion", "thirdPartyRights", "authenticity", "accessAcl"
+                   ))
+                   and receipt["noticeMatch"] is True and receipt["rootMarkerMatch"] is True
+                   and receipt["knownClose"] is True and receipt["stdioBaseline"] == "EXACT_0_1_2"
+                   and type(receipt["ownersKnown"]) is int and receipt["ownersKnown"] == 12,
+                   "RECEIPT_METADATA")
+              roles = receipt["roles"]
+              need(type(roles) is list and len(roles) == 3, "RECEIPT_ROLES")
+              for ordinal, role in enumerate(roles):
+                  need(type(role) is dict and set(role) == {"ordinal", "bytes", "sha256"}
+                       and type(role["ordinal"]) is int and role["ordinal"] == ordinal
+                       and type(role["bytes"]) is int and 1 <= role["bytes"] <= MAX_BINARY
+                       and sha(role["sha256"]), "RECEIPT_ROLE")
+              need(roles[1]["bytes"] == 5477 and roles[1]["sha256"] == NOTICE_SHA
+                   and roles[2]["bytes"] == 307 and roles[2]["sha256"] == MARKER_SHA,
+                   "RECEIPT_NOTICE")
+              elf = receipt["elf"]
+              need(type(elf) is dict and set(elf) == {
+                  "elf", "type", "interpreter", "needed", "searchPath", "loaderClosure",
+              }, "RECEIPT_ELF")
+              need(elf["elf"] == "ELF64_LE_X64" and elf["type"] in ("DYN", "EXEC")
+                   and elf["interpreter"] == "FIXED_X64_GLIBC_CANDIDATE"
+                   and elf["searchPath"] == "ABSENT" and elf["loaderClosure"] == "UNASSESSED"
+                   and type(elf["needed"]) is list and 1 <= len(elf["needed"]) <= len(NEEDED)
+                   and all(type(name) is str and name in NEEDED for name in elf["needed"])
+                   and len(set(elf["needed"])) == len(elf["needed"]), "RECEIPT_ELF")
+              return receipt
+          
+          
+          def main():
+              global PHASE
+              env = os.environ
+              current = env.get("GITHUB_SHA")
+              need(sha(current) and current not in (PARENT, "0" * 64), "CONTEXT")
+              need(all(env.get(key) == value for key, value in {
+                  "GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
+                  "RUNNER_OS": "Linux", "RUNNER_ARCH": "X64", "ImageOS": "ubuntu24",
+                  "ImageVersion": "20261129.29.1", "GITHUB_REPOSITORY": "strmt7/FlitzRAM",
+                  "GITHUB_REF": "refs/heads/main", "GITHUB_EVENT_NAME": "push",
+                  "GITHUB_JOB": "observe-cmake-stock", "GITHUB_RUN_ATTEMPT": "1",
+                  "REPOSITORY_PRIVATE": "false", "GITHUB_ACTOR": "strmt7",
+                  "GITHUB_TRIGGERING_ACTOR": "strmt7", "EXPECTED_PARENT": PARENT,
+                  "EXPECTED_HEAD": current, "GITHUB_WORKFLOW_SHA": current,
+                  "GITHUB_WORKFLOW_REF": WORKFLOW,
+              }.items()), "CONTEXT")
+              need("GH_TOKEN" not in env and "GITHUB_TOKEN" not in env
+                   and sys.executable == "/usr/bin/python3.12"
+                   and sys.version_info[:3] == (3, 12, 3) and sys.flags.isolated
+                   and sys.flags.no_site and sys.flags.dont_write_bytecode
+                   and sys.platform == "linux" and os.geteuid() != 0, "CONTEXT")
+              PHASE = "EVENT"
+              temp = Path(env["RUNNER_TEMP"])
+              path = temp / "_github_workflow" / "event.json"
+              need(temp.is_absolute() and temp.resolve(strict=True) == temp
+                   and str(path) == env["GITHUB_EVENT_PATH"]
+                   and path.resolve(strict=True) == path,
+                   "EVENT_PATH")
+              event = json.loads(EVENT_OWNER.read(path).decode("utf-8", "strict"),
+                                 object_pairs_hook=pairs, parse_constant=lambda _: need(False))
+              check_event(event, PARENT, current)
+              need(EVENT_OWNER.state == "KNOWN_CLOSED" and EVENT_OWNER.fd is None, "EVENT_RETIRE")
+              PHASE = "TRANSPORT"
+              body = decode_actor(env)
+              # Exact root one-path normal CAS is independent of this event's path hints.
+              writes = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+              denied = False
+          
+              def audit(event, args):
+                  nonlocal denied
+                  if (
+                      event.startswith(("socket.", "subprocess.", "os.exec", "os.spawn"))
+                      or event in (
+                          "os.system", "os.posix_spawn", "os.fork", "os.forkpty",
+                          "ctypes.dlopen", "ctypes.dlsym", "os.remove", "os.rename",
+                          "os.rmdir", "os.mkdir", "os.chmod", "os.chown", "os.setxattr",
+                          "os.removexattr", "os.truncate", "os.link", "os.symlink",
+                      )
+                      or (event == "open" and (
+                          len(args) != 3 or type(args[2]) is not int or args[2] & writes
+                      ))
+                  ):
+                      denied = True
+                      raise RuntimeError("CMAKE_STOCK_CARRIER_AUDIT_HOLD")
+          
+              sys.addaudithook(audit)
+              PHASE = "ACTOR"
+              actor = types.ModuleType("exact_cmake_stock_metadata")
+              sys.modules[actor.__name__] = actor
+              exec(compile(body, "<exact original stock metadata actor>", "exec",
+                           dont_inherit=True, optimize=0), actor.__dict__)
+              capture = Capture()
+              with contextlib.redirect_stdout(capture):
+                  rc = actor.main()
+              PHASE = "RECEIPT"
+              need(not denied, "ACTOR_AUDIT")
+              raw = capture.getvalue()
+              validate_receipt(rc, raw)
+              print(raw, end="")
+              return rc
+          
+          
+          if __name__ == "__main__":
+              try:
+                  result = main()
+              except BaseException:
+                  print("FLITZ_CMAKE_STOCK_CARRIER state=HOLD metadata=UNASSESSED "
+                        "invocation=NO phase=" + PHASE)
+                  result = 78
+              raise SystemExit(result)
+          PY
