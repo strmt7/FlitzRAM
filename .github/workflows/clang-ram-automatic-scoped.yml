@@ -4,6 +4,47 @@ on:
   push:
     branches:
       - main
+    # Exact control and selected local-source paths only; other changes and
+    # GitHub diff-filter limits are not repository-wide coverage.
+    paths:
+      - '.gitattributes'
+      - '.github/workflows/clang-ram-automatic-scoped.yml'
+      - '.github/workflows/clang-ram-direct-command.yml'
+      - 'LICENSING.md'
+      - 'research/adaptive_page/adaptive_page.hpp'
+      - 'research/adaptive_page/adaptive_page_contract.cpp'
+      - 'research/adaptive_page/gpu_compact_predecessor.hpp'
+      - 'research/adaptive_page/gpu_compact_predecessor_contract.cpp'
+      - 'research/adaptive_page/link_peer.cpp'
+      - 'research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp'
+      - 'research/adaptive_page/owned_adaptive_arena.hpp'
+      - 'research/adaptive_page/owned_adaptive_arena_contract.cpp'
+      - 'research/adaptive_page/owned_adaptive_buffer.hpp'
+      - 'research/adaptive_page/owned_adaptive_buffer_contract.cpp'
+      - 'research/adaptive_page/owned_adaptive_page.hpp'
+      - 'research/adaptive_page/owned_adaptive_page_contract.cpp'
+      - 'tools/ci/clang_known_calibration.py'
+      - 'tools/ci/clang_l0_dependency_report.py'
+      - 'tools/ci/clang_ram_automatic_child.py'
+      - 'tools/ci/clang_ram_automatic_host.py'
+      - 'tools/ci/clang_ram_automatic_route.py'
+      - 'tools/ci/clang_ram_automatic_route_policy.json'
+      - 'tools/ci/clang_ram_automatic_scoped_sarif.py'
+      - 'tools/ci/clang_ram_direct_analyzer.py'
+      - 'tools/ci/clang_ram_direct_enrollment.json'
+      - 'tools/ci/clang_ram_direct_material.py'
+      - 'tools/ci/clang_ram_publisher_tools.py'
+      - 'tools/ci/clang_sarif_observation.py'
+      - 'tools/ci/flitz_automatic_scoped_sarif.py'
+      - 'tools/ci/flitz_unreaped_direct_child.py'
+      - 'tools/ci/test_clang_ram_automatic_child.py'
+      - 'tools/ci/test_clang_ram_automatic_host.py'
+      - 'tools/ci/test_clang_ram_automatic_route.py'
+      - 'tools/ci/test_clang_ram_automatic_scoped_sarif.py'
+      - 'tools/ci/test_clang_ram_direct_analyzer.py'
+      - 'tools/ci/test_clang_ram_direct_material.py'
+      - 'tools/ci/test_flitz_automatic_scoped_sarif.py'
+      - 'tools/ci/test_flitz_unreaped_direct_child.py'
 
 permissions:
   contents: read
@@ -14,21 +55,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  automatic-direct-cpu:
-    name: automatic-direct-cpu
+  automatic-neutral:
+    name: automatic-neutral
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '1a0de03d4f1c2df8c8ff249932046c08f8e3aea437aa3fb1bf699daf65f2fbd3' &&
+          github.event.before != '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.before != github.sha &&
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
           github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
           github.run_attempt == '1' && github.event.repository.visibility == 'public' &&
           toJSON(github.event.repository.private) == 'false' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 10
     permissions:
       contents: read
-      attestations: read
     env:
       EXPECTED_HEAD: ${{ github.sha }}
       FLITZ_AUTO_EXPECTED_BEFORE: ${{ github.event.before }}
@@ -362,7 +403,8 @@ jobs:
               expected = {
                   "GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
                   "RUNNER_OS": "Linux", "RUNNER_ARCH": "X64", "GITHUB_REPOSITORY": "strmt7/FlitzRAM",
-                  "GITHUB_EVENT_NAME": "push", "GITHUB_JOB": "automatic-direct-cpu",
+                  "GITHUB_EVENT_NAME": "push",
+                  "GITHUB_JOB": ("automatic-neutral" if MODE == "pure" else "automatic-direct-cpu"),
                   "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
                   "GITHUB_ACTOR": "strmt7", "GITHUB_TRIGGERING_ACTOR": "strmt7",
                   "GITHUB_WORKFLOW_REF": WORKFLOW, "FLITZ_CALIBRATION_PUBLIC": "public:false",
@@ -422,29 +464,71 @@ jobs:
                   os._exit(78)
               raise SystemExit(78) from None
           PY
+
+  # The scanner remains dormant under the explicit zero-parent gate until
+  # its separate exact publisher, stock and direct-analysis activation.
+  automatic-direct-cpu:
+    name: automatic-direct-cpu
+    needs: automatic-neutral
+    if: >-
+      ${{ needs.automatic-neutral.result == 'success' &&
+          github.event_name == 'push' &&
+          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.after == github.sha && github.workflow_sha == github.sha &&
+          github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
+          github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
+          github.run_attempt == '1' && github.event.repository.visibility == 'public' &&
+          toJSON(github.event.repository.private) == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      attestations: read
+      security-events: write
+    env:
+      EXPECTED_HEAD: ${{ github.sha }}
+      FLITZ_AUTO_EXPECTED_BEFORE: ${{ github.event.before }}
+      FLITZ_CALIBRATION_PUBLIC: ${{ github.event.repository.visibility }}:${{ toJSON(github.event.repository.private) }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      FLITZ_RAM_DIRECT_PROFILE: ram-direct7-v1
+      FLITZ_RAM_AUTOMATIC_SCOPE: RAM_DIRECT7_V1
+    steps:
+      - name: Checkout exact public native SHA256 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          lfs: false
+          submodules: false
+          persist-credentials: false
+      - name: Select stock Python runtime
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+          architecture: x64
       - name: Observe current automatic route and native material
         id: material
-        if: ${{ false }}
         shell: bash
         env:
           FLITZ_AUTO_PHASE: material
         run: *automatic_actor
       - name: Verify publisher and known calibration
         id: calibration
-        if: ${{ false }}
+        if: ${{ steps.material.outputs.selection == 'continue' }}
         shell: bash
         env:
           FLITZ_AUTO_PHASE: calibration
+          GH_TOKEN: ${{ github.token }}
         run: *automatic_actor
       - name: Complete only the exact seven direct units
         id: analyze
-        if: ${{ false }}
+        if: ${{ steps.material.outputs.selection == 'continue' && steps.calibration.outcome == 'success' }}
         shell: bash
         env:
           FLITZ_AUTO_PHASE: analyze
         run: *automatic_actor
       - name: Upload the sole completed first-party scoped result
-        if: ${{ false }}
+        if: ${{ steps.material.outputs.selection == 'continue' && steps.calibration.outcome == 'success' && steps.analyze.outcome == 'success' && steps.analyze.outputs.category != '' }}
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: ${{ runner.temp }}/flitz-ram-clang-direct-${{ github.run_id }}/automatic-selected-first-party.sarif
