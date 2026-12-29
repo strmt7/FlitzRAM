@@ -2,7 +2,7 @@
 
 No CMake, compile database, product object, link, execution, GPU analysis,
 raw artifact export or repository-clean inference. The current native SHA256
-Git commit/tree and all 282 enrolled conventional roles are observed; seven
+Git commit/tree and all 284 enrolled conventional roles are observed; seven
 existing direct CPU TUs and their exact 12 local source roles are the unchanged
 default. A distinct owner-pulse frontier0 selects seven other pinned CPU TUs
 and 28 local-source candidate roles; actual dependency equality is mandatory.
@@ -37,9 +37,9 @@ MAX_ANALYSIS_RECEIPTS = 32 * MIB
 GIT = Path("/usr/bin/git")
 GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
-POLICY = (52875, "09c84f3f93766248d3cc535060049a9dfcf1f006314370472db0ef91c12beee8")
+POLICY = (53211, "f452d5a90335f3a7af8dc38a7f06ab1d6284af690437385de8a5c06d843c0025")
 MODULES = {
-    "clang_ram_direct_material": (15683, "a2f94e808893f64410e068cd07cdfa59f6bed567821ffa70965a7fe7e1ac54d1"),
+    "clang_ram_direct_material": (15683, "bcee0dab7145aea1a950f58b3eb0efb5464a4e9280814c4e63b0ca4ce6945407"),
     "clang_known_calibration": (58654, "e0c3a9cb6d1e1c5c0b32d4b6d347744a8cf0dd5f3fe68db20834f55c2d830f1b"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
@@ -151,7 +151,7 @@ def material_checkpoint(predicate, ordinal=-1):
     # Diagnostic only, closed labels and bounded internal policy row ordinal.
     global MATERIAL_PREDICATE, MATERIAL_ORDINAL
     MATERIAL_PREDICATE = predicate if type(predicate) is str and predicate in MATERIAL_POINTS else "unclassified"
-    MATERIAL_ORDINAL = ordinal if type(ordinal) is int and 0 <= ordinal < 282 else -1
+    MATERIAL_ORDINAL = ordinal if type(ordinal) is int and 0 <= ordinal < 284 else -1
 
 
 def analysis_hold_marker():
@@ -1422,7 +1422,7 @@ def main():
         material_checkpoint("material-policy-repeat")
         need(read_role(policy_path, POLICY[0])[0] == policy_raw)
         print(
-            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=282 selected_roles=12 unassessed_roles=270 "
+            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=284 selected_roles=12 unassessed_roles=272 "
             f"selected_tu=7 bytes={manifest['source_bytes']} selected_bytes={manifest['selected_bytes']} "
             "native_sha256=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
             flush=True,
@@ -1541,7 +1541,7 @@ def main():
     if profile == PROFILE_DIRECT:
         print(
             f"CLANG_RAM_DIRECT_ANALYSIS state={'HOLD' if held else 'OBSERVED'} selected_tu=7 "
-            f"completed={len(completed)} selected_roles=12 unassessed_roles=270 producer_findings={findings} "
+            f"completed={len(completed)} selected_roles=12 unassessed_roles=272 producer_findings={findings} "
             f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
             "upload=NO repository_coverage=UNASSESSED",
             flush=True,

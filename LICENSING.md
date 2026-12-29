@@ -1937,3 +1937,21 @@ Store entitlement or fee-free deployment assurance is implied.
 ### Original fixed stock metadata own-child development carrier
 
 Only the original copyrightable expression owned by Efstratios Mitridis in the exact `.github/workflows/flitz-ram-cmake-native-stock-own-child-metadata.yml` path, including the separately embedded first-party metadata-only bootstrap and direct-child transport, is designated under the existing source license. It is an opt-in one-event engineering observation for the selected hosted Linux image. The exact existing fixed metadata actor may read its bounded stock roles but never invoke a stock executable, acquire suppliers, install software, alter settings, or claim binary rights, trust, loader closure or product compatibility. Prior source designations, third-party notices and grants remain unchanged; only actually owned original expression is designated. No supplier code or binary is included or redistributed by this designation.
+
+### Original standalone exact lane-lag equivalence research
+
+Only the original copyrightable expression in the separately introduced
+`research/adaptive_page/lane_lag_equivalence_v1.hpp`,
+`research/adaptive_page/lane_lag_equivalence_v1_tests.cpp`,
+`research/adaptive_page/lane_lag_equivalence/CMakeLists.txt` and
+`research/adaptive_page/lane_lag_equivalence/README.md`
+is designated under this repository's current source license to the extent
+actually owned by the copyright holder or covered by an applicable grant.
+These optional correctness controls preserve the exact previously maintained
+lane-lag transform order, verify full transformed-byte equality before
+representative selection, and use only already maintained first-party donors
+under their respective existing terms. No other source, notice, provenance,
+prior grant or third-party right is modified, restricted or replaced. No
+external paper expression, model, code, dataset, supplier binary or driver
+is included by this designation. No patent clearance, commercial distribution,
+native GPU, Store, signing, release or third-party rights assurance is implied.

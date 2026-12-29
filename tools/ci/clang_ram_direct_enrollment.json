@@ -138,6 +138,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/adaptive_page/lane_lag_equivalence_v1.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/adaptive_page/lane_lag_equivalence_v1_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/adaptive_page/lane_lag_page.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",
