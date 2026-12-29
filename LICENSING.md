@@ -2069,3 +2069,7 @@ signing, Store, release or fee-free deployment rights.
 - `research/tile_rank/split16_bridge/split16_tiny_handoff.hpp`
 - `research/tile_rank/split16_bridge/split16_tiny_handoff_tests.cpp`
 - `research/tile_rank/split16_bridge/tiny_handoff/CMakeLists.txt`
+
+### Original fixed21 package metadata engineering carrier
+
+The new Flitz-authored workflow `.github/workflows/flitz-ram-cmake-m0-fixed21-package-provenance.yml` contains only original event, bounded read-only metadata, direct interpreter-child lifecycle, and inert fake-source controls. Subject to actual ownership of the original expression, the Flitz original-source terms apply to these new authored portions only. Earlier licenses, notices, author attribution, third-party specifications, and any independently applicable grants remain unchanged. No CPython, Ubuntu package, license text, binary, supplier source, key, archive, or runtime is incorporated or conveyed by this source. Local package metadata and declared ELF fields are factual observations, not supplier authentication, current security, or rights qualification. The workflow is dormant; no product, Store, commercial distribution, external acquisition, stock tool invocation, or actual native package proof is established.
