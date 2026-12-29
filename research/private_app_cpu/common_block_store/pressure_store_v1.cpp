@@ -1,5 +1,8 @@
 // Original portable pressure admission around the unchanged private V1 owner.
 #include "pressure_store_v1.hpp"
+#if defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
+#include "batch_read_v1_test_probe.hpp"
+#endif
 #include <algorithm>
 #include <array>
 #include <functional>
@@ -20,6 +23,24 @@ static_assert(max_apply+store::maximum_edits*codec::maximum+wrapper_named==maxim
 static_assert(max_recover+store::maximum_edits*codec::maximum_wire+wrapper_named==28171068U);
 static_assert(max_read+codec::maximum+wrapper_named==27187004U);
 static_assert(store::maximum_retained+codec::maximum_wire+wrapper_named==16990272U);
+constexpr auto max_batch_stage=max_read+store::maximum_batch_output;
+constexpr auto max_batch_charge=max_batch_stage+store::maximum_batch_output+
+    store::maximum_batch_ranges*store::batch_range_named+wrapper_named;
+static_assert(max_batch_stage==27580220U&&max_batch_charge==28170300U);
+static_assert(max_batch_stage<store::maximum_stage&&max_batch_charge<maximum_charge);
+static_assert(sizeof(PressureStoreV1)+3U*sizeof(store::BatchReadPlan)+sizeof(store::BatchRead)+
+    sizeof(std::array<store::ReadShape,store::maximum_batch_ranges>)+sizeof(Receipt)+8192U<=wrapper_named);
+#if defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
+thread_local std::atomic_bool* batch_after_admission{};
+void batch_admission_probe(const std::atomic_bool& stop) noexcept {
+    if(batch_after_admission==&stop){
+        batch_after_admission->store(true,std::memory_order_seq_cst);
+        batch_after_admission=nullptr;
+    }
+}
+#else
+void batch_admission_probe(const std::atomic_bool&) noexcept{}
+#endif
 static_assert(minimum_charge==131072U && maximum_charge<store::maximum_stage);
 static_assert(sizeof(PressureStoreV1)+sizeof(std::array<ShapeEdit,store::maximum_edits>)+
               sizeof(std::array<store::Edit,store::maximum_edits>)+
@@ -84,6 +105,12 @@ template<class T> [[nodiscard]] View bytes_of(const T& value) noexcept {
     return result;
 }
 } // namespace
+#if defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
+namespace batch_fixture {
+void arm_after_admission(std::atomic_bool* stop) noexcept {batch_after_admission=stop;}
+void clear_admission() noexcept {batch_after_admission=nullptr;}
+} // namespace batch_fixture
+#endif
 bool valid_policy(Policy p) noexcept {
     return p.reserve>=minimum_reserve&&p.reserve<=maximum_reserve&&
            p.max_charge>=minimum_charge&&p.max_charge<=maximum_charge&&
@@ -128,6 +155,18 @@ Plan plan_read(std::size_t old,std::size_t logical,std::size_t offset,std::size_
     if(!old_shape(old)||logical==0U||logical>codec::maximum||offset>=logical||output==0U||
        output>logical-offset)return {};
     return planned(old+logical+codec::decode_named,output);
+}
+BatchGeometry plan_batch_read_declared(std::size_t old_named,std::size_t slots,
+    std::span<const store::ReadShape> ranges,std::size_t output,std::size_t ceiling) noexcept {
+    const auto child=store::plan_read_batch_shape(old_named,slots,ranges,output);
+    if(!child.valid)return {};
+    const auto caller=child.output+child.count*store::batch_range_named;
+    const auto charge=child.required_stage+caller+wrapper_named;
+    const auto state=child.required_stage>store::maximum_stage||charge>maximum_charge?
+        BatchGeometryState::global_charge:ceiling<child.required_stage||ceiling>store::maximum_stage?
+        BatchGeometryState::stage:BatchGeometryState::planned;
+    return {state,child.required_stage,charge,child.output,child.logical,
+            child.maximum_logical,child.count,caller};
 }
 Plan plan_export(std::size_t old,std::size_t wire,std::size_t output) noexcept {
     if(!old_shape(old)||wire<=codec::fixed||wire>codec::maximum_wire||output!=wire)return {};
@@ -272,6 +311,90 @@ Receipt PressureStoreV1::read_into(std::uint64_t generation,std::size_t index,st
                                    const std::atomic_bool& stop) noexcept {
     return read_or_export(generation,index,offset,output,false,ceiling,sample,now,stop);
 }
+BatchRead PressureStoreV1::read_batch_into(std::uint64_t generation,
+    std::span<const store::ReadRange> ranges,Mutable output,std::size_t ceiling,
+    Sample sample,std::uint64_t now,const std::atomic_bool& stop) noexcept {
+    if(ranges.empty()||ranges.size()>store::maximum_batch_ranges||output.empty()||
+       output.size()>store::maximum_batch_output)return {{Status::request},{}};
+    const auto self=bytes_of(*this),cancel=bytes_of(stop),descriptors=std::as_bytes(ranges);
+    if(intersects(self,cancel)||intersects(self,descriptors)||intersects(self,output)||
+       intersects(cancel,descriptors)||intersects(cancel,output)||intersects(descriptors,output))
+        return {{Status::alias},{}};
+    const Lock lock(busy_);
+    if(!lock.held())return {{Status::busy},{}};
+    store::Info initial{};
+    const auto state=ready(generation,initial);
+    if(state!=Status::planned)return {{state},{}};
+    if(stopped(stop))return {{Status::cancelled},{}};
+    const auto measured=owner_->measure_read_batch(generation,ranges,output,stop);
+    if(measured.status!=store::Status::observed){
+        switch(measured.status){
+        case store::Status::busy:return {{Status::busy,measured.status},{}};
+        case store::Status::cancelled:return {{Status::cancelled,measured.status},{}};
+        case store::Status::overlap:return {{Status::alias,measured.status},{}};
+        case store::Status::extent:case store::Status::sequence:case store::Status::empty:
+            return {{Status::request,measured.status},{}};
+        default:
+            quarantined_=true;return {{Status::quarantined,measured.status},{}};
+        }
+    }
+    const auto quarantine=[this]() noexcept {
+        quarantined_=true;return BatchRead{{Status::quarantined},{}};
+    };
+    if(measured.owner!=initial||measured.count!=ranges.size()||measured.output!=output.size())
+        return quarantine();
+    std::array<store::ReadShape,store::maximum_batch_ranges> shape{};
+    for(std::size_t i=0U;i<store::maximum_batch_ranges;++i){
+        const auto slot=measured.metadata[i];
+        if(i>=measured.count){
+            if(measured.request[i]!=store::ReadRange{}||slot!=store::SlotInfo{})return quarantine();
+            continue;
+        }
+        const auto request=ranges[i];
+        if(measured.request[i]!=request||slot.status!=store::Status::observed||
+           slot.index!=request.index||slot.revision==0U||slot.revision>generation||
+           slot.meta.logical==0U||slot.meta.logical>codec::maximum||
+           slot.meta.body==0U||slot.meta.body>slot.meta.logical||
+           static_cast<std::uint32_t>(slot.meta.codec)>static_cast<std::uint32_t>(codec::Codec::jr_tail)||
+           slot.wire_bytes!=codec::fixed+slot.meta.body)return quarantine();
+        shape[i]={request.index,slot.meta.logical,request.offset,request.size};
+    }
+    const auto declared=plan_batch_read_declared(initial.named_retained,initial.slots,
+        std::span<const store::ReadShape>{shape}.first(measured.count),output.size(),ceiling);
+    if(declared.state==BatchGeometryState::geometry||declared.state==BatchGeometryState::global_charge||
+       declared.stage!=measured.required_stage||declared.count!=measured.count||
+       declared.output!=measured.output||declared.logical!=measured.logical||
+       declared.maximum_logical!=measured.maximum_logical)return quarantine();
+    const Plan pressure_plan{Status::planned,declared.stage,declared.charge,declared.caller,false};
+    auto receipt=admit(pressure_plan,ceiling,sample,now,stop);
+    if(receipt.status!=Status::admitted)return {receipt,{}};
+    batch_admission_probe(stop);
+    if(stopped(stop)){receipt.status=Status::cancelled;return {receipt,{}};}
+    // The exact owned child repeats the plan and all aliases before work and
+    // publishes only once after complete private cold verification. No
+    // fallible wrapper validation or new cancellation decision after success.
+    const auto result=owner_->read_batch_into(generation,ranges,output,measured,
+                                               measured.required_stage,stop);
+    receipt.child_invoked=true;receipt.child=result.status;
+    if(result.status==store::Status::restored){
+        receipt.status=Status::child_result;return {receipt,result};
+    }
+    const bool known=result.status==store::Status::busy||result.status==store::Status::allocation||
+        result.status==store::Status::codec_failed||result.status==store::Status::cancelled;
+    if(known&&result.plan==store::BatchReadPlan{}&&result.verified==0U&&result.written==0U){
+        receipt.status=Status::child_result;return {receipt,result};
+    }
+    quarantined_=true;receipt.status=Status::quarantined;return {receipt,{}};
+}
+#if defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
+PressureStoreV1::BusyBatchControl PressureStoreV1::busy_read_batch_for_test(std::uint64_t generation,
+    std::span<const store::ReadRange> ranges,Mutable output,std::size_t ceiling,
+    Sample sample,std::uint64_t now,const std::atomic_bool& stop) noexcept {
+    const Lock lock(busy_);
+    if(!lock.held())return {false,{{Status::busy},{}}};
+    return {true,read_batch_into(generation,ranges,output,ceiling,sample,now,stop)};
+}
+#endif
 Receipt PressureStoreV1::export_wire(std::uint64_t generation,std::size_t index,Mutable output,
                                      std::size_t ceiling,Sample sample,std::uint64_t now,
                                      const std::atomic_bool& stop) noexcept {

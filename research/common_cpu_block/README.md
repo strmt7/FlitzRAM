@@ -413,3 +413,49 @@ access library and test; the probe test also uses the existing snapshot
 and store probe macros. Previous targets retain their profiles. CMake/archive
 invocation and the Windows physical launcher remain unqualified. No product
 or default dispatch, new wire or commercial binary qualification is claimed.
+
+## Explicit generation-consistent private V1 batch logical read
+
+The fixed batch read API uses the existing private indexed owner and
+unchanged common V1 block codec. It admits one to eight distinct, strictly
+increasing occupied slots with one positive in-bounds range per slot and an
+exact contiguous caller output extent. The direct metadata plan binds full
+owner information and each selected range, revision, Meta and wire extent;
+a different same-cost request cannot reuse that plan. It exposes no internal
+address. The child repeats the plan and all aliases under its existing lock
+before allocating and after the complete private cold reads. It stages the
+entire result once, verifies each full logical slot, checks cancellation
+and publishes one exact caller copy. Failure does not partly change output.
+
+The private pressure wrapper retains one lock and uses one fresh advisory
+sample for that complete operation. Named stage includes old retained bytes,
+one maximum complete cold slot and decoder scratch, and the complete private
+output. Its separate charge includes complete caller output, a conservative
+32 bytes per descriptor and the existing fixed wrapper allowance. The worst
+declared stage is 27,580,220 bytes and charge 28,170,300 bytes; neither existing
+cap is raised. No reusable permit, background eviction or new wire is added.
+This is advisory own-app correctness, not a physical memory reservation.
+
+Direct GNU 14.2 strict and separate ASan/UBSan normal and probe executions
+passed 419 geometry controls (61 planned, 9 stage refusals, 349 geometry
+refusals), 60 advisory admission controls (34 consumed, 5 admitted), eight
+invented slots (103,757 logical bytes) and ten actual joined reads. The
+complete requested output was 274,683 bytes across 639,220 cold logical bytes,
+with 33 independent prior single reads and 16 wire comparisons. Normal
+completed 839 checks and 26 refusals; probe completed 879 checks, 33 refusals
+and seven injected controls. Wire and owner information remained unchanged.
+The paired strict and ASan/UBSan outputs were byte-identical per profile:
+normal SHA-256 `2fdb7824ce17c39890c5e37d81580f0eb2bb3f43c5b512ce1745eb63c0ebf162`
+and probe SHA-256 `c95cbd4d4533c6b2db34d3224095c6a05313518ba3346dfcad6f2ed7c59a73bb`.
+Leak sanitizer was not enabled in the explicitly scoped cloud run.
+
+Select the separate `FLITZ_RAM_ENABLE_PRIVATE_V1_BATCH_READ_DEV` option only
+with the existing explicit private V1 pressure owner profile. It is OFF by
+default. The normal controls link the corresponding existing normal store,
+pressure owner and common codec. The separate probe controls link dedicated
+store and pressure probe libraries built with both exact test macros, never
+the prior probe objects. No previous target profile or default dispatch is
+altered; CMake/archive invocation and the Windows physical launcher remain
+unqualified. No actual OS pressure, persistence, crash durability, native
+Windows, system-wide RAM, driver, signing, GPU, product, commercial binary
+grant or Store qualification is claimed.

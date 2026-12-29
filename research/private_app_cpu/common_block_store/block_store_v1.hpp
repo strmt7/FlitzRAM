@@ -2,6 +2,7 @@
 // No persistence, OS interception, driver, native provider or product dispatch.
 #pragma once
 #include "../../common_cpu_block/block_codec_v1.hpp"
+#include <array>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -15,6 +16,9 @@ using Mutable = codec::Mutable;
 using Meta = codec::Meta;
 inline constexpr std::size_t maximum_slots = 256U;
 inline constexpr std::size_t maximum_edits = 8U;
+inline constexpr std::size_t maximum_batch_ranges = 8U;
+inline constexpr std::size_t maximum_batch_output = maximum_batch_ranges * codec::maximum;
+inline constexpr std::size_t batch_range_named = 32U;
 inline constexpr std::size_t fixed_named = 65536U;
 inline constexpr std::size_t maximum_retained = fixed_named + maximum_slots * codec::maximum_wire;
 inline constexpr std::size_t maximum_stage = 64U * 1024U * 1024U;
@@ -50,6 +54,37 @@ struct SlotInfo {
     std::size_t wire_bytes{};
     bool operator==(const SlotInfo&) const noexcept = default;
 };
+// Strictly increasing distinct slots; output is their exact concatenation.
+struct ReadRange {
+    std::size_t index{}, offset{}, size{};
+    bool operator==(const ReadRange&) const noexcept = default;
+};
+struct ReadShape {
+    std::size_t index{}, logical{}, offset{}, size{};
+};
+struct BatchShapePlan {
+    bool valid{};
+    std::size_t count{}, output{}, logical{}, maximum_logical{}, required_stage{};
+    bool operator==(const BatchShapePlan&) const noexcept = default;
+};
+[[nodiscard]] BatchShapePlan plan_read_batch_shape(std::size_t old_named,std::size_t slots,
+    std::span<const ReadShape> ranges,std::size_t output) noexcept;
+// Exact same-generation scalar metadata and complete canonical request.
+// No internal address, mutable owner or authority is returned.
+struct BatchReadPlan {
+    Status status{Status::record};
+    Info owner{};
+    std::size_t count{}, output{}, logical{}, maximum_logical{}, required_stage{};
+    std::array<ReadRange, maximum_batch_ranges> request{};
+    std::array<SlotInfo, maximum_batch_ranges> metadata{};
+    bool operator==(const BatchReadPlan&) const noexcept = default;
+};
+struct BatchRead {
+    Status status{Status::record};
+    BatchReadPlan plan{};
+    std::size_t verified{}, written{};
+    bool operator==(const BatchRead&) const noexcept = default;
+};
 struct Mutation {
     Status status{Status::record};
     std::uint64_t generation{};
@@ -82,6 +117,15 @@ class StoreV1 final {
     [[nodiscard]] Status read_into(std::uint64_t generation, std::size_t index, std::size_t offset,
                                    Mutable output, std::size_t stage_limit,
                                    const std::atomic_bool& stop) const noexcept;
+    // Metadata-only exact plan and full borrowed-range alias gate, no allocation.
+    // The complete typed expected plan is rechecked under the child lock.
+    [[nodiscard]] BatchReadPlan measure_read_batch(std::uint64_t generation,
+        std::span<const ReadRange> ranges,Mutable output,const std::atomic_bool& stop) const noexcept;
+    // One private complete result, one full cold decode per distinct slot.
+    // All refusal paths leave caller output unchanged; no raw owner/address escapes.
+    [[nodiscard]] BatchRead read_batch_into(std::uint64_t generation,
+        std::span<const ReadRange> ranges,Mutable output,BatchReadPlan expected,
+        std::size_t stage_limit,const std::atomic_bool& stop) const noexcept;
     [[nodiscard]] Status export_wire(std::uint64_t generation, std::size_t index, Mutable output,
                                      std::size_t stage_limit, const std::atomic_bool& stop) const noexcept;
     [[nodiscard]] Status close(std::uint64_t generation) noexcept;
@@ -91,6 +135,8 @@ class StoreV1 final {
     [[nodiscard]] Mutation mutate(std::uint64_t generation, std::span<const Edit> edits,
                                   std::span<const RecoveryEdit> recovery, bool importing,
                                   std::size_t stage_limit, const std::atomic_bool& stop) noexcept;
+    [[nodiscard]] BatchReadPlan batch_plan_locked(std::uint64_t generation,
+        std::span<const ReadRange> ranges,Mutable output,const std::atomic_bool& stop) const noexcept;
     std::unique_ptr<Impl> impl_;
 };
 struct Creation {

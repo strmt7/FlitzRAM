@@ -942,6 +942,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/common_block_store/batch_read_v1_test_probe.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/common_block_store/batch_read_v1_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/common_block_store/block_store_v1.cpp",
       "mode": "100644",
       "kind": "CXX_TU",

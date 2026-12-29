@@ -3,6 +3,9 @@
 #if defined(FLITZ_PRIVATE_V1_STORE_TEST_PROBE)
 #include "block_store_v1_test_probe.hpp"
 #endif
+#if defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
+#include "batch_read_v1_test_probe.hpp"
+#endif
 #include <algorithm>
 #include <array>
 #include <cstring>
@@ -128,6 +131,36 @@ thread_local Probe probe{};
 #endif
     return Owner{new(std::nothrow) Byte[bytes]};
 }
+// Dedicated complete private batch output; the old single-block allocator and
+// its exact maximum_wire check are unchanged. Only the test profiles inject.
+[[nodiscard]] Owner allocate_batch_output(std::size_t bytes,const StoreV1& owner) noexcept {
+    if (bytes==0U || bytes>maximum_batch_output) return {};
+#if defined(FLITZ_PRIVATE_V1_STORE_TEST_PROBE)
+    ++probe.observed.allocations;
+    if (probe.busy) {
+        probe.busy=false;
+        probe.observed.busy_seen=owner.observe().status==Status::busy;
+    }
+    if (probe.failure==probe.observed.allocations) return {};
+#else
+    (void)owner;
+#endif
+    return Owner{new(std::nothrow) Byte[bytes]};
+}
+#if defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
+struct BatchProbe {
+    std::size_t failure{};
+    batch_fixture::Observation observed{};
+};
+thread_local BatchProbe batch_probe{};
+[[nodiscard]] bool batch_decode_allowed() noexcept {
+    return ++batch_probe.observed.attempts!=batch_probe.failure;
+}
+void batch_slice_staged() noexcept { ++batch_probe.observed.completed; }
+#else
+[[nodiscard]] bool batch_decode_allowed() noexcept { return true; }
+void batch_slice_staged() noexcept {}
+#endif
 void final_probe(const std::atomic_bool& stop) noexcept {
 #if defined(FLITZ_PRIVATE_V1_STORE_TEST_PROBE)
     if (probe.final_stop != nullptr && probe.final_stop == &stop) {
@@ -192,6 +225,14 @@ void clear() noexcept { probe = {}; }
 } // namespace fixture
 #endif
 
+#if defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
+namespace batch_fixture {
+void arm_decode_failure(std::size_t ordinal) noexcept { batch_probe={ordinal,{}}; }
+Observation observe() noexcept { return batch_probe.observed; }
+void clear_decode() noexcept { batch_probe={}; }
+} // namespace batch_fixture
+#endif
+
 struct StoreV1::Impl {
     explicit Impl(std::size_t n,std::size_t lim) noexcept : count(n), retained_limit(lim) {}
     mutable std::atomic_flag busy{};
@@ -207,10 +248,31 @@ struct StoreV1::Impl {
                overlaps_slots(view,slots);
     }
 };
+BatchShapePlan plan_read_batch_shape(std::size_t old_named,std::size_t slots,
+    std::span<const ReadShape> ranges,std::size_t output) noexcept {
+    if (old_named<fixed_named || old_named>maximum_retained || slots==0U ||
+        slots>maximum_slots || ranges.empty() || ranges.size()>maximum_batch_ranges) return {};
+    std::size_t total=0U,logical=0U,largest=0U;
+    for (std::size_t i=0U;i<ranges.size();++i) {
+        const auto r=ranges[i];
+        if (r.index>=slots || (i!=0U && r.index<=ranges[i-1U].index) ||
+            r.logical==0U || r.logical>codec::maximum || r.offset>=r.logical ||
+            r.size==0U || r.size>r.logical-r.offset) return {};
+        total+=r.size;
+        logical+=r.logical;
+        largest=(std::max)(largest,r.logical);
+    }
+    if (total!=output || total>maximum_batch_output) return {};
+    return {true,ranges.size(),total,logical,largest,old_named+codec::decode_named+largest+total};
+}
 StoreV1::StoreV1(std::unique_ptr<Impl> owner) noexcept : impl_(std::move(owner)) {}
 StoreV1::~StoreV1() noexcept = default;
 Creation StoreV1::create(std::size_t slots,std::size_t retained_limit) noexcept {
     static_assert(sizeof(Impl)+sizeof(StoreV1)+sizeof(Requests)+sizeof(Candidates)+4096U <= fixed_named);
+    static_assert(sizeof(ReadRange)<=batch_range_named && maximum_batch_output==524288U);
+    static_assert(maximum_retained+codec::decode_named+codec::maximum+maximum_batch_output==27580220U);
+    static_assert(sizeof(Impl)+sizeof(StoreV1)+4U*sizeof(BatchReadPlan)+sizeof(BatchRead)+
+                  sizeof(std::array<ReadShape,maximum_batch_ranges>)+8192U<=fixed_named);
     static_assert(maximum_retained == 16859136U && maximum_stage == 67108864U);
     static_assert(maximum_retained+maximum_edits*codec::maximum_wire+codec::maximum_wire+
                   codec::maximum+codec::encode_named+codec::decode_named == 48787640U);
@@ -360,6 +422,88 @@ Status StoreV1::read_into(std::uint64_t generation,std::size_t index,std::size_t
     if (stopped(stop)) return Status::cancelled;
     std::memcpy(output.data(),cold.get()+offset,output.size());
     return Status::restored;
+}
+BatchReadPlan StoreV1::batch_plan_locked(std::uint64_t generation,
+    std::span<const ReadRange> ranges,Mutable output,const std::atomic_bool& stop) const noexcept {
+    if (impl_->closed) return {Status::state};
+    if (generation!=impl_->generation) return {Status::stale};
+    if (ranges.empty() || ranges.size()>maximum_batch_ranges || output.empty() ||
+        output.size()>maximum_batch_output) return {Status::extent};
+    const auto request=std::as_bytes(ranges);
+    const auto cancel=object_bytes(stop);
+    if (impl_->aliases(request,*this) || impl_->aliases(output,*this) ||
+        impl_->aliases(cancel,*this) || intersects(request,output) ||
+        intersects(request,cancel) || intersects(output,cancel)) return {Status::overlap};
+    if (stopped(stop)) return {Status::cancelled};
+    const auto old=impl_->summary();
+    if (!old.valid) return {Status::record};
+    BatchReadPlan result{};
+    result.owner={Status::observed,true,false,impl_->generation,impl_->count,
+                  old.occupied,old.logical,old.named,impl_->retained_limit};
+    std::array<ReadShape,maximum_batch_ranges> shape{};
+    for (std::size_t i=0U;i<ranges.size();++i) {
+        const auto r=ranges[i];
+        if (r.index>=impl_->count) return {Status::extent};
+        if (i!=0U && r.index<=ranges[i-1U].index) return {Status::sequence};
+        const auto& slot=impl_->slots[r.index];
+        if (!slot.bytes) return {Status::empty};
+        shape[i]={r.index,slot.meta.logical,r.offset,r.size};
+        result.request[i]=r;
+        result.metadata[i]={Status::observed,r.index,slot.revision,slot.meta,slot.wire};
+    }
+    const auto measured=plan_read_batch_shape(old.named,impl_->count,
+        std::span<const ReadShape>{shape}.first(ranges.size()),output.size());
+    if (!measured.valid) return {Status::extent};
+    result.status=Status::observed;
+    result.count=measured.count;result.output=measured.output;result.logical=measured.logical;
+    result.maximum_logical=measured.maximum_logical;result.required_stage=measured.required_stage;
+    return result;
+}
+BatchReadPlan StoreV1::measure_read_batch(std::uint64_t generation,
+    std::span<const ReadRange> ranges,Mutable output,const std::atomic_bool& stop) const noexcept {
+    const Lock lock(impl_->busy);
+    if (!lock.held()) return {Status::busy};
+    return batch_plan_locked(generation,ranges,output,stop);
+}
+BatchRead StoreV1::read_batch_into(std::uint64_t generation,
+    std::span<const ReadRange> ranges,Mutable output,BatchReadPlan expected,
+    std::size_t stage_limit,const std::atomic_bool& stop) const noexcept {
+    const Lock lock(impl_->busy);
+    if (!lock.held()) return {Status::busy};
+    const auto plan=batch_plan_locked(generation,ranges,output,stop);
+    if (plan.status!=Status::observed) return {plan.status};
+    if (plan!=expected) return {Status::sequence};
+    if (stage_limit>maximum_stage) return {Status::limits};
+    if (stage_limit<plan.required_stage) return {Status::staging_quota};
+    auto private_output=allocate_batch_output(plan.output,*this);
+    if (!private_output) return {Status::allocation};
+    std::size_t written=0U;
+    for (std::size_t i=0U;i<plan.count;++i) {
+        if (stopped(stop)) return {Status::cancelled};
+        const auto request=plan.request[i];
+        const auto& slot=impl_->slots[request.index];
+        const auto logical=static_cast<std::size_t>(slot.meta.logical);
+        auto cold=allocate(logical,*this);
+        if (!cold) return {Status::allocation};
+        if (!batch_decode_allowed()) return {Status::codec_failed};
+        const auto status=codec::decode(slot.view(),slot.meta,0U,
+            Mutable{cold.get(),logical},codec::decode_named,stop);
+        if (status!=codec::Status::ok) return {codec_status(status)};
+        if (stopped(stop)) return {Status::cancelled};
+        // Every slice and its cumulative output extent were checked in plan.
+        std::memcpy(private_output.get()+written,cold.get()+request.offset,request.size);
+        written+=request.size;
+        batch_slice_staged();
+    }
+    const auto repeated=batch_plan_locked(generation,ranges,output,stop);
+    if (repeated.status==Status::cancelled) return {Status::cancelled};
+    if (repeated!=plan || written!=plan.output) return {Status::record};
+    const BatchRead result{Status::restored,plan,plan.count,written};
+    final_probe(stop);
+    if (stopped(stop)) return {Status::cancelled};
+    // Nothing below can allocate, validate, call a provider or fail.
+    std::memcpy(output.data(),private_output.get(),written);
+    return result;
 }
 Status StoreV1::export_wire(std::uint64_t generation,std::size_t index,Mutable output,
                             std::size_t stage_limit,const std::atomic_bool& stop) const noexcept {

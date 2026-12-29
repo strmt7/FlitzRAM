@@ -46,6 +46,15 @@ struct Plan {
     bool retiring{};
     bool operator==(const Plan&) const noexcept=default;
 };
+enum class BatchGeometryState : std::uint8_t { geometry, global_charge, stage, planned };
+struct BatchGeometry {
+    BatchGeometryState state{BatchGeometryState::geometry};
+    std::size_t stage{},charge{},output{},logical{},maximum_logical{},count{},caller{};
+    bool operator==(const BatchGeometry&) const noexcept=default;
+};
+// Declared shape only, never actual owner or pressure authorization.
+[[nodiscard]] BatchGeometry plan_batch_read_declared(std::size_t old_named,std::size_t slots,
+    std::span<const store::ReadShape> ranges,std::size_t output,std::size_t ceiling) noexcept;
 struct ShapeEdit {
     std::size_t index{};
     store::Change change{};
@@ -87,6 +96,10 @@ struct Mutation {
     Receipt receipt{};
     store::Mutation result{};
 };
+struct BatchRead {
+    Receipt receipt{};
+    store::BatchRead result{};
+};
 struct Creation;
 class PressureStoreV1 final {
   public:
@@ -114,6 +127,17 @@ class PressureStoreV1 final {
     [[nodiscard]] Receipt read_into(std::uint64_t generation,std::size_t index,std::size_t offset,
                                     Mutable output,std::size_t stage_ceiling,Sample sample,
                                     std::uint64_t now_ms,const std::atomic_bool& stop) noexcept;
+    // One advisory sample, same wrapper lock, exact child generation/plan.
+    // The child alone stages and publishes the entire caller output.
+    [[nodiscard]] BatchRead read_batch_into(std::uint64_t generation,
+        std::span<const store::ReadRange> ranges,Mutable output,std::size_t stage_ceiling,
+        Sample sample,std::uint64_t now_ms,const std::atomic_bool& stop) noexcept;
+#if defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
+    struct BusyBatchControl { bool outer_acquired{}; BatchRead result{}; };
+    [[nodiscard]] BusyBatchControl busy_read_batch_for_test(std::uint64_t generation,
+        std::span<const store::ReadRange> ranges,Mutable output,std::size_t stage_ceiling,
+        Sample sample,std::uint64_t now_ms,const std::atomic_bool& stop) noexcept;
+#endif
     [[nodiscard]] Receipt export_wire(std::uint64_t generation,std::size_t index,Mutable output,
                                       std::size_t stage_ceiling,Sample sample,std::uint64_t now_ms,
                                       const std::atomic_bool& stop) noexcept;
