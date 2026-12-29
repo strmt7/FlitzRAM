@@ -482,15 +482,15 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_BLOCK_STORE_DEV)
     "research/private_app_cpu/common_block_store/block_store_v1.hpp" 7071
         "dfbd1eb7ea3f054351a4a3dafd7952d94d96c85fd6accfa8d30bb8a66dc3cf0d")
   require_exact_role(
-    "research/private_app_cpu/common_block_store/block_store_v1.cpp" 26234
-        "4401af8ceaeb658e9a5ec2ff8cb14f34346891e2a2cb041c61c7f67b45eaf732")
+    "research/private_app_cpu/common_block_store/block_store_v1.cpp" 26405
+        "cbd3413402d8455a046ad777798c077274b97dcec3837be405ee25411735a85e")
   require_exact_role(
     "research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp"
     752
         "106770c15115a0ce281aa5caa25b9ad6e1f6c776045972a2120eb734cbe7a690")
   require_exact_role(
-    "research/private_app_cpu/common_block_store/block_store_v1_tests.cpp" 22884
-        "29c35d3e15224521ab5684d385ccde0b629dae90cc09eaa4c5031b335e0adb99")
+    "research/private_app_cpu/common_block_store/block_store_v1_tests.cpp" 25595
+        "0853bb0d90b57f1522fe3ba193f4af780c615986e58cb5543b5bf8072f330ed7")
   set(STORE_DIR "${repo_root}/research/private_app_cpu/common_block_store")
   add_library(flitz_ram_private_v1_store_normal STATIC
     "${STORE_DIR}/block_store_v1.cpp"

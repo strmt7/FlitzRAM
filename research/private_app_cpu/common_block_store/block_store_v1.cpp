@@ -414,13 +414,15 @@ Status StoreV1::read_into(std::uint64_t generation,std::size_t index,std::size_t
     if (stage_limit > maximum_stage) return Status::limits;
     if (stopped(stop)) return Status::cancelled;
     if (old.named+codec::decode_named+logical > stage_limit) return Status::staging_quota;
-    auto cold=allocate(logical,*this);
+    // The common decoder still verifies the complete logical source and SHA.
+    // Keep the conservative full logical admission above and stage only the slice.
+    auto cold=allocate(output.size(),*this);
     if (!cold) return Status::allocation;
-    const auto status=codec::decode(slot.view(),slot.meta,0U,Mutable{cold.get(),logical},codec::decode_named,stop);
+    const auto status=codec::decode(slot.view(),slot.meta,offset,Mutable{cold.get(),output.size()},codec::decode_named,stop);
     if (status != codec::Status::ok) return codec_status(status);
     final_probe(stop);
     if (stopped(stop)) return Status::cancelled;
-    std::memcpy(output.data(),cold.get()+offset,output.size());
+    std::memcpy(output.data(),cold.get(),output.size());
     return Status::restored;
 }
 BatchReadPlan StoreV1::batch_plan_locked(std::uint64_t generation,

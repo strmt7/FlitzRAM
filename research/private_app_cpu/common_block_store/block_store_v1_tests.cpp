@@ -184,6 +184,48 @@ void slot(const st::StoreV1& owner,std::uint64_t gen,std::size_t index,std::uint
     check(owner.export_wire(gen,index,wire,old.named_retained,stop)==Status::exported && wire==b.wire,"wire exact old direct");
     ++exported;
 }
+// Small direct single-read slices must not change full conservative admission.
+void slice_boundaries(const st::StoreV1& owner,std::uint64_t gen,std::size_t index,
+                      const Baseline& b,codec::Codec mode,std::size_t interior) {
+    const std::atomic_bool stop{false},cancelled{true};
+    const auto old=owner.observe();
+    const auto info=owner.slot_info(gen,index);
+    const auto logical=b.source.size();
+    check((mode==codec::Codec::raw || mode==codec::Codec::js) && b.meta.codec==mode &&
+          logical>=9U && interior>0U && interior<=logical-7U,"small slice fixed geometry");
+    check(old.status==Status::observed && old.ready && !old.closed && old.generation==gen &&
+          info.status==Status::observed && info.index==index && info.revision>0U &&
+          info.revision<=gen && info.meta==b.meta && info.wire_bytes==b.wire.size(),"small slice pre-owner");
+    const auto required=old.named_retained+codec::decode_named+logical;
+    struct Range { std::size_t offset,count; };
+    const std::array<Range,3U> ranges{{{0U,1U},{interior,7U},{logical-2U,2U}}};
+    std::array<Byte,9U> sentinel{};
+    sentinel.fill(Byte{0xa5});
+    for (const auto range : ranges) {
+        auto arena=sentinel,expected=sentinel;
+        std::copy_n(b.source.begin()+static_cast<std::ptrdiff_t>(range.offset),range.count,expected.begin()+1);
+        auto output=std::span<Byte>{arena}.subspan(1U,range.count);
+        check(owner.read_into(gen,index,range.offset,output,required,stop)==Status::restored &&
+              arena==expected,"small slice exact guarded restore");
+        ++slice_reads;
+    }
+    auto arena=sentinel;
+    const auto refusal=[&](std::size_t offset,std::size_t count,std::size_t stage,
+                           const std::atomic_bool& flag,Status want) {
+        refuse(owner.read_into(gen,index,offset,std::span<Byte>{arena}.subspan(1U,count),stage,flag),want);
+        check(arena==sentinel,"small slice full refusal canary");
+    };
+    refusal(0U,0U,required,stop,Status::extent);
+    refusal(logical+1U,1U,required,stop,Status::extent);
+    refusal(logical-1U,2U,required,stop,Status::extent);
+    refusal(interior,7U,required-1U,stop,Status::staging_quota);
+    refusal(logical-1U,1U,required,cancelled,Status::cancelled);
+    check(owner.observe()==old && owner.slot_info(gen,index)==info,"small slice owner unchanged");
+    Bytes wire(info.wire_bytes,Byte{0xa5});
+    check(owner.export_wire(gen,index,wire,old.named_retained,stop)==Status::exported &&
+          wire==b.wire,"small slice old wire unchanged");
+    ++exported;
+}
 void mutation_and_recovery(const Baselines& b) {
     const std::atomic_bool stop{false},cancelled{true};
     auto c=st::StoreV1::create(16U,st::maximum_retained);
@@ -198,6 +240,7 @@ void mutation_and_recovery(const Baselines& b) {
     refuse(owner.apply(0U,e1,n1,cancelled),Status::cancelled);retained(owner,empty);
     commit(owner.apply(0U,e1,n1,stop),1U,n1,3U,3U,owner);
     slot(owner,1U,1U,1U,b[0]);slot(owner,1U,5U,1U,b[2]);slot(owner,1U,12U,1U,b[3]);
+    slice_boundaries(owner,1U,12U,b[3],codec::Codec::js,137U);
     const auto first=snapshot(owner);
     const std::array e2{st::Edit{1U,st::Change::erase,{}},st::Edit{5U,st::Change::put,b[4].source},
                         st::Edit{9U,st::Change::put,b[1].source}};
@@ -320,6 +363,7 @@ void quotas(const Baselines& b) {
     const auto need=apply_need(st::fixed_named,max_block);
     commit(m.owner->apply(0U,max_block,need,stop),1U,need,1U,1U,*m.owner);
     slot(*m.owner,1U,255U,1U,b[6]);
+    slice_boundaries(*m.owner,1U,255U,b[6],codec::Codec::raw,32767U);
 }
 #if defined(FLITZ_PRIVATE_V1_STORE_TEST_PROBE)
 void injected(const Baselines& b) {
