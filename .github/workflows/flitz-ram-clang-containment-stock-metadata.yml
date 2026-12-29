@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   observe-containment-stock:
+    name: observe-containment-stock
     if: >-
       ${{ github.event_name == 'push' &&
           github.event.before == '33de0f65ca6058ef76621189dd2ede4750ae9cb09442180d3ad5b26565b389ac' &&
