@@ -1008,12 +1008,12 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
     17153
     "53114f7f90649c50028378deabbb695091b1e41a87b86e64d766751a81a12528"
   )
-  set(workspace_dir "${repo_root}/research/private_app_cpu")
+  set(WORKSPACE_DIR "${repo_root}/research/private_app_cpu")
   add_library(flitz_ram_private_v1_workspace_core OBJECT
-    "${workspace_dir}/private_workspace_v1.cpp"
+    "${WORKSPACE_DIR}/private_workspace_v1.cpp"
   )
   add_library(flitz_ram_private_v1_workspace_main OBJECT
-    "${workspace_dir}/ram_private_cpu_main.cpp"
+    "${WORKSPACE_DIR}/ram_private_cpu_main.cpp"
   )
   target_compile_definitions(flitz_ram_private_v1_workspace_main PRIVATE
     FLITZ_PRIVATE_V1_INTERNAL_WORKSPACE=1
@@ -1021,10 +1021,10 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
   block_compile_profile(flitz_ram_private_v1_workspace_core)
   block_compile_profile(flitz_ram_private_v1_workspace_main)
   add_executable(flitz_ram_private_v1_workspace_legacy_cli
-    "${workspace_dir}/ram_private_cpu_main.cpp"
+    "${WORKSPACE_DIR}/ram_private_cpu_main.cpp"
   )
   add_executable(flitz_ram_private_v1_workspace_internal_cli
-    "${workspace_dir}/private_workspace_v1_cli.cpp"
+    "${WORKSPACE_DIR}/private_workspace_v1_cli.cpp"
     $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
     $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_main>
   )
@@ -1032,14 +1032,14 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_INTERNAL_WORKSPACE_DEV)
     flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
   )
   add_executable(flitz_ram_private_v1_workspace_normal_controls
-    "${workspace_dir}/private_workspace_v1_tests.cpp"
+    "${WORKSPACE_DIR}/private_workspace_v1_tests.cpp"
     $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
   )
   target_link_libraries(flitz_ram_private_v1_workspace_normal_controls PRIVATE
     flitz_ram_private_v1_store_normal flitz_ram_common_cpu_block_v1
   )
   add_executable(flitz_ram_private_v1_workspace_probe_controls
-    "${workspace_dir}/private_workspace_v1_tests.cpp"
+    "${WORKSPACE_DIR}/private_workspace_v1_tests.cpp"
     $<TARGET_OBJECTS:flitz_ram_private_v1_workspace_core>
   )
   target_link_libraries(flitz_ram_private_v1_workspace_probe_controls PRIVATE
