@@ -799,3 +799,17 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 # Original optional product-operation admission controls
 /include/flitz/commerce/store_product_operation_policy_r0.hpp text eol=lf
 /tests/store_product_operation_policy_r0_tests.cpp text eol=lf
+
+# Original bounded automatic RAM direct CPU selected-scope roles (LF).
+/.github/workflows/clang-ram-automatic-scoped.yml text eol=lf
+/tools/ci/clang_ram_automatic_child.py text eol=lf
+/tools/ci/clang_ram_automatic_host.py text eol=lf
+/tools/ci/clang_ram_automatic_route.py text eol=lf
+/tools/ci/clang_ram_automatic_route_policy.json text eol=lf
+/tools/ci/clang_ram_automatic_scoped_sarif.py text eol=lf
+/tools/ci/flitz_unreaped_direct_child.py text eol=lf
+/tools/ci/test_clang_ram_automatic_child.py text eol=lf
+/tools/ci/test_clang_ram_automatic_host.py text eol=lf
+/tools/ci/test_clang_ram_automatic_route.py text eol=lf
+/tools/ci/test_clang_ram_automatic_scoped_sarif.py text eol=lf
+/tools/ci/test_flitz_unreaped_direct_child.py text eol=lf

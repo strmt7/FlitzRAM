@@ -1,0 +1,456 @@
+name: RAM Clang Automatic Scoped CPU Analysis
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  attestations: read
+
+concurrency:
+  group: flitz-ram-clang-automatic-main
+  cancel-in-progress: false
+
+jobs:
+  automatic-direct-cpu:
+    name: automatic-direct-cpu
+    if: >-
+      ${{ github.event_name == 'push' &&
+          github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' &&
+          github.event.after == github.sha && github.workflow_sha == github.sha &&
+          github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
+          github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
+          github.run_attempt == '1' && github.event.repository.visibility == 'public' &&
+          toJSON(github.event.repository.private) == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: read
+      attestations: read
+      security-events: write
+    env:
+      EXPECTED_HEAD: ${{ github.sha }}
+      FLITZ_AUTO_EXPECTED_BEFORE: ${{ github.event.before }}
+      FLITZ_CALIBRATION_PUBLIC: ${{ github.event.repository.visibility }}:${{ toJSON(github.event.repository.private) }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      FLITZ_RAM_DIRECT_PROFILE: ram-direct7-v1
+      FLITZ_RAM_AUTOMATIC_SCOPE: RAM_DIRECT7_V1
+    steps:
+      - name: Checkout exact public native SHA256 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          lfs: false
+          submodules: false
+          persist-credentials: false
+      - name: Select stock Python runtime
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+          architecture: x64
+      - name: Exact original authored neutral controls
+        shell: bash
+        env:
+          FLITZ_AUTO_PHASE: pure
+        run: &automatic_actor |
+          set -euo pipefail
+          umask 077
+          exec python -I -S -B - <<'PY'
+          import os
+          token = os.environ.pop("GH_TOKEN", None)
+          import base64
+          import hashlib
+          import importlib.util
+          import io
+          import json
+          from pathlib import Path
+          import re
+          import stat
+          import sys
+          import types
+          import unittest
+          
+          PINS = {
+              ".gitattributes": (47745, "aa6f6a1f23e6006459f185675e758d8a31ee72656f6daafcafbfba18ee898167"),
+              ".github/workflows/clang-ram-direct-command.yml": (16756, "11eb9c5a77d24f707a493ff7487d706d3f1f2ea134859638345811a568c3847b"),
+              "LICENSING.md": (218464, "c930a6cfd26385b809dd2b81a37ccda61ea785ad60d9914a7fa5f44340bf95ac"),
+              "tools/ci/clang_known_calibration.py": (77391, "9047e056c14a6787d6b3a6e11fee8927864e314ecc8fdcb904a1edbd29f4087e"),
+              "tools/ci/clang_l0_dependency_report.py": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
+              "tools/ci/clang_ram_automatic_child.py": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
+              "tools/ci/clang_ram_automatic_host.py": (28455, "fa0c1f77a89a426b1eaeab4454a8eb0d86769769e0a3552a6da86b6116c29bbf"),
+              "tools/ci/clang_ram_automatic_route.py": (13544, "a14587047e4adc46a870f730317cf59bba73ad748279e0c23693d378d5827602"),
+              "tools/ci/clang_ram_automatic_route_policy.json": (2698, "38588db93d3fe19d218c2b58a2d2aa96d4a1f09a591016c3ca14fbfbc46d6567"),
+              "tools/ci/clang_ram_automatic_scoped_sarif.py": (28093, "5a393eda77d431178517f5b236769e68f0b60ddcb91299da6e02a9f87f6c5622"),
+              "tools/ci/clang_ram_direct_analyzer.py": (90455, "b754e5bcf023500ac7ee364545befa51dbef25729a925894859c228fc2b31140"),
+              "tools/ci/clang_ram_direct_enrollment.json": (60252, "d641e67f5ce33be94ee90e15514b90f9f5743eee12c2cb510acfc26434e42292"),
+              "tools/ci/clang_ram_direct_material.py": (15843, "05eb349ba249b8e0ac850dd0a9c553fbcd12eeba2c93a3640c4eacf9603c3cd1"),
+              "tools/ci/clang_ram_publisher_tools.py": (13102, "cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca"),
+              "tools/ci/clang_sarif_observation.py": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
+              "tools/ci/flitz_automatic_scoped_sarif.py": (16973, "73f69e2abc9deb01da184114fecf86ae874de2404ef0215e9ad56211e6df0241"),
+              "tools/ci/flitz_unreaped_direct_child.py": (4186, "ff987c3019b1f5d5d15e553754bfe34636dbb4273f0629c582ba9acad3c649ff"),
+              "tools/ci/test_clang_ram_automatic_child.py": (9721, "24374fd92ccdd5a28720287f343cc346cb5b3e4bd7fa3aff9ac5be187cf50edc"),
+              "tools/ci/test_clang_ram_automatic_host.py": (26023, "aa0b6b361f86d9dae762aa8806cf874bcf40be355a67771200b44756d0007dd2"),
+              "tools/ci/test_clang_ram_automatic_route.py": (57807, "aea67fd85f153ddfbc9d398fa021a1909930018b29b8896f42a2d849d7c5ab6d"),
+              "tools/ci/test_clang_ram_automatic_scoped_sarif.py": (22229, "4a7abb9de652ce86f80d57ff538e40039f5e7a10b026e0b7c3db39e2c18dd50d"),
+              "tools/ci/test_clang_ram_direct_analyzer.py": (38227, "578e022d2d14472e8cad5fd5cdde71872a526f2f27c0721612f5b537fe7d6631"),
+              "tools/ci/test_clang_ram_direct_material.py": (98147, "da08f200a3934a31a7120308e69754f2499ec352dea37661c4104a823abc6cd8"),
+              "tools/ci/test_flitz_automatic_scoped_sarif.py": (13087, "cd7620ee829a32973217ba91c8429afab0f5f158074a3f551b532124b51f1ba9"),
+              "tools/ci/test_flitz_unreaped_direct_child.py": (7880, "2002058d850cd98953e62b86d7c66dda4ae9553e6ba16456df1934542da88058"),
+          }
+          MODE = os.environ.get("FLITZ_AUTO_PHASE")
+          WORKFLOW = "strmt7/FlitzRAM/.github/workflows/clang-ram-automatic-scoped.yml@refs/heads/main"
+          SCOPE = "RAM_DIRECT7_V1"
+          PROFILE = "ram-direct7-v1"
+          slots = [None] * len(PINS)
+          bodies = {}
+          source = None
+          temporary = None
+          stage = None
+          source_unknown = False
+          
+          
+          def need(ok):
+              if not ok:
+                  raise ValueError("AUTOMATIC_SCOPE")
+          
+          
+          def canonical(value):
+              return (json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=False,
+                                 separators=(",", ":")) + "\n").encode("ascii")
+          
+          
+          def strict_json(raw, cap):
+              need(type(raw) is bytes and 0 < len(raw) <= cap)
+          
+              def paired(items):
+                  value = {}
+                  for key, item in items:
+                      need(key not in value)
+                      value[key] = item
+                  return value
+          
+              def refuse(_):
+                  raise ValueError("AUTOMATIC_SCOPE")
+          
+              return json.loads(raw.decode("utf-8", "strict"), object_pairs_hook=paired,
+                                parse_constant=refuse)
+          
+          
+          def mark(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_uid,
+                      info.st_gid, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+          
+          
+          def directory(path):
+              need(path.is_absolute() and path.resolve(strict=True) == path)
+              info = path.lstat()
+              need(stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid()
+                   and not info.st_mode & 0o022)
+              return path
+          
+          
+          def body(fd, count):
+              need(type(count) is int and 0 <= count <= 16 * 1024 * 1024)
+              parts = bytearray()
+              while len(parts) < count:
+                  data = os.pread(fd, min(65536, count - len(parts)), len(parts))
+                  need(data)
+                  parts.extend(data)
+              need(os.pread(fd, 1, count) == b"")
+              return bytes(parts)
+          
+          
+          def repeat(path, fd, stamp, raw):
+              need(mark(os.fstat(fd)) == mark(path.lstat()) == stamp
+                   and path.resolve(strict=True) == path)
+              need(body(fd, stamp[6]) == raw)
+              need(mark(os.fstat(fd)) == mark(path.lstat()) == stamp)
+          
+          
+          def retain_sources():
+              global source_unknown
+              need(len(PINS) == len(slots) == 25
+                   and sum(pair[0] for pair in PINS.values()) == 944461)
+              for i, (name, pin) in enumerate(PINS.items()):
+                  path = source / name
+                  need(path.resolve(strict=True) == path)
+                  before = path.lstat()
+                  need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                       and before.st_uid == os.geteuid() and not before.st_mode & 0o022
+                       and before.st_size == pin[0])
+                  stamp = mark(before)
+                  source_unknown = True
+                  fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+                  slots[i] = (path, fd, stamp, name)
+                  need(mark(os.fstat(fd)) == stamp)
+                  raw = body(fd, stamp[6])
+                  need(hashlib.sha256(raw).hexdigest() == pin[1])
+                  repeat(path, fd, stamp, raw)
+                  bodies[name] = raw
+              source_unknown = False
+          
+          
+          def prove_sources():
+              need(len(bodies) == len(slots))
+              for path, fd, stamp, name in slots:
+                  repeat(path, fd, stamp, bodies[name])
+          
+          
+          def retire_sources():
+              global source_unknown
+              source_unknown = True
+              for i in range(len(slots) - 1, -1, -1):
+                  path, fd, stamp, name = slots[i]
+                  repeat(path, fd, stamp, bodies[name])
+                  os.close(fd)
+                  slots[i] = None
+                  need(mark(path.lstat()) == stamp)
+              source_unknown = False
+          
+          
+          def fixed_aux(path, cap):
+              need(path.is_absolute() and path.is_relative_to(temporary)
+                   and path.resolve(strict=True) == path)
+              initial = path.lstat()
+              need(stat.S_ISREG(initial.st_mode) and initial.st_nlink == 1
+                   and initial.st_uid == os.geteuid() and not initial.st_mode & 0o022
+                   and 0 < initial.st_size <= cap)
+              stamp = mark(initial)
+              fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+              raw = body(fd, stamp[6])
+              repeat(path, fd, stamp, raw)
+              os.close(fd)
+              need(mark(path.lstat()) == stamp)
+              return raw
+          
+          
+          def exact_module(short, package=""):
+              name = package + short
+              path = source / ("tools/ci/" + short + ".py")
+              role = path.relative_to(source).as_posix()
+              need(role in bodies and name not in sys.modules)
+              spec = importlib.util.spec_from_file_location(name, str(path))
+              need(spec is not None and spec.origin == str(path))
+              module = importlib.util.module_from_spec(spec)
+              sys.modules[name] = module
+              if package:
+                  setattr(sys.modules[package[:-1]], short, module)
+              exec(compile(bodies[role], str(path), "exec", dont_inherit=True), module.__dict__)
+              return module
+          
+          
+          def pure():
+              need("tools" not in sys.modules and "tools.ci" not in sys.modules)
+              for name in ("tools", "tools.ci"):
+                  module = types.ModuleType(name)
+                  module.__path__ = []
+                  module.__package__ = name
+                  sys.modules[name] = module
+              sys.modules["tools"].ci = sys.modules["tools.ci"]
+              for name in (
+                  "clang_ram_direct_material", "clang_ram_publisher_tools",
+                  "clang_l0_dependency_report", "clang_sarif_observation",
+                  "clang_known_calibration", "clang_ram_direct_analyzer",
+                  "flitz_automatic_scoped_sarif", "flitz_unreaped_direct_child",
+                  "clang_ram_automatic_child", "clang_ram_automatic_host",
+                  "clang_ram_automatic_route", "clang_ram_automatic_scoped_sarif",
+              ):
+                  exact_module(name, "tools.ci.")
+              suite = unittest.TestSuite()
+              for name, count in (
+                  ("test_clang_ram_direct_material", 18),
+                  ("test_clang_ram_direct_analyzer", 21),
+                  ("test_flitz_automatic_scoped_sarif", 12),
+                  ("test_flitz_unreaped_direct_child", 9),
+                  ("test_clang_ram_automatic_child", 5),
+                  ("test_clang_ram_automatic_host", 4),
+                  ("test_clang_ram_automatic_route", 14),
+                  ("test_clang_ram_automatic_scoped_sarif", 7),
+              ):
+                  tests = unittest.defaultTestLoader.loadTestsFromModule(exact_module(name, "tools.ci."))
+                  need(tests.countTestCases() == count)
+                  suite.addTests(tests)
+              need(suite.countTestCases() == 90)
+              result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
+              need(result.testsRun == 90 and result.wasSuccessful() and not result.skipped
+                   and not result.expectedFailures and not result.unexpectedSuccesses)
+          
+          
+          def verify_material():
+              raw = fixed_aux(stage / "material.json", 262144)
+              value = strict_json(raw, 262144)
+              need(type(value) is dict and value.get("source") == os.environ["EXPECTED_HEAD"]
+                   and type(value.get("tree")) is str and re.fullmatch(r"[a-f0-9]{64}", value["tree"])
+                   and type(value.get("source_roles")) is list and len(value["source_roles"]) == 323
+                   and type(value.get("direct_profile")) is list and len(value["direct_profile"]) == 7)
+              route = fixed_aux(stage / "automatic-route.json", 16 * 1024 * 1024)
+              receipt = strict_json(route, 16 * 1024 * 1024)
+              need(receipt["schema"] == "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_R0"
+                   and receipt["run"] == os.environ["GITHUB_RUN_ID"]
+                   and receipt["claim"]["head"] == value["source"]
+                   and receipt["result"]["tree"] == value["tree"]
+                   and receipt["result"]["decision"] == "PILOT"
+                   and receipt["result"]["material_policy_sha256"] == value["enrollment_sha256"])
+              material_gate = sys.modules.get("clang_ram_direct_material")
+              need(material_gate is not None
+                   and len(material_gate.selected_material(
+                       value, bodies["tools/ci/clang_ram_direct_enrollment.json"],
+                       value["source"], value["tree"])) == 12)
+              return raw, value
+          
+          
+          def verify_command_output():
+              command = fixed_aux(Path(os.environ["GITHUB_OUTPUT"]), 128)
+              if MODE == "material":
+                  need(command in (b"selection=continue\n", b"selection=skip\n"))
+                  if command == b"selection=continue\n":
+                      verify_material()
+                  else:
+                      need(not os.path.lexists(stage))
+              elif MODE == "analyze":
+                  material_raw, material = verify_material()
+                  raw = fixed_aux(stage / "automatic-selected-first-party.sarif", 1024 * 1024)
+                  doc = strict_json(raw, 1024 * 1024)
+                  need(canonical(doc) == raw and doc["version"] == "2.1.0"
+                       and type(doc["runs"]) is list and len(doc["runs"]) == 1)
+                  run = doc["runs"][0]
+                  props = run["properties"]
+                  need(type(props) is dict and props.get("selectedUnitCount") == 7
+                       and props.get("publicDependencyRoles") == 12
+                       and props.get("sourceCommit") == os.environ["EXPECTED_HEAD"]
+                       and props.get("sourceTree") == material["tree"]
+                       and props.get("materialManifestSHA256") == hashlib.sha256(material_raw).hexdigest()
+                       and props.get("policySHA256") == PINS["tools/ci/clang_ram_direct_enrollment.json"][1]
+                       and props.get("workflowRun") == os.environ["GITHUB_RUN_ID"]
+                       and props.get("profile") == PROFILE and props.get("repositoryCoverage") == "UNASSESSED"
+                       and type(run.get("results")) is list
+                       and type(props.get("firstPartyResults")) is int
+                       and props["firstPartyResults"] == len(run["results"])
+                       and type(props.get("outsideSelectedFirstPartyScope")) is int
+                       and props["outsideSelectedFirstPartyScope"] >= 0
+                       and type(props.get("producerFindings")) is int
+                       and props["producerFindings"] == len(run["results"]) + props["outsideSelectedFirstPartyScope"]
+                       and type(props.get("scopeSHA256")) is str
+                       and re.fullmatch(r"[a-f0-9]{64}", props["scopeSHA256"]))
+                  category = "flitz-clang-auto-v1-" + base64.b32encode(
+                      bytes.fromhex(props["scopeSHA256"])).decode("ascii").lower().rstrip("=")
+                  need(command == ("category=" + category + "\n").encode("ascii")
+                       and run["automationDetails"]["id"] == category + "/"
+                       and run["invocations"] == [{"executionSuccessful": True}])
+                  need(fixed_aux(stage / "automatic-selected-first-party.sarif", 1024 * 1024) == raw)
+          
+          
+          def retained():
+              calibration = sys.modules.get("clang_known_calibration")
+              if source_unknown or calibration is None:
+                  return source_unknown
+              if not callable(getattr(calibration, "automatic_retained", None)):
+                  return True
+              return calibration.automatic_retained() is not False
+          
+          
+          def main():
+              global token, source, temporary, stage
+              env = os.environ
+              need(MODE in ("pure", "material", "calibration", "analyze")
+                   and "GH_TOKEN" not in env and "GITHUB_TOKEN" not in env
+                   and sys.version_info[:3] == (3, 15, 3) and sys.flags.isolated
+                   and sys.flags.no_site and sys.flags.dont_write_bytecode
+                   and sys.platform == "linux" and os.uname().machine == "x86_64")
+              expected = {
+                  "GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
+                  "RUNNER_OS": "Linux", "RUNNER_ARCH": "X64", "GITHUB_REPOSITORY": "strmt7/FlitzRAM",
+                  "GITHUB_EVENT_NAME": "push", "GITHUB_JOB": "automatic-direct-cpu",
+                  "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
+                  "GITHUB_ACTOR": "strmt7", "GITHUB_TRIGGERING_ACTOR": "strmt7",
+                  "GITHUB_WORKFLOW_REF": WORKFLOW, "FLITZ_CALIBRATION_PUBLIC": "public:false",
+                  "FLITZ_RAM_AUTOMATIC_SCOPE": SCOPE, "FLITZ_RAM_DIRECT_PROFILE": PROFILE,
+              }
+              need(all(env.get(key) == value for key, value in expected.items()))
+              head, before, run = env["GITHUB_SHA"], env["FLITZ_AUTO_EXPECTED_BEFORE"], env["GITHUB_RUN_ID"]
+              need(re.fullmatch(r"[a-f0-9]{64}", head) and re.fullmatch(r"[a-f0-9]{64}", before)
+                   and head != before and head != "0" * 64 and before != "0" * 64
+                   and head == env["EXPECTED_HEAD"] == env["GITHUB_WORKFLOW_SHA"]
+                   and re.fullmatch(r"[1-9][0-9]{0,31}", run))
+              need((MODE == "calibration" and type(token) is str and 0 < len(token) <= 4096
+                    and token.isascii() and all(32 <= ord(ch) <= 126 for ch in token))
+                   or (MODE != "calibration" and token is None))
+              source = directory(Path(env["GITHUB_WORKSPACE"]))
+              temporary = directory(Path(env["RUNNER_TEMP"]))
+              need(not source.is_relative_to(temporary) and not temporary.is_relative_to(source))
+              directory(source / "tools")
+              directory(source / "tools/ci")
+              need(not os.path.lexists(source / "tools/__init__.py")
+                   and not os.path.lexists(source / "tools/ci/__init__.py")
+                   and not os.path.lexists(source / "tools/ci/__pycache__"))
+              stage = temporary / ("flitz-ram-clang-direct-" + run)
+              retain_sources()
+              if MODE == "pure":
+                  pure()
+              elif MODE == "calibration":
+                  owner = exact_module("clang_known_calibration")
+                  # The token is removed from ambient environment before any source import.
+                  # Transfer the one private value only to the exact reviewed calibration.
+                  box = [token]
+                  token = None
+                  need(owner.main(auto_token=box.pop()) is None and not box)
+              else:
+                  owner = exact_module("clang_ram_direct_analyzer")
+                  sys.argv = [str(source / "tools/ci/clang_ram_direct_analyzer.py"), MODE]
+                  rc = owner.main()
+                  need(type(rc) is int and rc == 0)
+                  verify_command_output()
+              need(not retained())
+              prove_sources()
+              retire_sources()
+              print("FLITZ_RAM_AUTO_ACTOR state=QUALIFIED phase=" + MODE
+                    + " source_roles=25 known_source_close=25 repeat=true direct_descendants=UNASSESSED"
+                    + (" pure_tests=90" if MODE == "pure" else ""), flush=True)
+          
+          
+          try:
+              main()
+          except BaseException:
+              # No exception text, supplier content, path, raw diagnostic or token leaves
+              # this disposable actor. No cleanup or successor on an unresolved owner.
+              unresolved = source_unknown or any(slot is not None for slot in slots) or retained()
+              print("FLITZ_RAM_AUTO_ACTOR state=HOLD retained=" + ("true" if unresolved else "false"),
+                    flush=True)
+              if unresolved:
+                  os._exit(78)
+              raise SystemExit(78) from None
+          PY
+      - name: Observe current automatic route and native material
+        id: material
+        shell: bash
+        env:
+          FLITZ_AUTO_PHASE: material
+        run: *automatic_actor
+      - name: Verify publisher and known calibration
+        id: calibration
+        if: ${{ steps.material.outputs.selection == 'continue' }}
+        shell: bash
+        env:
+          FLITZ_AUTO_PHASE: calibration
+          GH_TOKEN: ${{ github.token }}
+        run: *automatic_actor
+      - name: Complete only the exact seven direct units
+        id: analyze
+        if: ${{ steps.material.outputs.selection == 'continue' && steps.calibration.outcome == 'success' }}
+        shell: bash
+        env:
+          FLITZ_AUTO_PHASE: analyze
+        run: *automatic_actor
+      - name: Upload the sole completed first-party scoped result
+        if: ${{ steps.material.outputs.selection == 'continue' && steps.calibration.outcome == 'success' && steps.analyze.outcome == 'success' && steps.analyze.outputs.category != '' }}
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: ${{ runner.temp }}/flitz-ram-clang-direct-${{ github.run_id }}/automatic-selected-first-party.sarif
+          checkout_path: ${{ github.workspace }}
+          ref: ${{ github.ref }}
+          sha: ${{ github.sha }}
+          category: ${{ steps.analyze.outputs.category }}
+          wait-for-processing: true

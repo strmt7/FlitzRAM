@@ -2297,3 +2297,44 @@ Microsoft Store APIs, acquire an entitlement, charge a customer or establish
 native runtime, signing, packaging, distribution, legal title or Store
 approval. Independently applicable standard-library, compiler, Windows SDK,
 Store service and third-party rights remain unaffected.
+
+### Original automatic RAM direct CPU selected-scope analysis
+
+Only newly authored copyrightable original expression owned by Efstratios
+Mitridis in the following separately introduced source and test roles and
+original bounded automatic-route additions to
+`tools/ci/clang_known_calibration.py`,
+`tools/ci/clang_ram_direct_analyzer.py` and the exact source-pin changes to
+`.github/workflows/clang-ram-direct-command.yml` is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent he holds the
+applicable rights:
+
+- `.github/workflows/clang-ram-automatic-scoped.yml`
+- `tools/ci/clang_ram_automatic_child.py`
+- `tools/ci/clang_ram_automatic_host.py`
+- `tools/ci/clang_ram_automatic_route.py`
+- `tools/ci/clang_ram_automatic_route_policy.json`
+- `tools/ci/clang_ram_automatic_scoped_sarif.py`
+- `tools/ci/flitz_unreaped_direct_child.py`
+- `tools/ci/test_clang_ram_automatic_child.py`
+- `tools/ci/test_clang_ram_automatic_host.py`
+- `tools/ci/test_clang_ram_automatic_route.py`
+- `tools/ci/test_clang_ram_automatic_scoped_sarif.py`
+- `tools/ci/test_flitz_unreaped_direct_child.py`
+
+The direct-child helper and its invented tests retain the same first-party
+original-expression lineage and independently applicable grants as the
+existing shared Flitz helper. Existing manual direct-analysis profiles,
+material policy, calibration, common result projection and all prior
+source, notices and independent grants remain unaffected. Nothing in
+this designation limits any rights available under applicable AGPL terms
+in a covered modified or combined work; where AGPL applies, the work as a
+whole, including these changes, remains available under those terms.
+
+The automatic route and projection concern only the existing seven direct
+CPU translation units and their exact twelve local public source roles.
+They do not grant rights to Clang, GitHub actions, publisher services,
+supplier archives, compiler/runtime components or other third-party
+material. No binary distribution, product feature, native execution,
+repository-wide coverage, fee-free service, legal title or Store
+approval is established by this source enrollment.
