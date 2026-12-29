@@ -170,7 +170,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 309)
+        self.assertEqual(record["unassessed_roles"], 311)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -409,6 +409,8 @@ class DirectMaterialTests(unittest.TestCase):
     def test_twenty_four_exact_new_conventional_roles_remain_unassessed(self):
         record = self.observe()
         want = {
+            "include/flitz/commerce/store_product_operation_policy_r0.hpp": "CXX_HEADER",
+            "tests/store_product_operation_policy_r0_tests.cpp": "CXX_TU",
             "include/flitz/commerce/store_entitlement_adapter_r0.hpp": "CXX_HEADER",
             "tests/store_entitlement_adapter_r0_tests.cpp": "CXX_TU",
             "research/tile_rank/authority/fixed7_bridge/fixed7_acl_shape.hpp": "CXX_HEADER",
@@ -637,10 +639,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 321)
+        self.assertEqual(len(observed), 323)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 146, "CXX_HEADER": 171, "HLSL": 4},
+            {"CXX_TU": 147, "CXX_HEADER": 172, "HLSL": 4},
         )
         for before, after, kind in (
             (
@@ -831,6 +833,16 @@ class DirectMaterialTests(unittest.TestCase):
             (
                 "research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp",
                 "research/common_cpu_block/foreign_radix_3.hpp",
+                "CXX_HEADER",
+            ),
+            (
+                "include/flitz/commerce/store_product_operation_policy_r0.hpp",
+                "include/flitz/commerce/foreign_operation_policy_0.cpp",
+                "CXX_TU",
+            ),
+            (
+                "tests/store_product_operation_policy_r0_tests.cpp",
+                "tests/foreign_operation_policy_1.hpp",
                 "CXX_HEADER",
             ),
             (
@@ -1101,6 +1113,8 @@ class DirectMaterialTests(unittest.TestCase):
             "research/common_cpu_block/owned_stable_radix_graph_tests.cpp",
             "research/common_cpu_block/owned_stable_radix_predecessor.hpp",
             "research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp",
+            "include/flitz/commerce/store_product_operation_policy_r0.hpp",
+            "tests/store_product_operation_policy_r0_tests.cpp",
             "include/flitz/commerce/store_entitlement_adapter_r0.hpp",
             "tests/store_entitlement_adapter_r0_tests.cpp",
             "research/tile_rank/authority/fixed7_bridge/fixed7_acl_shape.hpp",
@@ -1304,7 +1318,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 309)
+        self.assertEqual(len(unassessed), 311)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))
