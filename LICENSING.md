@@ -1909,3 +1909,7 @@ enrollment does not establish supplier acquisition, installation, binary or depe
 Ruff execution, source style or whole-repository security qualification, native build or product
 qualification, Store, commercial distribution, signing, submission, release or paid service authority.
 A later exact public hosted supplier and runtime qualification must be authorized separately.
+
+### Original inert descriptor-bootstrap development carrier
+
+Only the original copyrightable expression owned by Efstratios Mitridis in the exact `.github/workflows/flitz-ram-cmake-inert-fd-bootstrap.yml` path, including the separately embedded first-party inert descriptor-bootstrap and bounded direct-child transport, is designated under the existing source license. It is an opt-in, exact one-event engineering observation for the selected hosted Linux image. It invokes only the expressly reviewed original Python bootstrap; it does not install, acquire, execute or open the CMake stock candidate, implement a product dispatch, qualify third-party binary rights, or confer trust or descendant-containment status. This designation applies only to original expression actually owned by the licensor; prior third-party grants, notices, rights and all existing source designations remain unchanged. No supplier code or binary is included or redistributed by this designation.

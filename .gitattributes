@@ -677,3 +677,6 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /.github/workflows/flitz-ruff.yml text eol=lf
 /tools/ci/flitz_ruff_route.py text eol=lf
 /tools/ci/test_flitz_ruff_route.py text eol=lf
+
+# Original one-event inert descriptor-bootstrap source carrier.
+.github/workflows/flitz-ram-cmake-inert-fd-bootstrap.yml text eol=lf
