@@ -1933,3 +1933,7 @@ respective terms; the separate registration does not relicense those
 donors. No endorsement, patent clearance, third-party ownership, native
 Windows API redistribution right, driver signing route, certification,
 Store entitlement or fee-free deployment assurance is implied.
+
+### Original fixed stock metadata own-child development carrier
+
+Only the original copyrightable expression owned by Efstratios Mitridis in the exact `.github/workflows/flitz-ram-cmake-native-stock-own-child-metadata.yml` path, including the separately embedded first-party metadata-only bootstrap and direct-child transport, is designated under the existing source license. It is an opt-in one-event engineering observation for the selected hosted Linux image. The exact existing fixed metadata actor may read its bounded stock roles but never invoke a stock executable, acquire suppliers, install software, alter settings, or claim binary rights, trust, loader closure or product compatibility. Prior source designations, third-party notices and grants remain unchanged; only actually owned original expression is designated. No supplier code or binary is included or redistributed by this designation.
