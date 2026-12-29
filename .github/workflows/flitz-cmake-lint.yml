@@ -13,18 +13,9 @@ permissions:
 jobs:
   cmake-lint:
     name: "CMake-lint 0.6.13: exact tracked source roles"
-    # One reviewed public main push, first attempt only. No subsequent
-    # automatic/manual/scheduled supplier execution from this admission.
-    if: >-
-      ${{ github.repository == 'strmt7/FlitzRAM' &&
-          github.event_name == 'push' &&
-          github.ref == 'refs/heads/main' &&
-          github.run_attempt == '1' &&
-          toJSON(github.event.repository.private) == 'false' &&
-          toJSON(github.event.forced) == 'false' &&
-          toJSON(github.event.created) == 'false' &&
-          toJSON(github.event.deleted) == 'false' &&
-          github.event.before == 'fc1979fb26f3bc5b36a3626e319932a6214fc8af5c26ceedcd8fbe8dd1f13e50' }}
+    # Dormant source-only admission. A separate reviewed event may enable
+    # supplier acquisition/execution; the existing workflow lint is unchanged.
+    if: ${{ toJSON(github.event.repository.private) == 'false' && false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -36,9 +27,10 @@ jobs:
             strmt7/FlitzZip|strmt7/FlitzFS|strmt7/FlitzRAM) ;;
             *) exit 78 ;;
           esac
-          test "$GITHUB_REPOSITORY" = strmt7/FlitzRAM
-          test "$GITHUB_EVENT_NAME" = push
-          test "$GITHUB_RUN_ATTEMPT" = 1
+          case "$GITHUB_EVENT_NAME" in
+            push|workflow_dispatch|schedule) ;;
+            *) exit 78 ;;
+          esac
           test "$GITHUB_REF" = refs/heads/main
           test "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA"
 
@@ -78,8 +70,8 @@ jobs:
           mkdir -m 700 -- "$scratch"
           actor="$GITHUB_WORKSPACE/tools/ci/flitz_cmake_lint_route.py"
           tests="$GITHUB_WORKSPACE/tools/ci/test_flitz_cmake_lint_route.py"
-          printf '%s  %s\n' 'afe297b105ca8f28e5573afc3144302ee970bbc8200fa5fd144ff5455174f62a' "$actor" | sha256sum --check --strict --status
-          printf '%s  %s\n' 'b7564af8101da81bb7b3f48d0553c1d540572d23acd223c8e5b216f3f35e513a' "$tests" | sha256sum --check --strict --status
+          printf '%s  %s\n' '3745ed2519c5cbf0da68e2b5b3c1106e24a4f8a75a18f2f4638633eccdf9595d' "$actor" | sha256sum --check --strict --status
+          printf '%s  %s\n' '27f1738fd51398039fcf03e193f319b6906f9c6979772b208253155ea091f4db' "$tests" | sha256sum --check --strict --status
           test "$(realpath -e -- "$actor")" = "$actor"
           test "$(realpath -e -- "$tests")" = "$tests"
           test "$(git hash-object --no-filters "$actor")" = \
@@ -106,12 +98,11 @@ jobs:
               loaded.append(module)
           suite = unittest.defaultTestLoader.loadTestsFromModule(loaded[1])
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if result.testsRun != 12 or not result.wasSuccessful() or result.skipped:
+          if result.testsRun != 13 or not result.wasSuccessful() or result.skipped:
               raise SystemExit(78)
           PY
           mode=$("$py" -I -S -B "$actor" event "$GITHUB_EVENT_PATH" \
             "$GITHUB_REPOSITORY" "$GITHUB_EVENT_NAME" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_WORKFLOW_SHA")
-          test "$mode" = 'fc1979fb26f3bc5b36a3626e319932a6214fc8af5c26ceedcd8fbe8dd1f13e50'
           git ls-tree -r -l -z --full-tree "$GITHUB_SHA" > "$scratch/tree"
           : > "$scratch/changes"
           case "$mode" in
@@ -224,7 +215,7 @@ jobs:
           export GIT_NO_LAZY_FETCH=1
           scratch="$RUNNER_TEMP/flitz-cmake-lint.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
           actor="$GITHUB_WORKSPACE/tools/ci/flitz_cmake_lint_route.py"
-          printf '%s  %s\n' 'afe297b105ca8f28e5573afc3144302ee970bbc8200fa5fd144ff5455174f62a' "$actor" | sha256sum --check --strict --status
+          printf '%s  %s\n' '3745ed2519c5cbf0da68e2b5b3c1106e24a4f8a75a18f2f4638633eccdf9595d' "$actor" | sha256sum --check --strict --status
           case "$GITHUB_REPOSITORY" in
             strmt7/FlitzZip|strmt7/FlitzFS) width=40 ;;
             strmt7/FlitzRAM) width=64 ;;
@@ -236,7 +227,7 @@ jobs:
           verify_plan() {
             printf '%s  %s\n' "$EXPECTED_SELECTION_SHA" "$scratch/selection" \
               "$EXPECTED_RECEIPT_SHA" "$scratch/source-receipt.json" | sha256sum --check --strict --status
-            printf '%s  %s\n' 'afe297b105ca8f28e5573afc3144302ee970bbc8200fa5fd144ff5455174f62a' "$actor" \
+            printf '%s  %s\n' '3745ed2519c5cbf0da68e2b5b3c1106e24a4f8a75a18f2f4638633eccdf9595d' "$actor" \
               | sha256sum --check --strict --status
           }
           verify_plan

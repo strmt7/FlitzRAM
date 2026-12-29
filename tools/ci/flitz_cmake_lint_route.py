@@ -41,6 +41,8 @@ CONFIG_RE = re.compile(rb"\.?cmake-(?:format|lint)\.(?:json|py|ya?ml)\Z", re.I)
 SUPPRESSION_RE = re.compile(rb"cmake[-_ ]?lint\s*:|(?:cmake-format|cmf)\s*:\s*off", re.I)
 DIAG = re.compile(r"(?:([0-9]{2,7})(?:,([0-9]{2,7}))?:|:)? \[([CERW][0-9]{4})\] ([^\r\n]+)\Z")
 CATEGORIES = {"C": "Convention", "E": "Error", "R": "Refactor", "W": "Warning"}
+INDENT_CARET = re.compile(r"( {0,4096})\^----(.{1,8192})\Z")
+INDENT_NODE = re.compile(r"([A-Za-z][A-Za-z0-9_]{0,62}Node): ([0-9]{1,7}):([0-9]{1,7})\Z")
 
 
 class Hold(ValueError):
@@ -282,13 +284,64 @@ class Finding:
     code: str
 
 
-def parse_report(raw, stderr, rc, paths):
+def consume_indent_record(rows, idx, line, column, source):
+    """Pinned C0307 single-line source token/caret/blank only.
+
+    Upstream v0.6.13 prints the source token, caret context and a final
+    newline after the C0307 header. A multiline token or any unrecognized
+    shape is a closed hold, not an ignored diagnostic continuation.
+    """
+    need(type(source) is bytes and 0 < len(source) <= SOURCE_CAP,
+         "LINT_INDENT_SOURCE")
+    need(type(line) is int and 1 <= line <= 1_000_000 and
+         type(column) is int and 1 <= column <= ROW_CAP, "LINT_INDENT_LOCATION")
+    need(idx + 2 < len(rows), "LINT_INDENT_SHAPE")
+    snippet, caret, blank = rows[idx:idx + 3]
+    need(blank == "" and len(snippet) > column and snippet[:column] == " " * column and
+         snippet[column] != " ", "LINT_INDENT_SHAPE")
+    try:
+        source_rows = source.decode("utf-8", errors="strict").split("\n")
+    except UnicodeError:
+        raise Hold("LINT_INDENT_SOURCE") from None
+    need(line <= len(source_rows) and source_rows[line - 1].startswith(snippet),
+         "LINT_INDENT_SOURCE")
+    match = INDENT_CARET.fullmatch(caret)
+    need(match is not None, "LINT_INDENT_CARET")
+    spaces, context = match.groups()
+    desired = len(spaces)
+    need(desired % 2 == 0 and desired != column, "LINT_INDENT_CARET")
+    if context == ">":
+        need(desired > column, "LINT_INDENT_CARET")
+    else:
+        stack = context.split("->")
+        need(1 <= len(stack) <= 64, "LINT_INDENT_CONTEXT")
+        last = None
+        for ordinal, node in enumerate(stack):
+            match = INDENT_NODE.fullmatch(node)
+            need(match is not None, "LINT_INDENT_CONTEXT")
+            node_name, row_text, col_text = match.groups()
+            row_number, col_number = int(row_text), int(col_text)
+            need(str(row_number) == row_text and str(col_number) == col_text and
+                 1 <= row_number <= len(source_rows) and
+                 0 <= col_number <= len(source_rows[row_number - 1]), "LINT_INDENT_CONTEXT")
+            if ordinal == 0:
+                need(node_name == "BodyNode", "LINT_INDENT_CONTEXT")
+            last = (row_number, col_number)
+        need(last == (line, column), "LINT_INDENT_CONTEXT")
+    return idx + 3
+
+
+def parse_report(raw, stderr, rc, paths, sources=None):
     need(type(rc) is int and rc in (0, 1), "LINT_EXIT")
     need(type(stderr) is bytes and not stderr, "LINT_STDERR")
     need(type(raw) is bytes and 0 < len(raw) <= REPORT_CAP and raw.endswith(b"\n"), "LINT_EXTENT")
     need(type(paths) is tuple and 0 < len(paths) <= ROLE_CAP and all(type(x) is str for x in paths),
          "LINT_ROSTER")
     need(len(set(paths)) == len(paths), "LINT_ROSTER")
+    if sources is not None:
+        need(type(sources) is tuple and len(sources) == len(paths) and
+             all(type(body) is bytes and 0 < len(body) <= SOURCE_CAP for body in sources) and
+             sum(len(body) for body in sources) <= TOTAL_CAP, "LINT_INDENT_SOURCE")
     try:
         text = raw.decode("utf-8", errors="strict")
     except UnicodeError:
@@ -306,7 +359,7 @@ def parse_report(raw, stderr, rc, paths):
 
     findings = []
     counts = Counter()
-    for path in paths:
+    for path_ordinal, path in enumerate(paths):
         need(path.isascii() and cmake_role(path.encode("ascii")), "LINT_PATH")
         valid_path(path.encode("ascii"))
         take(path)
@@ -318,8 +371,12 @@ def parse_report(raw, stderr, rc, paths):
             need(row.startswith(prefix), "LINT_PATH")
             match = DIAG.fullmatch(row[len(prefix):])
             need(match is not None, "LINT_DIAGNOSTIC")
-            line, column, code, _message = match.groups()
-            findings.append(Finding(path, int(line or 0), int(column or 0), code))
+            line, column, code, message = match.groups()
+            line_number, column_number = int(line or 0), int(column or 0)
+            if code == "C0307":
+                need(message == "Bad indentation:" and sources is not None, "LINT_INDENT_SHAPE")
+                idx = consume_indent_record(rows, idx, line_number, column_number, sources[path_ordinal])
+            findings.append(Finding(path, line_number, column_number, code))
             counts[code[0]] += 1
             need(len(findings) <= DIAGNOSTIC_CAP, "LINT_COUNT")
         take("")
@@ -328,7 +385,7 @@ def parse_report(raw, stderr, rc, paths):
     take("files scanned: " + str(len(paths)))
     take("found lint:")
     for key in sorted(counts):
-        take(" " + CATEGORIES[key].rjust(10) + ": " + str(counts[key]))
+        take("  " + CATEGORIES[key].rjust(10) + ": " + str(counts[key]))
     take("")
     need(idx == len(rows), "LINT_TRAILING")
     need((rc == 0 and not findings) or (rc == 1 and findings), "LINT_EXIT_MISMATCH")
@@ -404,8 +461,10 @@ def private_root(path):
     return root
 
 
-def source_receipt(root, entries):
+def source_receipt(root, entries, *, collect=False):
+    need(type(collect) is bool, "SOURCE_COLLECT")
     result = []
+    source_bodies = []
     for item in entries:
         name = root / item.path
         need(name.is_absolute() and str(name.resolve(strict=True)) == str(name), "SOURCE_PATH")
@@ -420,6 +479,11 @@ def source_receipt(root, entries):
         need(SUPPRESSION_RE.search(body) is None, "SOURCE_SUPPRESSION_UNREVIEWED")
         result.append({"path": item.path, "native": item.native, "bytes": item.size,
                        "sha256": sha256(body).hexdigest(), "mark": stamp})
+        if collect:
+            source_bodies.append(body)
+    if collect:
+        need(sum(len(body) for body in source_bodies) <= TOTAL_CAP, "SOURCE_COLLECT")
+        return result, tuple(source_bodies)
     return result
 
 
@@ -506,7 +570,10 @@ def main(argv):
         need(len(argv) == 4 and argv[3] in ("0", "1", "2"), "ARGV")
         raw, _ = read_held(root / "stdout", REPORT_CAP)
         stderr, _ = read_held(root / "stderr", REPORT_CAP)
-        findings = parse_report(raw, stderr, int(argv[3]), tuple(x.path for x in entries))
+        rows, sources = source_receipt(private_root(str(root / "inputs")), entries, collect=True)
+        previous, _ = read_held(root / "source-receipt.json", REPORT_CAP)
+        need(canonical_json({"roles": rows}) == previous, "SOURCE_POST")
+        findings = parse_report(raw, stderr, int(argv[3]), tuple(x.path for x in entries), sources)
         for item in findings:
             print(f"{item.path}:{item.line}:{item.column} [{item.code}]")
         print(f"cmake_lint_version=0.6.13 files={len(entries)} diagnostics={len(findings)} "

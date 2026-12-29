@@ -45,7 +45,7 @@ def report(paths, records=(), summary=()):
         lines.extend(line for name, line in records if name == path)
         lines.append("")
     lines.extend(("Summary", "=======", f"files scanned: {len(paths)}", "found lint:"))
-    lines.extend(" " + name.rjust(10) + ": " + str(count) for name, count in summary)
+    lines.extend("  " + name.rjust(10) + ": " + str(count) for name, count in summary)
     lines.append("")
     return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -166,6 +166,50 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(tuple((x.path, x.line, x.column, x.code) for x in got),
                          ((paths[0], 4, 5, "E1126"), (paths[0], 5, 0, "C0301"),
                           (paths[1], 0, 0, "W0101"), (paths[1], 0, 0, "C0103")))
+
+    def test_report_indent_single_line_source_bound(self):
+        path = "CMakeLists.txt"
+        paths = (path,)
+        source = b"if(X)\n    message(hello)\n  arg\nendif()\n"
+        records = (
+            (path, path + ":02,04: [C0307] Bad indentation:"),
+            (path, "    message"),
+            (path, "  ^----BodyNode: 1:0->StatementNode: 2:4->FunctionNameNode: 2:4"),
+            (path, ""),
+            (path, path + ":03,02: [C0307] Bad indentation:"),
+            (path, "  arg"),
+            (path, "    ^---->"),
+            (path, ""),
+            (path, path + ":04,00: [C0301] ordinary neighboring diagnostic"),
+        )
+        raw = report(paths, records, (("Convention", 3),))
+        got = m.parse_report(raw, b"", 1, paths, (source,))
+        self.assertEqual(tuple((r.path, r.line, r.column, r.code) for r in got),
+                         ((path, 2, 4, "C0307"), (path, 3, 2, "C0307"),
+                          (path, 4, 0, "C0301")))
+        bad = (
+            (raw, None),
+            (raw, (b"if(X)\n    other\n  arg\nendif()\n",)),
+            (raw, (source, source)),
+            (raw, (bytearray(source),)),
+            (raw.replace(b"Bad indentation:", b"Other message:", 1), (source,)),
+            (raw.replace(b"    message\n", b"    other\n", 1), (source,)),
+            (raw.replace(b"    message\n", b"CMakeLists.txt:02,04: [C0301] other\n", 1), (source,)),
+            (raw.replace(b"    message\n", b"    message\n    hello\n", 1), (source,)),
+            (raw.replace(b":02,04:", b":02,03:", 1), (source,)),
+            (raw.replace(b"  ^----BodyNode", b" ^----BodyNode", 1), (source,)),
+            (raw.replace(b"  ^----BodyNode", b"    ^----BodyNode", 1), (source,)),
+            (raw.replace(b"BodyNode: 1:0", b"OtherPath: 1:0", 1), (source,)),
+            (raw.replace(b"BodyNode: 1:0", b"BodyNode: 99:0", 1), (source,)),
+            (raw.replace(b"FunctionNameNode: 2:4", b"FunctionNameNode: 2:3", 1), (source,)),
+            (raw.replace(b"Node: 2:4\n\n", b"Node: 2:4\n", 1), (source,)),
+            (raw.replace(b"    ^---->", b"^---->", 1), (source,)),
+            (raw.replace(b"  Convention: 3", b" Convention: 3", 1), (source,)),
+            (raw.replace(b"  Convention: 3", b"  Convention: 2", 1), (source,)),
+        )
+        for body, sources in bad:
+            with self.assertRaises(m.Hold):
+                m.parse_report(body, b"", 1, paths, sources)
 
     def test_report_never_fake_green_or_hidden_operational(self):
         paths = ("CMakeLists.txt", "cmake/local.cmake")
