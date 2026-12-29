@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 
 # Explicit independent clean V3 development archive and correctness witnesses.
-# No root build, product default, install, package, native device or Store route.
+# No root build, product default, install,
+# package, native device or Store route.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
 file(REAL_PATH "${source_dir}/../../.." repo_root)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
@@ -29,7 +30,10 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_BUILD_TYPE STREQUAL ""
    OR NOT CMAKE_CXX_FLAGS STREQUAL ""
    OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)
-  message(FATAL_ERROR "Select the separately qualified GNU 14.2.0 x64 direct profile; no default flags or LTO.")
+  message(FATAL_ERROR
+    "Select the separately qualified GNU 14.2.0 x64 direct profile; "
+    "no default flags or LTO."
+  )
 endif()
 option(FLITZ_RAM_CLEAN_OWNER_V3_SANITIZERS "Select separate ASan/UBSan controls"
   OFF)
@@ -174,7 +178,8 @@ require_exact_role(
   "research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp" 10466
     "a7f3bf14e9f4a74dbe566864be4ad6574391205fa82c0ee581b17f00286e4fa0")
 
-# One implementation TU and opaque API. Tests never combine old/clean profile objects.
+# One implementation TU and opaque API. Tests
+# never combine old/clean profile objects.
 add_library(flitz_ram_owned_v3_dev STATIC "${source_dir}/owned_v3_api.cpp")
 target_compile_definitions(flitz_ram_owned_v3_dev PRIVATE
   FLITZ_RAM_CLEAN_PHRASE_PROFILE=1)

@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Original standalone portable R7c scalar, inert native-input, compiled declaration and PE range correctness only.
+# Original standalone portable R7c scalar, inert native-input,
+# compiled declaration and PE range correctness only.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
 file(REAL_PATH "${source_dir}/../../.." repo_root)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
@@ -60,7 +61,10 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR NOT CMAKE_CXX_COMPILER_ID STREQUAL
   STREQUAL ""
    OR NOT CMAKE_CXX_FLAGS STREQUAL "" OR NOT CMAKE_EXE_LINKER_FLAGS STREQUAL ""
    OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)
-  message(FATAL_ERROR "Exact x64 GNU14.2 single-configuration profile only; no default flags or LTO.")
+  message(FATAL_ERROR
+    "Exact x64 GNU14.2 single-configuration profile only; "
+    "no default flags or LTO."
+  )
 endif()
 
 function(require_exact_role name extent digest)
@@ -155,5 +159,7 @@ if(FLITZ_RAM_ENABLE_R7C_PE_EMBEDDED_RANGE_DEV)
     test_pe_embedded_range_plan.cpp
         flitz_ram_r7c_pe_embedded_range_correctness)
 endif()
-# No install, package, supplier download, native/physical, product/default or device target.
-# Direct source actual is observed; CMake/compiler integration remains unqualified.
+# No install, package, supplier download,
+# native/physical, product/default or device target.
+# Direct source actual is observed;
+# CMake/compiler integration remains unqualified.

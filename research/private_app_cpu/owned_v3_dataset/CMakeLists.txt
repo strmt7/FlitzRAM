@@ -1,7 +1,9 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Explicit independent clean V3 dataset development archive and correctness witness.
-# No root build, product default, install, package, native device or Store route.
+# Explicit independent clean V3 dataset
+# development archive and correctness witness.
+# No root build, product default, install,
+# package, native device or Store route.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
 file(REAL_PATH "${source_dir}/../../.." repo_root)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
@@ -29,7 +31,10 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_BUILD_TYPE STREQUAL ""
    OR NOT CMAKE_CXX_FLAGS STREQUAL ""
    OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)
-  message(FATAL_ERROR "Select the separately qualified GNU 14.2.0 x64 direct profile; no default flags or LTO.")
+  message(FATAL_ERROR
+    "Select the separately qualified GNU 14.2.0 x64 direct profile; "
+    "no default flags or LTO."
+  )
 endif()
 option(FLITZ_RAM_CLEAN_DATASET_V3_SANITIZERS
   "Select separate ASan/UBSan controls" OFF)

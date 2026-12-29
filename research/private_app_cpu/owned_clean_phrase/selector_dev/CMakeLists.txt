@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Original conservative exact suffix selector correctness only. No product defaults.
+# Original conservative exact suffix selector
+# correctness only. No product defaults.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
 file(REAL_PATH "${source_dir}/../../../.." repo_root)
 file(REAL_PATH "${source_dir}/.." phrase_dir)
@@ -30,7 +31,10 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_BUILD_TYPE STREQUAL ""
    OR NOT CMAKE_CXX_FLAGS STREQUAL ""
    OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)
-  message(FATAL_ERROR "Select the separately qualified x64 GNU 14.2.0 direct profile, no default build flags or LTO.")
+  message(FATAL_ERROR
+    "Select the separately qualified x64 GNU 14.2.0 direct profile, "
+    "no default build flags or LTO."
+  )
 endif()
 option(FLITZ_RAM_CLEAN_SUFFIX_SELECTOR_SANITIZERS
   "Select separate ASan/UBSan controls" OFF)

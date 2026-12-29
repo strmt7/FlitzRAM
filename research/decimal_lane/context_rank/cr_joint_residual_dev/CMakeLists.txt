@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Original exact explicit clean CR-JR complete successor correctness only. No product defaults.
+# Original exact explicit clean CR-JR complete
+# successor correctness only. No product defaults.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" source_dir)
 file(REAL_PATH "${source_dir}/../../../.." repo_root)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" binary_dir)
@@ -29,7 +30,10 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
    OR NOT CMAKE_BUILD_TYPE STREQUAL ""
    OR NOT CMAKE_CXX_FLAGS STREQUAL ""
    OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)
-  message(FATAL_ERROR "Select the separately qualified x64 GNU 14.2.0 direct profile, no default build flags or LTO.")
+  message(FATAL_ERROR
+    "Select the separately qualified x64 GNU 14.2.0 direct profile, "
+    "no default build flags or LTO."
+  )
 endif()
 option(FLITZ_RAM_CR_JR_COMPLETE_SANITIZERS "Select separate ASan/UBSan controls"
   OFF)
@@ -134,7 +138,8 @@ require_exact_role(
   "research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp" 2199
     "9e2cb1dde3919306bb7dedcd53ff7d7bc8517b92964607aead5f2224a94e77e9")
 
-# Exact standalone compile profile: the prior legacy include branch is not selected.
+# Exact standalone compile profile: the prior
+# legacy include branch is not selected.
 function(add_clean_control name source)
   add_executable(${name} "${repo_root}/${source}")
   target_compile_features(${name} PRIVATE cxx_std_20)
@@ -144,7 +149,8 @@ function(add_clean_control name source)
         "${repo_root}/research/decimal_lane/adaptive_context")
   set_target_properties(${name} PROPERTIES CXX_EXTENSIONS OFF
         INTERPROCEDURAL_OPTIMIZATION FALSE RUNTIME_OUTPUT_DIRECTORY
-    "${binary_dir}")
+    "${binary_dir}"
+  )
   target_compile_options(${name} PRIVATE -Wall -Wextra -Wpedantic -Wconversion
         -Wsign-conversion -Wshadow -Werror -fno-lto)
   target_link_options(${name} PRIVATE -fno-lto)
@@ -165,4 +171,5 @@ enable_testing()
 add_clean_control(flitz_ram_cr_jr_complete_controls
     "research/decimal_lane/context_rank/cr_joint_residual_frame_tests.cpp")
 # No product, archive, install, device, package, supplier or default target.
-# Direct compiler fixtures are separately verified; CMake invocation remains unobserved.
+# Direct compiler fixtures are separately
+# verified; CMake invocation remains unobserved.
