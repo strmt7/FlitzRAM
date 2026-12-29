@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   wintrust-retained-subownership-neutral:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.before == 'b05539463e5fe6837a392c13044fd5ff3dd2b672add309e1833f1e1ac39b7081' && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025
     timeout-minutes: 15
     env:
-      FLITZ_EXPECTED_PARENT: '0000000000000000000000000000000000000000000000000000000000000000'
+      FLITZ_EXPECTED_PARENT: 'b05539463e5fe6837a392c13044fd5ff3dd2b672add309e1833f1e1ac39b7081'
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -45,7 +45,7 @@ jobs:
           Set-StrictMode -Version Latest
           $ErrorActionPreference='Stop'
           $utf8=[Text.UTF8Encoding]::new($false,$true)
-          $expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
+          $expectedParent='b05539463e5fe6837a392c13044fd5ff3dd2b672add309e1833f1e1ac39b7081'
           $state=[pscustomobject]@{Unknown=$false;Predicate='NONE';Code=78;Known=0;Post=0}
           $actorSlots=[object[]]::new(6)
           for($i=0;$i-lt6;$i++){
