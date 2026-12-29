@@ -306,6 +306,54 @@ class DirectMaterialTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(gate.MaterialHold):
                 self.observe(head=head, commit=commit, rows=rows, bodies=bodies)
 
+    def test_total_source_bytes_exact_boundary(self):
+        # Invented ASCII-only bodies and independently rebuilt native trees.
+        # Every role is still charged; only the aggregate cap is enlarged.
+        self.assertEqual(gate.MAX_SOURCE_BYTES, 2 * 1024 * 1024)
+        self.assertEqual(gate.MAX_SOURCE_TOTAL, 6 * 1024 * 1024)
+        self.assertEqual(gate.MAX_ROWS, 768)
+        self.assertEqual(gate.MAX_POLICY_BYTES, 64 * 1024)
+        self.assertEqual(gate.MAX_MATERIAL_RECEIPT_BYTES, 128 * 1024)
+        names = [row["path"] for row in self.policy["conventional"] if row["disposition"] == "UNASSESSED"][:3]
+        self.assertEqual(len(names), 3)
+        retained = sum(len(raw) for name, raw in self.bodies.items() if name not in names)
+        tail = gate.MAX_SOURCE_TOTAL - 2 * gate.MAX_SOURCE_BYTES - retained
+        self.assertTrue(0 < tail < gate.MAX_SOURCE_BYTES)
+        bodies = {
+            **self.bodies,
+            names[0]: b"A" * gate.MAX_SOURCE_BYTES,
+            names[1]: b"B" * gate.MAX_SOURCE_BYTES,
+            names[2]: b"C" * tail,
+        }
+        self.assertEqual(sum(map(len, bodies.values())), gate.MAX_SOURCE_TOTAL)
+        head, root, commit, rows = git_fixture({**self.files, **bodies})
+        exact = self.observe(head=head, commit=commit, rows=rows, bodies=bodies)
+        self.assertEqual(exact["source_bytes"], gate.MAX_SOURCE_TOTAL)
+        self.assertEqual(len(gate.selected_material(exact, self.policy_raw, head, root)), 12)
+
+        over = {**bodies, names[2]: bodies[names[2]] + b"D"}
+        self.assertEqual(sum(map(len, over.values())), gate.MAX_SOURCE_TOTAL + 1)
+        self.assertTrue(all(0 < len(raw) <= gate.MAX_SOURCE_BYTES for raw in over.values()))
+        over_head, over_root, over_commit, over_rows = git_fixture({**self.files, **over})
+        with self.assertRaisesRegex(gate.MaterialHold, "^source-byte-bound$"):
+            self.observe(head=over_head, commit=over_commit, rows=over_rows, bodies=over)
+
+        # The independent selected-receipt shape check must also refuse the
+        # overfull invented source; its raw observation is never published.
+        forged = copy.deepcopy(exact)
+        forged.update(
+            source=over_head,
+            tree=over_root,
+            native_tree=gate.verify_tree(gate.parse_rows(over_rows), over_root),
+            commit=gate.identity("commit", over_commit),
+            tree_rows_sha256=hashlib.sha256(over_rows).hexdigest(),
+            source_bytes=gate.MAX_SOURCE_TOTAL + 1,
+        )
+        row = next(item for item in forged["source_roles"] if item["path"] == names[2])
+        row.update(gate.identity("blob", over[names[2]]))
+        with self.assertRaisesRegex(gate.MaterialHold, "^selected-source-row$"):
+            gate.selected_material(forged, self.policy_raw, over_head, over_root)
+
     def test_fixed_profile_and_local_dependency_roles_refused(self):
         for modifier in (
             lambda p: p["basis"].append("-include"),

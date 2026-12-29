@@ -20,7 +20,8 @@ BASIS = ("-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O2")
 MAX_TREE_BYTES = 512 * 1024
 MAX_COMMIT_BYTES = 1024 * 1024
 MAX_SOURCE_BYTES = 2 * 1024 * 1024
-MAX_SOURCE_TOTAL = 4 * 1024 * 1024
+# All conventional immutable source bodies are charged to the fixed aggregate.
+MAX_SOURCE_TOTAL = 6 * 1024 * 1024
 # Native text row: mode/role prefix 12, OID64, tab1, path <=512, NUL1.
 # 768 * (12 + 64 + 1 + 512 + 1) = 453120 < MAX_TREE_BYTES (512 KiB).
 # Independent hard extent and path/role/native-tree checks remain unchanged.

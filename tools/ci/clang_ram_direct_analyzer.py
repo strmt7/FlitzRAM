@@ -41,7 +41,7 @@ GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
 POLICY = (57040, "9fe9162da797ce6f22be6b7750a8bcddfbe157811d61a02f29984ad7643ba7f2")
 MODULES = {
-    "clang_ram_direct_material": (15683, "1eaf7e446258941dc636a18ffcf171e5f9baa4535526d4523e6bc9794faf70b6"),
+    "clang_ram_direct_material": (15762, "062a19ba1547e11f6b9446661334fce4fdf53810236b4c0e58d939da0c396b80"),
     "clang_known_calibration": (58654, "e0c3a9cb6d1e1c5c0b32d4b6d347744a8cf0dd5f3fe68db20834f55c2d830f1b"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
