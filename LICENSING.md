@@ -2495,3 +2495,33 @@ deployment is established by this source enrollment.
 - `tools/ci/ram_msvc_p0_phase_inputs_frozen.json`
 - `tools/ci/ram_msvc_p0_row_projection_frozen.json`
 - `tools/ci/ram_msvc_p0_stock_plan_frozen.json`
+
+### Original neutral Merkle source membership prerequisites
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the exact new roles listed below is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that he holds
+the applicable rights. Earlier source lineage, independently applicable
+licenses, grants and third-party notices remain unchanged. Nothing in
+this designation limits any rights available under applicable AGPL terms
+in a covered modified or combined work; where AGPL applies, the work as a
+whole, including these changes, remains available under those terms.
+
+These bounded developer prerequisites use invented fixtures, public path
+names and independently computed native Git object digests to test neutral
+source-role membership. They do not designate third-party implementations,
+Git, Python, PowerShell, Windows, SDK, tool, runtime, driver, signing or
+certificate rights. The parser and pure controls are independently scoped;
+the current native P0 metadata actor remains separately dormant. Source
+enrollment and neutral test results establish no physical source ownership,
+same-event acquisition authority, stock identity, native compilation or
+linking, mounted volume, hardware RAM residency, commercial title,
+redistributable supplier rights, WHCP, signing, Store approval, package,
+release or zero-fee deployment.
+
+- `.github/workflows/ram-msvc-p0-merkle-authority-neutral.yml`
+- `tools/ci/ram_msvc_p0_merkle_authority.ps1`
+- `tools/ci/ram_msvc_p0_merkle_authority.py`
+- `tools/ci/ram_msvc_p0_merkle_frozen.json`
+- `tools/ci/ram_msvc_p0_merkle_frozen_test.ps1`
+- `tools/ci/test_ram_msvc_p0_merkle_authority.py`

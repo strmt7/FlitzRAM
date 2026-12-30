@@ -856,3 +856,11 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /tools/ci/ram_msvc_p0_phase_inputs_frozen.json text eol=lf
 /tools/ci/ram_msvc_p0_row_projection_frozen.json text eol=lf
 /tools/ci/ram_msvc_p0_stock_plan_frozen.json text eol=lf
+
+# Original dedicated neutral Merkle source membership and invented controls (LF).
+/.github/workflows/ram-msvc-p0-merkle-authority-neutral.yml text eol=lf
+/tools/ci/ram_msvc_p0_merkle_authority.ps1 text eol=lf
+/tools/ci/ram_msvc_p0_merkle_authority.py text eol=lf
+/tools/ci/ram_msvc_p0_merkle_frozen.json text eol=lf
+/tools/ci/ram_msvc_p0_merkle_frozen_test.ps1 text eol=lf
+/tools/ci/test_ram_msvc_p0_merkle_authority.py text eol=lf

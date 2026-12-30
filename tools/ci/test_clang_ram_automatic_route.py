@@ -1111,38 +1111,107 @@ P0_ROUTE_BEFORE_ROOT = "c7148ac955d44c4bb5130fd7e996a464401015edeca0b562ce1befe6
 P0_ROUTE_BEFORE_HEAD = "ddd565af460cfdb045b4f7eddf9fb593b5573d37785ff6d6973f915ae2358453"
 
 
-def p0_route_fixture(case):
+
+
+# Distinct current Merkle OTHER-only route; all historical P0 fixtures retained.
+MERKLE_ROUTE_BEFORE_PATHS = tuple(sorted(tuple(P0_ROUTE_BEFORE_PATHS) + P0_ROUTE_ADDED))
+MERKLE_ROUTE_ADDED = (
+    ".github/workflows/ram-msvc-p0-merkle-authority-neutral.yml",
+    "tools/ci/ram_msvc_p0_merkle_authority.ps1",
+    "tools/ci/ram_msvc_p0_merkle_authority.py",
+    "tools/ci/ram_msvc_p0_merkle_frozen.json",
+    "tools/ci/ram_msvc_p0_merkle_frozen_test.ps1",
+    "tools/ci/test_ram_msvc_p0_merkle_authority.py",
+)
+MERKLE_ROUTE_BEFORE_HEAD = "ae10fbd44c571e88e9bd8a2bdebb742b8845448a4ed6b69d31a48dfb6f959cde"
+MERKLE_ROUTE_BEFORE_ROOT = "0caaa5f8b4b7cf4dbd0be058df086cfaae6a8cca52c9df2fc81a34c9a83ea4f1"
+MERKLE_ROUTE_KEYS = ("changed_raw", "current_commit", "current_tree_raw", "material_raw",
+                     "previous_commit", "previous_tree_raw", "route_raw")
+# Independent complete four-pins; share only exact identical prior/raw values.
+MERKLE_ROUTE_PINS = (
+    (645, "e4d0be1bffeed2daa9cde3e70f79152ea9c05043fa1ed95988a74a38ee399b74",
+     "733c578a4172d2503f82b757c60bf884bddaf931", "b5f07a780c3bcbfacfb971755726a7dd7551cbb05b32b9bc35fa5a6019c2e073"),
+    (261, "af4f75c1056f770e18cdad7330377812c2aca4a4ea29f510151b7df72f0057ad",
+     "a338cab527dc0fa518c09ca8da014da7441f9b96", "43198cad6c82deaf6b9313112674027d95fe0a8b15034a406547dd120d880b63"),
+    (100795, "9989c51b799ee919d1af5d7c01ec31517aaa614bd1dad21533006bbfc2c85414",
+     "dac7bc7823cab0ab5f20934c19adc51c57641c3b", "5d2d8a0afa04c04fb6e9ecf357fef2124beb11e39f4dd3cb036dfca0c1945102"),
+    (21190, "3eb0974251d80f4d40b409a553995ad6825d5211fcc397384846712b9a0cb5a6",
+     "45b400926011f7657c73dd5ed9bec6b5dc696f5d", "642e49bb6b37c942b3915bfbebdbb73ab3209985434445aa616103b625dc878f"),
+    (188, "26acec9d69d7b90b73d0929f5b75d7670381c474e438ca99052e3e1f4f83192a",
+     "d15f51c97ebe27898fa871f61e0fda29db9df99a", "e0f6f3bcf0acb325f7b12e012a29a89445c1034ea2520ee4f3de0d5fe5c40154"),
+    (100061, "8a6be3a8bc65ff4d44dc0e261a81524da36ecd4be2232a0dc3b3702df6e21fe7",
+     "36917ed0824a2e582206c62d759b81e78571ca17", "3fce8627d872ee037a0272adc9012df3c3e4a0e4f62e93b1bf3bb2ba66c52e8d"),
+    (2441, "d2dd1b3cccbed85a39b87b2d03044e724bb309468808ee6cc9c0fbf424886df3",
+     "84401a7bda12edd1bbd26bdd2ca8296a7f4869a9", "3bc413e0ad905d66398cf2cf875c1ab91614753baea43f2ff03f2cf29887d706"),
+    (2138, "b3dd55fbfb96ec13369b5cf8fd49f9a27b5ca46b1b8bb2217c2a88066d829ab0",
+     "18db2a7613bbdb6c92c5ff8141fdf8d0cfae6e6e", "20c70b202f91ef2c5f36bfecdad299e48d0dd5df4b2d793a2cdab0747cb476bb"),
+    (692, "690744868a300e4a0ce3fe4aedc95d85b943b99bff3e25edc92d38c8e4e7d644",
+     "3e09778fdc9f8f5e66fad0fbbb620da251f1357d", "c8ddcfbb950ed184ab055fd3f16d295a29bc24cd353e8fbdd9260968b34a6867"),
+    (261, "7ca2469284893249bc5a395cfc4c753a270aafe2c99bf61d0c9f35cfd2544f3e",
+     "a23bcafe0744337ea572f65c84b27f697ad1e1d7", "d179f7d7d76d100b31ae3dbf9616477e562e03c89872bc3e94f03f5f653e86b2"),
+    (100919, "6c3a352f3f4d3523fab68436fac23f1fedd8e29dd775f78b9787b08ebbb6691d",
+     "c8ef2ca03f1d10624cf65eed2c332df64426e7b1", "0b9cf46af039bd703a7cb0562b7fa30f6add0701eb7c8bb960bfa2ace9c0c9a6"),
+    (261, "7f304c3171fb3988dcf3da9afbbb1e4a6af051fbf95c1d194a14bf0b4d0e8667",
+     "b38f30acded48e88d17106b51f2fe197a47f73c4", "62246f519f38a95e5bc05c04edd88cdb4840fceb95625e4bde0f5afc3df099bd"),
+    (100795, "da79c5aa39452e267a9eb603ed4aa5943fca62633653a2bee70978fcc9bd0be5",
+     "02e9a5a5805c22179aba5ebd0f33850337d268d6", "8753e49a78d4bdfa868f107a285b35b1b9461743811a7818d6fc5d2225fd15a3"),
+    (2393, "a741fe0b5f6af21d8f058ae8f23dde1bbddf71dfa7d3ce22e4db34cb20d8f65f",
+     "ce7b9fe055c2d25f7f0c1f8163c41002e7b550bc", "404025dfaac5c77e0a5b8ec3cc5acc24a3ff81057805a22678d1221c546151d9"),
+    (586, "0001faf73ae2cc8460565ac37be1c279dc814bac06281b1335aacb9c1cf8ebcd",
+     "63df557cc59b138fcd0087155c2c982e9d56f2fc", "89b98b20d67737a1cbcb560caee53dbdb4dd6fbdb3156a961c1158cfe23abdb7"),
+)
+MERKLE_ROUTE_CASES = (
+    ("MERKLE_OTHER_EXACT", "PASS",
+     "529f4a646c20d7fe8dc7fc7c3a72b34de8ff48303c537a2383c62565a8cb90bf",
+     "31904ce8d0f1e36d8c1ce76c421173f2fcabc6c97bb4e1fe5d18f8d300f7b0c7", 782, 714,
+     (0, 1, 2, 3, 4, 5, 6), 7),
+    ("MERKLE_EXTRA_OTHER", "CURRENT_SHAPE",
+     "aada6c9e789d7c3133cc12a5f56f9f0c3d6d01d68a281c35607e43d2b355887e",
+     "c696d661d37a5d8e85244a866e8e0c3f7c97f8b23170720b2f511b70cfc97e0e", 783, 715,
+     (8, 9, 10, 3, 4, 5, 6), None),
+    ("MERKLE_MISSING_TRANSITION", "SHAPE_TRANSITION",
+     "8d522bdc689efc73ecb593a3272575e47f0aef30606b1a4d9561d7bd1664754f",
+     "bfb608fcf9b2d540a18bdb55c4c9dd8cb69e2457892f829391c103c2f4d36059", 782, 714,
+     (0, 11, 12, 3, 4, 5, 13), None),
+    ("MERKLE_MISSING_DIFF", "DIFF_EXACT",
+     "529f4a646c20d7fe8dc7fc7c3a72b34de8ff48303c537a2383c62565a8cb90bf",
+     "31904ce8d0f1e36d8c1ce76c421173f2fcabc6c97bb4e1fe5d18f8d300f7b0c7", 782, 714,
+     (14, 1, 2, 3, 4, 5, 6), None),
+)
+
+def _other_route_fixture(case, names, added, label, marker, extra_path):
+    prefix = label.upper()
     conventional_suffixes = {
         "c", "cc", "cpp", "cxx", "c++", "h", "hh", "hpp", "hxx", "h++", "ipp", "inl", "inc", "ixx",
         "hlsl", "hlsli",
     }
     conventional = sorted(
-        name for name in P0_ROUTE_BEFORE_PATHS
+        name for name in names
         if "." in name and name.rsplit(".", 1)[-1].lower() in conventional_suffixes
     )
-    previous = {name: ("prior P0 route witness " + name + "\n").encode() for name in P0_ROUTE_BEFORE_PATHS}
-    material_raw = canonical({"scope": "P0_OTHER_ONLY", "conventional": conventional, "version": 1})
+    previous = {name: ("prior " + label + " route witness " + name + "\n").encode() for name in names}
+    material_raw = canonical({"scope": prefix + "_OTHER_ONLY", "conventional": conventional, "version": 1})
     previous[route.MATERIAL] = material_raw
     previous[route.POLICY] = canonical(policy_for(previous))
     before_tree, before_rows = invented_tree(previous)
-    previous_commit = commit(before_tree, marker="p0-before")
+    previous_commit = commit(before_tree, marker=marker + "-before")
     before = blob(b"commit", previous_commit)
     current = dict(previous)
-    for name in P0_ROUTE_MODIFIED + P0_ROUTE_ADDED:
-        current[name] = ("current P0 route witness " + name + "\n").encode()
+    for name in P0_ROUTE_MODIFIED + added:
+        current[name] = ("current " + label + " route witness " + name + "\n").encode()
     current[route.POLICY] = canonical(policy_for(current, previous))
-    if case == "P0_EXTRA_OTHER":
-        current["tools/ci/ram_msvc_p0_extra_unenrolled.json"] = b"invented extra OTHER\n"
-    if case == "P0_MISSING_TRANSITION":
+    if case == prefix + "_EXTRA_OTHER":
+        current[extra_path] = b"invented extra OTHER\n"
+    if case == prefix + "_MISSING_TRANSITION":
         bad = json.loads(current[route.POLICY])
         bad["transition"]["added"] = bad["transition"]["added"][:-1]
         current[route.POLICY] = canonical(bad)
     current_tree, current_rows = invented_tree(current)
-    current_commit = commit(current_tree, [before], marker="p0-current")
+    current_commit = commit(current_tree, [before], marker=marker + "-current")
     head = blob(b"commit", current_commit)
     changed = sorted(name for name in set(previous) | set(current) if previous.get(name) != current.get(name))
-    if case == "P0_MISSING_DIFF":
-        changed.remove(P0_ROUTE_ADDED[0])
+    if case == prefix + "_MISSING_DIFF":
+        changed.remove(added[0])
     changed_raw = ("\0".join(changed) + "\0").encode()
     return {
         "head": head, "before": before, "current_commit": current_commit, "previous_commit": previous_commit,
@@ -1150,6 +1219,17 @@ def p0_route_fixture(case):
         "route_raw": current[route.POLICY], "material_raw": material_raw,
         "conventional": conventional, "material": material,
     }
+
+
+
+def p0_route_fixture(case):
+    return _other_route_fixture(case, P0_ROUTE_BEFORE_PATHS, P0_ROUTE_ADDED, "P0", "p0",
+                                "tools/ci/ram_msvc_p0_extra_unenrolled.json")
+
+
+def merkle_route_fixture(case):
+    return _other_route_fixture(case, MERKLE_ROUTE_BEFORE_PATHS, MERKLE_ROUTE_ADDED, "Merkle", "merkle",
+                                "tools/ci/ram_msvc_merkle_extra_unenrolled.json")
 
 
 class AutomaticRouteTests(unittest.TestCase):
@@ -1436,6 +1516,44 @@ class AutomaticRouteTests(unittest.TestCase):
                     self.assertEqual((receipt["decision"], receipt["changed"], receipt["conventional"],
                                        receipt["selected_roles"], receipt["selected_tu"], receipt["outside_selected"]),
                                      ("PILOT", 24, 331, 12, 7, 319))
+                else:
+                    with self.assertRaisesRegex(route.RouteHold, "^" + verdict + "$"):
+                        route.classify(**args)
+
+        # Exact additional six OTHER shapes. Prior conventional roster was checked above.
+        prior_conventional = args["conventional"]
+        self.assertEqual(_native_cap_pin(canonical(MERKLE_ROUTE_BEFORE_PATHS)), (
+            39534, "caa724d9578a1d9fb3103324a332895bacec1df12d4b1d842bb558b0f07c2711",
+            "2930126bc5cc8bf8eb7d1fe80a7c80c44ee49862",
+            "c53103668056c4373a1b43c4acac45b75e2a325cbd7f0225e4062e38239e921d",
+        ))
+        self.assertEqual(_native_cap_pin(canonical(MERKLE_ROUTE_ADDED)), (
+            286, "ccd2e03b89d2cffa94e784a9ee12701b129eae069512430bed94936fad965a8d",
+            "3f5a026e12def854d2f8edddeae1ae47fd688999",
+            "22a3627dc417bdba6124db6e4b54e854de234f39d4f4d4e8ae029e4cd8bb6a54",
+        ))
+        self.assertEqual((len(MERKLE_ROUTE_BEFORE_PATHS), len(MERKLE_ROUTE_ADDED), len(MERKLE_ROUTE_PINS)),
+                         (708, 6, 15))
+        self.assertEqual((len(MERKLE_ROUTE_CASES), len(MERKLE_ROUTE_KEYS)), (4, 7))
+        for case, verdict, head, root, rows, leaves, indices, receipt_index in MERKLE_ROUTE_CASES:
+            with self.subTest(merkle_native_route=case):
+                args = merkle_route_fixture(case)
+                self.assertEqual((args["head"], args["before"]), (head, MERKLE_ROUTE_BEFORE_HEAD))
+                self.assertEqual(args["conventional"], prior_conventional)
+                for key, index in zip(MERKLE_ROUTE_KEYS, indices, strict=True):
+                    self.assertEqual(_native_cap_pin(args[key]), MERKLE_ROUTE_PINS[index])
+                for key, tree_root, count, leaf_count in (
+                    ("previous_tree_raw", MERKLE_ROUTE_BEFORE_ROOT, 776, 708),
+                    ("current_tree_raw", root, rows, leaves),
+                ):
+                    tree = material.parse_rows(args[key])
+                    self.assertEqual(material.verify_tree(tree, tree_root),
+                                     {"root": tree_root, "rows": count, "directories": 69})
+                    self.assertEqual(sum(row["role"] == "blob" for row in tree.values()), leaf_count)
+                if verdict == "PASS":
+                    receipt = route.classify(**args)
+                    self.assertEqual(_native_cap_pin(canonical(receipt)), MERKLE_ROUTE_PINS[receipt_index])
+                    self.assertEqual((receipt["decision"], receipt["changed"]), ("PILOT", 16))
                 else:
                     with self.assertRaisesRegex(route.RouteHold, "^" + verdict + "$"):
                         route.classify(**args)

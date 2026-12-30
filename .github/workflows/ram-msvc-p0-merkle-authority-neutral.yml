@@ -1,0 +1,669 @@
+name: RAM MSVC P0 neutral Merkle source parser and invented relation controls
+
+"on":
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ram-msvc-p0-merkle-authority-neutral.yml'
+      - 'tools/ci/ram_msvc_p0_merkle_authority.ps1'
+      - 'tools/ci/ram_msvc_p0_merkle_frozen_test.ps1'
+      - 'tools/ci/ram_msvc_p0_merkle_authority.py'
+      - 'tools/ci/test_ram_msvc_p0_merkle_authority.py'
+      - 'tools/ci/ram_msvc_p0_merkle_frozen.json'
+
+permissions: {}
+
+concurrency:
+  group: ram-msvc-p0-merkle-neutral-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  merkle-source-parser:
+    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      FLITZ_EXPECTED_PARENT: ${{ github.event.before }}
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Checkout exact immutable Merkle source roles
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Parse exact two PowerShell roles without import or native execution
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $utf8=[Text.UTF8Encoding]::new($false,$true)
+          $watch=[Diagnostics.Stopwatch]::StartNew()
+          $state=[pscustomobject]@{Unknown=$false;Predicate='NONE';Code=78;Known=0;Post=0;Passes=0;ReadBytes=[long]0;Marker=$null}
+          $roles=[object[]]@(
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_authority.ps1';Relative='tools\ci\ram_msvc_p0_merkle_authority.ps1';Kind='PS';Extent=15255;Strong='191861273f80243c159460fc7df1aa98716ede1945da6d9126d46e9ef08214c6';Native='7a0aacac8800563affbb7af43ee05eef43e95a1f49582228a1a17c41382c1cf4';Functions=[string[]]@('P0Merkle-RolePaths','P0Merkle-TreePaths','P0Merkle-Workflow','P0Merkle-Need','P0Merkle-IsInt','P0Merkle-IsString','P0Merkle-IsBytes','P0Merkle-Bound','P0Merkle-Keys','P0Merkle-Hex','P0Merkle-Sha','P0Merkle-Native','P0Merkle-NativeId','P0Merkle-Context','P0Merkle-Transport','P0Merkle-Slice','P0Merkle-Take','P0Merkle-LE','P0Merkle-Ascii','P0Merkle-Tree','P0Merkle-Member','P0Merkle-Commit','P0Merkle-RoleObservations','P0Merkle-VerifyPacketCore','P0Merkle-VerifyPacket','P0Merkle-VerifyBodies','P0Merkle-Receive');Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_frozen_test.ps1';Relative='tools\ci\ram_msvc_p0_merkle_frozen_test.ps1';Kind='PS';Extent=12701;Strong='56ba74a76ca9bcc822f30e70e7971c0a7dc26650e0af6dd681c7afee60b8642a';Native='3d59d4e0a9ac2fb8fe28f7ae787558b48d3001fbd46144d703714159fb2feab0';Functions=[string[]]@('P0Test-Check','P0Test-EqualBytes','P0Test-IndependentPin','P0Test-MatchPin','P0Test-Canonical','P0Test-Part','P0Test-U','P0Test-Put','P0Test-Envelope','P0Test-Observations','P0Test-Bodies','P0Test-Refuse','P0Test-PacketMutation','P0Test-TransportMutation','P0Test-VerifyFrozen');Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_authority.py';Relative='tools\ci\ram_msvc_p0_merkle_authority.py';Kind='PY';Extent=14591;Strong='df9489256d7df6dc3f05ad30fa8f2d638714fd7d0945f4d07ca145add7c8c895';Native='07ea5c60d92a26d11ec93836575c104a063bb0613571cce98b0ee9da8890c030';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='test_ram_msvc_p0_merkle_authority.py';Relative='tools\ci\test_ram_msvc_p0_merkle_authority.py';Kind='PY';Extent=10918;Strong='1d12ffe77b59447570fa8e04aece33997b52dfcef36e446c855396094b0986b0';Native='cdf414b54ab1a58e1cb12ae3184c494511d6f79f1069a4f3fa8256d9361af2ae';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_frozen.json';Relative='tools\ci\ram_msvc_p0_merkle_frozen.json';Kind='JSON';Extent=92907;Strong='587437aa3e0bbf06c94db845e2610dfcde7826e73b09e61cfa9c84b1f991a215';Native='19bd67362dd6aa07ff09823f30543213ae72ec6c762e94fb9d978871edd253e7';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+          )
+          function X-Need($state,[bool]$ok,[string]$point){
+              if(!$ok){$state.Predicate=$point;throw [InvalidOperationException]::new('Merkle source transport')}
+          }
+          function X-Ordinal([string]$a,[string]$b){
+              return [String]::Equals($a,$b,[StringComparison]::Ordinal)
+          }
+          function X-Deadline($state){
+              X-Need $state (!$state.Unknown -and $watch.ElapsedMilliseconds-lt180000) 'SOURCE_DEADLINE'
+          }
+          function X-Text($state,[byte[]]$raw){
+              $text=$utf8.GetString($raw)
+              X-Need $state ($text.Length-gt0 -and $text[0]-ne[char]0xfeff -and $text.IndexOf([char]13)-lt0 -and
+                  $utf8.GetByteCount($text)-eq$raw.Length) 'SOURCE_TEXT'
+              return $text
+          }
+          function X-Mark($state,[string]$path){
+              X-Need $state ($path.Length-le220 -and $path-cmatch '\A[A-Za-z]:\\' -and
+                  (X-Ordinal ([IO.Path]::GetFullPath($path)) $path)) 'FIXED_PATH'
+              $ancestors=[Collections.Generic.List[string]]::new()
+              $parent=[IO.Directory]::GetParent($path)
+              while($null-ne$parent){
+                  X-Need $state ($ancestors.Count-lt16) 'ANCESTOR_CAP'
+                  $ancestors.Add($parent.FullName);$parent=$parent.Parent
+              }
+              for($i=$ancestors.Count-1;$i-ge0;$i--){
+                  $d=[IO.DirectoryInfo]::new($ancestors[$i]);$d.Refresh()
+                  X-Need $state ($d.Exists -and ([long]$d.Attributes-band 0x455640L)-eq0 -and
+                      $null-eq$d.LinkTarget -and (X-Ordinal $d.FullName $ancestors[$i])) 'ORDINARY_ANCESTOR'
+              }
+              $f=[IO.FileInfo]::new($path);$f.Refresh()
+              X-Need $state ($f.Exists -and ([long]$f.Attributes-band 0x455640L)-eq0 -and
+                  $null-eq$f.LinkTarget -and (X-Ordinal $f.FullName $path)) 'ORDINARY_LEAF'
+              return ,@([long]$f.Length,[long]$f.CreationTimeUtc.Ticks,[long]$f.LastWriteTimeUtc.Ticks,[long]$f.Attributes)
+          }
+          function X-SameMark($a,$b){
+              if($a-isnot[object[]] -or $b-isnot[object[]] -or $a.Length-ne4 -or $b.Length-ne4){return $false}
+              for($i=0;$i-lt4;$i++){if($a[$i]-isnot[long] -or $b[$i]-isnot[long] -or $a[$i]-ne$b[$i]){return $false}}
+              return $true
+          }
+          function X-Equal([byte[]]$a,[byte[]]$b){
+              return ($null-ne$a -and $null-ne$b -and $a.Length-eq$b.Length -and
+                  [Linq.Enumerable]::SequenceEqual[byte]($a,$b))
+          }
+          function X-Hash([byte[]]$raw){
+              return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($raw)).ToLowerInvariant()
+          }
+          function X-Pins($state,$role,[byte[]]$raw){
+              X-Need $state ($raw.Length-eq$role.Extent -and (X-Ordinal (X-Hash $raw) $role.Strong)) 'STRONG_PIN'
+              $prefix=$utf8.GetBytes('blob '+$raw.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[string][char]0)
+              $frame=[byte[]]::new($prefix.Length+$raw.Length)
+              [Array]::Copy($prefix,0,$frame,0,$prefix.Length)
+              [Array]::Copy($raw,0,$frame,$prefix.Length,$raw.Length)
+              X-Need $state (X-Ordinal (X-Hash $frame) $role.Native) 'NATIVE_PIN'
+              $null=X-Text $state $raw
+          }
+          function X-Open($state,$role,[int]$index){
+              X-Deadline $state
+              X-Need $state (!$role.Reserved -and $null-eq$role.Held -and $null-eq$role.Safe -and
+                  (X-SameMark (X-Mark $state $role.Path) $role.Mark)) 'PREOPEN_MARK'
+              $state.Unknown=$true;$role.Reserved=$true
+              $role.Held=[IO.File]::Open($role.Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+              X-Need $state ($role.Held-is[IO.FileStream] -and $role.Held.CanRead -and $role.Held.CanSeek) 'SOURCE_OWNER_UNKNOWN'
+              $role.Safe=$role.Held.SafeFileHandle
+              X-Need $state ($null-ne$role.Safe -and !$role.Safe.IsClosed -and !$role.Safe.IsInvalid) 'SOURCE_OWNER_UNKNOWN'
+              $role.RawValue=$role.Safe.DangerousGetHandle()
+              X-Need $state ($role.RawValue-is[IntPtr] -and $role.RawValue.ToInt64()-gt0) 'SOURCE_OWNER_UNKNOWN'
+              for($i=0;$i-lt$index;$i++){
+                  X-Need $state ($null-ne$roles[$i].Safe -and !$roles[$i].Safe.IsClosed -and
+                      !$roles[$i].Reserved -and $roles[$i].RawValue-ne$role.RawValue) 'SOURCE_HANDLE_ALIAS_UNKNOWN'
+              }
+              $role.Reserved=$false;$state.Unknown=$false
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'POSTOPEN_MARK'
+          }
+          function X-Read($state,$role){
+              X-Deadline $state
+              if($role.Reserved -or $null-eq$role.Held -or $null-eq$role.Safe -or $role.Safe.IsClosed -or $role.Safe.IsInvalid){
+                  $state.Unknown=$true;X-Need $state $false 'SOURCE_OWNER_UNKNOWN'
+              }
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'PRE_READ_MARK'
+              $raw=[byte[]]::new($role.Extent);$role.Pending=$raw
+              $state.Unknown=$true
+              $length=$role.Held.Length
+              X-Need $state ($length-is[long]) 'SOURCE_LENGTH_UNKNOWN'
+              $state.Unknown=$false;X-Need $state ($length-eq$role.Extent) 'SOURCE_EXTENT'
+              $state.Unknown=$true;$role.Held.Position=0;$pos=$role.Held.Position
+              X-Need $state ($pos-is[long]) 'SOURCE_POSITION_UNKNOWN'
+              $state.Unknown=$false;X-Need $state ($pos-eq0) 'SOURCE_POSITION'
+              $at=0
+              while($at-lt$raw.Length){
+                  X-Deadline $state
+                  $want=[Math]::Min(32768,$raw.Length-$at)
+                  $state.Unknown=$true;$got=$role.Held.Read($raw,$at,$want)
+                  X-Need $state ($got-is[int] -and $got-ge0 -and $got-le$want) 'SOURCE_READ_UNKNOWN'
+                  $state.Unknown=$false;X-Need $state ($got-gt0) 'SOURCE_SHORT'
+                  $at+=$got
+              }
+              X-Deadline $state
+              $state.Unknown=$true;$end=$role.Held.ReadByte();$pos=$role.Held.Position;$length=$role.Held.Length
+              X-Need $state ($end-is[int] -and $end-ge-1 -and $end-le255 -and $pos-is[long] -and $length-is[long]) 'SOURCE_EOF_UNKNOWN'
+              $state.Unknown=$false
+              X-Need $state ($end-eq-1 -and $pos-eq$raw.Length -and $length-eq$raw.Length) 'SOURCE_EOF'
+              X-Pins $state $role $raw
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'POST_READ_MARK'
+              $state.Passes++;$state.ReadBytes+=[long]$raw.Length;$role.Pending=$null
+              return ,$raw
+          }
+          function X-Parse($state,$role){
+              X-Deadline $state
+              X-Need $state ($role.Kind-ceq'PS' -and $role.Functions.Length-gt0 -and $role.Functions.Length-le32) 'AST_ROLE'
+              $source=X-Text $state $role.Raw
+              X-Need $state ($source-cnotmatch '(?im)^\s*#requires\b') 'SOURCE_REQUIREMENTS'
+              $tokens=$null;$errors=$null
+              $ast=[System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$tokens,[ref]$errors)
+              X-Need $state ($ast-is[System.Management.Automation.Language.ScriptBlockAst] -and $errors.Count-eq0 -and
+                  $tokens.Count-gt0 -and $tokens.Count-le50000 -and $null-eq$ast.ParamBlock -and
+                  $null-eq$ast.BeginBlock -and $null-eq$ast.ProcessBlock -and $null-eq$ast.DynamicParamBlock -and
+                  $null-eq$ast.CleanBlock -and $null-ne$ast.EndBlock -and $ast.EndBlock.Statements.Count-eq$role.Functions.Length -and
+                  ($null-eq$ast.UsingStatements -or $ast.UsingStatements.Count-eq0) -and
+                  ($null-eq$ast.EndBlock.Traps -or $ast.EndBlock.Traps.Count-eq0)) 'AST_SHAPE'
+              for($i=0;$i-lt$role.Functions.Length;$i++){
+                  $fn=$ast.EndBlock.Statements[$i]
+                  X-Need $state ($fn-is[System.Management.Automation.Language.FunctionDefinitionAst] -and
+                      (X-Ordinal $fn.Name $role.Functions[$i])) 'AST_FUNCTION_ORDER'
+              }
+              $role.Ast=$ast
+              return [int]$tokens.Count
+          }
+          function X-Close($state){
+              if($state.Unknown){return}
+              for($i=$roles.Length-1;$i-ge0;$i--){
+                  $role=$roles[$i]
+                  if($role.Reserved){$state.Unknown=$true;$state.Code=78;$state.Predicate='SOURCE_OWNER_UNKNOWN';break}
+                  if($null-eq$role.Held){continue}
+                  if($null-eq$role.Safe -or $role.Safe.IsClosed -or $role.Safe.IsInvalid){
+                      $state.Unknown=$true;$state.Code=78;$state.Predicate='CLOSE_PRE_UNKNOWN';break
+                  }
+                  $state.Unknown=$true
+                  try{
+                      $role.Held.Dispose()
+                      if(!$role.Safe.IsClosed){$state.Predicate='CLOSE_POST_UNKNOWN';$state.Code=78;break}
+                      $role.Held=$null;$role.Safe=$null;$state.Known++;$state.Unknown=$false
+                  }catch{$state.Predicate='CLOSE_UNKNOWN';$state.Code=78;break}
+              }
+              if(!$state.Unknown -and $state.Known-eq5){
+                  foreach($role in $roles){
+                      try{
+                          if(X-SameMark (X-Mark $state $role.Path) $role.Mark){$state.Post++}
+                          else{$state.Predicate='POSTCLOSE_MARK';$state.Code=78;break}
+                      }catch{$state.Predicate='POSTCLOSE_MARK';$state.Code=78;break}
+                  }
+              }
+          }
+          $phase='parser'
+          $expectedParent=$env:FLITZ_EVENT_BEFORE
+          $tokenCounts=[Collections.Generic.List[int]]::new(2)
+          try{
+              X-Need $state ((X-Ordinal $env:GITHUB_REPOSITORY 'strmt7/FlitzRAM') -and
+                  (X-Ordinal $env:GITHUB_REF 'refs/heads/main') -and
+                  (X-Ordinal $env:GITHUB_ACTIONS 'true') -and
+                  (X-Ordinal $env:GITHUB_EVENT_NAME 'push') -and
+                  (X-Ordinal $env:GITHUB_ACTOR 'strmt7') -and
+                  (X-Ordinal $env:GITHUB_TRIGGERING_ACTOR 'strmt7') -and
+                  (X-Ordinal $env:GITHUB_RUN_ATTEMPT '1') -and
+                  (X-Ordinal $env:REPOSITORY_PRIVATE 'false') -and
+                  (X-Ordinal $env:FLITZ_EXPECTED_PARENT $expectedParent) -and
+                  (X-Ordinal $env:FLITZ_EVENT_BEFORE $expectedParent) -and
+                  $expectedParent-cmatch '\A[0-9a-f]{64}\z' -and $expectedParent-cne('0'*64) -and
+                  (X-Ordinal $env:FLITZ_EVENT_CREATED 'false') -and (X-Ordinal $env:FLITZ_EVENT_DELETED 'false') -and
+                  (X-Ordinal $env:FLITZ_EVENT_FORCED 'false') -and
+                  (X-Ordinal $env:FLITZ_EVENT_HEAD_COMMIT $env:GITHUB_SHA) -and
+                  (X-Ordinal $env:FLITZ_EVENT_FIRST $env:GITHUB_SHA) -and
+                  (X-Ordinal $env:FLITZ_EVENT_SECOND_NULL 'true') -and
+                  $env:GITHUB_SHA-cmatch '\A[0-9a-f]{64}\z' -and $env:GITHUB_SHA-cne('0'*64) -and
+                  !(X-Ordinal $env:GITHUB_SHA $expectedParent) -and
+                  (X-Ordinal $env:FLITZ_EXPECTED_HEAD $env:GITHUB_SHA) -and
+                  (X-Ordinal $env:GITHUB_WORKFLOW_SHA $env:GITHUB_SHA) -and
+                  $env:GITHUB_RUN_ID-cmatch '\A[1-9][0-9]{0,20}\z' -and
+                  (X-Ordinal $env:GITHUB_JOB 'merkle-source-parser') -and
+                  (X-Ordinal $env:GITHUB_WORKFLOW_REF 'strmt7/FlitzRAM/.github/workflows/ram-msvc-p0-merkle-authority-neutral.yml@refs/heads/main') -and
+                  (X-Ordinal $env:RUNNER_ENVIRONMENT 'github-hosted') -and
+                  (X-Ordinal $env:RUNNER_OS 'Windows') -and (X-Ordinal $env:RUNNER_ARCH 'X64') -and
+                  (X-Ordinal $env:ImageOS 'win25-vs2026') -and (X-Ordinal $env:ImageVersion '20261213.340.1') -and
+                  [Environment]::OSVersion.Version.Build-eq26100 -and
+                  (X-Ordinal $PSVersionTable.PSEdition 'Core') -and
+                  (X-Ordinal ($PSVersionTable.PSVersion.ToString()) '7.6.11') -and
+                  (X-Ordinal ([Environment]::Version.ToString()) '10.0.16') -and
+                  [Environment]::Is64BitProcess -and [BitConverter]::IsLittleEndian -and [IntPtr]::Size-eq8 -and
+                  [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                  [Runtime.InteropServices.RuntimeInformation]::OSArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                  $ExecutionContext.SessionState.LanguageMode-eq'FullLanguage') 'EVENT_ENGINE'
+              X-Deadline $state
+              $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
+              X-Need $state ($root.Length-le160 -and (X-Ordinal $root $env:GITHUB_WORKSPACE) -and
+                  $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase)) 'SOURCE_ROOT'
+              X-Need $state ($roles.Length-eq5) 'ROLE_COUNT'
+              $charged=[long]0
+              $paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+              $sourceNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+              foreach($role in $roles){
+                  X-Deadline $state
+                  X-Need $state ($role.Extent-is[int] -and $role.Extent-gt0 -and $role.Extent-le131072 -and
+                      $role.Strong-cmatch '\A[0-9a-f]{64}\z' -and $role.Native-cmatch '\A[0-9a-f]{64}\z' -and
+                      $paths.Add($role.Relative) -and $sourceNames.Add($role.Role) -and
+                      $role.Relative-cmatch '\Atools\\ci\\[a-z0-9_.-]+\z') 'ROLE_SHAPE'
+                  $charged+=[long]$role.Extent
+                  $role.Path=$root+'\'+$role.Relative
+                  $role.Mark=X-Mark $state $role.Path
+                  X-Need $state ($role.Mark[0]-eq$role.Extent) 'MARK_EXTENT'
+              }
+              X-Need $state ($charged-eq146372 -and 3*$charged-eq439116) 'ROLE_CHARGE'
+              for($i=0;$i-lt$roles.Length;$i++){X-Open $state $roles[$i] $i}
+              foreach($role in $roles){
+                  $role.Raw=X-Read $state $role
+                  $role.Repeat=X-Read $state $role
+                  X-Need $state (X-Equal $role.Raw $role.Repeat) 'SOURCE_INITIAL_REPEAT'
+              }
+              foreach($role in $roles){
+                  if($role.Kind-ceq'PS'){$tokenCounts.Add((X-Parse $state $role))}
+                  else{X-Need $state (($role.Kind-ceq'JSON' -or $role.Kind-ceq'PY') -and $role.Functions.Length-eq0) 'PIN_ONLY_ROLE'}
+              }
+              X-Need $state ($tokenCounts.Count-eq2 -and $state.Passes-eq10 -and $state.ReadBytes-eq292744) 'PARSE_AGGREGATE'
+              foreach($role in $roles){
+                  X-Deadline $state
+                  $again=X-Read $state $role
+                  X-Need $state ((X-Equal $again $role.Raw) -and (X-Equal $again $role.Repeat)) 'SOURCE_FINAL_REPEAT'
+              }
+              X-Need $state ($state.Passes-eq15 -and $state.ReadBytes-eq439116) 'SOURCE_FINAL_AGGREGATE'
+              X-Deadline $state
+              $state.Code=0
+          }catch{
+              if($state.Predicate-ceq'NONE'){$state.Predicate='UNEXPECTED'}
+              $state.Code=78
+          }finally{
+              X-Close $state
+          }
+          $qualified=$state.Code-eq0 -and !$state.Unknown -and $state.Predicate-ceq'NONE' -and
+              $state.Known-eq5 -and $state.Post-eq5 -and $state.Passes-eq15 -and $state.ReadBytes-eq439116 -and
+              $tokenCounts.Count-eq2 -and $watch.ElapsedMilliseconds-lt180000
+          if($qualified){
+              $receipt=[ordered]@{state='PASS';phase=$phase;sourceRoles=5;sourceBytes=146372;sourcePasses=15;
+                  sourceReadBytes=439116;knownClose=5;postclose=5;astScripts=2;astErrors=0;
+                  astTokens=[int[]]$tokenCounts.ToArray();stock=$false;native=$false;compiler=$false;sourceOwnerKnown=$false}
+          
+              [Console]::WriteLine(($receipt | ConvertTo-Json -Compress -Depth 4))
+              exit 0
+          }
+          if(!$state.Unknown -and $state.Predicate-ceq'NONE'){$state.Predicate='FINAL_GATE'}
+          $hold=[ordered]@{state='HOLD';phase=$phase;reason=$state.Predicate;ownerUnknown=$state.Unknown;
+              sourcePasses=$state.Passes;knownClose=$state.Known;postclose=$state.Post;
+              stock=$false;native=$false;compiler=$false;sourceOwnerKnown=$false}
+          [Console]::WriteLine(($hold | ConvertTo-Json -Compress -Depth 3))
+          if($state.Unknown){exit 79}
+          exit 78
+
+  merkle-neutral-pure:
+    needs: merkle-source-parser
+    if: ${{ false && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      FLITZ_EXPECTED_PARENT: '0000000000000000000000000000000000000000000000000000000000000000'
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    steps:
+      - name: Checkout exact immutable Merkle source roles
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Run exact invented Merkle relation controls from held source only
+        if: ${{ false && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $utf8=[Text.UTF8Encoding]::new($false,$true)
+          $watch=[Diagnostics.Stopwatch]::StartNew()
+          $state=[pscustomobject]@{Unknown=$false;Predicate='NONE';Code=78;Known=0;Post=0;Passes=0;ReadBytes=[long]0;Marker=$null;CloseAttempted=$false;SourcePreclosed=$false}
+          $roles=[object[]]@(
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_authority.ps1';Relative='tools\ci\ram_msvc_p0_merkle_authority.ps1';Kind='PS';Extent=15255;Strong='191861273f80243c159460fc7df1aa98716ede1945da6d9126d46e9ef08214c6';Native='7a0aacac8800563affbb7af43ee05eef43e95a1f49582228a1a17c41382c1cf4';Functions=[string[]]@('P0Merkle-RolePaths','P0Merkle-TreePaths','P0Merkle-Workflow','P0Merkle-Need','P0Merkle-IsInt','P0Merkle-IsString','P0Merkle-IsBytes','P0Merkle-Bound','P0Merkle-Keys','P0Merkle-Hex','P0Merkle-Sha','P0Merkle-Native','P0Merkle-NativeId','P0Merkle-Context','P0Merkle-Transport','P0Merkle-Slice','P0Merkle-Take','P0Merkle-LE','P0Merkle-Ascii','P0Merkle-Tree','P0Merkle-Member','P0Merkle-Commit','P0Merkle-RoleObservations','P0Merkle-VerifyPacketCore','P0Merkle-VerifyPacket','P0Merkle-VerifyBodies','P0Merkle-Receive');Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_frozen_test.ps1';Relative='tools\ci\ram_msvc_p0_merkle_frozen_test.ps1';Kind='PS';Extent=12701;Strong='56ba74a76ca9bcc822f30e70e7971c0a7dc26650e0af6dd681c7afee60b8642a';Native='3d59d4e0a9ac2fb8fe28f7ae787558b48d3001fbd46144d703714159fb2feab0';Functions=[string[]]@('P0Test-Check','P0Test-EqualBytes','P0Test-IndependentPin','P0Test-MatchPin','P0Test-Canonical','P0Test-Part','P0Test-U','P0Test-Put','P0Test-Envelope','P0Test-Observations','P0Test-Bodies','P0Test-Refuse','P0Test-PacketMutation','P0Test-TransportMutation','P0Test-VerifyFrozen');Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_authority.py';Relative='tools\ci\ram_msvc_p0_merkle_authority.py';Kind='PY';Extent=14591;Strong='df9489256d7df6dc3f05ad30fa8f2d638714fd7d0945f4d07ca145add7c8c895';Native='07ea5c60d92a26d11ec93836575c104a063bb0613571cce98b0ee9da8890c030';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='test_ram_msvc_p0_merkle_authority.py';Relative='tools\ci\test_ram_msvc_p0_merkle_authority.py';Kind='PY';Extent=10918;Strong='1d12ffe77b59447570fa8e04aece33997b52dfcef36e446c855396094b0986b0';Native='cdf414b54ab1a58e1cb12ae3184c494511d6f79f1069a4f3fa8256d9361af2ae';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_frozen.json';Relative='tools\ci\ram_msvc_p0_merkle_frozen.json';Kind='JSON';Extent=92907;Strong='587437aa3e0bbf06c94db845e2610dfcde7826e73b09e61cfa9c84b1f991a215';Native='19bd67362dd6aa07ff09823f30543213ae72ec6c762e94fb9d978871edd253e7';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+          )
+          function X-Need($state,[bool]$ok,[string]$point){
+              if(!$ok){$state.Predicate=$point;throw [InvalidOperationException]::new('Merkle source transport')}
+          }
+          function X-Ordinal([string]$a,[string]$b){
+              return [String]::Equals($a,$b,[StringComparison]::Ordinal)
+          }
+          function X-Deadline($state){
+              X-Need $state (!$state.Unknown -and $watch.ElapsedMilliseconds-lt180000) 'SOURCE_DEADLINE'
+          }
+          function X-Text($state,[byte[]]$raw){
+              $text=$utf8.GetString($raw)
+              X-Need $state ($text.Length-gt0 -and $text[0]-ne[char]0xfeff -and $text.IndexOf([char]13)-lt0 -and
+                  $utf8.GetByteCount($text)-eq$raw.Length) 'SOURCE_TEXT'
+              return $text
+          }
+          function X-Mark($state,[string]$path){
+              X-Need $state ($path.Length-le220 -and $path-cmatch '\A[A-Za-z]:\\' -and
+                  (X-Ordinal ([IO.Path]::GetFullPath($path)) $path)) 'FIXED_PATH'
+              $ancestors=[Collections.Generic.List[string]]::new()
+              $parent=[IO.Directory]::GetParent($path)
+              while($null-ne$parent){
+                  X-Need $state ($ancestors.Count-lt16) 'ANCESTOR_CAP'
+                  $ancestors.Add($parent.FullName);$parent=$parent.Parent
+              }
+              for($i=$ancestors.Count-1;$i-ge0;$i--){
+                  $d=[IO.DirectoryInfo]::new($ancestors[$i]);$d.Refresh()
+                  X-Need $state ($d.Exists -and ([long]$d.Attributes-band 0x455640L)-eq0 -and
+                      $null-eq$d.LinkTarget -and (X-Ordinal $d.FullName $ancestors[$i])) 'ORDINARY_ANCESTOR'
+              }
+              $f=[IO.FileInfo]::new($path);$f.Refresh()
+              X-Need $state ($f.Exists -and ([long]$f.Attributes-band 0x455640L)-eq0 -and
+                  $null-eq$f.LinkTarget -and (X-Ordinal $f.FullName $path)) 'ORDINARY_LEAF'
+              return ,@([long]$f.Length,[long]$f.CreationTimeUtc.Ticks,[long]$f.LastWriteTimeUtc.Ticks,[long]$f.Attributes)
+          }
+          function X-SameMark($a,$b){
+              if($a-isnot[object[]] -or $b-isnot[object[]] -or $a.Length-ne4 -or $b.Length-ne4){return $false}
+              for($i=0;$i-lt4;$i++){if($a[$i]-isnot[long] -or $b[$i]-isnot[long] -or $a[$i]-ne$b[$i]){return $false}}
+              return $true
+          }
+          function X-Equal([byte[]]$a,[byte[]]$b){
+              return ($null-ne$a -and $null-ne$b -and $a.Length-eq$b.Length -and
+                  [Linq.Enumerable]::SequenceEqual[byte]($a,$b))
+          }
+          function X-Hash([byte[]]$raw){
+              return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($raw)).ToLowerInvariant()
+          }
+          function X-Pins($state,$role,[byte[]]$raw){
+              X-Need $state ($raw.Length-eq$role.Extent -and (X-Ordinal (X-Hash $raw) $role.Strong)) 'STRONG_PIN'
+              $prefix=$utf8.GetBytes('blob '+$raw.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[string][char]0)
+              $frame=[byte[]]::new($prefix.Length+$raw.Length)
+              [Array]::Copy($prefix,0,$frame,0,$prefix.Length)
+              [Array]::Copy($raw,0,$frame,$prefix.Length,$raw.Length)
+              X-Need $state (X-Ordinal (X-Hash $frame) $role.Native) 'NATIVE_PIN'
+              $null=X-Text $state $raw
+          }
+          function X-Open($state,$role,[int]$index){
+              X-Deadline $state
+              X-Need $state (!$role.Reserved -and $null-eq$role.Held -and $null-eq$role.Safe -and
+                  (X-SameMark (X-Mark $state $role.Path) $role.Mark)) 'PREOPEN_MARK'
+              $state.Unknown=$true;$role.Reserved=$true
+              $role.Held=[IO.File]::Open($role.Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+              X-Need $state ($role.Held-is[IO.FileStream] -and $role.Held.CanRead -and $role.Held.CanSeek) 'SOURCE_OWNER_UNKNOWN'
+              $role.Safe=$role.Held.SafeFileHandle
+              X-Need $state ($null-ne$role.Safe -and !$role.Safe.IsClosed -and !$role.Safe.IsInvalid) 'SOURCE_OWNER_UNKNOWN'
+              $role.RawValue=$role.Safe.DangerousGetHandle()
+              X-Need $state ($role.RawValue-is[IntPtr] -and $role.RawValue.ToInt64()-gt0) 'SOURCE_OWNER_UNKNOWN'
+              for($i=0;$i-lt$index;$i++){
+                  X-Need $state ($null-ne$roles[$i].Safe -and !$roles[$i].Safe.IsClosed -and
+                      !$roles[$i].Reserved -and $roles[$i].RawValue-ne$role.RawValue) 'SOURCE_HANDLE_ALIAS_UNKNOWN'
+              }
+              $role.Reserved=$false;$state.Unknown=$false
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'POSTOPEN_MARK'
+          }
+          function X-Read($state,$role){
+              X-Deadline $state
+              if($role.Reserved -or $null-eq$role.Held -or $null-eq$role.Safe -or $role.Safe.IsClosed -or $role.Safe.IsInvalid){
+                  $state.Unknown=$true;X-Need $state $false 'SOURCE_OWNER_UNKNOWN'
+              }
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'PRE_READ_MARK'
+              $raw=[byte[]]::new($role.Extent);$role.Pending=$raw
+              $state.Unknown=$true
+              $length=$role.Held.Length
+              X-Need $state ($length-is[long]) 'SOURCE_LENGTH_UNKNOWN'
+              $state.Unknown=$false;X-Need $state ($length-eq$role.Extent) 'SOURCE_EXTENT'
+              $state.Unknown=$true;$role.Held.Position=0;$pos=$role.Held.Position
+              X-Need $state ($pos-is[long]) 'SOURCE_POSITION_UNKNOWN'
+              $state.Unknown=$false;X-Need $state ($pos-eq0) 'SOURCE_POSITION'
+              $at=0
+              while($at-lt$raw.Length){
+                  X-Deadline $state
+                  $want=[Math]::Min(32768,$raw.Length-$at)
+                  $state.Unknown=$true;$got=$role.Held.Read($raw,$at,$want)
+                  X-Need $state ($got-is[int] -and $got-ge0 -and $got-le$want) 'SOURCE_READ_UNKNOWN'
+                  $state.Unknown=$false;X-Need $state ($got-gt0) 'SOURCE_SHORT'
+                  $at+=$got
+              }
+              X-Deadline $state
+              $state.Unknown=$true;$end=$role.Held.ReadByte();$pos=$role.Held.Position;$length=$role.Held.Length
+              X-Need $state ($end-is[int] -and $end-ge-1 -and $end-le255 -and $pos-is[long] -and $length-is[long]) 'SOURCE_EOF_UNKNOWN'
+              $state.Unknown=$false
+              X-Need $state ($end-eq-1 -and $pos-eq$raw.Length -and $length-eq$raw.Length) 'SOURCE_EOF'
+              X-Pins $state $role $raw
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'POST_READ_MARK'
+              $state.Passes++;$state.ReadBytes+=[long]$raw.Length;$role.Pending=$null
+              return ,$raw
+          }
+          function X-Parse($state,$role){
+              X-Deadline $state
+              X-Need $state ($role.Kind-ceq'PS' -and $role.Functions.Length-gt0 -and $role.Functions.Length-le32) 'AST_ROLE'
+              $source=X-Text $state $role.Raw
+              X-Need $state ($source-cnotmatch '(?im)^\s*#requires\b') 'SOURCE_REQUIREMENTS'
+              $tokens=$null;$errors=$null
+              $ast=[System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$tokens,[ref]$errors)
+              X-Need $state ($ast-is[System.Management.Automation.Language.ScriptBlockAst] -and $errors.Count-eq0 -and
+                  $tokens.Count-gt0 -and $tokens.Count-le50000 -and $null-eq$ast.ParamBlock -and
+                  $null-eq$ast.BeginBlock -and $null-eq$ast.ProcessBlock -and $null-eq$ast.DynamicParamBlock -and
+                  $null-eq$ast.CleanBlock -and $null-ne$ast.EndBlock -and $ast.EndBlock.Statements.Count-eq$role.Functions.Length -and
+                  ($null-eq$ast.UsingStatements -or $ast.UsingStatements.Count-eq0) -and
+                  ($null-eq$ast.EndBlock.Traps -or $ast.EndBlock.Traps.Count-eq0)) 'AST_SHAPE'
+              for($i=0;$i-lt$role.Functions.Length;$i++){
+                  $fn=$ast.EndBlock.Statements[$i]
+                  X-Need $state ($fn-is[System.Management.Automation.Language.FunctionDefinitionAst] -and
+                      (X-Ordinal $fn.Name $role.Functions[$i])) 'AST_FUNCTION_ORDER'
+              }
+              $role.Ast=$ast
+              return [int]$tokens.Count
+          }
+          function X-Close($state){
+              if($state.Unknown){return}
+              for($i=$roles.Length-1;$i-ge0;$i--){
+                  $role=$roles[$i]
+                  if($role.Reserved){$state.Unknown=$true;$state.Code=78;$state.Predicate='SOURCE_OWNER_UNKNOWN';break}
+                  if($null-eq$role.Held){continue}
+                  if($null-eq$role.Safe -or $role.Safe.IsClosed -or $role.Safe.IsInvalid){
+                      $state.Unknown=$true;$state.Code=78;$state.Predicate='CLOSE_PRE_UNKNOWN';break
+                  }
+                  $state.Unknown=$true
+                  try{
+                      $role.Held.Dispose()
+                      if(!$role.Safe.IsClosed){$state.Predicate='CLOSE_POST_UNKNOWN';$state.Code=78;break}
+                      $role.Held=$null;$role.Safe=$null;$state.Known++;$state.Unknown=$false
+                  }catch{$state.Predicate='CLOSE_UNKNOWN';$state.Code=78;break}
+              }
+              if(!$state.Unknown -and $state.Known-eq5){
+                  foreach($role in $roles){
+                      try{
+                          if(X-SameMark (X-Mark $state $role.Path) $role.Mark){$state.Post++}
+                          else{$state.Predicate='POSTCLOSE_MARK';$state.Code=78;break}
+                      }catch{$state.Predicate='POSTCLOSE_MARK';$state.Code=78;break}
+                  }
+              }
+          }
+          $phase='pure'
+          $expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
+          $tokenCounts=[Collections.Generic.List[int]]::new(2)
+          try{
+              X-Need $state ((X-Ordinal $env:GITHUB_REPOSITORY 'strmt7/FlitzRAM') -and
+                  (X-Ordinal $env:GITHUB_REF 'refs/heads/main') -and
+                  (X-Ordinal $env:GITHUB_ACTIONS 'true') -and
+                  (X-Ordinal $env:GITHUB_EVENT_NAME 'push') -and
+                  (X-Ordinal $env:GITHUB_ACTOR 'strmt7') -and
+                  (X-Ordinal $env:GITHUB_TRIGGERING_ACTOR 'strmt7') -and
+                  (X-Ordinal $env:GITHUB_RUN_ATTEMPT '1') -and
+                  (X-Ordinal $env:REPOSITORY_PRIVATE 'false') -and
+                  (X-Ordinal $env:FLITZ_EXPECTED_PARENT $expectedParent) -and
+                  (X-Ordinal $env:FLITZ_EVENT_BEFORE $expectedParent) -and
+                  $expectedParent-cmatch '\A[0-9a-f]{64}\z' -and $expectedParent-cne('0'*64) -and
+                  (X-Ordinal $env:FLITZ_EVENT_CREATED 'false') -and (X-Ordinal $env:FLITZ_EVENT_DELETED 'false') -and
+                  (X-Ordinal $env:FLITZ_EVENT_FORCED 'false') -and
+                  (X-Ordinal $env:FLITZ_EVENT_HEAD_COMMIT $env:GITHUB_SHA) -and
+                  (X-Ordinal $env:FLITZ_EVENT_FIRST $env:GITHUB_SHA) -and
+                  (X-Ordinal $env:FLITZ_EVENT_SECOND_NULL 'true') -and
+                  $env:GITHUB_SHA-cmatch '\A[0-9a-f]{64}\z' -and $env:GITHUB_SHA-cne('0'*64) -and
+                  !(X-Ordinal $env:GITHUB_SHA $expectedParent) -and
+                  (X-Ordinal $env:FLITZ_EXPECTED_HEAD $env:GITHUB_SHA) -and
+                  (X-Ordinal $env:GITHUB_WORKFLOW_SHA $env:GITHUB_SHA) -and
+                  $env:GITHUB_RUN_ID-cmatch '\A[1-9][0-9]{0,20}\z' -and
+                  (X-Ordinal $env:GITHUB_JOB 'merkle-neutral-pure') -and
+                  (X-Ordinal $env:GITHUB_WORKFLOW_REF 'strmt7/FlitzRAM/.github/workflows/ram-msvc-p0-merkle-authority-neutral.yml@refs/heads/main') -and
+                  (X-Ordinal $env:RUNNER_ENVIRONMENT 'github-hosted') -and
+                  (X-Ordinal $env:RUNNER_OS 'Windows') -and (X-Ordinal $env:RUNNER_ARCH 'X64') -and
+                  (X-Ordinal $env:ImageOS 'win25-vs2026') -and (X-Ordinal $env:ImageVersion '20261213.340.1') -and
+                  [Environment]::OSVersion.Version.Build-eq26100 -and
+                  (X-Ordinal $PSVersionTable.PSEdition 'Core') -and
+                  (X-Ordinal ($PSVersionTable.PSVersion.ToString()) '7.6.11') -and
+                  (X-Ordinal ([Environment]::Version.ToString()) '10.0.16') -and
+                  [Environment]::Is64BitProcess -and [BitConverter]::IsLittleEndian -and [IntPtr]::Size-eq8 -and
+                  [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                  [Runtime.InteropServices.RuntimeInformation]::OSArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                  $ExecutionContext.SessionState.LanguageMode-eq'FullLanguage') 'EVENT_ENGINE'
+              X-Deadline $state
+              $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
+              X-Need $state ($root.Length-le160 -and (X-Ordinal $root $env:GITHUB_WORKSPACE) -and
+                  $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase)) 'SOURCE_ROOT'
+              X-Need $state ($roles.Length-eq5) 'ROLE_COUNT'
+              $charged=[long]0
+              $paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+              $sourceNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+              foreach($role in $roles){
+                  X-Deadline $state
+                  X-Need $state ($role.Extent-is[int] -and $role.Extent-gt0 -and $role.Extent-le131072 -and
+                      $role.Strong-cmatch '\A[0-9a-f]{64}\z' -and $role.Native-cmatch '\A[0-9a-f]{64}\z' -and
+                      $paths.Add($role.Relative) -and $sourceNames.Add($role.Role) -and
+                      $role.Relative-cmatch '\Atools\\ci\\[a-z0-9_.-]+\z') 'ROLE_SHAPE'
+                  $charged+=[long]$role.Extent
+                  $role.Path=$root+'\'+$role.Relative
+                  $role.Mark=X-Mark $state $role.Path
+                  X-Need $state ($role.Mark[0]-eq$role.Extent) 'MARK_EXTENT'
+              }
+              X-Need $state ($charged-eq146372 -and 3*$charged-eq439116) 'ROLE_CHARGE'
+              for($i=0;$i-lt$roles.Length;$i++){X-Open $state $roles[$i] $i}
+              foreach($role in $roles){
+                  $role.Raw=X-Read $state $role
+                  $role.Repeat=X-Read $state $role
+                  X-Need $state (X-Equal $role.Raw $role.Repeat) 'SOURCE_INITIAL_REPEAT'
+              }
+              foreach($role in $roles){
+                  if($role.Kind-ceq'PS'){$tokenCounts.Add((X-Parse $state $role))}
+                  else{X-Need $state (($role.Kind-ceq'JSON' -or $role.Kind-ceq'PY') -and $role.Functions.Length-eq0) 'PIN_ONLY_ROLE'}
+              }
+              X-Need $state ($tokenCounts.Count-eq2 -and $state.Passes-eq10 -and $state.ReadBytes-eq292744) 'PARSE_AGGREGATE'
+              foreach($role in $roles){
+                  X-Deadline $state
+                  $again=X-Read $state $role
+                  X-Need $state ((X-Equal $again $role.Raw) -and (X-Equal $again $role.Repeat)) 'SOURCE_FINAL_REPEAT'
+              }
+              X-Need $state ($state.Passes-eq15 -and $state.ReadBytes-eq439116) 'SOURCE_FINAL_AGGREGATE'
+              X-Deadline $state
+              # Retire the captured source holder completely before any
+              # in-memory function invocation. No named repeat or reread after entry.
+              $state.CloseAttempted=$true
+              X-Close $state
+              if($state.Unknown -or $state.Predicate-cne'NONE' -or
+                  $state.Known-ne5 -or $state.Post-ne5 -or
+                  $state.Passes-ne15 -or $state.ReadBytes-ne439116){
+                  if($state.Predicate-ceq'NONE'){$state.Predicate='SOURCE_PREENTRY_CLOSE'}
+                  throw [InvalidOperationException]::new('Merkle source retirement')
+              }
+              $state.SourcePreclosed=$true
+              X-Deadline $state
+              # Import only the two exact captured, parsed functions-only neutral scripts.
+              # Python helpers remain pinned source and were independently tested; no Python here.
+              $importNames=[string[]]@('ram_msvc_p0_merkle_authority.ps1','ram_msvc_p0_merkle_frozen_test.ps1')
+              for($i=0;$i-lt2;$i++){
+                  X-Deadline $state
+                  X-Need $state ((X-Ordinal $roles[$i].Role $importNames[$i]) -and
+                      $roles[$i].Ast-is[System.Management.Automation.Language.ScriptBlockAst]) 'PURE_IMPORT_SCOPE'
+                  $block=$roles[$i].Ast.GetScriptBlock()
+                  X-Need $state ($block-is[scriptblock]) 'PURE_BLOCK'
+                  $state.Unknown=$true
+                  $result=@(. $block)
+                  X-Need $state ($result.Count-eq0) 'PURE_IMPORT_OUTPUT'
+                  $state.Unknown=$false
+              }
+              X-Deadline $state
+              X-Need $state ((X-Ordinal $roles[4].Role 'ram_msvc_p0_merkle_frozen.json') -and $roles[4].Kind-ceq'JSON') 'PURE_FIXTURE_ORDER'
+              $state.Unknown=$true
+              $fixture=ConvertFrom-Json -InputObject (X-Text $state $roles[4].Raw) -AsHashtable -Depth 24
+              X-Need $state ($null-ne$fixture -and $fixture.GetType()-eq[System.Management.Automation.OrderedHashtable] -and
+                  $fixture.Count-eq9 -and $fixture['schema']-ceq'FlitzRAM-P0-Merkle-neutral-fixture/1') 'PURE_FIXTURE_SHAPE'
+              $answer=P0Test-VerifyFrozen $fixture
+              X-Need $state ($null-ne$answer -and $answer.GetType()-eq[hashtable] -and $answer.Count-eq7) 'PURE_RESULT_SHAPE'
+              $keys=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+              foreach($k in $answer.Keys){X-Need $state ($k-is[string] -and $keys.Add($k)) 'PURE_RESULT_KEY'}
+              foreach($k in @('relation','proofPositive','proofRefused','transportPositive','transportRefused','scalar','sourceOwnerKnown')){
+                  X-Need $state ($keys.Contains($k)) 'PURE_RESULT_KEY'
+              }
+              X-Need $state ($answer['relation']-is[string] -and (X-Ordinal $answer['relation'] 'PASS_NEUTRAL_KAT') -and
+                  $answer['sourceOwnerKnown']-is[bool] -and !$answer['sourceOwnerKnown']) 'PURE_RESULT_STATE'
+              $numeric=@{proofPositive=2;proofRefused=39;transportPositive=8;transportRefused=13;scalar=30}
+              foreach($k in $numeric.Keys){
+                  $v=$answer[$k]
+                  X-Need $state (($v-is[int] -or $v-is[long]) -and $v-eq$numeric[$k]) 'PURE_RESULT_DENOMINATOR'
+              }
+              $state.Unknown=$false
+              $state.Marker='RAM_MSVC_P0_MERKLE_NEUTRAL_R0 PASS proofPositive=2 proofRefused=39 transportPositive=8 transportRefused=13 scalar=30 ownerKnown=NO native=NO stock=NO compiler=NO'
+              X-Deadline $state
+              $state.Code=0
+          }catch{
+              if($state.Predicate-ceq'NONE'){$state.Predicate='UNEXPECTED'}
+              $state.Code=78
+          }finally{
+              if(!$state.CloseAttempted){
+                  $state.CloseAttempted=$true
+                  X-Close $state
+              }
+          }
+          if($state.Code-eq0 -and ($state.Marker-isnot[string] -or $state.Marker.Length-ne161)){
+              $state.Code=78;$state.Predicate='PURE_MARKER_SHAPE'
+          }
+          $qualified=$state.Code-eq0 -and !$state.Unknown -and $state.Predicate-ceq'NONE' -and
+              $state.CloseAttempted -and $state.SourcePreclosed -and
+              $state.Known-eq5 -and $state.Post-eq5 -and $state.Passes-eq15 -and $state.ReadBytes-eq439116 -and
+              $tokenCounts.Count-eq2 -and $watch.ElapsedMilliseconds-lt180000
+          if($qualified){
+              $receipt=[ordered]@{state='PASS';phase=$phase;sourceRoles=5;sourceBytes=146372;sourcePasses=15;
+                  sourceReadBytes=439116;knownClose=5;postclose=5;astScripts=2;astErrors=0;
+                  astTokens=[int[]]$tokenCounts.ToArray();stock=$false;native=$false;compiler=$false;sourceOwnerKnown=$false}
+              $receipt['marker']=$state.Marker
+              [Console]::WriteLine(($receipt | ConvertTo-Json -Compress -Depth 4))
+              exit 0
+          }
+          if(!$state.Unknown -and $state.Predicate-ceq'NONE'){$state.Predicate='FINAL_GATE'}
+          $hold=[ordered]@{state='HOLD';phase=$phase;reason=$state.Predicate;ownerUnknown=$state.Unknown;
+              sourcePasses=$state.Passes;knownClose=$state.Known;postclose=$state.Post;
+              stock=$false;native=$false;compiler=$false;sourceOwnerKnown=$false}
+          [Console]::WriteLine(($hold | ConvertTo-Json -Compress -Depth 3))
+          if($state.Unknown){exit 79}
+          exit 78
