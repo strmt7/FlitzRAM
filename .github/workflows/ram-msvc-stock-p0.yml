@@ -694,3 +694,1056 @@ jobs:
           $receipt=[ordered]@{state='HOLD';phase='metadata';reason='EXTERNAL_CURRENT_AUTHORITY';stock=$false;native=$false;compiler=$false}
           [Console]::WriteLine(($receipt | ConvertTo-Json -Compress -Depth 3))
           exit 78
+
+  p0-authority-producer:
+    needs: p0-source-parser
+    if: ${{ false && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      FLITZ_EXPECTED_PARENT: '0000000000000000000000000000000000000000000000000000000000000000'
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+    outputs:
+      version: ${{ steps.proof.outputs.version }}
+      packetBytes: ${{ steps.proof.outputs.packetBytes }}
+      packetSha256: ${{ steps.proof.outputs.packetSha256 }}
+      chunks: ${{ steps.proof.outputs.chunks }}
+      chunk0: ${{ steps.proof.outputs.chunk0 }}
+      chunk1: ${{ steps.proof.outputs.chunk1 }}
+      chunk2: ${{ steps.proof.outputs.chunk2 }}
+      chunk3: ${{ steps.proof.outputs.chunk3 }}
+      chunk4: ${{ steps.proof.outputs.chunk4 }}
+      chunk5: ${{ steps.proof.outputs.chunk5 }}
+      authorityHead: ${{ steps.proof.outputs.authorityHead }}
+      authorityTree: ${{ steps.proof.outputs.authorityTree }}
+      authorityParent: ${{ steps.proof.outputs.authorityParent }}
+      authoritySourceRoster: ${{ steps.proof.outputs.authoritySourceRoster }}
+      authorityRunId: ${{ steps.proof.outputs.authorityRunId }}
+      authorityWorkflow: ${{ steps.proof.outputs.authorityWorkflow }}
+    steps:
+      - name: Checkout exact immutable P0 authority roles
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Construct bounded raw Git256 source authority only
+        id: proof
+        if: ${{ false && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          exec /usr/bin/env -i PATH=/usr/bin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8 HOME=/nonexistent TMPDIR=/nonexistent \
+            GITHUB_ACTIONS="$GITHUB_ACTIONS" RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" RUNNER_OS="$RUNNER_OS" \
+            RUNNER_ARCH="$RUNNER_ARCH" ImageVersion="$ImageVersion" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" \
+            GITHUB_REPOSITORY_OWNER="$GITHUB_REPOSITORY_OWNER" GITHUB_REF="$GITHUB_REF" GITHUB_REF_TYPE="$GITHUB_REF_TYPE" \
+            GITHUB_SERVER_URL="$GITHUB_SERVER_URL" GITHUB_ACTOR="$GITHUB_ACTOR" GITHUB_TRIGGERING_ACTOR="$GITHUB_TRIGGERING_ACTOR" \
+            GITHUB_EVENT_NAME="$GITHUB_EVENT_NAME" GITHUB_JOB="$GITHUB_JOB" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+            GITHUB_WORKFLOW_REF="$GITHUB_WORKFLOW_REF" REPOSITORY_PRIVATE="$REPOSITORY_PRIVATE" FLITZ_EVENT_CREATED="$FLITZ_EVENT_CREATED" \
+            FLITZ_EVENT_DELETED="$FLITZ_EVENT_DELETED" FLITZ_EVENT_FORCED="$FLITZ_EVENT_FORCED" FLITZ_EVENT_SECOND_NULL="$FLITZ_EVENT_SECOND_NULL" \
+            GITHUB_SHA="$GITHUB_SHA" GITHUB_WORKFLOW_SHA="$GITHUB_WORKFLOW_SHA" FLITZ_EXPECTED_HEAD="$FLITZ_EXPECTED_HEAD" \
+            FLITZ_EXPECTED_PARENT="$FLITZ_EXPECTED_PARENT" FLITZ_EVENT_BEFORE="$FLITZ_EVENT_BEFORE" FLITZ_EVENT_HEAD_COMMIT="$FLITZ_EVENT_HEAD_COMMIT" \
+            FLITZ_EVENT_FIRST="$FLITZ_EVENT_FIRST" GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_WORKSPACE="$GITHUB_WORKSPACE" \
+            RUNNER_TEMP="$RUNNER_TEMP" GITHUB_EVENT_PATH="$GITHUB_EVENT_PATH" GITHUB_OUTPUT="$GITHUB_OUTPUT" \
+            RUNNER_TRACKING_ID="$RUNNER_TRACKING_ID" \
+            /usr/bin/python3.12 -I -S -B -u - <<'PY'
+          import hashlib, json, os, pathlib, re, stat, sys, tempfile, time, types
+
+          WORKFLOW = "strmt7/FlitzRAM/.github/workflows/ram-msvc-stock-p0.yml@refs/heads/main"
+          EXPECTED_PARENT = "0000000000000000000000000000000000000000000000000000000000000000"
+          GIT = "/usr/bin/git"
+          PREFIX = (GIT, "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+                    "-c", "protocol.allow=never", "--no-replace-objects", "--no-optional-locks")
+          OUTPUT_KEYS = ("version", "packetBytes", "packetSha256", "chunks",
+                         "chunk0", "chunk1", "chunk2", "chunk3", "chunk4", "chunk5",
+                         "authorityHead", "authorityTree", "authorityParent",
+                         "authoritySourceRoster", "authorityRunId", "authorityWorkflow")
+          PINS = {
+            "tools/ci/ram_msvc_p0_merkle_authority.py": [
+              14591,
+              "df9489256d7df6dc3f05ad30fa8f2d638714fd7d0945f4d07ca145add7c8c895",
+              "ff00c27365646c04ac7441e8182999fb234b7bc5",
+              "07ea5c60d92a26d11ec93836575c104a063bb0613571cce98b0ee9da8890c030"
+            ],
+            "tools/ci/clang_ram_automatic_child.py": [
+              11099,
+              "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a",
+              "18cc9ac6ea09f395afc6cc1f9b175a3eaaff6cc1",
+              "20b9b6870f7dce503b83f0eac25a730d19209349b89f7349704e8fdea69da5cd"
+            ],
+            "tools/ci/clang_ram_automatic_host.py": [
+              28455,
+              "fa0c1f77a89a426b1eaeab4454a8eb0d86769769e0a3552a6da86b6116c29bbf",
+              "48721673fcc66666daf8b873acaf2baa956a533a",
+              "372424c98c2568ad1e381ff6deb3d77c0fab4fc72923670e1612b2c9457ac2d3"
+            ],
+            "tools/ci/flitz_unreaped_direct_child.py": [
+              4186,
+              "ff987c3019b1f5d5d15e553754bfe34636dbb4273f0629c582ba9acad3c649ff",
+              "e82cef05711a28ea51be0502a1da26a99ae94987",
+              "44ca104829f1d183acf110a0e05244efdc1c97427afec1c79306553f8ba4a2be"
+            ]
+          }
+          TREE_LABELS = ("tree-root", "tree-tools", "tree-tools-ci", "tree-dotgithub",
+                         "tree-dotgithub-workflows")
+          HOLDER = {"files": [], "modules": {}, "gate": None, "ops": None, "output": None,
+                    "pending": None, "phaseRoot": None, "home": None}
+          START = time.monotonic()
+
+          class Known(ValueError):
+              pass
+
+          class Unknown(ValueError):
+              pass
+
+          def need(ok, reason):
+              if not ok:
+                  raise Known(reason)
+
+          def require(ok, reason):
+              if not ok:
+                  raise Unknown(reason)
+
+          def keys(obj, expected):
+              return (type(obj) is dict and len(obj) == len(expected)
+                      and all(type(k) is str for k in obj) and set(obj) == set(expected))
+
+          def oid(value):
+              return (type(value) is str and re.fullmatch(r"[a-f0-9]{64}", value) is not None
+                      and value != "0"*64)
+
+          def ident(body):
+              return {"bytes": len(body), "sha256": hashlib.sha256(body).hexdigest()}
+
+          def pin(body):
+              frame = b"blob " + str(len(body)).encode("ascii") + b"\0" + body
+              return [len(body), hashlib.sha256(body).hexdigest(),
+                      hashlib.sha1(frame, usedforsecurity=False).hexdigest(), hashlib.sha256(frame).hexdigest()]
+
+          def direct_receipt(result, argv, cap):
+              # Primitive/return relation before acceptance by the exact original gate.
+              require(type(result) is tuple and len(result) == 3, "DIRECT_RECEIPT_UNKNOWN")
+              row, raw, err = result
+              require(type(raw) is bytes and type(err) is bytes and len(raw) <= cap and len(err) <= cap
+                      and keys(row, ("schema", "argv", "rc", "reason", "retired", "direct_owner", "stdout", "stderr"))
+                      and type(row["schema"]) is str and row["schema"] == "FLITZ_RAM_AUTOMATIC_KNOWN_DIRECT_R0"
+                      and type(row["argv"]) is list and all(type(v) is str for v in row["argv"])
+                      and row["argv"] == list(argv) and type(row["rc"]) is int and 0 <= row["rc"] <= 255
+                      and type(row["reason"]) is str and row["reason"] == "natural" and row["retired"] is True,
+                      "DIRECT_RECEIPT_UNKNOWN")
+              evidence = row["direct_owner"]
+              require(keys(evidence, ("pidfdObservation", "knownDirectClose", "descendants"))
+                      and evidence["pidfdObservation"] is True and evidence["knownDirectClose"] is True
+                      and type(evidence["descendants"]) is str and evidence["descendants"] == "UNASSESSED",
+                      "DIRECT_RECEIPT_UNKNOWN")
+              for value, body in ((row["stdout"], raw), (row["stderr"], err)):
+                  require(keys(value, ("bytes", "sha256")) and type(value["bytes"]) is int
+                          and type(value["sha256"]) is str and value == ident(body), "DIRECT_RECEIPT_UNKNOWN")
+              return row["rc"], raw, err
+
+          def output_payload(transport, authority):
+              require(keys(transport, OUTPUT_KEYS[:10])
+                      and keys(authority, ("head", "tree", "parent", "sourceRoster", "runId", "workflow")),
+                      "AUTHORITY_SHAPE")
+              values = dict(transport)
+              for k, v in zip(OUTPUT_KEYS[10:], ("head", "tree", "parent", "sourceRoster", "runId", "workflow")):
+                  values[k] = authority[v]
+              require(all(type(values[k]) is str and 0 < len(values[k]) <= 8000 and values[k].isascii()
+                          and all(33 <= ord(c) <= 126 for c in values[k]) for k in OUTPUT_KEYS),
+                      "AUTHORITY_SHAPE")
+              raw = "".join(k+"="+values[k]+"\n" for k in OUTPUT_KEYS).encode("ascii")
+              require(0 < len(raw) <= 44308, "AUTHORITY_SHAPE")
+              return raw
+
+          def authority_join(context, merkle, invoke, accept, finish):
+              """Pure bounded producer join; callbacks have their own external authority."""
+              accepted, stored = 0, 0
+              finished = False
+              def one(label, args, cap):
+                  nonlocal accepted, stored
+                  argv = (*PREFIX, *args)
+                  require(accepted < 26 and type(cap) is int and 0 < cap <= 131072, "DIRECT_RECEIPT_UNKNOWN")
+                  try:
+                      returned = invoke(label, argv, cap)
+                  except BaseException:
+                      raise Unknown("CHILD_UNKNOWN") from None
+                  rc, raw, err = direct_receipt(returned, argv, cap)
+                  try:
+                      require(accept() is None, "DIRECT_RECEIPT_UNKNOWN")
+                  except BaseException:
+                      raise Unknown("DIRECT_RECEIPT_UNKNOWN") from None
+                  accepted += 1
+                  stored += len(raw) + len(err)
+                  need(rc == 0, "CHILD_NONZERO")
+                  need(not err, "CHILD_STDERR")
+                  return raw
+              def retire():
+                  nonlocal finished
+                  require(not finished and accepted > 0, "ROOT_RETIRE_UNKNOWN")
+                  finished = True
+                  try:
+                      result = finish(accepted)
+                  except BaseException:
+                      raise Unknown("ROOT_RETIRE_UNKNOWN") from None
+                  require(keys(result, ("commands", "stream_paths", "bytes", "known_root_close", "descendants"))
+                          and type(result["commands"]) is int and result["commands"] == accepted
+                          and type(result["stream_paths"]) is int and result["stream_paths"] == 3*accepted
+                          and type(result["bytes"]) is int and result["bytes"] == stored
+                          and result["known_root_close"] is True and type(result["descendants"]) is str
+                          and result["descendants"] == "UNASSESSED", "ROOT_RETIRE_UNKNOWN")
+                  return result
+              try:
+                  head, parent, _ = merkle.external_context(context)
+                  need(one("head-initial", ("rev-parse", "--verify", "HEAD"), 128) == (head+"\n").encode("ascii"),
+                       "HEAD_INITIAL")
+                  need(one("format", ("rev-parse", "--show-object-format=storage"), 32) == b"sha256\n", "OBJECT_FORMAT")
+                  commit = one("commit", ("cat-file", "commit", head), 2048)
+                  need(0 < len(commit) <= 2048 and merkle.native(b"commit", commit) == head, "COMMIT_NATIVE")
+                  try:
+                      root = commit.split(b"\n", 1)[0].decode("ascii")[5:]
+                      need(oid(root), "COMMIT_RELATION")
+                      merkle.commit_relation(commit, root, parent)
+                  except (UnicodeError, merkle.Refuse):
+                      raise Known("COMMIT_RELATION") from None
+                  raw_trees, tables, tree_ids = {}, [], [root]
+                  used = 0
+                  for i, name in enumerate(merkle.TREE_PATHS):
+                      if i:
+                          owner, entry = ((0, "tools"), (1, "ci"), (0, ".github"), (3, "workflows"))[i-1]
+                          row = tables[owner].get(entry)
+                          need(type(row) is tuple and len(row) == 2 and row[0] == b"40000" and oid(row[1]),
+                               "TREE_MEMBERSHIP")
+                          tree_ids.append(row[1])
+                      cap = 24576-used
+                      need(cap > 0, "TREE_EXTENT")
+                      raw = one(TREE_LABELS[i], ("cat-file", "tree", tree_ids[i]), cap)
+                      need(0 < len(raw) <= cap and merkle.native(b"tree", raw) == tree_ids[i], "TREE_NATIVE")
+                      pos = count = 0
+                      while pos < len(raw):
+                          end = raw.find(b"\0", pos, min(len(raw), pos+128))
+                          need(end >= 0 and len(raw)-end-1 >= 32, "TREE_SHAPE")
+                          pos = end+33
+                          count += 1
+                          need(count <= merkle.TREE_ROWS[i], "TREE_SHAPE")
+                      need(count > 0, "TREE_SHAPE")
+                      try:
+                          table = merkle.tree_rows(raw, count)
+                      except merkle.Refuse:
+                          raise Known("TREE_SHAPE") from None
+                      tables.append(table)
+                      raw_trees[name] = raw
+                      used += len(raw)
+                  role_ids = []
+                  for i, path in enumerate(merkle.ROLE_PATHS):
+                      table = tables[4 if i == 0 else 2]
+                      row = table.get(path.rsplit("/", 1)[1])
+                      need(type(row) is tuple and len(row) == 2 and row[0] == b"100644" and oid(row[1]),
+                           "ROLE_MEMBERSHIP")
+                      role_ids.append(row[1])
+                  need(len(role_ids) == 17, "ROLE_MEMBERSHIP")
+                  bodies = {}
+                  used = 0
+                  for i, path in enumerate(merkle.ROLE_PATHS):
+                      cap = min(131072, 524288-used)
+                      need(cap > 0, "ROLE_EXTENT")
+                      raw = one("role-%02d" % i, ("cat-file", "blob", role_ids[i]), cap)
+                      need(0 < len(raw) <= cap, "ROLE_EXTENT")
+                      need(merkle.native(b"blob", raw) == role_ids[i], "ROLE_NATIVE")
+                      bodies[path] = raw
+                      used += len(raw)
+                  need(one("head-final", ("rev-parse", "--verify", "HEAD"), 128) == (head+"\n").encode("ascii"),
+                       "HEAD_FINAL")
+                  need(accepted == 26 and stored <= 551200, "DIRECT_COUNT")
+                  try:
+                      proof = merkle.produce(context, commit, raw_trees, bodies)
+                  except merkle.Refuse:
+                      raise Known("PROOF_RELATION") from None
+                  relation = proof["relation"]
+                  need(relation["relation"] == "PASS_NEUTRAL_RELATION" and relation["sourceOwnerKnown"] is False,
+                       "PROOF_RELATION")
+                  authority = relation["authority"]
+                  payload = output_payload(proof["transport"], authority)
+                  receipt = retire()
+                  return bodies, authority, payload, receipt
+              except Known:
+                  if accepted and not finished:
+                      retire()
+                  raise
+
+          def deadline(reason="FINAL_DEADLINE"):
+              need(0 <= time.monotonic()-START < 600, reason)
+
+          def mark(st):
+              return (st.st_dev, st.st_ino, st.st_mode, st.st_nlink, st.st_uid,
+                      st.st_gid, st.st_size, st.st_ctime_ns, st.st_mtime_ns)
+
+          def canonical(path):
+              need(path.is_absolute() and path.resolve(strict=True) == path and not path.is_symlink(),
+                   "FIXED_PATH")
+              for parent in path.parents:
+                  row = parent.lstat()
+                  need(stat.S_ISDIR(row.st_mode) and not stat.S_ISLNK(row.st_mode), "FIXED_PATH")
+              return path
+
+          def protected(path, directory=False):
+              canonical(path)
+              for parent in (path, *path.parents):
+                  row = parent.lstat()
+                  kind = stat.S_ISDIR(row.st_mode) if parent != path or directory else stat.S_ISREG(row.st_mode)
+                  need(kind and row.st_uid == row.st_gid == 0 and not row.st_mode & 0o7022
+                       and not os.access(parent, os.W_OK), "GIT_TOOL_MARK")
+              return path.lstat()
+
+          def read_held(path, cap, expected=None, stock=False):
+              deadline()
+              canonical(path)
+              before = protected(path) if stock else path.lstat()
+              need(stat.S_ISREG(before.st_mode) and before.st_nlink == 1 and
+                   0 < before.st_size <= cap and not before.st_mode & 0o7022
+                   and (before.st_uid == 0 and before.st_gid == 0 and bool(before.st_mode & 0o111)
+                        if stock else before.st_uid == os.geteuid()), "GIT_TOOL_MARK" if stock else "SOURCE_MARK")
+              need(expected is None or before.st_size == expected[0], "SOURCE_MARK")
+              slot = {"path": path, "before": mark(before), "fd": None, "pending": None, "closed": False}
+              HOLDER["files"].append(slot)
+              try:
+                  slot["fd"] = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+                  deadline()
+                  fd = slot["fd"]
+                  require(type(fd) is int and fd >= 0
+                          and all(s is slot or s["fd"] != fd for s in HOLDER["files"]), "BOOTSTRAP_READ_UNKNOWN")
+                  require(mark(os.fstat(fd)) == slot["before"] == mark(path.lstat()), "BOOTSTRAP_READ_UNKNOWN")
+                  bodies = []
+                  for _ in range(2):
+                      pieces = []
+                      offset = 0
+                      while offset < before.st_size:
+                          deadline()
+                          slot["pending"] = os.pread(fd, min(65536, before.st_size-offset), offset)
+                          deadline()
+                          raw = slot["pending"]
+                          require(type(raw) is bytes and 0 < len(raw) <= min(65536,before.st_size-offset),
+                                  "BOOTSTRAP_READ_UNKNOWN")
+                          pieces.append(raw)
+                          offset += len(raw)
+                      deadline()
+                      slot["pending"] = os.pread(fd, 1, before.st_size)
+                      deadline()
+                      require(type(slot["pending"]) is bytes and slot["pending"] == b""
+                              and mark(os.fstat(fd)) == slot["before"] == mark(path.lstat()), "BOOTSTRAP_READ_UNKNOWN")
+                      deadline()
+                      bodies.append(b"".join(pieces))
+                  require(bodies[0] == bodies[1], "BOOTSTRAP_READ_UNKNOWN")
+                  if expected is not None:
+                      require(pin(bodies[0]) == expected, "BOOTSTRAP_PIN_UNKNOWN")
+                  slot["body"] = bodies[0]
+                  slot["pending"] = None
+                  return slot
+              except BaseException:
+                  raise Unknown("BOOTSTRAP_READ_UNKNOWN") from None
+
+          def close_held(slots):
+              # No retry, no raw retirement on ambiguous source ownership.
+              for slot in reversed(slots):
+                  try:
+                      deadline()
+                      fd = slot["fd"]
+                      require(slot["closed"] is False and slot["pending"] is None
+                              and type(fd) is int and mark(os.fstat(fd)) == slot["before"] == mark(slot["path"].lstat()),
+                              "BOOTSTRAP_CLOSE_UNKNOWN")
+                      deadline()
+                      require(os.close(fd) is None, "BOOTSTRAP_CLOSE_UNKNOWN")
+                      slot["fd"] = None
+                      require(mark(slot["path"].lstat()) == slot["before"], "BOOTSTRAP_CLOSE_UNKNOWN")
+                      deadline()
+                      slot["closed"] = True
+                  except BaseException:
+                      raise Unknown("BOOTSTRAP_CLOSE_UNKNOWN") from None
+
+          def known_retire(holder, close):
+              require(holder["pending"] is None, "OWNER_UNKNOWN")
+              ops, gate = holder["ops"], holder["gate"]
+              if ops is not None or gate is not None:
+                  require(ops is not None and gate is not None and ops.gate is gate and gate.ops is ops
+                          and ops.finished is True and ops.phase == "FINISHED" and gate.pending is None
+                          and ops.root_slot.live is False and ops.root_slot.close is True, "OWNER_UNKNOWN")
+              output = holder["output"]
+              require(output is None or (output["closed"] is True and output["fd"] is None), "OWNER_UNKNOWN")
+              active = []
+              for slot in holder["files"]:
+                  require(keys(slot, ("path", "before", "fd", "pending", "closed", "body"))
+                          and type(slot["body"]) is bytes and slot["pending"] is None
+                          and type(slot["closed"]) is bool, "OWNER_UNKNOWN")
+                  fd = slot["fd"]
+                  if slot["closed"]:
+                      require(fd is None, "OWNER_UNKNOWN")
+                  else:
+                      require(type(fd) is int and fd >= 0 and all(s["fd"] != fd for s in active), "OWNER_UNKNOWN")
+                      active.append(slot)
+              if active:
+                  require(close(active) is None and all(s["closed"] is True and s["fd"] is None for s in active),
+                          "BOOTSTRAP_CLOSE_UNKNOWN")
+
+          def no_duplicates(pairs):
+              out = {}
+              for k,v in pairs:
+                  need(type(k) is str and k not in out, "EVENT_ENGINE")
+                  out[k]=v
+              return out
+
+          def event_check(raw, head, parent):
+              try:
+                  value = json.loads(raw.decode("utf-8","strict"), object_pairs_hook=no_duplicates,
+                                     parse_constant=lambda _: (_ for _ in ()).throw(Known("EVENT_ENGINE")))
+              except (ValueError, RecursionError):
+                  raise Known("EVENT_ENGINE") from None
+              need(type(value) is dict, "EVENT_ENGINE")
+              repo, sender, commits, last = (value.get(k) for k in ("repository","sender","commits","head_commit"))
+              need(type(repo) is dict and repo.get("full_name") == "strmt7/FlitzRAM"
+                   and repo.get("visibility") == "public" and repo.get("private") is False
+                   and type(sender) is dict and sender.get("login") == "strmt7"
+                   and value.get("ref") == "refs/heads/main" and value.get("before") == parent and value.get("after") == head
+                   and all(value.get(k) is False for k in ("created","deleted","forced"))
+                   and type(commits) is list and len(commits) == 1 and type(commits[0]) is dict
+                   and commits[0].get("id") == head and commits[0].get("distinct") is True
+                   and type(last) is dict and last.get("id") == head and last.get("distinct") is True, "EVENT_ENGINE")
+
+          def write_output(path, temporary, raw):
+              deadline()
+              canonical(path)
+              before = path.lstat()
+              need(path.is_relative_to(temporary) and stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                   and before.st_uid == os.geteuid() and not before.st_mode & 0o7022 and before.st_size == 0,
+                   "OUTPUT_PRECONDITION")
+              slot = {"path": path, "fd": None, "pending": None, "closed": False}
+              HOLDER["output"] = slot
+              try:
+                  slot["fd"] = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+                  deadline()
+                  fd = slot["fd"]
+                  require(type(fd) is int and fd >= 0 and mark(os.fstat(fd)) == mark(before) == mark(path.lstat()),
+                          "OUTPUT_WRITE_UNKNOWN")
+                  deadline()
+                  slot["pending"] = os.write(fd, raw)
+                  deadline()
+                  require(type(slot["pending"]) is int and slot["pending"] == len(raw), "OUTPUT_WRITE_UNKNOWN")
+                  after = mark(os.fstat(fd))
+                  require(after[:6] == mark(before)[:6] and after[6] == len(raw) and after == mark(path.lstat()),
+                          "OUTPUT_WRITE_UNKNOWN")
+                  for _ in range(2):
+                      deadline()
+                      slot["pending"] = os.pread(fd,len(raw),0)
+                      deadline()
+                      require(type(slot["pending"]) is bytes and slot["pending"]==raw, "OUTPUT_WRITE_UNKNOWN")
+                      slot["pending"] = os.pread(fd,1,len(raw))
+                      deadline()
+                      require(type(slot["pending"]) is bytes and slot["pending"]==b""
+                              and mark(os.fstat(fd))==after==mark(path.lstat()), "OUTPUT_WRITE_UNKNOWN")
+                      deadline()
+              except BaseException:
+                  raise Unknown("OUTPUT_WRITE_UNKNOWN") from None
+              try:
+                  deadline()
+                  require(os.close(fd) is None, "OUTPUT_CLOSE_UNKNOWN")
+                  slot["fd"] = None
+                  slot["closed"] = True
+              except BaseException:
+                  raise Unknown("OUTPUT_CLOSE_UNKNOWN") from None
+              need(mark(path.lstat()) == after, "OUTPUT_POSTMARK")
+              deadline()
+
+          def actor():
+              env = dict(os.environ)
+              required = {"GITHUB_ACTIONS":"true", "RUNNER_ENVIRONMENT":"github-hosted",
+                          "RUNNER_OS":"Linux","RUNNER_ARCH":"X64","ImageVersion":"20261129.29.1",
+                          "GITHUB_REPOSITORY":"strmt7/FlitzRAM","GITHUB_REPOSITORY_OWNER":"strmt7",
+                          "GITHUB_REF":"refs/heads/main","GITHUB_REF_TYPE":"branch",
+                          "GITHUB_SERVER_URL":"https://github.com","GITHUB_ACTOR":"strmt7",
+                          "GITHUB_TRIGGERING_ACTOR":"strmt7","GITHUB_EVENT_NAME":"push",
+                          "GITHUB_JOB":"p0-authority-producer","GITHUB_RUN_ATTEMPT":"1",
+                          "GITHUB_WORKFLOW_REF":WORKFLOW,"REPOSITORY_PRIVATE":"false",
+                          "FLITZ_EVENT_CREATED":"false","FLITZ_EVENT_DELETED":"false","FLITZ_EVENT_FORCED":"false",
+                          "FLITZ_EVENT_SECOND_NULL":"true"}
+              dynamic = ("GITHUB_SHA","GITHUB_WORKFLOW_SHA","FLITZ_EXPECTED_HEAD","FLITZ_EXPECTED_PARENT",
+                         "FLITZ_EVENT_BEFORE","FLITZ_EVENT_HEAD_COMMIT","FLITZ_EVENT_FIRST","GITHUB_RUN_ID",
+                         "GITHUB_WORKSPACE","RUNNER_TEMP","GITHUB_EVENT_PATH","GITHUB_OUTPUT","RUNNER_TRACKING_ID")
+              need(set(env) == set(required)|set(dynamic)|{"PATH","LANG","LC_ALL","HOME","TMPDIR"}
+                   and all(env.get(k)==v for k,v in required.items()) and env["PATH"]=="/usr/bin:/bin"
+                   and env["LANG"]==env["LC_ALL"]=="C.UTF-8" and env["HOME"]==env["TMPDIR"]=="/nonexistent",
+                   "EVENT_ENGINE")
+              head,parent,run=env["GITHUB_SHA"],env["FLITZ_EXPECTED_PARENT"],env["GITHUB_RUN_ID"]
+              need(oid(head) and oid(parent) and head != parent and parent==EXPECTED_PARENT==env["FLITZ_EVENT_BEFORE"]
+                   and all(env[k]==head for k in ("GITHUB_WORKFLOW_SHA","FLITZ_EXPECTED_HEAD","FLITZ_EVENT_HEAD_COMMIT","FLITZ_EVENT_FIRST"))
+                   and re.fullmatch(r"[1-9][0-9]{0,20}",run) is not None
+                   and os.geteuid()>0 and sys.platform=="linux" and sys.version_info[:3]==(3,12,3)
+                   and sys.executable=="/usr/bin/python3.12" and sys.flags.isolated==1
+                   and sys.flags.no_site==1 and sys.flags.dont_write_bytecode==1
+                   and sys.path==["/usr/lib/python312.zip","/usr/lib/python3.12","/usr/lib/python3.12/lib-dynload"],
+                   "EVENT_ENGINE")
+              protected(pathlib.Path(sys.executable))
+              protected(pathlib.Path("/usr/lib/python3.12"),True)
+              protected(pathlib.Path("/usr/lib/python3.12/lib-dynload"),True)
+              workspace=canonical(pathlib.Path(env["GITHUB_WORKSPACE"]))
+              temporary=canonical(pathlib.Path(env["RUNNER_TEMP"]))
+              need(workspace.name==workspace.parent.name=="FlitzRAM" and not workspace.is_relative_to(temporary)
+                   and not temporary.is_relative_to(workspace) and (workspace/".git").is_dir()
+                   and not (workspace/".git").is_symlink(), "SOURCE_ROOT")
+              event=canonical(pathlib.Path(env["GITHUB_EVENT_PATH"]))
+              need(event.is_relative_to(temporary),"EVENT_ENGINE")
+              events=read_held(event,262144)
+              event_check(events["body"],head,parent)
+              sources=[read_held(workspace/p,expect[0],expect) for p,expect in PINS.items()]
+              git_path=pathlib.Path(GIT)
+              stock=read_held(git_path,32*1024*1024,stock=True)
+              close_held([events,*sources,stock])
+              for p, slot in zip(PINS,sources,strict=True):
+                  name=pathlib.Path(p).stem
+                  need(name not in sys.modules,"BOOTSTRAP_MODULE")
+                  module=types.ModuleType(name)
+                  module.__file__=str(slot["path"])
+                  sys.modules[name]=module
+                  HOLDER["modules"][name]=module
+                  exec(compile(slot["body"],module.__file__,"exec",dont_inherit=True),module.__dict__)
+              modules=HOLDER["modules"]
+              merkle=modules["ram_msvc_p0_merkle_authority"]
+              child=modules["clang_ram_automatic_child"]
+              host=modules["clang_ram_automatic_host"]
+              direct=modules["flitz_unreaped_direct_child"]
+              phase=pathlib.Path(tempfile.mkdtemp(prefix="flitz-p0-proof-",dir=temporary))
+              HOLDER["phaseRoot"]=phase
+              home=pathlib.Path(tempfile.mkdtemp(prefix="flitz-p0-home-",dir=temporary))
+              HOLDER["home"]=home
+              child_env={"PATH":"/usr/bin:/bin","HOME":str(home),"TMPDIR":str(phase),"LC_ALL":"C","LANG":"C",
+                         "GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_NO_REPLACE_OBJECTS":"1",
+                         "GIT_OPTIONAL_LOCKS":"0","GIT_NO_LAZY_FETCH":"1","GIT_TERMINAL_PROMPT":"0",
+                         "RUNNER_TRACKING_ID":env["RUNNER_TRACKING_ID"]}
+              ops=host.HostOps(host.LinuxBackend(direct),child,"material",str(phase),str(workspace),os.geteuid())
+              HOLDER["ops"]=ops
+              gate=child.OwnerGate(ops)
+              HOLDER["gate"]=gate
+              try:
+                  ops.bind(gate)
+              except BaseException:
+                  raise Unknown("CHILD_UNKNOWN") from None
+              def invoke(label,argv,cap):
+                  deadline()
+                  need(mark(protected(git_path))==stock["before"],"GIT_TOOL_MARK")
+                  HOLDER["pending"]=gate.execute(label,argv,child_env,None,cap,20)
+                  deadline()
+                  return HOLDER["pending"]
+              def accept():
+                  ops.accept(gate)
+                  HOLDER["pending"]=None
+              def finish(n):
+                  require(ops.commands==ops.accepted==n,"ROOT_RETIRE_UNKNOWN")
+                  return ops.finish(gate)
+              context={"head":head,"parent":parent,"run":run,"workflow":WORKFLOW}
+              bodies,authority,payload,receipt=authority_join(context,merkle,invoke,accept,finish)
+              # Own executable helper source must agree with the committed raw role;
+              # neither the workflow body's hash nor the packet is self-certified.
+              for p,slot in zip(PINS,sources,strict=True):
+                  if p in bodies:
+                      need(bodies[p]==slot["body"],"BOOTSTRAP_ROLE_JOIN")
+              again=read_held(git_path,32*1024*1024,stock=True)
+              event_again=read_held(event,262144)
+              close_held([again,event_again])
+              need(again["before"]==stock["before"] and pin(again["body"])==pin(stock["body"])
+                   and event_again["before"]==events["before"] and event_again["body"]==events["body"],"FINAL_OWNER")
+              event_check(event_again["body"],head,parent)
+              deadline()
+              write_output(pathlib.Path(env["GITHUB_OUTPUT"]),temporary,payload)
+              deadline()
+              report={"state":"PASS","phase":"authority-producer","commands":26,"knownDirectClose":26,
+                      "streamPaths":78,"knownRootClose":True,"descendants":"UNASSESSED","treeRows":5,
+                      "roleRows":17,"payloadBytes":len(payload),"outputFields":16,
+                      "authority":authority,"sourceOwnerKnown":False,"native":False,"stockMetadata":False,"compiler":False}
+              print(json.dumps(report,separators=(",",":")),flush=True)
+
+          if __name__=="__main__":
+              try:
+                  actor()
+              except Known as e:
+                  reason, code = e.args[0], 78
+                  try:
+                      known_retire(HOLDER, close_held)
+                  except BaseException:
+                      reason, code = "OWNER_UNKNOWN", 79
+                  print(json.dumps({"state":"HOLD","reason":reason,"authorityCredit":False,
+                                    "native":False,"stockMetadata":False,"compiler":False},separators=(",",":")),flush=True)
+                  os._exit(code)
+              except Unknown as e:
+                  reason=e.args[0] if len(e.args)==1 and type(e.args[0]) is str and e.args[0] in (
+                      "DIRECT_RECEIPT_UNKNOWN","CHILD_UNKNOWN","ROOT_RETIRE_UNKNOWN","AUTHORITY_SHAPE",
+                      "BOOTSTRAP_READ_UNKNOWN","BOOTSTRAP_CLOSE_UNKNOWN","BOOTSTRAP_PIN_UNKNOWN",
+                      "OUTPUT_WRITE_UNKNOWN","OUTPUT_CLOSE_UNKNOWN") else "OWNER_UNKNOWN"
+                  print(json.dumps({"state":"HOLD","reason":reason,"authorityCredit":False,
+                                    "native":False,"stockMetadata":False,"compiler":False},separators=(",",":")),flush=True)
+                  os._exit(79)
+              except BaseException:
+                  print(json.dumps({"state":"HOLD","reason":"OWNER_UNKNOWN","authorityCredit":False,
+                                    "native":False,"stockMetadata":False,"compiler":False},separators=(",",":")),flush=True)
+                  os._exit(79)
+          PY
+
+  p0-authority-receiver:
+    needs: [p0-source-parser, p0-authority-producer]
+    if: ${{ false && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    permissions: { contents: read }
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      FLITZ_EXPECTED_PARENT: '0000000000000000000000000000000000000000000000000000000000000000'
+      FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
+      FLITZ_EVENT_BEFORE: ${{ github.event.before }}
+      FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
+      FLITZ_EVENT_DELETED: ${{ toJSON(github.event.deleted) }}
+      FLITZ_EVENT_FORCED: ${{ toJSON(github.event.forced) }}
+      FLITZ_EVENT_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      FLITZ_EVENT_FIRST: ${{ github.event.commits[0].id }}
+      FLITZ_EVENT_SECOND_NULL: ${{ toJSON(github.event.commits[1] == null) }}
+      REPOSITORY_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+      P0_PROOF_VERSION: ${{ needs.p0-authority-producer.outputs.version }}
+      P0_PROOF_BYTES: ${{ needs.p0-authority-producer.outputs.packetBytes }}
+      P0_PROOF_SHA256: ${{ needs.p0-authority-producer.outputs.packetSha256 }}
+      P0_PROOF_CHUNKS: ${{ needs.p0-authority-producer.outputs.chunks }}
+      P0_PROOF_CHUNK0: ${{ needs.p0-authority-producer.outputs.chunk0 }}
+      P0_PROOF_CHUNK1: ${{ needs.p0-authority-producer.outputs.chunk1 }}
+      P0_PROOF_CHUNK2: ${{ needs.p0-authority-producer.outputs.chunk2 }}
+      P0_PROOF_CHUNK3: ${{ needs.p0-authority-producer.outputs.chunk3 }}
+      P0_PROOF_CHUNK4: ${{ needs.p0-authority-producer.outputs.chunk4 }}
+      P0_PROOF_CHUNK5: ${{ needs.p0-authority-producer.outputs.chunk5 }}
+      P0_EXPECTED_HEAD: ${{ needs.p0-authority-producer.outputs.authorityHead }}
+      P0_EXPECTED_TREE: ${{ needs.p0-authority-producer.outputs.authorityTree }}
+      P0_EXPECTED_PARENT: ${{ needs.p0-authority-producer.outputs.authorityParent }}
+      P0_EXPECTED_ROSTER: ${{ needs.p0-authority-producer.outputs.authoritySourceRoster }}
+      P0_EXPECTED_RUN: ${{ needs.p0-authority-producer.outputs.authorityRunId }}
+      P0_EXPECTED_WORKFLOW: ${{ needs.p0-authority-producer.outputs.authorityWorkflow }}
+    steps:
+      - name: Checkout exact immutable P0 authority roles
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          set-safe-directory: false
+      - name: Independently receive exact source authority only
+        if: ${{ false && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+        shell: pwsh
+        run: |
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $utf8=[Text.UTF8Encoding]::new($false,$true)
+          $watch=[Diagnostics.Stopwatch]::StartNew()
+          $state=[pscustomobject]@{Unknown=$false;Predicate='NONE';Code=78;Known=0;Post=0;Passes=0;ReadBytes=[long]0;Marker=$null;CloseAttempted=$false;SourcePreclosed=$false}
+          function X-RoleRecord([string]$name,[bool]$dynamic,[int]$extent,$strong,$native,[string[]]$functions){
+              $kind='PIN'
+              if($null-ne$functions -and $functions.Length-gt0){$kind='PS'}
+              else{$functions=[string[]]@()}
+              return [pscustomobject]@{Role=$name;Relative=$name.Replace('/','\');Kind=$kind;
+                  Dynamic=$dynamic;Extent=$extent;Strong=$strong;Native=$native;Functions=$functions;
+                  Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;
+                  Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+          }
+          $roles=[object[]]@(
+              (X-RoleRecord '.github/workflows/ram-msvc-stock-p0.yml' $true 0 $null $null ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_fl11_file_acl_component.ps1' $false 7184 '8f70a5fbc14d9bdb3d2059bdba4ed357369d9c1ce347bbcd7fd0328427ceb208' 'c7cf12c28b53a9ca0d1e73ced8fd15a203b092e2f38131a159c8747690a475a1' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_extd_page.ps1' $false 7267 '5416c6446f08b61782bba11df474f4dfdeada783b91d2716dfd0686391d42bdd' 'e4f239d89e5cf1202bba25abef9764a39e2457d30d84651a197db23828d741a8' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_extd_pages_frozen.json' $false 34764 '9d8ff23fef38665163bf0ebe0c475501b1afc7481996cc8fa1a168a236d79e2d' '960631e828355475d28c8bd220e6ba7ade112223476e57b943d05b3fe112de87' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_frozen_verifier.ps1' $false 14292 '8c39274187063e0215ee35fbd07c976bd03e07ef59df655ee8f98192b0e2f1f1' '395650d0bd1a2931e319714003f5abe0f3514520fbd01e6626333bf63eb37f6c' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_merkle_authority.ps1' $false 15255 '191861273f80243c159460fc7df1aa98716ede1945da6d9126d46e9ef08214c6' '7a0aacac8800563affbb7af43ee05eef43e95a1f49582228a1a17c41382c1cf4' ([string[]]@('P0Merkle-RolePaths','P0Merkle-TreePaths','P0Merkle-Workflow','P0Merkle-Need','P0Merkle-IsInt','P0Merkle-IsString','P0Merkle-IsBytes','P0Merkle-Bound','P0Merkle-Keys','P0Merkle-Hex','P0Merkle-Sha','P0Merkle-Native','P0Merkle-NativeId','P0Merkle-Context','P0Merkle-Transport','P0Merkle-Slice','P0Merkle-Take','P0Merkle-LE','P0Merkle-Ascii','P0Merkle-Tree','P0Merkle-Member','P0Merkle-Commit','P0Merkle-RoleObservations','P0Merkle-VerifyPacketCore','P0Merkle-VerifyPacket','P0Merkle-VerifyBodies','P0Merkle-Receive')))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_merkle_authority.py' $false 14591 'df9489256d7df6dc3f05ad30fa8f2d638714fd7d0945f4d07ca145add7c8c895' '07ea5c60d92a26d11ec93836575c104a063bb0613571cce98b0ee9da8890c030' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_mixed_controls_frozen.json' $false 1640 'd267667c93ca602af66121ffb153854e3f3f8336e49b70703864990191ebcf97' '66cd1dc07015ab3f0dd5df99c5f04e210028cf887689b0c190ae286b259f59fc' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_native_abi.ps1' $false 9728 'a1d06c0eecbfe4a8466a65d1da68fe27e84c5d6d2cd2f5029019af2ecdcf6897' '8a920655d1724585665162f2c95bc049046e50b3a6054f8878b2f686b13e2e72' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_native_actor.ps1' $false 25632 '31e0ce4603c86335477c32609cd03cdb59ef91f350f5f3f27648cdca47b52d6b' '061cdbfd9b9d9180cca3477ad44958f5e399dcb64cd145fb7ae5807bd85b0c24' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_native_owner.ps1' $false 26287 'bb40d6a0b60417c302153bfcf4af0543d0f52eac97bcf07d39f33f8883d8be2d' '15e451efddc07fde90993c9f9220e10b63e49b55e19cc60b759131a3168f089f' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_owner_clarifier_frozen.json' $false 3286 'ee84a05b52dd7c0e076ad745bfee056bfda00409b8ab0a43cd69645bfe776e4a' '70b98cb2d123cb1b2776f7f56bf3df20af84cdac198f806cc189af55fd264635' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_pending_controls_frozen.json' $false 2653 '27ca240fb873a76739e6752c0fa16b8995a5a99ad8c6cd3e333e8233e4c699e8' '3f22677aba5b558ff1e13c1ea02e2aea431fe5ead6bc4d675d39bcf7d568211f' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_phase_decision.ps1' $false 8162 '2f446603958b12b1e995c00b0687a6ad27bfa4c88afde584640655ca1befc38d' 'bbfb833bd26672be2328f06ea7237326ccb52194395fa44f1d92a9ff7ec1bdf0' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_phase_inputs_frozen.json' $false 24464 '0346c365574b2464462537c7de6142673ed83a29030f2ddbe33088433a6a92c7' '94057884b4888ee8b9dade3d674fda300a0a01898f38735f103e41c6f93dcb9e' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_row_projection_frozen.json' $false 4460 '3b2fb5d8052ee6b89defdfc9627926b29aad80021169fba417eccd792ca110b5' '474e17eac3ee670fc1b57bd2bdc3a7f4e393bf6c199d7c407247d52efcd81d04' ([string[]]@()))
+              (X-RoleRecord 'tools/ci/ram_msvc_p0_stock_plan_frozen.json' $false 28602 '499ebc07779864e773c877b343a98bdb0046e27487856553e1e16a481e496d5a' '6e8378c9485bd2dfa8d72b3506a66087fb4e9b299c186e2d3d8731021ef72dee' ([string[]]@()))
+          )
+          function X-Need($state,[bool]$ok,[string]$point){
+              if(!$ok){$state.Predicate=$point;throw [InvalidOperationException]::new('Merkle source transport')}
+          }
+          function X-Ordinal([string]$a,[string]$b){
+              return [String]::Equals($a,$b,[StringComparison]::Ordinal)
+          }
+          function X-Deadline($state){
+              X-Need $state (!$state.Unknown -and $watch.ElapsedMilliseconds-lt600000) 'SOURCE_DEADLINE'
+          }
+          function X-Text($state,[byte[]]$raw){
+              $text=$utf8.GetString($raw)
+              X-Need $state ($text.Length-gt0 -and $text[0]-ne[char]0xfeff -and $text.IndexOf([char]13)-lt0 -and
+                  $utf8.GetByteCount($text)-eq$raw.Length) 'SOURCE_TEXT'
+              return $text
+          }
+          function X-Mark($state,[string]$path){
+              X-Need $state ($path.Length-le220 -and $path-cmatch '\A[A-Za-z]:\\' -and
+                  (X-Ordinal ([IO.Path]::GetFullPath($path)) $path)) 'FIXED_PATH'
+              $ancestors=[Collections.Generic.List[string]]::new()
+              $parent=[IO.Directory]::GetParent($path)
+              while($null-ne$parent){
+                  X-Need $state ($ancestors.Count-lt16) 'ANCESTOR_CAP'
+                  $ancestors.Add($parent.FullName);$parent=$parent.Parent
+              }
+              for($i=$ancestors.Count-1;$i-ge0;$i--){
+                  $d=[IO.DirectoryInfo]::new($ancestors[$i]);$d.Refresh()
+                  X-Need $state ($d.Exists -and ([long]$d.Attributes-band 0x455640L)-eq0 -and
+                      $null-eq$d.LinkTarget -and (X-Ordinal $d.FullName $ancestors[$i])) 'ORDINARY_ANCESTOR'
+              }
+              $f=[IO.FileInfo]::new($path);$f.Refresh()
+              X-Need $state ($f.Exists -and ([long]$f.Attributes-band 0x455640L)-eq0 -and
+                  $null-eq$f.LinkTarget -and (X-Ordinal $f.FullName $path)) 'ORDINARY_LEAF'
+              return ,@([long]$f.Length,[long]$f.CreationTimeUtc.Ticks,[long]$f.LastWriteTimeUtc.Ticks,[long]$f.Attributes)
+          }
+          function X-SameMark($a,$b){
+              if($a-isnot[object[]] -or $b-isnot[object[]] -or $a.Length-ne4 -or $b.Length-ne4){return $false}
+              for($i=0;$i-lt4;$i++){if($a[$i]-isnot[long] -or $b[$i]-isnot[long] -or $a[$i]-ne$b[$i]){return $false}}
+              return $true
+          }
+          function X-Equal([byte[]]$a,[byte[]]$b){
+              return ($null-ne$a -and $null-ne$b -and $a.Length-eq$b.Length -and
+                  [Linq.Enumerable]::SequenceEqual[byte]($a,$b))
+          }
+          function X-Hash([byte[]]$raw){
+              return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($raw)).ToLowerInvariant()
+          }
+          function X-Pins($state,$role,[byte[]]$raw){
+              X-Need $state ($raw.Length-eq$role.Extent) 'SOURCE_EXTENT'
+              if($role.Dynamic){$null=X-Text $state $raw;return}
+              X-Need $state (X-Ordinal (X-Hash $raw) $role.Strong) 'STRONG_PIN'
+              $prefix=$utf8.GetBytes('blob '+$raw.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[string][char]0)
+              $frame=[byte[]]::new($prefix.Length+$raw.Length)
+              [Array]::Copy($prefix,0,$frame,0,$prefix.Length)
+              [Array]::Copy($raw,0,$frame,$prefix.Length,$raw.Length)
+              X-Need $state (X-Ordinal (X-Hash $frame) $role.Native) 'NATIVE_PIN'
+              $null=X-Text $state $raw
+          }
+          function X-Open($state,$role,[int]$index){
+              X-Deadline $state
+              X-Need $state (!$role.Reserved -and $null-eq$role.Held -and $null-eq$role.Safe -and
+                  (X-SameMark (X-Mark $state $role.Path) $role.Mark)) 'PREOPEN_MARK'
+              $state.Unknown=$true;$role.Reserved=$true
+              $role.Held=[IO.File]::Open($role.Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)
+              X-Need $state ($role.Held-is[IO.FileStream] -and $role.Held.CanRead -and $role.Held.CanSeek) 'SOURCE_OWNER_UNKNOWN'
+              $role.Safe=$role.Held.SafeFileHandle
+              X-Need $state ($null-ne$role.Safe -and !$role.Safe.IsClosed -and !$role.Safe.IsInvalid) 'SOURCE_OWNER_UNKNOWN'
+              $role.RawValue=$role.Safe.DangerousGetHandle()
+              X-Need $state ($role.RawValue-is[IntPtr] -and $role.RawValue.ToInt64()-gt0) 'SOURCE_OWNER_UNKNOWN'
+              for($i=0;$i-lt$index;$i++){
+                  X-Need $state ($null-ne$roles[$i].Safe -and !$roles[$i].Safe.IsClosed -and
+                      !$roles[$i].Reserved -and $roles[$i].RawValue-ne$role.RawValue) 'SOURCE_HANDLE_ALIAS_UNKNOWN'
+              }
+              $role.Reserved=$false;$state.Unknown=$false
+              X-Deadline $state
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'POSTOPEN_MARK'
+          }
+          function X-Read($state,$role){
+              X-Deadline $state
+              if($role.Reserved -or $null-eq$role.Held -or $null-eq$role.Safe -or $role.Safe.IsClosed -or $role.Safe.IsInvalid){
+                  $state.Unknown=$true;X-Need $state $false 'SOURCE_OWNER_UNKNOWN'
+              }
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'PRE_READ_MARK'
+              $raw=[byte[]]::new($role.Extent);$role.Pending=$raw
+              $state.Unknown=$true
+              $length=$role.Held.Length
+              X-Need $state ($length-is[long]) 'SOURCE_LENGTH_UNKNOWN'
+              $state.Unknown=$false;X-Need $state ($length-eq$role.Extent) 'SOURCE_EXTENT'
+              $state.Unknown=$true;$role.Held.Position=0;$pos=$role.Held.Position
+              X-Need $state ($pos-is[long]) 'SOURCE_POSITION_UNKNOWN'
+              $state.Unknown=$false;X-Need $state ($pos-eq0) 'SOURCE_POSITION'
+              $at=0
+              while($at-lt$raw.Length){
+                  X-Deadline $state
+                  $want=[Math]::Min(32768,$raw.Length-$at)
+                  $state.Unknown=$true;$got=$role.Held.Read($raw,$at,$want)
+                  X-Need $state ($got-is[int] -and $got-ge0 -and $got-le$want) 'SOURCE_READ_UNKNOWN'
+                  $state.Unknown=$false;X-Deadline $state
+                  X-Need $state ($got-gt0) 'SOURCE_SHORT'
+                  $at+=$got
+              }
+              X-Deadline $state
+              $state.Unknown=$true;$end=$role.Held.ReadByte();$pos=$role.Held.Position;$length=$role.Held.Length
+              X-Need $state ($end-is[int] -and $end-ge-1 -and $end-le255 -and $pos-is[long] -and $length-is[long]) 'SOURCE_EOF_UNKNOWN'
+              $state.Unknown=$false;X-Deadline $state
+              X-Need $state ($end-eq-1 -and $pos-eq$raw.Length -and $length-eq$raw.Length) 'SOURCE_EOF'
+              X-Pins $state $role $raw
+              X-Need $state (X-SameMark (X-Mark $state $role.Path) $role.Mark) 'POST_READ_MARK'
+              $state.Passes++;$state.ReadBytes+=[long]$raw.Length;$role.Pending=$null
+              return ,$raw
+          }
+          function X-Parse($state,$role){
+              X-Deadline $state
+              X-Need $state ($role.Kind-ceq'PS' -and $role.Functions.Length-gt0 -and $role.Functions.Length-le32) 'AST_ROLE'
+              $source=X-Text $state $role.Raw
+              X-Need $state ($source-cnotmatch '(?im)^\s*#requires\b') 'SOURCE_REQUIREMENTS'
+              $tokens=$null;$errors=$null
+              $ast=[System.Management.Automation.Language.Parser]::ParseInput($source,[ref]$tokens,[ref]$errors)
+              X-Need $state ($ast-is[System.Management.Automation.Language.ScriptBlockAst] -and $errors.Count-eq0 -and
+                  $tokens.Count-gt0 -and $tokens.Count-le50000 -and $null-eq$ast.ParamBlock -and
+                  $null-eq$ast.BeginBlock -and $null-eq$ast.ProcessBlock -and $null-eq$ast.DynamicParamBlock -and
+                  $null-eq$ast.CleanBlock -and $null-ne$ast.EndBlock -and $ast.EndBlock.Statements.Count-eq$role.Functions.Length -and
+                  ($null-eq$ast.UsingStatements -or $ast.UsingStatements.Count-eq0) -and
+                  ($null-eq$ast.EndBlock.Traps -or $ast.EndBlock.Traps.Count-eq0)) 'AST_SHAPE'
+              for($i=0;$i-lt$role.Functions.Length;$i++){
+                  $fn=$ast.EndBlock.Statements[$i]
+                  X-Need $state ($fn-is[System.Management.Automation.Language.FunctionDefinitionAst] -and
+                      (X-Ordinal $fn.Name $role.Functions[$i])) 'AST_FUNCTION_ORDER'
+              }
+              $role.Ast=$ast
+              return [int]$tokens.Count
+          }
+          function X-Close($state){
+              if($state.Unknown){return}
+              for($i=$roles.Length-1;$i-ge0;$i--){
+                  if($watch.ElapsedMilliseconds-ge600000){
+                      foreach($pendingRole in $roles){
+                          if($pendingRole.Reserved -or $null-ne$pendingRole.Held -or $null-ne$pendingRole.Safe){$state.Unknown=$true;break}
+                      }
+                      $state.Predicate='SOURCE_DEADLINE';$state.Code=78;return
+                  }
+                  $role=$roles[$i]
+                  if($role.Reserved){$state.Unknown=$true;$state.Code=78;$state.Predicate='SOURCE_OWNER_UNKNOWN';break}
+                  if($null-eq$role.Held){continue}
+                  if($null-eq$role.Safe -or $role.Safe.IsClosed -or $role.Safe.IsInvalid){
+                      $state.Unknown=$true;$state.Code=78;$state.Predicate='CLOSE_PRE_UNKNOWN';break
+                  }
+                  $state.Unknown=$true
+                  try{
+                      $role.Held.Dispose()
+                      if(!$role.Safe.IsClosed){$state.Predicate='SOURCE_CLOSE_UNKNOWN';$state.Code=78;break}
+                      $role.Held=$null;$role.Safe=$null;$state.Known++;$state.Unknown=$false
+                  }catch{$state.Predicate='SOURCE_CLOSE_UNKNOWN';$state.Code=78;break}
+              }
+              if(!$state.Unknown -and $state.Known-eq17){
+                  foreach($role in $roles){
+                      if($watch.ElapsedMilliseconds-ge600000){$state.Predicate='SOURCE_DEADLINE';$state.Code=78;return}
+                      try{
+                          if(X-SameMark (X-Mark $state $role.Path) $role.Mark){$state.Post++}
+                          else{$state.Predicate='POSTCLOSE_MARK';$state.Code=78;break}
+                      }catch{$state.Predicate='POSTCLOSE_MARK';$state.Code=78;break}
+                  }
+              }
+          }
+          function X-Oid($value){
+              return ($value-is[string] -and $value-cmatch '\A[0-9a-f]{64}\z' -and $value-cne('0'*64))
+          }
+          function X-TransportPreflight($state,$outer){
+              $names=@('version','packetBytes','packetSha256','chunks','chunk0','chunk1','chunk2','chunk3','chunk4','chunk5')
+              X-Need $state ($outer-is[hashtable] -and $outer.Count-eq10) 'TRANSPORT_PREFLIGHT'
+              foreach($k in $names){
+                  X-Need $state ($outer.ContainsKey($k) -and $outer[$k]-is[string] -and $outer[$k].Length-gt0 -and
+                      $outer[$k].Length-le8000) 'TRANSPORT_PREFLIGHT'
+              }
+              X-Need $state ($outer.version-ceq'1' -and $outer.packetBytes-cmatch '\A[1-9][0-9]{0,4}\z' -and
+                  (X-Oid $outer.packetSha256) -and $outer.chunks-cmatch '\A[1-6]\z') 'TRANSPORT_PREFLIGHT'
+              $n=[int]::Parse($outer.packetBytes,[Globalization.CultureInfo]::InvariantCulture)
+              $count=[int]::Parse($outer.chunks,[Globalization.CultureInfo]::InvariantCulture)
+              X-Need $state ($n-ge1 -and $n-le32768 -and $count-eq[Math]::Ceiling($n/6000.0)) 'TRANSPORT_PREFLIGHT'
+              for($i=0;$i-lt6;$i++){
+                  $v=$outer['chunk'+$i.ToString([Globalization.CultureInfo]::InvariantCulture)]
+                  if($i-ge$count){
+                      X-Need $state ($v-ceq'-') 'TRANSPORT_PREFLIGHT'
+                  }else{
+                      $rawN=[Math]::Min(6000,$n-6000*$i)
+                      X-Need $state ($v.Length-eq4*[Math]::Ceiling($rawN/3.0) -and
+                          $v-cmatch '\A[A-Za-z0-9+/]+={0,2}\z') 'TRANSPORT_PREFLIGHT'
+                  }
+              }
+          }
+          function X-NativeRaw([byte[]]$body){
+              $prefix=$utf8.GetBytes('blob '+$body.Length.ToString([Globalization.CultureInfo]::InvariantCulture)+[string][char]0)
+              $frame=[byte[]]::new($prefix.Length+$body.Length)
+              [Array]::Copy($prefix,0,$frame,0,$prefix.Length)
+              [Array]::Copy($body,0,$frame,$prefix.Length,$body.Length)
+              return (X-Hash $frame)
+          }
+          function X-Roster($state,$bodies){
+              # Independent canonical role serialization, not packet-provided bytes.
+              $raw=[byte[]]::new(1928);$at=0
+              for($i=0;$i-lt$roles.Length;$i++){
+                  $name=$roles[$i].Role
+                  $path=$utf8.GetBytes($name);$body=$bodies[$name]
+                  X-Need $state ($body-is[byte[]] -and $body.Length-gt0 -and $body.Length-le131072 -and
+                      $path.Length-eq$name.Length -and $at+72+$path.Length-le$raw.Length) 'AUTHORITY_ROSTER'
+                  $v=[BitConverter]::GetBytes([uint16]$i);[Array]::Copy($v,0,$raw,$at,2)
+                  $v=[BitConverter]::GetBytes([uint16]$path.Length);[Array]::Copy($v,0,$raw,$at+2,2)
+                  $v=[BitConverter]::GetBytes([uint32]$body.Length);[Array]::Copy($v,0,$raw,$at+4,4)
+                  $v=[Convert]::FromHexString((X-Hash $body));[Array]::Copy($v,0,$raw,$at+8,32)
+                  $v=[Convert]::FromHexString((X-NativeRaw $body));[Array]::Copy($v,0,$raw,$at+40,32)
+                  [Array]::Copy($path,0,$raw,$at+72,$path.Length)
+                  $at+=72+$path.Length
+              }
+              X-Need $state ($at-eq$raw.Length) 'AUTHORITY_ROSTER'
+              return (X-Hash $raw)
+          }
+          $phase='authority-receiver'
+          $expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
+          $workflow='strmt7/FlitzRAM/.github/workflows/ram-msvc-stock-p0.yml@refs/heads/main'
+          $tokenCount=0;$charged=[long]0
+          $authorityAnswer=$null
+          try{
+              X-Need $state ((X-Ordinal $env:GITHUB_REPOSITORY 'strmt7/FlitzRAM') -and
+                  (X-Ordinal $env:GITHUB_REF 'refs/heads/main') -and
+                  (X-Ordinal $env:GITHUB_ACTIONS 'true') -and (X-Ordinal $env:GITHUB_EVENT_NAME 'push') -and
+                  (X-Ordinal $env:GITHUB_ACTOR 'strmt7') -and (X-Ordinal $env:GITHUB_TRIGGERING_ACTOR 'strmt7') -and
+                  (X-Ordinal $env:GITHUB_RUN_ATTEMPT '1') -and (X-Ordinal $env:REPOSITORY_PRIVATE 'false') -and
+                  (X-Ordinal $env:FLITZ_EXPECTED_PARENT $expectedParent) -and
+                  (X-Ordinal $env:FLITZ_EVENT_BEFORE $expectedParent) -and (X-Oid $expectedParent) -and
+                  (X-Ordinal $env:FLITZ_EVENT_CREATED 'false') -and (X-Ordinal $env:FLITZ_EVENT_DELETED 'false') -and
+                  (X-Ordinal $env:FLITZ_EVENT_FORCED 'false') -and
+                  (X-Ordinal $env:FLITZ_EVENT_HEAD_COMMIT $env:GITHUB_SHA) -and
+                  (X-Ordinal $env:FLITZ_EVENT_FIRST $env:GITHUB_SHA) -and (X-Ordinal $env:FLITZ_EVENT_SECOND_NULL 'true') -and
+                  (X-Oid $env:GITHUB_SHA) -and !(X-Ordinal $env:GITHUB_SHA $expectedParent) -and
+                  (X-Ordinal $env:FLITZ_EXPECTED_HEAD $env:GITHUB_SHA) -and
+                  (X-Ordinal $env:GITHUB_WORKFLOW_SHA $env:GITHUB_SHA) -and
+                  $env:GITHUB_RUN_ID-cmatch '\A[1-9][0-9]{0,20}\z' -and
+                  (X-Ordinal $env:GITHUB_JOB 'p0-authority-receiver') -and
+                  (X-Ordinal $env:GITHUB_WORKFLOW_REF $workflow) -and
+                  (X-Ordinal $env:RUNNER_ENVIRONMENT 'github-hosted') -and
+                  (X-Ordinal $env:RUNNER_OS 'Windows') -and (X-Ordinal $env:RUNNER_ARCH 'X64') -and
+                  (X-Ordinal $env:ImageOS 'win25-vs2026') -and (X-Ordinal $env:ImageVersion '20261213.340.1') -and
+                  [Environment]::OSVersion.Version.Build-eq26100 -and
+                  (X-Ordinal $PSVersionTable.PSEdition 'Core') -and
+                  (X-Ordinal ($PSVersionTable.PSVersion.ToString()) '7.6.11') -and
+                  (X-Ordinal ([Environment]::Version.ToString()) '10.0.16') -and
+                  [Environment]::Is64BitProcess -and [BitConverter]::IsLittleEndian -and [IntPtr]::Size-eq8 -and
+                  [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                  [Runtime.InteropServices.RuntimeInformation]::OSArchitecture-eq[Runtime.InteropServices.Architecture]::X64 -and
+                  $ExecutionContext.SessionState.LanguageMode-eq'FullLanguage') 'EVENT_ENGINE'
+              $outer=@{version=$env:P0_PROOF_VERSION;packetBytes=$env:P0_PROOF_BYTES;packetSha256=$env:P0_PROOF_SHA256;
+                  chunks=$env:P0_PROOF_CHUNKS;chunk0=$env:P0_PROOF_CHUNK0;chunk1=$env:P0_PROOF_CHUNK1;
+                  chunk2=$env:P0_PROOF_CHUNK2;chunk3=$env:P0_PROOF_CHUNK3;chunk4=$env:P0_PROOF_CHUNK4;chunk5=$env:P0_PROOF_CHUNK5}
+              X-TransportPreflight $state $outer
+              $expected=@{head=$env:P0_EXPECTED_HEAD;tree=$env:P0_EXPECTED_TREE;parent=$env:P0_EXPECTED_PARENT;
+                  sourceRoster=$env:P0_EXPECTED_ROSTER;runId=$env:P0_EXPECTED_RUN;workflow=$env:P0_EXPECTED_WORKFLOW}
+              X-Need $state ((X-Oid $expected.head) -and (X-Oid $expected.tree) -and (X-Oid $expected.parent) -and
+                  (X-Oid $expected.sourceRoster) -and $expected.runId-is[string] -and
+                  $expected.runId-cmatch '\A[1-9][0-9]{0,20}\z' -and $expected.workflow-is[string] -and
+                  (X-Ordinal $expected.head $env:GITHUB_SHA) -and (X-Ordinal $expected.parent $expectedParent) -and
+                  (X-Ordinal $expected.runId $env:GITHUB_RUN_ID) -and (X-Ordinal $expected.workflow $workflow)) 'EXPECTED_EVENT_JOIN'
+              $root=[IO.Path]::GetFullPath($env:GITHUB_WORKSPACE)
+              X-Need $state ($root.Length-le160 -and (X-Ordinal $root $env:GITHUB_WORKSPACE) -and
+                  $root.EndsWith('\FlitzRAM\FlitzRAM',[StringComparison]::OrdinalIgnoreCase)) 'SOURCE_ROOT'
+              X-Need $state ($roles.Length-eq17) 'ROLE_COUNT'
+              $paths=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+              $sourceNames=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+              for($i=0;$i-lt$roles.Length;$i++){
+                  X-Deadline $state;$role=$roles[$i]
+                  X-Need $state ($paths.Add($role.Relative) -and $sourceNames.Add($role.Role) -and
+                      (X-Ordinal ($role.Role.Replace('/','\')) $role.Relative) -and
+                      $role.Dynamic-is[bool] -and $role.Dynamic-eq($i-eq0) -and
+                      $role.Relative-cmatch '\A(?:\.github\\workflows\\ram-msvc-stock-p0\.yml|tools\\ci\\[a-z0-9_.-]+)\z') 'ROLE_SHAPE'
+                  $role.Path=$root+'\'+$role.Relative
+                  $role.Mark=X-Mark $state $role.Path
+                  if($role.Dynamic){
+                      X-Need $state ($role.Mark[0]-is[long] -and $role.Mark[0]-ge1 -and $role.Mark[0]-le131072 -and
+                          $role.Extent-eq0 -and $null-eq$role.Strong -and $null-eq$role.Native) 'SOURCE_MARK_EXTENT'
+                      $role.Extent=[int]$role.Mark[0]
+                  }else{
+                      X-Need $state ($role.Extent-is[int] -and $role.Extent-ge1 -and $role.Extent-le131072 -and
+                          (X-Oid $role.Strong) -and (X-Oid $role.Native) -and $role.Mark[0]-eq$role.Extent) 'SOURCE_MARK_EXTENT'
+                  }
+                  X-Need $state ($role.Extent-le524288-$charged) 'SOURCE_CHARGE'
+                  $charged+=[long]$role.Extent
+              }
+              X-Need $state ($charged-ge1 -and $charged-le524288) 'SOURCE_CHARGE'
+              for($i=0;$i-lt$roles.Length;$i++){X-Open $state $roles[$i] $i}
+              foreach($role in $roles){
+                  $role.Raw=X-Read $state $role
+                  $role.Repeat=X-Read $state $role
+                  X-Need $state (X-Equal $role.Raw $role.Repeat) 'SOURCE_INITIAL_REPEAT'
+                  if($role.Kind-ceq'PS'){$tokenCount=X-Parse $state $role}
+                  else{X-Need $state ($role.Kind-ceq'PIN' -and $role.Functions.Length-eq0) 'PIN_ONLY_ROLE'}
+              }
+              X-Need $state ($tokenCount-eq3096 -and $state.Passes-eq34 -and $state.ReadBytes-eq2*$charged) 'PARSE_AGGREGATE'
+              foreach($role in $roles){
+                  X-Deadline $state;$again=X-Read $state $role
+                  X-Need $state ((X-Equal $again $role.Raw) -and (X-Equal $again $role.Repeat)) 'SOURCE_FINAL_REPEAT'
+              }
+              X-Need $state ($state.Passes-eq51 -and $state.ReadBytes-eq3*$charged) 'SOURCE_FINAL_AGGREGATE'
+              X-Deadline $state
+              $state.CloseAttempted=$true
+              X-Close $state
+              if($state.Unknown){throw [InvalidOperationException]::new('source close unknown')}
+              X-Need $state ($state.Known-eq17 -and $state.Post-eq17 -and $state.Predicate-ceq'NONE') 'SOURCE_PRECLOSE'
+              $state.SourcePreclosed=$true
+              X-Deadline $state
+              $helper=$roles[5]
+              X-Need $state ($helper.Role-ceq'tools/ci/ram_msvc_p0_merkle_authority.ps1' -and $null-ne$helper.Ast -and
+                  $helper.Functions.Length-eq27) 'MERKLE_HELPER'
+              foreach($name in $helper.Functions){
+                  X-Need $state ($null-eq(Get-Command -Name $name -CommandType Function -ErrorAction SilentlyContinue)) 'HELPER_ALREADY_DEFINED'
+              }
+              $block=$helper.Ast.GetScriptBlock()
+              . $block
+              $bodies=@{}
+              foreach($role in $roles){$bodies[$role.Role]=[byte[]]$role.Raw}
+              $context=@{head=$env:GITHUB_SHA;parent=$expectedParent;run=$env:GITHUB_RUN_ID;workflow=$workflow}
+              try{$answer=P0Merkle-Receive $outer $context $bodies}
+              catch{
+                  $why=$_.Exception.Message
+                  if($why-is[string] -and $why-cmatch '\A(?:TRANSPORT_[A-Z_]+|CONTEXT|COMMIT_HASH|COMMIT_RELATION|TREE_HEADER|TREE_SHAPE|TREE_IDENTITY|ROLE_ROSTER|ROLE_BODY|ROLE_MEMBERSHIP|HEADER)\z'){
+                      $state.Predicate=$why
+                  }else{$state.Predicate='PROOF_RELATION'}
+                  throw
+              }
+              X-Need $state ($answer-is[hashtable] -and $answer.Count-eq3 -and
+                  $answer.relation-ceq'PASS_NEUTRAL_RELATION' -and $answer.sourceOwnerKnown-is[bool] -and
+                  !$answer.sourceOwnerKnown -and $answer.authority-is[hashtable] -and $answer.authority.Count-eq6) 'PROOF_RELATION'
+              $verified=$answer.authority
+              $observed=@{head=$env:GITHUB_SHA;tree=$verified.tree;parent=$expectedParent;
+                  sourceRoster=(X-Roster $state $bodies);runId=$env:GITHUB_RUN_ID;workflow=$workflow}
+              X-Need $state (![Object]::ReferenceEquals($expected,$observed)) 'AUTHORITY_PROOF_JOIN'
+              foreach($k in @('head','tree','parent','sourceRoster','runId','workflow')){
+                  X-Need $state ($expected[$k]-is[string] -and $verified[$k]-is[string] -and $observed[$k]-is[string] -and
+                      (X-Ordinal $expected[$k] $observed[$k]) -and (X-Ordinal $verified[$k] $observed[$k])) 'AUTHORITY_PROOF_JOIN'
+              }
+              $authorityAnswer=$observed
+              X-Deadline $state
+              $state.Code=0
+          }catch{
+              if($state.Predicate-ceq'NONE'){$state.Predicate='UNEXPECTED'}
+              $state.Code=78
+          }finally{
+              if(!$state.CloseAttempted){
+                  $state.CloseAttempted=$true
+                  X-Close $state
+              }
+          }
+          $qualified=$state.Code-eq0 -and !$state.Unknown -and $state.Predicate-ceq'NONE' -and
+              $state.CloseAttempted -and $state.SourcePreclosed -and $state.Known-eq17 -and $state.Post-eq17 -and
+              $state.Passes-eq51 -and $state.ReadBytes-eq3*$charged -and $tokenCount-eq3096 -and
+              $authorityAnswer-is[hashtable] -and $watch.ElapsedMilliseconds-lt600000
+          if($qualified){
+              $receipt=[ordered]@{state='PASS';phase=$phase;sourceRoles=17;sourceBytes=$charged;sourcePasses=51;
+                  sourceReadBytes=$state.ReadBytes;knownClose=17;postclose=17;astScripts=1;astErrors=0;astTokens=$tokenCount;
+                  logicalSourceRelationKnown=$true;sourceOwnerKnown=$false;native=$false;stockMetadata=$false;compiler=$false;
+                  authority=$authorityAnswer}
+              [Console]::WriteLine(($receipt | ConvertTo-Json -Compress -Depth 4))
+              exit 0
+          }
+          if(!$state.Unknown -and $state.Predicate-ceq'NONE'){$state.Predicate='FINAL_GATE'}
+          $hold=[ordered]@{state='HOLD';phase=$phase;reason=$state.Predicate;ownerUnknown=$state.Unknown;
+              sourcePasses=$state.Passes;knownClose=$state.Known;postclose=$state.Post;
+              logicalSourceRelationKnown=$false;sourceOwnerKnown=$false;native=$false;stockMetadata=$false;compiler=$false}
+          [Console]::WriteLine(($hold | ConvertTo-Json -Compress -Depth 3))
+          if($state.Unknown){exit 79}
+          exit 78
+
