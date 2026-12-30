@@ -2269,6 +2269,67 @@ def sparse_direct_route_fixture(case):
     }
 
 
+
+# Distinct current code-only R4b OTHER document transition. Historical 335 and earlier witnesses remain exact.
+WORKLOAD_DOC_ROUTE_PATH = 'docs/WORKLOAD_QUALIFICATION_PLAN.md'
+WORKLOAD_DOC_ROUTE_MODIFIED = tuple(json.loads(r'[".github/workflows/clang-ram-automatic-scoped.yml",".github/workflows/clang-ram-direct-command.yml","tools/ci/clang_known_calibration.py","tools/ci/clang_ram_automatic_route_policy.json","tools/ci/clang_ram_direct_analyzer.py","tools/ci/test_clang_ram_automatic_route.py"]'))
+WORKLOAD_DOC_ROUTE_CASES = json.loads(r'[{"before":"8346c6ffd953d27dee4ac8c0df09f3044ecca44bb0ea0a84a5f3455eeed454a8","beforeTree":"5f7962d32dec11d70ad1432d3af09556e384e5fce8a81ecb18a0e8a528f7feae","case":"PASS","conventional":335,"delta":[".github/workflows/clang-ram-automatic-scoped.yml",".github/workflows/clang-ram-direct-command.yml","docs/WORKLOAD_QUALIFICATION_PLAN.md","tools/ci/clang_known_calibration.py","tools/ci/clang_ram_automatic_route_policy.json","tools/ci/clang_ram_direct_analyzer.py","tools/ci/test_clang_ram_automatic_route.py"],"head":"4021d4fad045174706631b1ff7cf20d6e0cddd966fea4999c6e711a3ad92143e","leaves":722,"priorLeaves":721,"priorRows":789,"raw":[[267,"14209371bd6bb0f21908f37307875eef393aff327d1fcfcaa1a3b1d7127eae7e","bab309935476d2ed414a8becf103ae4e70dab0c0","adcd2f3a5e4cbbcf9ec93d4c0728e1469afb97b7d27a7c9d25c129b55daac977"],[194,"992cdd0645cf67059203b175da92634a7fdf94e83b569efb6528ce42310e88d8","45323339e21403f4ee8a221e1e599379aed40f96","b7354c9e53a2844c3a3525e900efde75a3305105cab082c28111b63c3587888a"],[101971,"700fce3a893ef608ba4ca45f90a225455e9a0593461804ee24f5914780a35ddd","b7a1e26af3d0f5a5229e77c8656a196beed7b2a6","2163ee14d544ce26a4ea5542d501b079ec4770d154fe8697cd7437ce2c4f6c84"],[101858,"3b22b8cb0849123b41e6c585642eb9ecea2c31455450ddd156d306c52267042e","2a4723497e6bbf67f8ebe06a277b034f5a96867c","9144b1b851e93af18137fe647293b1ac3696e07178f2b505087581be42d85ad7"],[2195,"d3d73c37a5c861f4abb5c826a0c6fb88b655048edbaa1c808053546d6fa0e509","03e5cdf3591fbfbc6b36c41957d917d24d647ede","abcffad06d247619c051d288fdc6f5d068c280d9b8ede43dae167aa644d7b974"],[21503,"1a88353044304e605a34f03f608ff131ceef7c4d1e50ce1ee97e8e9a5831a39f","4915ca800e12ffc9347927bbc9e5614094f6b8b7","4543fd8a3a44c58b16ea7e96b2bccb16913f4ca1903635666006338c68d15141"],[296,"18c92f5105b7df145f217d4f0384f6abaf9b74bfd6c93b1261a7d77efd36c56f","f5209e18b3ba00d2898ff1431d439f156cd00155","865f530855e0d22ceb00b3d29a4ddd52c5ca4017d4ecfe5d15d4212d90b81552"]],"receipt":[1566,"058e9f930b30d677d9bafbcc692eaa87a317eb7d5253e22250ca17f329e10757","f6cde241acffd41748d4f49964906eaed28a5893","a34e29786e79dd89237fb661c85964f5b141f5eb40ef9984faf1b338fa480f17"],"rows":790,"tree":"3d6487f994334ab0eae620c05ace7b10f5f9fc39a9ea02cf81e29d44133fdaa2","typed":[[".github/workflows/clang-ram-automatic-scoped.yml","GATE_INPUT"],[".github/workflows/clang-ram-direct-command.yml","GATE_INPUT"],["docs/WORKLOAD_QUALIFICATION_PLAN.md","ENROLLED_TRANSITION"],["tools/ci/clang_known_calibration.py","GATE_INPUT"],["tools/ci/clang_ram_automatic_route_policy.json","GATE_INPUT"],["tools/ci/clang_ram_direct_analyzer.py","GATE_INPUT"],["tools/ci/test_clang_ram_automatic_route.py","GATE_INPUT"]],"verdict":"PASS"},{"before":"8346c6ffd953d27dee4ac8c0df09f3044ecca44bb0ea0a84a5f3455eeed454a8","beforeTree":"5f7962d32dec11d70ad1432d3af09556e384e5fce8a81ecb18a0e8a528f7feae","case":"EXTRA_OTHER","conventional":335,"delta":[".github/workflows/clang-ram-automatic-scoped.yml",".github/workflows/clang-ram-direct-command.yml","docs/WORKLOAD_QUALIFICATION_PLAN.md","docs/workload_plan_extra_unenrolled.txt","tools/ci/clang_known_calibration.py","tools/ci/clang_ram_automatic_route_policy.json","tools/ci/clang_ram_direct_analyzer.py","tools/ci/test_clang_ram_automatic_route.py"],"head":"121396fc7387d16e6f1467eac58debd029d5c5eb6ab01000d9fe2bd04b26d510","leaves":723,"priorLeaves":721,"priorRows":789,"raw":[[267,"059213a9d0122115982353d51cb11268de1bc1ad21f1292221c3dc19ed31082b","4fd516ae25c021f26a74a921ab039fd3ed3dfea1","ec6fcf1218c9ba96f9532f6caa54d7da1eebdfe30f114266548aa0ed9acdfb00"],[194,"992cdd0645cf67059203b175da92634a7fdf94e83b569efb6528ce42310e88d8","45323339e21403f4ee8a221e1e599379aed40f96","b7354c9e53a2844c3a3525e900efde75a3305105cab082c28111b63c3587888a"],[102088,"959d382ff8e3d932ed4ea7e4620dc338179164dc17f8924793c099a8c29f964b","7bc804e518572413962380cc588b64daee6b2877","4a0ef3708cdb39a204e02129a9f4652b3b7df48b7703ef2f62e7d332aaf35ea2"],[101858,"3b22b8cb0849123b41e6c585642eb9ecea2c31455450ddd156d306c52267042e","2a4723497e6bbf67f8ebe06a277b034f5a96867c","9144b1b851e93af18137fe647293b1ac3696e07178f2b505087581be42d85ad7"],[2195,"d3d73c37a5c861f4abb5c826a0c6fb88b655048edbaa1c808053546d6fa0e509","03e5cdf3591fbfbc6b36c41957d917d24d647ede","abcffad06d247619c051d288fdc6f5d068c280d9b8ede43dae167aa644d7b974"],[21503,"1a88353044304e605a34f03f608ff131ceef7c4d1e50ce1ee97e8e9a5831a39f","4915ca800e12ffc9347927bbc9e5614094f6b8b7","4543fd8a3a44c58b16ea7e96b2bccb16913f4ca1903635666006338c68d15141"],[336,"fc3d7b1d5f445981b4804da11c04761ced33c99082fd65fba22e2ada0c7ac6c7","e8b176ac2acb49893ed46b832a081bd000ff5578","820b4058dc06e506a7f577165f5119b268d500c7be9511d2392799fb281466be"]],"rows":791,"tree":"730e8948311bf2f707dbc7b98b34e614dc30e57cf025ab7a62d2613cc26ab52c","verdict":"CURRENT_SHAPE"},{"before":"8346c6ffd953d27dee4ac8c0df09f3044ecca44bb0ea0a84a5f3455eeed454a8","beforeTree":"5f7962d32dec11d70ad1432d3af09556e384e5fce8a81ecb18a0e8a528f7feae","case":"MISSING_TRANSITION","conventional":335,"delta":[".github/workflows/clang-ram-automatic-scoped.yml",".github/workflows/clang-ram-direct-command.yml","docs/WORKLOAD_QUALIFICATION_PLAN.md","tools/ci/clang_known_calibration.py","tools/ci/clang_ram_automatic_route_policy.json","tools/ci/clang_ram_direct_analyzer.py","tools/ci/test_clang_ram_automatic_route.py"],"head":"3ebdb2db7a379b8774f861b45cda85132680f2a8441e6f1645a0db9df8112805","leaves":722,"priorLeaves":721,"priorRows":789,"raw":[[267,"9839d1fbd051e512e406177c568018ec5aad56b206b968aa38b5016076d573b9","7fded429087f15833361b447545f62e0bd3123b0","8de666ce5bd226689d743bafcbad30df80e5d91e8ad0c9b5b29ad94f53a2e984"],[194,"992cdd0645cf67059203b175da92634a7fdf94e83b569efb6528ce42310e88d8","45323339e21403f4ee8a221e1e599379aed40f96","b7354c9e53a2844c3a3525e900efde75a3305105cab082c28111b63c3587888a"],[101971,"823165380a7bf935668bbab4d3112ce32369f3da80413807b0dceca19f1fa03a","f4cdc284a6f844283f97e3b7649ad7887e67c4a3","bd575ccc0c67e4b6b8d8f4de78aafa2e24545827882a0801d7341b2b84a48433"],[101858,"3b22b8cb0849123b41e6c585642eb9ecea2c31455450ddd156d306c52267042e","2a4723497e6bbf67f8ebe06a277b034f5a96867c","9144b1b851e93af18137fe647293b1ac3696e07178f2b505087581be42d85ad7"],[1958,"a6356bf62a175d221f383194e28355e79a0d4eeed2e238b184d613d9f88a45a7","a9460831289680bb0395d82b59b9f84628f4c427","df8c82a9c23958c9515d34f2645a07214782bf6a6722490548af9ec021d6efd4"],[21503,"1a88353044304e605a34f03f608ff131ceef7c4d1e50ce1ee97e8e9a5831a39f","4915ca800e12ffc9347927bbc9e5614094f6b8b7","4543fd8a3a44c58b16ea7e96b2bccb16913f4ca1903635666006338c68d15141"],[296,"18c92f5105b7df145f217d4f0384f6abaf9b74bfd6c93b1261a7d77efd36c56f","f5209e18b3ba00d2898ff1431d439f156cd00155","865f530855e0d22ceb00b3d29a4ddd52c5ca4017d4ecfe5d15d4212d90b81552"]],"rows":790,"tree":"9d86c62eedc29027db73db4bb677b303151174c1e10c4d0f3462086c3ffecdb6","verdict":"SHAPE_TRANSITION"},{"before":"8346c6ffd953d27dee4ac8c0df09f3044ecca44bb0ea0a84a5f3455eeed454a8","beforeTree":"5f7962d32dec11d70ad1432d3af09556e384e5fce8a81ecb18a0e8a528f7feae","case":"MISSING_DIFF","conventional":335,"delta":[".github/workflows/clang-ram-automatic-scoped.yml",".github/workflows/clang-ram-direct-command.yml","tools/ci/clang_known_calibration.py","tools/ci/clang_ram_automatic_route_policy.json","tools/ci/clang_ram_direct_analyzer.py","tools/ci/test_clang_ram_automatic_route.py"],"head":"4021d4fad045174706631b1ff7cf20d6e0cddd966fea4999c6e711a3ad92143e","leaves":722,"priorLeaves":721,"priorRows":789,"raw":[[267,"14209371bd6bb0f21908f37307875eef393aff327d1fcfcaa1a3b1d7127eae7e","bab309935476d2ed414a8becf103ae4e70dab0c0","adcd2f3a5e4cbbcf9ec93d4c0728e1469afb97b7d27a7c9d25c129b55daac977"],[194,"992cdd0645cf67059203b175da92634a7fdf94e83b569efb6528ce42310e88d8","45323339e21403f4ee8a221e1e599379aed40f96","b7354c9e53a2844c3a3525e900efde75a3305105cab082c28111b63c3587888a"],[101971,"700fce3a893ef608ba4ca45f90a225455e9a0593461804ee24f5914780a35ddd","b7a1e26af3d0f5a5229e77c8656a196beed7b2a6","2163ee14d544ce26a4ea5542d501b079ec4770d154fe8697cd7437ce2c4f6c84"],[101858,"3b22b8cb0849123b41e6c585642eb9ecea2c31455450ddd156d306c52267042e","2a4723497e6bbf67f8ebe06a277b034f5a96867c","9144b1b851e93af18137fe647293b1ac3696e07178f2b505087581be42d85ad7"],[2195,"d3d73c37a5c861f4abb5c826a0c6fb88b655048edbaa1c808053546d6fa0e509","03e5cdf3591fbfbc6b36c41957d917d24d647ede","abcffad06d247619c051d288fdc6f5d068c280d9b8ede43dae167aa644d7b974"],[21503,"1a88353044304e605a34f03f608ff131ceef7c4d1e50ce1ee97e8e9a5831a39f","4915ca800e12ffc9347927bbc9e5614094f6b8b7","4543fd8a3a44c58b16ea7e96b2bccb16913f4ca1903635666006338c68d15141"],[260,"79d99e3f940139083a2a7f6f4bbf085d0189cc58e01df2e80f0c3ddbbf1d1060","1c07fe5f057476254e7ab00fca51eda380822708","e6f4f9b54501c15ae7184eb18dade6faa8aa3e5cf755671c887516c5b71df8c1"]],"rows":790,"tree":"3d6487f994334ab0eae620c05ace7b10f5f9fc39a9ea02cf81e29d44133fdaa2","verdict":"DIFF_EXACT"},{"before":"8346c6ffd953d27dee4ac8c0df09f3044ecca44bb0ea0a84a5f3455eeed454a8","beforeTree":"5f7962d32dec11d70ad1432d3af09556e384e5fce8a81ecb18a0e8a528f7feae","case":"EXTRA_CONVENTIONAL","conventional":335,"delta":[".github/workflows/clang-ram-automatic-scoped.yml",".github/workflows/clang-ram-direct-command.yml","docs/WORKLOAD_QUALIFICATION_PLAN.md","research/private_app_cpu/workload_plan_extra_unenrolled.cpp","tools/ci/clang_known_calibration.py","tools/ci/clang_ram_automatic_route_policy.json","tools/ci/clang_ram_direct_analyzer.py","tools/ci/test_clang_ram_automatic_route.py"],"head":"ca9b45e2f035f32db1021afd694fb3fc4142eaad66b2058bb882538ca2f0a5b7","leaves":723,"priorLeaves":721,"priorRows":789,"raw":[[267,"b48b9b861d5bf699afd3faf83b1f3ebfb959b68acfc55a40dac1809d9011baab","2fbc0422041ed43d3ff717b72b785aa5283d969f","92a287719aeeae7eb0640549919eec3ee424df31fc5e1e9f0d60f280c580a38e"],[194,"992cdd0645cf67059203b175da92634a7fdf94e83b569efb6528ce42310e88d8","45323339e21403f4ee8a221e1e599379aed40f96","b7354c9e53a2844c3a3525e900efde75a3305105cab082c28111b63c3587888a"],[102108,"be0d4d50f0e0feddbac2e4d31168bf92ff0ad614d225159c4953e9543accb756","c37e9b977f84866925219ae957887b1e3ef54090","6e5543b177bf0e9eab94280e5d6b44df0330d789b0a45c73ae1b7590ccd0d2ef"],[101858,"3b22b8cb0849123b41e6c585642eb9ecea2c31455450ddd156d306c52267042e","2a4723497e6bbf67f8ebe06a277b034f5a96867c","9144b1b851e93af18137fe647293b1ac3696e07178f2b505087581be42d85ad7"],[2257,"5583d70954832c03e339a09234c0e9ff92d774ea3fdd7a69c308923fce585ef7","ebf364c3a303738958d5f0f7272f2e25c6166c02","8e5207b204f0ab743fab0a180e78be37dbb4b6581a7057285511395b08692a32"],[21503,"1a88353044304e605a34f03f608ff131ceef7c4d1e50ce1ee97e8e9a5831a39f","4915ca800e12ffc9347927bbc9e5614094f6b8b7","4543fd8a3a44c58b16ea7e96b2bccb16913f4ca1903635666006338c68d15141"],[356,"21258049af35f1a0ad15b374b3d301a13d648463ecc180659e244bdd27d487b2","ac35a417ec942548f686caaf244e29f0240f9925","a9516d9d735e842d6801cd716efa6457ea3f5eaa01e9017401ff24563f3cf21f"]],"rows":791,"tree":"e74f91a77232b9c0515670d576b2da44e9305eaf0ec58f9a342c11227ce0aa7a","verdict":"CONVENTIONAL_ROSTER"}]')
+WORKLOAD_DOC_ROUTE_PRIOR_POLICY_PIN = (2294, 'a9acdd1a5ce47cc1c9d395cb9949fb58c7fc7f67d0b5e1bc58ce4d9e9d5519a1', '73402516fcdb3ca4adef3081886e805fa07c2255', 'fb3d14e7b9626afc9a9c8eec2618da815aac04232f6b40121135c2255141b10d')
+WORKLOAD_DOC_ROUTE_CURRENT_POLICY_PIN = (2195, 'd3d73c37a5c861f4abb5c826a0c6fb88b655048edbaa1c808053546d6fa0e509', '03e5cdf3591fbfbc6b36c41957d917d24d647ede', 'abcffad06d247619c051d288fdc6f5d068c280d9b8ede43dae167aa644d7b974')
+WORKLOAD_DOC_ROUTE_CONVENTIONAL_PIN = (21424, '86c8517bede9371628f3cb7e35d836ed3bd1ed2fdb343a1b80d3f43b5f04c92c', 'b2863738dc2bc92ffe4b26f1381c23b3415e4cbe', '9e85c6c0c20c2389cf8caed37d315d45fec6d693af5350c633e19516c5b5f864')
+
+def workload_doc_route_fixture(case):
+    prior_names = sorted(set(MERKLE_ROUTE_BEFORE_PATHS).union(
+        MERKLE_ROUTE_ADDED, MIXED128_ROUTE_ADDED, MIXED1024_ROUTE_ADDED))
+    names = sorted(set(prior_names).union(SPARSE_DIRECT_ROUTE_ADDED))
+    assert len(prior_names) == 719 and len(names) == 721
+    assert shape(names) == "0153ab10f95e8a2b3a8bf4721975ed73239cdd11a382c57e74a18a32d767a024"
+    conventional = sorted(name for name in names if name.endswith((".cpp", ".hpp", ".hlsl")))
+    assert len(conventional) == 335
+    previous = {name: ("prior workload doc code-only route witness " + name + "\n").encode() for name in names}
+    material_raw = canonical({"scope": "WORKLOAD_DOC_CODE_ONLY_OTHER_TRANSITION",
+                              "conventional": conventional, "version": 1})
+    previous[route.MATERIAL] = material_raw
+    previous[route.POLICY] = canonical(policy_for(previous, prior_names))
+    assert _native_cap_pin(previous[route.POLICY]) == WORKLOAD_DOC_ROUTE_PRIOR_POLICY_PIN
+    before_tree, before_rows = invented_tree(previous)
+    previous_commit = commit(before_tree, marker="workload-doc-before")
+    before = blob(b"commit", previous_commit)
+    current = dict(previous)
+    for name in (*WORKLOAD_DOC_ROUTE_MODIFIED, WORKLOAD_DOC_ROUTE_PATH):
+        current[name] = ("current workload doc code-only route witness " + name + "\n").encode()
+    current[route.POLICY] = canonical(policy_for(current, previous))
+    assert _native_cap_pin(current[route.POLICY]) == WORKLOAD_DOC_ROUTE_CURRENT_POLICY_PIN
+    # Invert only the two actual tracked policy fields, preserving historical 335.
+    inverse = json.loads(current[route.POLICY])
+    historical = json.loads(previous[route.POLICY])
+    inverse["current_shape_sha256"] = historical["current_shape_sha256"]
+    inverse["transition"] = historical["transition"]
+    assert canonical(inverse) == previous[route.POLICY]
+    if case == "EXTRA_OTHER":
+        current["docs/workload_plan_extra_unenrolled.txt"] = b"invented extra OTHER\n"
+    if case == "MISSING_TRANSITION":
+        bad = json.loads(current[route.POLICY])
+        bad["transition"] = None
+        current[route.POLICY] = canonical(bad)
+    if case == "EXTRA_CONVENTIONAL":
+        current["research/private_app_cpu/workload_plan_extra_unenrolled.cpp"] = b"invented extra conventional\n"
+        current[route.POLICY] = canonical(policy_for(current, previous))
+    current_tree, current_rows = invented_tree(current)
+    current_commit = commit(current_tree, [before], marker="workload-doc-current")
+    head = blob(b"commit", current_commit)
+    changed = sorted(name for name in set(previous) | set(current) if previous.get(name) != current.get(name))
+    if case == "MISSING_DIFF":
+        changed.remove(WORKLOAD_DOC_ROUTE_PATH)
+    changed_raw = ("\0".join(changed) + "\0").encode()
+    return {
+        "head": head, "before": before, "current_commit": current_commit, "previous_commit": previous_commit,
+        "current_tree_raw": current_rows, "previous_tree_raw": before_rows, "changed_raw": changed_raw,
+        "route_raw": current[route.POLICY], "material_raw": material_raw,
+        "conventional": conventional, "material": material,
+    }
+
+
 class AutomaticRouteTests(unittest.TestCase):
     def assert_hold(self, arguments):
         with self.assertRaises((route.RouteHold, material.MaterialHold)):
@@ -2690,6 +2751,38 @@ class AutomaticRouteTests(unittest.TestCase):
                     self.assertEqual((receipt["decision"], receipt["changed"], receipt["conventional"],
                                        receipt["selected_roles"], receipt["selected_tu"], receipt["outside_selected"]),
                                      ("PILOT", 18, 335, 12, 7, 323))
+                else:
+                    with self.assertRaisesRegex(route.RouteHold, "^" + expected["verdict"] + "$"):
+                        route.classify(**args)
+
+        # New exact R4b OTHER role only; keep all old 335 and earlier tests above.
+        self.assertEqual(len(WORKLOAD_DOC_ROUTE_MODIFIED), 6)
+        self.assertEqual(len(WORKLOAD_DOC_ROUTE_CASES), 5)
+        for expected in WORKLOAD_DOC_ROUTE_CASES:
+            with self.subTest(workload_doc_native_route=expected["case"]):
+                args = workload_doc_route_fixture(expected["case"])
+                self.assertEqual((args["head"], args["before"]), (expected["head"], expected["before"]))
+                self.assertEqual(len(args["conventional"]), 335)
+                self.assertEqual(_native_cap_pin(canonical(args["conventional"])), WORKLOAD_DOC_ROUTE_CONVENTIONAL_PIN)
+                keys = ("current_commit", "previous_commit", "current_tree_raw", "previous_tree_raw",
+                        "route_raw", "material_raw", "changed_raw")
+                for key, pin in zip(keys, expected["raw"], strict=True):
+                    self.assertEqual(_native_cap_pin(args[key]), tuple(pin))
+                for key, tree_root, count, leaf_count in (
+                    ("previous_tree_raw", expected["beforeTree"], expected["priorRows"], expected["priorLeaves"]),
+                    ("current_tree_raw", expected["tree"], expected["rows"], expected["leaves"]),
+                ):
+                    tree = material.parse_rows(args[key])
+                    self.assertEqual(material.verify_tree(tree, tree_root),
+                                     {"root": tree_root, "rows": count, "directories": 69})
+                    self.assertEqual(sum(row["role"] == "blob" for row in tree.values()), leaf_count)
+                if expected["verdict"] == "PASS":
+                    receipt = route.classify(**args)
+                    self.assertEqual(_native_cap_pin(canonical(receipt)), tuple(expected["receipt"]))
+                    self.assertEqual(receipt["roster"], expected["typed"])
+                    self.assertEqual((receipt["decision"], receipt["changed"], receipt["conventional"],
+                                       receipt["selected_roles"], receipt["selected_tu"], receipt["outside_selected"]),
+                                     ("PILOT", 7, 335, 12, 7, 323))
                 else:
                     with self.assertRaisesRegex(route.RouteHold, "^" + expected["verdict"] + "$"):
                         route.classify(**args)

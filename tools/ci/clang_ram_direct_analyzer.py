@@ -42,7 +42,7 @@ ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
 POLICY = (62364, "a2bec2aba017bf17addf6a3a20790c5334cc570ced6c0d6e8c6d1c7fc59b612a")
 MODULES = {
     "clang_ram_direct_material": (15972, "c5a52d5232be9fdac1c750e95fb1cc5fccd9cd452c173233bd6afae7927ef4ff"),
-    "clang_known_calibration": (77391, "e833c46fc4b0a44c6bb086d563bc9b1705af7c9284ef71b85355cccc7110ea8a"),
+    "clang_known_calibration": (77391, "cad1375fa43da723be8addf90b7dcc6a901d6a8458c656bbf85a7e77c0e0cbf8"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }

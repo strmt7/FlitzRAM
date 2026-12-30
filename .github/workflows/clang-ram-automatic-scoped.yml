@@ -115,16 +115,16 @@ jobs:
           
           PINS = {
               ".gitattributes": (51121, "f4b1bbbaf4783c13e15fdec1354f946e07119db3a0e562210d523f3eaf06e3c0"),
-              ".github/workflows/clang-ram-direct-command.yml": (16760, "52379f2fb99020f7df727942bb52f7ae063bc96c39658543b3a37fee881a98cf"),
+              ".github/workflows/clang-ram-direct-command.yml": (16760, "fb9659f10cbcc3a5d26cca5083887857741c1b505c73b34e8931f998d5dcde96"),
               "LICENSING.md": (235719, "8ccf465f8b522d6ae0df02786280b4c13a21b36da8c288bff8606d16d800a2c8"),
-              "tools/ci/clang_known_calibration.py": (77391, "e833c46fc4b0a44c6bb086d563bc9b1705af7c9284ef71b85355cccc7110ea8a"),
+              "tools/ci/clang_known_calibration.py": (77391, "cad1375fa43da723be8addf90b7dcc6a901d6a8458c656bbf85a7e77c0e0cbf8"),
               "tools/ci/clang_l0_dependency_report.py": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
               "tools/ci/clang_ram_automatic_child.py": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
               "tools/ci/clang_ram_automatic_host.py": (28455, "fa0c1f77a89a426b1eaeab4454a8eb0d86769769e0a3552a6da86b6116c29bbf"),
               "tools/ci/clang_ram_automatic_route.py": (13544, "a14587047e4adc46a870f730317cf59bba73ad748279e0c23693d378d5827602"),
-              "tools/ci/clang_ram_automatic_route_policy.json": (2294, "a9acdd1a5ce47cc1c9d395cb9949fb58c7fc7f67d0b5e1bc58ce4d9e9d5519a1"),
+              "tools/ci/clang_ram_automatic_route_policy.json": (2195, "d3d73c37a5c861f4abb5c826a0c6fb88b655048edbaa1c808053546d6fa0e509"),
               "tools/ci/clang_ram_automatic_scoped_sarif.py": (28093, "5a393eda77d431178517f5b236769e68f0b60ddcb91299da6e02a9f87f6c5622"),
-              "tools/ci/clang_ram_direct_analyzer.py": (90455, "c27df28a0a1bacbfb52c7f046f368925d0dccd7b12e00622b9cc7d4b52515b29"),
+              "tools/ci/clang_ram_direct_analyzer.py": (90455, "04f35092535e8cb816a7d78571133be67c6b2a2e5a3e7a1a36c52fea17625540"),
               "tools/ci/clang_ram_direct_enrollment.json": (62364, "a2bec2aba017bf17addf6a3a20790c5334cc570ced6c0d6e8c6d1c7fc59b612a"),
               "tools/ci/clang_ram_direct_material.py": (15972, "c5a52d5232be9fdac1c750e95fb1cc5fccd9cd452c173233bd6afae7927ef4ff"),
               "tools/ci/clang_ram_publisher_tools.py": (13102, "cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca"),
@@ -133,7 +133,7 @@ jobs:
               "tools/ci/flitz_unreaped_direct_child.py": (4186, "ff987c3019b1f5d5d15e553754bfe34636dbb4273f0629c582ba9acad3c649ff"),
               "tools/ci/test_clang_ram_automatic_child.py": (9721, "24374fd92ccdd5a28720287f343cc346cb5b3e4bd7fa3aff9ac5be187cf50edc"),
               "tools/ci/test_clang_ram_automatic_host.py": (26023, "ee21ceaff0554bbb31d716c036c01ce8585e80a756f193374e55959928af579e"),
-              "tools/ci/test_clang_ram_automatic_route.py": (192035, "5c135d51e46d62d43b711da1298bb6de56934ea20ad6ce7bea9f29f1082ac5dc"),
+              "tools/ci/test_clang_ram_automatic_route.py": (209768, "c147fa00246dde52efd1d1b0d862fc2f5bed0c2c2c701f010fbace26163e8f0e"),
               "tools/ci/test_clang_ram_automatic_scoped_sarif.py": (22229, "4a7abb9de652ce86f80d57ff538e40039f5e7a10b026e0b7c3db39e2c18dd50d"),
               "tools/ci/test_clang_ram_direct_analyzer.py": (38227, "71feaa3e5ad0e3ce1841ca42ee68142aee593a18ea49b48d6ed1c1616e3138e1"),
               "tools/ci/test_clang_ram_direct_material.py": (118970, "5a3cd15b5a46a3806f01c043e96b3c03bb2749347dd3c2e1bb36048b5ff016d7"),
@@ -213,7 +213,7 @@ jobs:
           def retain_sources():
               global source_unknown
               need(len(PINS) == len(slots) == 25
-                   and sum(pair[0] for pair in PINS.values()) == 1121984)
+                   and sum(pair[0] for pair in PINS.values()) == 1139618)
               for i, (name, pin) in enumerate(PINS.items()):
                   path = source / name
                   need(path.resolve(strict=True) == path)
