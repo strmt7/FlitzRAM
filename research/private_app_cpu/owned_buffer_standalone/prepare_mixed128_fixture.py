@@ -834,12 +834,59 @@ AUTHORITY = json.loads(r'''{
     ]
   }
 }''')
+FULL_EXPECTED = json.loads(r'''{
+  "full1024-final-1MiB.raw": [
+    1048576,
+    "284c174987b4f6e99af72e3075622908f9c1efc4b888638720cbe09191eb8aa4",
+    "7bb73581aea07e87b24775d38d079a99b99df74c",
+    "9ae29066fba0f25628674cd3b65d9c45279ae0b0b27a461a59039a113d8b37d4"
+  ],
+  "full1024-final-meta.raw": [
+    656,
+    "71b3e134f200a64414733e5f9b0883a8cddd4d167b65640c539e9b8ad292becb",
+    "c735b8ff6ea029b5592280bfec1dcea3fdf97f07",
+    "55900bf09d133cd63b227d733778796066f9a04b081975bf1e628a184aa51370"
+  ],
+  "initial-1MiB.raw": [
+    1048576,
+    "6d20a78e3ed80a789f2f5800203ba5cadee813ec7eb7769944890e4e9d649476",
+    "c7f51f9ac035dc60aee08fd60b75797fb8d2771e",
+    "5c13f6d95fd35bc6fdc487579dd1df0cd863b0ce8cb7d53bfa628249f02d8343"
+  ],
+  "read-stream-1024.raw": [
+    2936832,
+    "dd2349b592d0f6eb0661abd69cba29b6823cd5c2010c9b579cef7b99d7d87bc5",
+    "9538e435e26a09f6a9a477e002b25673e452aef0",
+    "1b5c86a3624b2d3169beea1bbab80607d1723e776d4dbd3d6f3777a698e034c2"
+  ],
+  "schedule-1024.raw": [
+    5120,
+    "2f217c40feb93f1ef56d9995f104249f8a6f1c6830d1f3db4b4557f7a520a6aa",
+    "06b3fe24f4445c79503c4b321947aa1c94f6c64f",
+    "5767c971ce5c05857bb6a1bb1761ea76390f865b6123f1d81ee171b248c98097"
+  ],
+  "trace-1024.raw": [
+    179200,
+    "3185ccb23acf868b21448838566c560ada23d6cd4e71517318020c477100d5a2",
+    "19e406121e7bf7b8af1a14e5d4b62a560ad2943a",
+    "c19962fe4334ec1bd788dec33e9a4c71347b88079c113295368a97bc5bcb5c43"
+  ],
+  "write-stream-1024.raw": [
+    1257472,
+    "80cd2ea6a6a9bb69864ae74245eb09ef55d7c45e23ec7fc04b0e816d2ed5d3e7",
+    "9d12388e67d5df61415a4ddf3d48cced6c79f5b8",
+    "6539f0e41ad7f65a890edb9afdba36de0288e2362718caf48d00828816fc9361"
+  ]
+}''')
+
 PAGE = 65536
 IMAGE = 16 * PAGE
 BLOCK = 4096
 MAX_SOURCE = 131072
 MAX_READ = 65536
 OUTPUT_NAME = "mixed128-fixture"
+FULL_OUTPUT_NAME = "mixed1024-fixture"
+FULL_READ_STREAM_BYTES = 2936832
 
 
 class Hold(Exception):
@@ -881,8 +928,9 @@ def closed(fd):
         raise Hold()
 
 
-def read_pass(fd, count):
-    need(type(count) is int and 0 < count <= 2 * IMAGE)
+def read_pass(fd, count, *, full_read_stream=False):
+    need(type(full_read_stream) is bool and type(count) is int and
+         (count == FULL_READ_STREAM_BYTES if full_read_stream else 0 < count <= 2 * IMAGE))
     result = bytearray(count)
     offset = 0
     attempts = 0
@@ -957,7 +1005,8 @@ def next32(x):
     return x & 0xFFFFFFFF
 
 
-def make_fixtures(roles):
+def make_fixtures(roles, *, full):
+    need(type(full) is bool)
     whole = bytearray(4 * PAGE)
     for name, offset, padding, padded_pin in AUTHORITY["layout"]:
         raw = roles[name] + bytes(padding)
@@ -1001,7 +1050,7 @@ def make_fixtures(roles):
                         (sha(shadow[i * PAGE:(i + 1) * PAGE]) if r else bytes(32))
                         for i, r in enumerate(rev))
 
-    for i, op in enumerate(flags[:128]):
+    for i, op in enumerate(flags if full else flags[:128]):
         state = next32(state)
         index = state % 256
         offset = index * BLOCK
@@ -1055,19 +1104,35 @@ def make_fixtures(roles):
                             prep, ranges, edit, publish, kind)) +
                      struct.pack("<IQ", written, rev[page]) + sha(b) +
                      (sha(shadow[page * PAGE:(page + 1) * PAGE]) if rev[page] else bytes(32)) + sha(current))
-    need(raw == parent == child == 174 and gen == 44 and sum(bool(x) for x in rev) == 15)
-    out = {
-        "initial-1MiB.raw": initial,
-        "prefix128-schedule.raw": bytes(schedule),
-        "prefix128-write-stream.raw": bytes(writes),
-        "prefix128-read-stream.raw": bytes(reads),
-        "prefix128-trace.raw": bytes(trace),
-        "prefix128-final-1MiB.raw": bytes(shadow),
-        "prefix128-final-meta.raw": meta(),
-    }
-    need(out.keys() == AUTHORITY["expected"].keys() and sum(map(len, out.values())) == 2645136)
+    if full:
+        need(raw == parent == child == 1334 and gen == 309 and sum(bool(x) for x in rev) == 16)
+        out = {
+            "initial-1MiB.raw": initial,
+            "schedule-1024.raw": bytes(schedule),
+            "write-stream-1024.raw": bytes(writes),
+            "read-stream-1024.raw": bytes(reads),
+            "trace-1024.raw": bytes(trace),
+            "full1024-final-1MiB.raw": bytes(shadow),
+            "full1024-final-meta.raw": meta(),
+        }
+        expected = FULL_EXPECTED
+        need(sum(map(len, out.values())) == 6476432)
+    else:
+        need(raw == parent == child == 174 and gen == 44 and sum(bool(x) for x in rev) == 15)
+        out = {
+            "initial-1MiB.raw": initial,
+            "prefix128-schedule.raw": bytes(schedule),
+            "prefix128-write-stream.raw": bytes(writes),
+            "prefix128-read-stream.raw": bytes(reads),
+            "prefix128-trace.raw": bytes(trace),
+            "prefix128-final-1MiB.raw": bytes(shadow),
+            "prefix128-final-meta.raw": meta(),
+        }
+        expected = AUTHORITY["expected"]
+        need(sum(map(len, out.values())) == 2645136)
+    need(out.keys() == expected.keys())
     for name, body in out.items():
-        need(pin(body) == AUTHORITY["expected"][name])
+        need(pin(body) == expected[name])
     return out
 
 
@@ -1084,7 +1149,11 @@ def directory_at(parent, name):
     return fd, ident
 
 
-def materialize(build, out):
+def materialize(build, out, *, full):
+    need(type(full) is bool and type(out) is dict)
+    expected = FULL_EXPECTED if full else AUTHORITY["expected"]
+    output_name = FULL_OUTPUT_NAME if full else OUTPUT_NAME
+    need(out.keys() == expected.keys() and all(pin(body) == expected[name] for name, body in out.items()))
     # All bodies verified before exact exclusive output directory creation.
     # Hold the exact build/output/data directory identities; every output
     # creation and read uses its owned directory fd, never a path fallback.
@@ -1093,8 +1162,8 @@ def materialize(build, out):
     build_ident = dir_identity(os.lstat(build))
     build_fd = os.open(build, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
     need(dir_identity(os.fstat(build_fd)) == build_ident)
-    os.mkdir(OUTPUT_NAME, 0o700, dir_fd=build_fd)
-    dest_fd, dest_ident = directory_at(build_fd, OUTPUT_NAME)
+    os.mkdir(output_name, 0o700, dir_fd=build_fd)
+    dest_fd, dest_ident = directory_at(build_fd, output_name)
     os.mkdir("data", 0o700, dir_fd=dest_fd)
     data_fd, data_ident = directory_at(dest_fd, "data")
     for name, body in out.items():
@@ -1124,45 +1193,53 @@ def materialize(build, out):
         need(stat.S_ISREG(named.st_mode) and named.st_nlink == 1 and named.st_size == len(body))
         fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=data_fd)
         need(leaf_mark(os.fstat(fd)) == leaf_mark(named))
-        got = read_pass(fd, len(body))
-        need(got == body and pin(got) == AUTHORITY["expected"][name] and os.lseek(fd, 0, os.SEEK_SET) == 0)
-        need(read_pass(fd, len(body)) == got and leaf_mark(os.fstat(fd)) == leaf_mark(named))
+        large = full and name == "read-stream-1024.raw"
+        need(not large or len(body) == FULL_READ_STREAM_BYTES)
+        got = read_pass(fd, len(body), full_read_stream=large)
+        need(got == body and pin(got) == expected[name] and os.lseek(fd, 0, os.SEEK_SET) == 0)
+        need(read_pass(fd, len(body), full_read_stream=large) == got and leaf_mark(os.fstat(fd)) == leaf_mark(named))
         need(leaf_mark(os.stat(name, dir_fd=data_fd, follow_symlinks=False)) == leaf_mark(named))
         closed(fd)
         need(leaf_mark(os.stat(name, dir_fd=data_fd, follow_symlinks=False)) == leaf_mark(named))
-    need(sorted(os.listdir(data_fd)) == sorted(AUTHORITY["expected"]) == sorted(out))
+    need(sorted(os.listdir(data_fd)) == sorted(expected) == sorted(out))
     need(os.listdir(dest_fd) == ["data"])
     need(dir_identity(os.stat("data", dir_fd=dest_fd, follow_symlinks=False)) == data_ident)
-    need(dir_identity(os.stat(OUTPUT_NAME, dir_fd=build_fd, follow_symlinks=False)) == dest_ident)
+    need(dir_identity(os.stat(output_name, dir_fd=build_fd, follow_symlinks=False)) == dest_ident)
     need(dir_identity(os.lstat(build)) == build_ident)
     os.fchmod(data_fd, 0o500)
     os.fchmod(dest_fd, 0o500)
     closed(data_fd)
     need(dir_identity(os.stat("data", dir_fd=dest_fd, follow_symlinks=False)) == data_ident)
     closed(dest_fd)
-    need(dir_identity(os.stat(OUTPUT_NAME, dir_fd=build_fd, follow_symlinks=False)) == dest_ident)
+    need(dir_identity(os.stat(output_name, dir_fd=build_fd, follow_symlinks=False)) == dest_ident)
     closed(build_fd)
     ordinary_directory(build)
     need(dir_identity(os.lstat(build)) == build_ident)
-    need(dir_identity(os.lstat(build / OUTPUT_NAME)) == dest_ident)
-    need(dir_identity(os.lstat(build / OUTPUT_NAME / "data")) == data_ident)
+    need(dir_identity(os.lstat(build / output_name)) == dest_ident)
+    need(dir_identity(os.lstat(build / output_name / "data")) == data_ident)
 
 def main():
     need(sys.implementation.name == "cpython" and sys.version_info[:3] == (3, 12, 16))
     need(sys.flags.isolated == 1 and sys.flags.no_site == 1 and
          sys.flags.dont_write_bytecode == 1 and sys.flags.optimize == 0)
     need(os.name == "posix" and hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_CLOEXEC")
-         and hasattr(os, "O_DIRECTORY") and len(sys.argv) == 3)
-    root, build = map(pathlib.Path, sys.argv[1:])
+         and hasattr(os, "O_DIRECTORY") and
+         (len(sys.argv) == 3 or (len(sys.argv) == 4 and sys.argv[3] == "--full1024")))
+    full = len(sys.argv) == 4
+    root, build = map(pathlib.Path, sys.argv[1:3])
     need(str(root) == sys.argv[1] and str(build) == sys.argv[2] and
          root.is_absolute() and build.is_absolute() and
          not root.is_relative_to(build) and not build.is_relative_to(root))
     ordinary_directory(root)
     ordinary_directory(build)
-    out = make_fixtures(source_bytes(root))
-    materialize(build, out)
-    print("FLITZ_RAM_MIXED128_FIXTURE_R0 PASS sourceRoles=43 sourceBytes=770341 files=7 "
-          "generatedBytes=2645136 native=NO mount=NO timing=NO")
+    out = make_fixtures(source_bytes(root), full=full)
+    materialize(build, out, full=full)
+    if full:
+        print("FLITZ_RAM_MIXED1024_FIXTURE_R0 PASS sourceRoles=43 sourceBytes=770341 files=7 "
+              "generatedBytes=6476432 native=NO mount=NO timing=NO")
+    else:
+        print("FLITZ_RAM_MIXED128_FIXTURE_R0 PASS sourceRoles=43 sourceBytes=770341 files=7 "
+              "generatedBytes=2645136 native=NO mount=NO timing=NO")
 
 
 if __name__ == "__main__":

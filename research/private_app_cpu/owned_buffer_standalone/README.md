@@ -145,3 +145,42 @@ official DiskSpd or fio score, actual RAM pressure, physical residency,
 persistence, mount, native/GPU performance, production default or Store
 approval. The prior strict/SAN tests used the same exact fixture bytes
 directly; the maintained build and CTest stock qualification is separate.
+
+## Optional first-party fixed mixed1024 workload
+
+The distinct developer-only full workload is disabled by default. It requires
+the standalone owned workspace and sparse volume options, plus
+`-DFLITZ_RAM_ENABLE_REAL_MIXED1024_DEV=ON` and an explicitly admitted canonical
+CPython 3.12.16 path via `-DFLITZ_RAM_MIXED1024_PYTHON=<absolute-path>`.
+It does not implicitly select mixed128. Both workloads use independent
+fixture names, test targets, and serial CTest registrations. The existing
+128-operation generator command and fixture outputs remain unchanged.
+
+The same 43 exact first-party text roles and two sensitivity controls
+reconstruct all seven full private fixtures (6,476,432 bytes) under the
+separate `mixed1024-fixture` output directory, using the explicit
+`--full1024` generator argument. The full read stream is exactly 2,936,832
+bytes; this single named full-output role has its own exact read extent,
+while the old source and prefix limits remain unchanged. No generated
+binary dataset, new external corpus, or historical snapshot change is
+shipped. An existing output directory, partial output, or unknown owner
+must not be adopted or automatically removed.
+
+The separately protected strict GNU 14.2 and ASan/UBSan CPU tests both
+produced identical 1,032 typed command receipts. The fixed 1 MiB logical
+image had 717 exact random reads and 307 writes of 4 KiB, 252 distinct block
+offsets, and generation 309 before explicit close. Named occupied storage
+was 566,001 bytes for 1,048,576 occupied logical bytes, including 65,536
+fixed bytes and all current wire bytes; explicit close leaves the model
+empty with its fixed 65,536 named bytes. A prior strict outer receipt path
+error was separately checked against its already-natural exact output; no
+retirement credit is inferred from that failed wrapper. The later exact
+sanitizer wrapper completed known source retirement independently.
+
+The full fixture preparation is bounded to 120 seconds and its serial CTest
+witness to 7,200 seconds; the old mixed128 limits are unchanged. Actual
+standalone CMake configure, native compilation, and CTest stock qualification
+remain separate. This is a fixed adapted source-derived workload with
+invented pressure controls, not an official DiskSpd or fio score, actual RAM
+pressure, physical residency, persistence, real mounted drive, GPU timing,
+product default, or Store approval.

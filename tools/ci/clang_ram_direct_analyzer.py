@@ -2,7 +2,7 @@
 
 No CMake, compile database, product object, link, execution, GPU analysis,
 raw artifact export or repository-clean inference. The current native SHA256
-Git commit/tree and all 332 enrolled conventional roles are observed; seven
+Git commit/tree and all 333 enrolled conventional roles are observed; seven
 existing direct CPU TUs and their exact 12 local source roles are the unchanged
 default. A distinct owner-pulse frontier0 selects seven other pinned CPU TUs
 and 28 local-source candidate roles; actual dependency equality is mandatory.
@@ -39,10 +39,10 @@ MAX_ANALYSIS_RECEIPTS = 32 * MIB
 GIT = Path("/usr/bin/git")
 GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
-POLICY = (61823, "a8e5ed3a2a06485e05fca57f30821cff5beb7b54bb3758a11dc3a92e0b84ba2b")
+POLICY = (62003, "a570ae65bd250940e80c50f1fc9f19e54ac3eea20d1b5fa5dbf74063e27a9c9b")
 MODULES = {
-    "clang_ram_direct_material": (15972, "6216110f7775bfafd6427ea7d5d94664e77b3b3dcfc9ec40c131fa2701d9b564"),
-    "clang_known_calibration": (77391, "07c37f15b02976dfd91d3faf36db6c6a91a33657bb49a4bf62e324d0b62c234a"),
+    "clang_ram_direct_material": (15972, "d055cf501e21bd1512d828f974fe312e28638127a5e021dbfa03a8351e288354"),
+    "clang_known_calibration": (77391, "ad4c114355a8cca9b0d728f34a43c90d685aefeac8890719692004a91dee23e5"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -153,7 +153,7 @@ def material_checkpoint(predicate, ordinal=-1):
     # Diagnostic only, closed labels and bounded internal policy row ordinal.
     global MATERIAL_PREDICATE, MATERIAL_ORDINAL
     MATERIAL_PREDICATE = predicate if type(predicate) is str and predicate in MATERIAL_POINTS else "unclassified"
-    MATERIAL_ORDINAL = ordinal if type(ordinal) is int and 0 <= ordinal < 332 else -1
+    MATERIAL_ORDINAL = ordinal if type(ordinal) is int and 0 <= ordinal < 333 else -1
 
 
 def analysis_hold_marker():
@@ -1840,7 +1840,7 @@ def main():
                   flush=True)
             return 0
         print(
-            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=332 selected_roles=12 unassessed_roles=320 "
+            "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=333 selected_roles=12 unassessed_roles=321 "
             f"selected_tu=7 bytes={manifest['source_bytes']} selected_bytes={manifest['selected_bytes']} "
             "native_sha256=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
             flush=True,
@@ -2055,7 +2055,7 @@ def main():
     if profile == PROFILE_DIRECT:
         print(
             f"CLANG_RAM_DIRECT_ANALYSIS state={'HOLD' if held else 'OBSERVED'} selected_tu=7 "
-            f"completed={len(completed)} selected_roles=12 unassessed_roles=320 producer_findings={findings} "
+            f"completed={len(completed)} selected_roles=12 unassessed_roles=321 producer_findings={findings} "
             f"held_index_order={held} cmake=NO compile_database=NO product_build=NO runtime=NO "
             "upload=NO repository_coverage=UNASSESSED",
             flush=True,

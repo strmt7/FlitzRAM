@@ -870,3 +870,6 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py text eol=lf
 /research/private_app_cpu/owned_buffer_standalone/mixed128_historical_CMakeLists.txt text eol=lf
 /research/private_app_cpu/owned_buffer_standalone/mixed128_historical_README.txt text eol=lf
+
+# Original optional first-party fixed mixed1024 workload (LF).
+/research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp text eol=lf

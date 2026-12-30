@@ -1673,6 +1673,532 @@ def mixed128_route_fixture(case):
     }
 
 
+# Current full mixed1024 source-enrollment shape, separately frozen invented full native trees.
+MIXED1024_ROUTE_ADDED = tuple(json.loads(r'''[
+  "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp"
+]'''))
+MIXED1024_ROUTE_MODIFIED = tuple(json.loads(r'''[
+  ".gitattributes",
+  ".github/workflows/clang-ram-automatic-scoped.yml",
+  ".github/workflows/clang-ram-direct-command.yml",
+  "LICENSING.md",
+  "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+  "research/private_app_cpu/owned_buffer_standalone/README.md",
+  "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+  "tools/ci/clang_known_calibration.py",
+  "tools/ci/clang_ram_automatic_route_policy.json",
+  "tools/ci/clang_ram_direct_analyzer.py",
+  "tools/ci/clang_ram_direct_enrollment.json",
+  "tools/ci/clang_ram_direct_material.py",
+  "tools/ci/test_clang_ram_automatic_host.py",
+  "tools/ci/test_clang_ram_automatic_route.py",
+  "tools/ci/test_clang_ram_direct_analyzer.py",
+  "tools/ci/test_clang_ram_direct_material.py"
+]'''))
+MIXED1024_ROUTE_CASES = json.loads(r'''[
+  {
+    "before": "06144a379d4495445d1d1db0b10d5c2fd2f517397a702801caec60cb4e8a0ae8",
+    "beforeTree": "ac85e1bfd318f864feb64e65540fdba1cbe7ae116aba95d406b923b122982d06",
+    "case": "PASS",
+    "conventional": 333,
+    "delta": [
+      ".gitattributes",
+      ".github/workflows/clang-ram-automatic-scoped.yml",
+      ".github/workflows/clang-ram-direct-command.yml",
+      "LICENSING.md",
+      "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+      "research/private_app_cpu/owned_buffer_standalone/README.md",
+      "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+      "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp",
+      "tools/ci/clang_known_calibration.py",
+      "tools/ci/clang_ram_automatic_route_policy.json",
+      "tools/ci/clang_ram_direct_analyzer.py",
+      "tools/ci/clang_ram_direct_enrollment.json",
+      "tools/ci/clang_ram_direct_material.py",
+      "tools/ci/test_clang_ram_automatic_host.py",
+      "tools/ci/test_clang_ram_automatic_route.py",
+      "tools/ci/test_clang_ram_direct_analyzer.py",
+      "tools/ci/test_clang_ram_direct_material.py"
+    ],
+    "head": "0a05e195d37141cc254b58b2f87b867a9bf0703147dbe480f6f16f3b629b2a28",
+    "leaves": 719,
+    "priorLeaves": 718,
+    "priorRows": 786,
+    "raw": [
+      [
+        264,
+        "3afd58c6e7b5124593e6eb47050961a3aefed05f43c8a20d8722440ee50d36e6",
+        "f40732f85372929a90e7875d4e3eaba54a6f7560",
+        "b7197c2655aa67fa2c08cda72159adaf01f44a99895f9953efc33c450ab663a6"
+      ],
+      [
+        191,
+        "ff51ba5e43d7f59972b046c364953eacd68120cba0e6f93eee278e7254bee937",
+        "7a3ffa2de16a79dee71845241ce491362b082559",
+        "a98f343163f9a14109aae06dee8aac53b02d9f5b86b5cfb2cbcf8a6434bb3afe"
+      ],
+      [
+        101571,
+        "75b3acb3778b552e70ee612f713515919afef0188013b531ae22c74b17e0b310",
+        "30b7a6e8df60204f8ad2d094a1cbf627b094fa32",
+        "9f4a0949f2372eae29e7ddb17010f9a17e43f9b82f2367c0443a54cfd664bfd5"
+      ],
+      [
+        101426,
+        "35cadb9f1f2dc8e8744f7393ca672041e65168fafd3478a0258d3b02265b9481",
+        "3450a99b2804c0afddf9704ac3a1ee8f4cbdde5d",
+        "2b44333664e5c0bba6ff05f8558b4886323730133141e82f0a42887b234088f7"
+      ],
+      [
+        2227,
+        "1b94a32f9462d912259b2d35d88da6ef527f360b520b757f873667e6417c3b74",
+        "4d391d99c8e59355ef47e2d7ab46ab5a8feec0c8",
+        "5272b623fdba7dd6b24f44edd3d3910ee2a162dfc6128c7fdb276de41b9d8cc4"
+      ],
+      [
+        21360,
+        "de67534735591bdb7263580a258fc202503f14a49520ee8039f17aabf243e543",
+        "0ce20891e82c8ee541b16b8b8d26873f8e8ba362",
+        "0c16517356e296a4fb281738bec12c5e1c0d133648915980b1e5b93e006386a6"
+      ],
+      [
+        764,
+        "cda1c71cd7995fdad0f697a755cccf5fa6a003b73d66407ca5b7d4ef7a863eb8",
+        "dde9300e79381914904ded511db2fbf3a69a30f8",
+        "fe82570e47bef685efa03e6e34a301ca73ba2dc41f89041209de0cbcef3aa644"
+      ]
+    ],
+    "receipt": [
+      2241,
+      "2b3dab3475df8b2d06051709bb8f70601035e3f85026245a804af768971ef8d7",
+      "d3f7912d78d09aa2d32b0251c14925b67acf1a62",
+      "419dccbb5f3030b5bdb1762fb114c4326dabd5e58d41b0c2cf915315a170f06c"
+    ],
+    "rows": 787,
+    "tree": "31fb4491da9fd441dc423935ebfe1411ce77695a3bdfcba5f119ec852075ffc1",
+    "typed": [
+      [
+        ".gitattributes",
+        "GATE_INPUT"
+      ],
+      [
+        ".github/workflows/clang-ram-automatic-scoped.yml",
+        "GATE_INPUT"
+      ],
+      [
+        ".github/workflows/clang-ram-direct-command.yml",
+        "GATE_INPUT"
+      ],
+      [
+        "LICENSING.md",
+        "GATE_INPUT"
+      ],
+      [
+        "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+        "OUTSIDE_SELECTED_SCOPE"
+      ],
+      [
+        "research/private_app_cpu/owned_buffer_standalone/README.md",
+        "OUTSIDE_SELECTED_SCOPE"
+      ],
+      [
+        "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+        "OUTSIDE_SELECTED_SCOPE"
+      ],
+      [
+        "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp",
+        "ENROLLED_TRANSITION"
+      ],
+      [
+        "tools/ci/clang_known_calibration.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/clang_ram_automatic_route_policy.json",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/clang_ram_direct_analyzer.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/clang_ram_direct_enrollment.json",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/clang_ram_direct_material.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/test_clang_ram_automatic_host.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/test_clang_ram_automatic_route.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/test_clang_ram_direct_analyzer.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/test_clang_ram_direct_material.py",
+        "GATE_INPUT"
+      ]
+    ],
+    "verdict": "PASS"
+  },
+  {
+    "before": "06144a379d4495445d1d1db0b10d5c2fd2f517397a702801caec60cb4e8a0ae8",
+    "beforeTree": "ac85e1bfd318f864feb64e65540fdba1cbe7ae116aba95d406b923b122982d06",
+    "case": "EXTRA_OTHER",
+    "conventional": 333,
+    "delta": [
+      ".gitattributes",
+      ".github/workflows/clang-ram-automatic-scoped.yml",
+      ".github/workflows/clang-ram-direct-command.yml",
+      "LICENSING.md",
+      "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+      "research/private_app_cpu/owned_buffer_standalone/README.md",
+      "research/private_app_cpu/owned_buffer_standalone/mixed1024_extra_unenrolled.txt",
+      "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+      "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp",
+      "tools/ci/clang_known_calibration.py",
+      "tools/ci/clang_ram_automatic_route_policy.json",
+      "tools/ci/clang_ram_direct_analyzer.py",
+      "tools/ci/clang_ram_direct_enrollment.json",
+      "tools/ci/clang_ram_direct_material.py",
+      "tools/ci/test_clang_ram_automatic_host.py",
+      "tools/ci/test_clang_ram_automatic_route.py",
+      "tools/ci/test_clang_ram_direct_analyzer.py",
+      "tools/ci/test_clang_ram_direct_material.py"
+    ],
+    "head": "b59f9fd2af77ad72b3060baeacccd5a95ff9b776237c28c066fd7e34e1c189c6",
+    "leaves": 720,
+    "priorLeaves": 718,
+    "priorRows": 786,
+    "raw": [
+      [
+        264,
+        "c7d6001bb3586589b2fb3d0cb168b2c04d97330ee552e9745a410bbbea5dd827",
+        "10263b9dc95e787e683100ba109b775771e2b635",
+        "388107dca9685dc9c644d7b3eea2e9baf63d79a32ca8dda3fb7d5b6c9b8e8a9f"
+      ],
+      [
+        191,
+        "ff51ba5e43d7f59972b046c364953eacd68120cba0e6f93eee278e7254bee937",
+        "7a3ffa2de16a79dee71845241ce491362b082559",
+        "a98f343163f9a14109aae06dee8aac53b02d9f5b86b5cfb2cbcf8a6434bb3afe"
+      ],
+      [
+        101728,
+        "2920185c09269f6319501a4b2590248fd41faa98ba1ae7176aeb3df4860f1501",
+        "34815ab4ae59ebc02eb994b4cfba3c5b97df6eef",
+        "9ef1806b39052fde87bc39dc4966799ccafb8973c9c207af6ae523584af5077c"
+      ],
+      [
+        101426,
+        "35cadb9f1f2dc8e8744f7393ca672041e65168fafd3478a0258d3b02265b9481",
+        "3450a99b2804c0afddf9704ac3a1ee8f4cbdde5d",
+        "2b44333664e5c0bba6ff05f8558b4886323730133141e82f0a42887b234088f7"
+      ],
+      [
+        2227,
+        "1b94a32f9462d912259b2d35d88da6ef527f360b520b757f873667e6417c3b74",
+        "4d391d99c8e59355ef47e2d7ab46ab5a8feec0c8",
+        "5272b623fdba7dd6b24f44edd3d3910ee2a162dfc6128c7fdb276de41b9d8cc4"
+      ],
+      [
+        21360,
+        "de67534735591bdb7263580a258fc202503f14a49520ee8039f17aabf243e543",
+        "0ce20891e82c8ee541b16b8b8d26873f8e8ba362",
+        "0c16517356e296a4fb281738bec12c5e1c0d133648915980b1e5b93e006386a6"
+      ],
+      [
+        844,
+        "3700581f60c15d4dca771dd85cff37c6587d85e7161193c152b5ae2cca5cc907",
+        "29a948977ba1a1b0887d7ba9865a6efb3b2db3ed",
+        "c35c02ac61d805d0ee0a94ad2d94c3bcd6a0a5e95f3f80c056df0b134a5b383b"
+      ]
+    ],
+    "rows": 788,
+    "tree": "e68a10b24f1793d8db301ab47ba2e357593136cd419f0968cd1f189950d4848d",
+    "verdict": "CURRENT_SHAPE"
+  },
+  {
+    "before": "06144a379d4495445d1d1db0b10d5c2fd2f517397a702801caec60cb4e8a0ae8",
+    "beforeTree": "ac85e1bfd318f864feb64e65540fdba1cbe7ae116aba95d406b923b122982d06",
+    "case": "MISSING_TRANSITION",
+    "conventional": 333,
+    "delta": [
+      ".gitattributes",
+      ".github/workflows/clang-ram-automatic-scoped.yml",
+      ".github/workflows/clang-ram-direct-command.yml",
+      "LICENSING.md",
+      "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+      "research/private_app_cpu/owned_buffer_standalone/README.md",
+      "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+      "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp",
+      "tools/ci/clang_known_calibration.py",
+      "tools/ci/clang_ram_automatic_route_policy.json",
+      "tools/ci/clang_ram_direct_analyzer.py",
+      "tools/ci/clang_ram_direct_enrollment.json",
+      "tools/ci/clang_ram_direct_material.py",
+      "tools/ci/test_clang_ram_automatic_host.py",
+      "tools/ci/test_clang_ram_automatic_route.py",
+      "tools/ci/test_clang_ram_direct_analyzer.py",
+      "tools/ci/test_clang_ram_direct_material.py"
+    ],
+    "head": "2d3a63546022cb678f3433ad591e5a7ed5c731a543be6ddf5b2fbcb1386ddb2f",
+    "leaves": 719,
+    "priorLeaves": 718,
+    "priorRows": 786,
+    "raw": [
+      [
+        264,
+        "14fa0321b78497929e831222ac276cb2036c37effde762b86b5401f65ca0349a",
+        "1e3a02a6aad3ad36c943469c6344ac35cc382b41",
+        "854cbaabe40742350b0e220830dc7c9bde7452f6840e642499eada380ab3b844"
+      ],
+      [
+        191,
+        "ff51ba5e43d7f59972b046c364953eacd68120cba0e6f93eee278e7254bee937",
+        "7a3ffa2de16a79dee71845241ce491362b082559",
+        "a98f343163f9a14109aae06dee8aac53b02d9f5b86b5cfb2cbcf8a6434bb3afe"
+      ],
+      [
+        101571,
+        "23ad00528923887e5335fcbb9b821715fe9a4e98cbf77577702bf9e1f1b27356",
+        "c550c38ceeb5662aa60008da691dd20fb51ab46f",
+        "d6ced0dc3fbbf03d2708c3e789a7a8aa8dae3d5ddfbb40610d8b33f772c7aa63"
+      ],
+      [
+        101426,
+        "35cadb9f1f2dc8e8744f7393ca672041e65168fafd3478a0258d3b02265b9481",
+        "3450a99b2804c0afddf9704ac3a1ee8f4cbdde5d",
+        "2b44333664e5c0bba6ff05f8558b4886323730133141e82f0a42887b234088f7"
+      ],
+      [
+        2158,
+        "ba983e95bd132d728f582794ef9446efb18d90e2c28c19a19a822a2498920b60",
+        "8dd381d5dfc9c48768c43434c6e1302a3ea534f6",
+        "0e671fe720c51d532f751a4ee741d7f0534cb60648a95740ef4a78649db338fa"
+      ],
+      [
+        21360,
+        "de67534735591bdb7263580a258fc202503f14a49520ee8039f17aabf243e543",
+        "0ce20891e82c8ee541b16b8b8d26873f8e8ba362",
+        "0c16517356e296a4fb281738bec12c5e1c0d133648915980b1e5b93e006386a6"
+      ],
+      [
+        764,
+        "cda1c71cd7995fdad0f697a755cccf5fa6a003b73d66407ca5b7d4ef7a863eb8",
+        "dde9300e79381914904ded511db2fbf3a69a30f8",
+        "fe82570e47bef685efa03e6e34a301ca73ba2dc41f89041209de0cbcef3aa644"
+      ]
+    ],
+    "rows": 787,
+    "tree": "fd413e91f08ffd9166b501d7fc68f585073cfa5370d81e3b3b050965c6fbf3f0",
+    "verdict": "POLICY_TRANSITION"
+  },
+  {
+    "before": "06144a379d4495445d1d1db0b10d5c2fd2f517397a702801caec60cb4e8a0ae8",
+    "beforeTree": "ac85e1bfd318f864feb64e65540fdba1cbe7ae116aba95d406b923b122982d06",
+    "case": "MISSING_DIFF",
+    "conventional": 333,
+    "delta": [
+      ".gitattributes",
+      ".github/workflows/clang-ram-automatic-scoped.yml",
+      ".github/workflows/clang-ram-direct-command.yml",
+      "LICENSING.md",
+      "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+      "research/private_app_cpu/owned_buffer_standalone/README.md",
+      "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+      "tools/ci/clang_known_calibration.py",
+      "tools/ci/clang_ram_automatic_route_policy.json",
+      "tools/ci/clang_ram_direct_analyzer.py",
+      "tools/ci/clang_ram_direct_enrollment.json",
+      "tools/ci/clang_ram_direct_material.py",
+      "tools/ci/test_clang_ram_automatic_host.py",
+      "tools/ci/test_clang_ram_automatic_route.py",
+      "tools/ci/test_clang_ram_direct_analyzer.py",
+      "tools/ci/test_clang_ram_direct_material.py"
+    ],
+    "head": "0a05e195d37141cc254b58b2f87b867a9bf0703147dbe480f6f16f3b629b2a28",
+    "leaves": 719,
+    "priorLeaves": 718,
+    "priorRows": 786,
+    "raw": [
+      [
+        264,
+        "3afd58c6e7b5124593e6eb47050961a3aefed05f43c8a20d8722440ee50d36e6",
+        "f40732f85372929a90e7875d4e3eaba54a6f7560",
+        "b7197c2655aa67fa2c08cda72159adaf01f44a99895f9953efc33c450ab663a6"
+      ],
+      [
+        191,
+        "ff51ba5e43d7f59972b046c364953eacd68120cba0e6f93eee278e7254bee937",
+        "7a3ffa2de16a79dee71845241ce491362b082559",
+        "a98f343163f9a14109aae06dee8aac53b02d9f5b86b5cfb2cbcf8a6434bb3afe"
+      ],
+      [
+        101571,
+        "75b3acb3778b552e70ee612f713515919afef0188013b531ae22c74b17e0b310",
+        "30b7a6e8df60204f8ad2d094a1cbf627b094fa32",
+        "9f4a0949f2372eae29e7ddb17010f9a17e43f9b82f2367c0443a54cfd664bfd5"
+      ],
+      [
+        101426,
+        "35cadb9f1f2dc8e8744f7393ca672041e65168fafd3478a0258d3b02265b9481",
+        "3450a99b2804c0afddf9704ac3a1ee8f4cbdde5d",
+        "2b44333664e5c0bba6ff05f8558b4886323730133141e82f0a42887b234088f7"
+      ],
+      [
+        2227,
+        "1b94a32f9462d912259b2d35d88da6ef527f360b520b757f873667e6417c3b74",
+        "4d391d99c8e59355ef47e2d7ab46ab5a8feec0c8",
+        "5272b623fdba7dd6b24f44edd3d3910ee2a162dfc6128c7fdb276de41b9d8cc4"
+      ],
+      [
+        21360,
+        "de67534735591bdb7263580a258fc202503f14a49520ee8039f17aabf243e543",
+        "0ce20891e82c8ee541b16b8b8d26873f8e8ba362",
+        "0c16517356e296a4fb281738bec12c5e1c0d133648915980b1e5b93e006386a6"
+      ],
+      [
+        696,
+        "5fd399e857cbe3c1e31f2196f4d7c6b08bb07f0bb11edaa2194940ff40ee9532",
+        "a648e077b15013cc1581699553ecfc61b86cd7c0",
+        "00ad3a52a8dbe243383f66b7e9b592109f713540ef8ae1bddc8c91cc1e537ea7"
+      ]
+    ],
+    "rows": 787,
+    "tree": "31fb4491da9fd441dc423935ebfe1411ce77695a3bdfcba5f119ec852075ffc1",
+    "verdict": "DIFF_EXACT"
+  },
+  {
+    "before": "06144a379d4495445d1d1db0b10d5c2fd2f517397a702801caec60cb4e8a0ae8",
+    "beforeTree": "ac85e1bfd318f864feb64e65540fdba1cbe7ae116aba95d406b923b122982d06",
+    "case": "MISSING_CONVENTIONAL",
+    "conventional": 332,
+    "delta": [
+      ".gitattributes",
+      ".github/workflows/clang-ram-automatic-scoped.yml",
+      ".github/workflows/clang-ram-direct-command.yml",
+      "LICENSING.md",
+      "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+      "research/private_app_cpu/owned_buffer_standalone/README.md",
+      "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+      "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp",
+      "tools/ci/clang_known_calibration.py",
+      "tools/ci/clang_ram_automatic_route_policy.json",
+      "tools/ci/clang_ram_direct_analyzer.py",
+      "tools/ci/clang_ram_direct_enrollment.json",
+      "tools/ci/clang_ram_direct_material.py",
+      "tools/ci/test_clang_ram_automatic_host.py",
+      "tools/ci/test_clang_ram_automatic_route.py",
+      "tools/ci/test_clang_ram_direct_analyzer.py",
+      "tools/ci/test_clang_ram_direct_material.py"
+    ],
+    "head": "0a05e195d37141cc254b58b2f87b867a9bf0703147dbe480f6f16f3b629b2a28",
+    "leaves": 719,
+    "priorLeaves": 718,
+    "priorRows": 786,
+    "raw": [
+      [
+        264,
+        "3afd58c6e7b5124593e6eb47050961a3aefed05f43c8a20d8722440ee50d36e6",
+        "f40732f85372929a90e7875d4e3eaba54a6f7560",
+        "b7197c2655aa67fa2c08cda72159adaf01f44a99895f9953efc33c450ab663a6"
+      ],
+      [
+        191,
+        "ff51ba5e43d7f59972b046c364953eacd68120cba0e6f93eee278e7254bee937",
+        "7a3ffa2de16a79dee71845241ce491362b082559",
+        "a98f343163f9a14109aae06dee8aac53b02d9f5b86b5cfb2cbcf8a6434bb3afe"
+      ],
+      [
+        101571,
+        "75b3acb3778b552e70ee612f713515919afef0188013b531ae22c74b17e0b310",
+        "30b7a6e8df60204f8ad2d094a1cbf627b094fa32",
+        "9f4a0949f2372eae29e7ddb17010f9a17e43f9b82f2367c0443a54cfd664bfd5"
+      ],
+      [
+        101426,
+        "35cadb9f1f2dc8e8744f7393ca672041e65168fafd3478a0258d3b02265b9481",
+        "3450a99b2804c0afddf9704ac3a1ee8f4cbdde5d",
+        "2b44333664e5c0bba6ff05f8558b4886323730133141e82f0a42887b234088f7"
+      ],
+      [
+        2227,
+        "1b94a32f9462d912259b2d35d88da6ef527f360b520b757f873667e6417c3b74",
+        "4d391d99c8e59355ef47e2d7ab46ab5a8feec0c8",
+        "5272b623fdba7dd6b24f44edd3d3910ee2a162dfc6128c7fdb276de41b9d8cc4"
+      ],
+      [
+        21360,
+        "de67534735591bdb7263580a258fc202503f14a49520ee8039f17aabf243e543",
+        "0ce20891e82c8ee541b16b8b8d26873f8e8ba362",
+        "0c16517356e296a4fb281738bec12c5e1c0d133648915980b1e5b93e006386a6"
+      ],
+      [
+        764,
+        "cda1c71cd7995fdad0f697a755cccf5fa6a003b73d66407ca5b7d4ef7a863eb8",
+        "dde9300e79381914904ded511db2fbf3a69a30f8",
+        "fe82570e47bef685efa03e6e34a301ca73ba2dc41f89041209de0cbcef3aa644"
+      ]
+    ],
+    "rows": 787,
+    "tree": "31fb4491da9fd441dc423935ebfe1411ce77695a3bdfcba5f119ec852075ffc1",
+    "verdict": "CONVENTIONAL_ROSTER"
+  }
+]''')
+
+
+def mixed1024_route_fixture(case):
+    names = sorted(set(MERKLE_ROUTE_BEFORE_PATHS).union(MERKLE_ROUTE_ADDED, MIXED128_ROUTE_ADDED))
+    assert len(names) == 718 and shape(names) == "f81f3eaa9237bad97b533f77137b0d2ef9436a3ac6f775befe22f768df1745d9"
+    old_conventional = sorted(name for name in names if name.endswith((".cpp", ".hpp", ".hlsl")))
+    current_conventional = sorted(set(old_conventional).union(
+        name for name in MIXED1024_ROUTE_ADDED if name.endswith((".cpp", ".hpp", ".hlsl"))))
+    assert len(old_conventional) == 332 and len(current_conventional) == 333
+    previous = {name: ("prior mixed1024 route witness " + name + "\n").encode() for name in names}
+    previous[route.MATERIAL] = canonical({"scope": "MIXED1024_CONVENTIONAL_TRANSITION",
+                                          "conventional": old_conventional, "version": 1})
+    previous[route.POLICY] = canonical(policy_for(previous))
+    before_tree, before_rows = invented_tree(previous)
+    previous_commit = commit(before_tree, marker="mixed1024-before")
+    before = blob(b"commit", previous_commit)
+    current = dict(previous)
+    for name in MIXED1024_ROUTE_MODIFIED + MIXED1024_ROUTE_ADDED:
+        current[name] = ("current mixed1024 route witness " + name + "\n").encode()
+    material_raw = canonical({"scope": "MIXED1024_CONVENTIONAL_TRANSITION",
+                              "conventional": current_conventional, "version": 1})
+    current[route.MATERIAL] = material_raw
+    current[route.POLICY] = canonical(policy_for(current, previous))
+    if case == "EXTRA_OTHER":
+        current["research/private_app_cpu/owned_buffer_standalone/mixed1024_extra_unenrolled.txt"] = b"invented extra OTHER\n"
+    if case == "MISSING_TRANSITION":
+        bad = json.loads(current[route.POLICY])
+        bad["transition"]["added"] = bad["transition"]["added"][:-1]
+        current[route.POLICY] = canonical(bad)
+    if case == "MISSING_CONVENTIONAL":
+        current_conventional.remove("research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp")
+    current_tree, current_rows = invented_tree(current)
+    current_commit = commit(current_tree, [before], marker="mixed1024-current")
+    head = blob(b"commit", current_commit)
+    changed = sorted(name for name in set(previous) | set(current) if previous.get(name) != current.get(name))
+    if case == "MISSING_DIFF":
+        changed.remove(MIXED1024_ROUTE_ADDED[0])
+    changed_raw = ("\0".join(changed) + "\0").encode()
+    return {
+        "head": head, "before": before, "current_commit": current_commit, "previous_commit": previous_commit,
+        "current_tree_raw": current_rows, "previous_tree_raw": before_rows, "changed_raw": changed_raw,
+        "route_raw": current[route.POLICY], "material_raw": material_raw,
+        "conventional": current_conventional, "material": material,
+    }
+
+
 class AutomaticRouteTests(unittest.TestCase):
     def assert_hold(self, arguments):
         with self.assertRaises((route.RouteHold, material.MaterialHold)):
@@ -2033,9 +2559,42 @@ class AutomaticRouteTests(unittest.TestCase):
                         route.classify(**args)
 
 
+        # Current 333 conventional addition: exact five separately frozen native witnesses.
+        self.assertEqual(len(MIXED1024_ROUTE_ADDED), 1)
+        self.assertEqual(len(MIXED1024_ROUTE_MODIFIED), 16)
+        self.assertEqual(len(MIXED1024_ROUTE_CASES), 5)
+        for expected in MIXED1024_ROUTE_CASES:
+            with self.subTest(mixed1024_native_route=expected["case"]):
+                args = mixed1024_route_fixture(expected["case"])
+                self.assertEqual((args["head"], args["before"]), (expected["head"], expected["before"]))
+                self.assertEqual(len(args["conventional"]), expected["conventional"])
+                keys = ("current_commit", "previous_commit", "current_tree_raw", "previous_tree_raw",
+                        "route_raw", "material_raw", "changed_raw")
+                for key, pin in zip(keys, expected["raw"], strict=True):
+                    self.assertEqual(_native_cap_pin(args[key]), tuple(pin))
+                for key, tree_root, count, leaf_count in (
+                    ("previous_tree_raw", expected["beforeTree"], expected["priorRows"], expected["priorLeaves"]),
+                    ("current_tree_raw", expected["tree"], expected["rows"], expected["leaves"]),
+                ):
+                    tree = material.parse_rows(args[key])
+                    self.assertEqual(material.verify_tree(tree, tree_root),
+                                     {"root": tree_root, "rows": count, "directories": 69})
+                    self.assertEqual(sum(row["role"] == "blob" for row in tree.values()), leaf_count)
+                if expected["verdict"] == "PASS":
+                    receipt = route.classify(**args)
+                    self.assertEqual(_native_cap_pin(canonical(receipt)), tuple(expected["receipt"]))
+                    self.assertEqual(receipt["roster"], expected["typed"])
+                    self.assertEqual((receipt["decision"], receipt["changed"], receipt["conventional"],
+                                       receipt["selected_roles"], receipt["selected_tu"], receipt["outside_selected"]),
+                                     ("PILOT", 17, 333, 12, 7, 321))
+                else:
+                    with self.assertRaisesRegex(route.RouteHold, "^" + expected["verdict"] + "$"):
+                        route.classify(**args)
+
+
 # Actual-actor pure injection KATs. These bodies and native objects are
 # invented independently; no checkout source content, Git process or token.
-ACTOR_FROZEN = json.loads(r'''[{"name":"docs-only","edit":"README.md","transition":false,"decision":"NOT_SELECTED","head":"debdc3d83b2ab78bdd7f522d0599b1a491b35ed992c16a056d020ac3e30f0644","before":"b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","tree":"24fb92e5f9431620d86dab1dbf1951c432237f47b15489cbefdfdafdb4e9efc5","beforeTree":"7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb","rows":368,"priorRows":368,"shape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","priorShape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","delta":["README.md"],"route":[1958,"95cf1a3589b72fb8b0ce1729d56857e5201a1f69f264c95596191f00ec61adbf","db7fa0e6cf5c7fb1df0c0fd3ca29192ef610f3dbd2744876dafa7dfe74faf8cb"],"event":[541,"ef4a3fe3d9e4000e2b5e36f622861f13085232f8b260c45e6b4a0986aaa6350e","352b566c72a22a09ff55b442562b7cf5247aaf8a2bc7049173210358c5a0ec60"],"outputs":[[65,"8bf2e56fb16511467de95f787b201686fa7419f5685778a3d0d875d3209ae1aa","b02f456bff14185a61a1c29c821ab2e212f7e3d003434bf1fb34932e771a16e6"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[264,"0392ff7cb686c47383224d3e0ed815af959d22fa5b6b75efd96dfe7eadbde49b","c190d8868a76329df359997cc425bdbaaee1d03439e5cbe21a74450f63f7a351"],[188,"46fccdeed7431ffd5f2633e924a1d9db857ada58286ab6e3980bf79681ae2ee3","3286d5d43f04b4c02a3430a1197ef70fc800c3d86a596bacdfdc545aa0a8123d"],[38742,"faeb491b6803dca88fd11250f9b6f5f77ab47821ad083fec49d4a8ca47b9debb","3ea2b7e67490dfa237bbdc9904b7139f09f7e70e7b167229558da8cb877a4033"],[38742,"015815ed1f152baf8afe5337f232118b6c404aa8b17f93141a5dc124ff0155e8","d604c5b973cc34d8bc1ea4c3c3daeaf8ea6745275974aaadfc5438484b18864b"],[10,"786036777b90bca85beb523cadc94d9b2197bf45208344304080b45cb7365df2","4ea56e8e67b5eb173e71476e94651648927682a1ef329616b5607bcacbffe578"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","debdc3d83b2ab78bdd7f522d0599b1a491b35ed992c16a056d020ac3e30f0644"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","24fb92e5f9431620d86dab1dbf1951c432237f47b15489cbefdfdafdb4e9efc5"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","debdc3d83b2ab78bdd7f522d0599b1a491b35ed992c16a056d020ac3e30f0644"]]},{"name":"selected","edit":"research/adaptive_page/adaptive_page.hpp","transition":false,"decision":"PILOT","head":"ccb9e5c7266f25bea6ce4b77319c78e25ea914dbef3c63ae70548f764051cb79","before":"b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","tree":"31413b21f272c2cae30505e237b37b1ff3205ed08213366a282245f8b28d44b3","beforeTree":"7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb","rows":368,"priorRows":368,"shape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","priorShape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","delta":["research/adaptive_page/adaptive_page.hpp"],"route":[1958,"95cf1a3589b72fb8b0ce1729d56857e5201a1f69f264c95596191f00ec61adbf","db7fa0e6cf5c7fb1df0c0fd3ca29192ef610f3dbd2744876dafa7dfe74faf8cb"],"event":[541,"449db6ce0f3538d9cd3de98851bd4a2a7221d47e4aac278158f5a3bb7eb9abbb","0324c4ad43a6449cefc4b0435fecc3c5dd0edf1576230eab927298b8411cb877"],"outputs":[[65,"d5d4de8e41ef3a38682fc269eafb9473487ad2e2de70eb21d0c00d8630a90167","7834ba529a24106f5499768559eee46cf9ac6da2c66c4575c614304bc0d63e4c"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[263,"8153fd440a59723b35c6626cc25209d241f6180797cc69eb2e10f8063edde04c","58d773254daba94df38aa0a6667fdfd51dada7d76fdf839dfc551a75ed2371be"],[188,"46fccdeed7431ffd5f2633e924a1d9db857ada58286ab6e3980bf79681ae2ee3","3286d5d43f04b4c02a3430a1197ef70fc800c3d86a596bacdfdc545aa0a8123d"],[38742,"482d05cc84d3708961bd3ab2cdee343fbfcf6a54f5a35085a2f6d0d055bf317d","2d39751675143742a346b86edbf0f72e82c1e3d7665bab1dd7e99ad4a1999c45"],[38742,"015815ed1f152baf8afe5337f232118b6c404aa8b17f93141a5dc124ff0155e8","d604c5b973cc34d8bc1ea4c3c3daeaf8ea6745275974aaadfc5438484b18864b"],[41,"80357d39cd3f721b77d088324fce1ea8525da2a5d639790a52386da0de23e24a","698ebad2c1d8904c88f1a6cca30e62723cfc9536650c865dcf57b8f146b057c2"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","ccb9e5c7266f25bea6ce4b77319c78e25ea914dbef3c63ae70548f764051cb79"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","31413b21f272c2cae30505e237b37b1ff3205ed08213366a282245f8b28d44b3"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","ccb9e5c7266f25bea6ce4b77319c78e25ea914dbef3c63ae70548f764051cb79"]]},{"name":"outside","edit":"research/invented/t000.cpp","transition":false,"decision":"PILOT","head":"e07c1deac89e059c43c3e296de6460e81db8f00f054b1f8d2e9a59eb9d0c6d4e","before":"b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","tree":"8e877ec3ef3d22c03b49297b7f106ca6fc4be0086f22e7b1a94e1317079890ea","beforeTree":"7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb","rows":368,"priorRows":368,"shape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","priorShape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","delta":["research/invented/t000.cpp"],"route":[1958,"95cf1a3589b72fb8b0ce1729d56857e5201a1f69f264c95596191f00ec61adbf","db7fa0e6cf5c7fb1df0c0fd3ca29192ef610f3dbd2744876dafa7dfe74faf8cb"],"event":[541,"13b3d1f73877485d266f21d0e132b8e8fbd9bf26db06216f4b07855147d646bb","0560e3afd6436e84d8b1d9a0a6c242ea6159ac16958290c4a3b3774e0ea67824"],"outputs":[[65,"94524bf11477da80a31d3aee0f76b3f9654cf174038673a5fb359b73ea8a3719","35bd45aeb7248b034ae8e1a73be3b7de6fcb59b6ba3ce2f5c88f3ac6a1bd39c1"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[262,"637065362a33a7c18129e05008344a12b4c99cdbe15d268682c589062f241b05","4690f1166b2b423d533bfc1dd61ff88c94269b05e1f8637cca98aa90e0f917e8"],[188,"46fccdeed7431ffd5f2633e924a1d9db857ada58286ab6e3980bf79681ae2ee3","3286d5d43f04b4c02a3430a1197ef70fc800c3d86a596bacdfdc545aa0a8123d"],[38742,"168a023ba354c7a91f22b75d0e40d13dfd08d3ce5ced776ac46592f67b484a85","10d7656e8e77be6a086a9046516303266aef1619c161d370eda8f03817a78fa5"],[38742,"015815ed1f152baf8afe5337f232118b6c404aa8b17f93141a5dc124ff0155e8","d604c5b973cc34d8bc1ea4c3c3daeaf8ea6745275974aaadfc5438484b18864b"],[27,"e21ce3a4607a9288006de2a690a22b3b8e2a65c643f81cca7e94a12d495469f2","b5fb9d088314d23ea935258ca2f70e19a432b2e6c79448de1569e75c3c279513"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","e07c1deac89e059c43c3e296de6460e81db8f00f054b1f8d2e9a59eb9d0c6d4e"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","8e877ec3ef3d22c03b49297b7f106ca6fc4be0086f22e7b1a94e1317079890ea"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","e07c1deac89e059c43c3e296de6460e81db8f00f054b1f8d2e9a59eb9d0c6d4e"]]},{"name":"shape-add","edit":"fixture-new.txt","transition":true,"decision":"PILOT","head":"deaa43c4d89c2f62ef5f5dda29102e95081fe4e5a1d2e72d860ed4c465b92e4e","before":"b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","tree":"27324cf45cabe6cf8248b2c8ceba79684e3254f7650f48aa7f5794a604098224","beforeTree":"7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb","rows":369,"priorRows":368,"shape":"19240baea699fc18f447b11b72a43c8ae4bb2cea6634dbb15161a0f1d6e128be","priorShape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","delta":["fixture-new.txt","tools/ci/clang_ram_automatic_route_policy.json"],"route":[2175,"4637e4e041fe3727b0cd5ad5c575555f1bdb74cd2664ab394f928a85f4b62208","ee5c02000d3d7e4604ed783133374e9fee5d7f695ed4095374c564af5cd7d010"],"event":[541,"6ab0d4349320610c990ff1c7fc8adaaa919bf1678b9e6d9d95a488152360637c","629e18856478def344bef7b47806ab772795bb7a969e3b1fa6e00da70a2b1ebd"],"outputs":[[65,"c278ad655cb5a2ababaa8d4ee8ae061f597a24281ca359cb4d8d51690fa677c5","cb49028f086d652dbed4e8e580cde636511679835fab3d07fce16d8df28d6d70"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[264,"859d7790bc819628c443599c3ae21dbbdfbe0bf509361c2e813c1b92e29e43e9","fe9352e6cfcdc390591334a9fd1f54af6afc573e73bbd48812f8ca6698eaaf44"],[188,"46fccdeed7431ffd5f2633e924a1d9db857ada58286ab6e3980bf79681ae2ee3","3286d5d43f04b4c02a3430a1197ef70fc800c3d86a596bacdfdc545aa0a8123d"],[38835,"ec561b9b19ec576993493c32de3fc4704bb151d38c4f8d178a2dee1c02de4f82","8a06237c0be2d52f4864b910d299fbf4be5ba83790347f7084af4bd01712f9b2"],[38742,"015815ed1f152baf8afe5337f232118b6c404aa8b17f93141a5dc124ff0155e8","d604c5b973cc34d8bc1ea4c3c3daeaf8ea6745275974aaadfc5438484b18864b"],[63,"96e9ed78aeeffef6e03112ebda90b05a552bf3890e6f7e9de7da698d1f128bc4","cd9a8394c365ebe1e10c1db54a86a2eb833c992ec21b6bdce3c1def0ef8d174b"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","deaa43c4d89c2f62ef5f5dda29102e95081fe4e5a1d2e72d860ed4c465b92e4e"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","27324cf45cabe6cf8248b2c8ceba79684e3254f7650f48aa7f5794a604098224"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","deaa43c4d89c2f62ef5f5dda29102e95081fe4e5a1d2e72d860ed4c465b92e4e"]]}]''')
+ACTOR_FROZEN = json.loads(r'''[{"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","ca7659e24600ac601ed69fe599243f7e55fdb4376bbef4c18b10c4a6ca96c6d0"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","8dbbf6175f32a9b2dff9afaaed1520efe3f81427173a8c07490ab799f6ddea6a"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","059587631cfeb72ba1928cbcddf851a963e0b84fd542e7caa1052aef9809f7dd"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096","ca7659e24600ac601ed69fe599243f7e55fdb4376bbef4c18b10c4a6ca96c6d0"]],"before":"7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096","beforeTree":"059587631cfeb72ba1928cbcddf851a963e0b84fd542e7caa1052aef9809f7dd","decision":"NOT_SELECTED","delta":["README.md"],"edit":"README.md","event":[541,"3455566998bfa509ce9174bd103030d6201d59811d476be6d35faa93eba0c8c7","a8469f9d74c87771292dca661c54bb475607b5fb90426b16537891fa8a6e3805"],"head":"ca7659e24600ac601ed69fe599243f7e55fdb4376bbef4c18b10c4a6ca96c6d0","name":"docs-only","outputs":[[65,"c36f416ba4c2cf2f1618836bb27b4a5e2e3eebb13dc2349158f4b6504699aeca","8a2a9b2e0fb8588cb61ad0b1a21c26640e151ee3a5755e9026f7fe847c84d04d"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[264,"fbc545bb5d2002ed941cbfad057c9f4d8c744b337f7d465f79228311306d26fe","0f7f27f9fc206bace955130e9df5b0280a98d785eea6865e4d9cd9f6fcb085e1"],[188,"fa7ddd3029e9327abd51f3ca90e3bf9da0d2f054ea1f1b17c45c7b9a086a8caa","327f18790e6291f1f823c439035df7f8912040bab7e3102f79ef24cf7fec54fc"],[38846,"aeca593edcdca1f3363219344e6f5bdbb3f8f7ec9e8eac9f017355d90393fffa","6718630b1df716760a867121dfefe1a170f1c431d1f7ffe2ab1dcb54f30c449f"],[38846,"c32db1434923001847d6522ac93541b5ea9ab4a860a1df28e4b5daa35e1fe60d","869d6a6fc4f6444fd515e491fd8058ba46126a31b5452ed85a7b3ed39166018a"],[10,"786036777b90bca85beb523cadc94d9b2197bf45208344304080b45cb7365df2","4ea56e8e67b5eb173e71476e94651648927682a1ef329616b5607bcacbffe578"]],"priorRows":369,"priorShape":"ecfe12b468b06d6c9fff28c61b452d3fee0758bb48301de2356e2151c83020e3","route":[1958,"e6d7f2b41d16cb0e3b7ae88bb45f48a4b96758b7db313437ca3a2fe35e1a05af","b1071a017915885b0095e335b54d4a3f187c6a41184306f40135aa34881a963c"],"rows":369,"shape":"ecfe12b468b06d6c9fff28c61b452d3fee0758bb48301de2356e2151c83020e3","transition":false,"tree":"8dbbf6175f32a9b2dff9afaaed1520efe3f81427173a8c07490ab799f6ddea6a"},{"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","5a20660abab8ee32ebd74ff1fe2e958200b458f95eb0b5d05db9e6e2b59dcdcb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7f07fbbdd4d3691e241709953354d9e086905e5f053c45e36e7fe1b934c454bd"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","059587631cfeb72ba1928cbcddf851a963e0b84fd542e7caa1052aef9809f7dd"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096","5a20660abab8ee32ebd74ff1fe2e958200b458f95eb0b5d05db9e6e2b59dcdcb"]],"before":"7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096","beforeTree":"059587631cfeb72ba1928cbcddf851a963e0b84fd542e7caa1052aef9809f7dd","decision":"PILOT","delta":["research/adaptive_page/adaptive_page.hpp"],"edit":"research/adaptive_page/adaptive_page.hpp","event":[541,"2d75ee9970e208a9d0175a545b93daf51d6338741560b5d5828cb20ef492b892","e9de6d16ae7bab8cf88e6953548493bf444c4f979aed223d94405f50b8fea46e"],"head":"5a20660abab8ee32ebd74ff1fe2e958200b458f95eb0b5d05db9e6e2b59dcdcb","name":"selected","outputs":[[65,"eaf5616022cf2a5cca5883a5acc1c529cdfb7a6b51de4e32c12a871894c7e513","f093c0b0800d2c620c9e22015c6dba7978e827ecb203469248b328744c913461"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[263,"56a33a4c5ef3a96896949ebef51816f75f99e53bc6c0f7a456bb35a079586974","ce2d5dea39600eaaeaf94d99aaadd04bcecffc1c89d63a8a60e69c88c1e2a883"],[188,"fa7ddd3029e9327abd51f3ca90e3bf9da0d2f054ea1f1b17c45c7b9a086a8caa","327f18790e6291f1f823c439035df7f8912040bab7e3102f79ef24cf7fec54fc"],[38846,"ce41e2a624106672495e377d335b269e5cc840145fd0edad2af21c7926d09a82","8e72c60ad959a08c97ba089f90908574c8333e7630f7a1f331b11b20fd9828b4"],[38846,"c32db1434923001847d6522ac93541b5ea9ab4a860a1df28e4b5daa35e1fe60d","869d6a6fc4f6444fd515e491fd8058ba46126a31b5452ed85a7b3ed39166018a"],[41,"80357d39cd3f721b77d088324fce1ea8525da2a5d639790a52386da0de23e24a","698ebad2c1d8904c88f1a6cca30e62723cfc9536650c865dcf57b8f146b057c2"]],"priorRows":369,"priorShape":"ecfe12b468b06d6c9fff28c61b452d3fee0758bb48301de2356e2151c83020e3","route":[1958,"e6d7f2b41d16cb0e3b7ae88bb45f48a4b96758b7db313437ca3a2fe35e1a05af","b1071a017915885b0095e335b54d4a3f187c6a41184306f40135aa34881a963c"],"rows":369,"shape":"ecfe12b468b06d6c9fff28c61b452d3fee0758bb48301de2356e2151c83020e3","transition":false,"tree":"7f07fbbdd4d3691e241709953354d9e086905e5f053c45e36e7fe1b934c454bd"},{"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","c8e1a4d0aa2f4f68904382f1fad20c5c0963c5d681bc1f640cee11862265e7fa"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","1782e2ab62737dcd1688e2d65758e30970f3b8db8ffcae88239c9c3b7a0084be"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","059587631cfeb72ba1928cbcddf851a963e0b84fd542e7caa1052aef9809f7dd"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096","c8e1a4d0aa2f4f68904382f1fad20c5c0963c5d681bc1f640cee11862265e7fa"]],"before":"7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096","beforeTree":"059587631cfeb72ba1928cbcddf851a963e0b84fd542e7caa1052aef9809f7dd","decision":"PILOT","delta":["research/invented/t000.cpp"],"edit":"research/invented/t000.cpp","event":[541,"e10e39e97b47b528b5f2c86bf4b3ee13e9499be407de6b244e678fda90c4a903","d95f5ae969383308a93cbc4f2d54723eb4dbda90716a8d2f4c6e1b111cfa440a"],"head":"c8e1a4d0aa2f4f68904382f1fad20c5c0963c5d681bc1f640cee11862265e7fa","name":"outside","outputs":[[65,"b26cabc09b12b70785f1f5d95df09a552c2a54d2af25d81a0419bc956fd65f84","103d8ba7d55edc85486003992ae8a3b7a153cba6381f843ee3d2a605c81edbb7"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[262,"14f12ecbf7eede16f0eed8da317773d3a8196b39a15b1c387dc6d75d1c99114a","9363ecac57a0eaebc6194b9296fb8df1b34d1ef73d9d91cb74b1f45fbe928ac1"],[188,"fa7ddd3029e9327abd51f3ca90e3bf9da0d2f054ea1f1b17c45c7b9a086a8caa","327f18790e6291f1f823c439035df7f8912040bab7e3102f79ef24cf7fec54fc"],[38846,"5517b8da0f035df156d5eeeb6467324a428840eded982c67bb2a7cc3c9fc02b4","f9d6e404a17a8eefc9f6c395cd36ee3644ea7b215f8dfb6435d1757ba53a8b3e"],[38846,"c32db1434923001847d6522ac93541b5ea9ab4a860a1df28e4b5daa35e1fe60d","869d6a6fc4f6444fd515e491fd8058ba46126a31b5452ed85a7b3ed39166018a"],[27,"e21ce3a4607a9288006de2a690a22b3b8e2a65c643f81cca7e94a12d495469f2","b5fb9d088314d23ea935258ca2f70e19a432b2e6c79448de1569e75c3c279513"]],"priorRows":369,"priorShape":"ecfe12b468b06d6c9fff28c61b452d3fee0758bb48301de2356e2151c83020e3","route":[1958,"e6d7f2b41d16cb0e3b7ae88bb45f48a4b96758b7db313437ca3a2fe35e1a05af","b1071a017915885b0095e335b54d4a3f187c6a41184306f40135aa34881a963c"],"rows":369,"shape":"ecfe12b468b06d6c9fff28c61b452d3fee0758bb48301de2356e2151c83020e3","transition":false,"tree":"1782e2ab62737dcd1688e2d65758e30970f3b8db8ffcae88239c9c3b7a0084be"},{"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","15fc8f4690c89bb1d323b9ebb243cd24414623fe44bd6217c8782e25f6158d76"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","1152b1433f4071a028df3161430b3996e84f31994dfb9c73bea6082340ee5e97"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","059587631cfeb72ba1928cbcddf851a963e0b84fd542e7caa1052aef9809f7dd"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096","15fc8f4690c89bb1d323b9ebb243cd24414623fe44bd6217c8782e25f6158d76"]],"before":"7ab3884794e6c5fd03d219ff1d15bc3d0e866590e498efb81c0112e55fdbe096","beforeTree":"059587631cfeb72ba1928cbcddf851a963e0b84fd542e7caa1052aef9809f7dd","decision":"PILOT","delta":["fixture-new.txt","tools/ci/clang_ram_automatic_route_policy.json"],"edit":"fixture-new.txt","event":[541,"4ff7563087b90ed47d34b6b32d6cb305fdac146bc95fbf8457b87baa9b2905ee","d5642cb8189e3db54cd1e6b7079a0257d005d39ea64dbe2daee1b86c828217bc"],"head":"15fc8f4690c89bb1d323b9ebb243cd24414623fe44bd6217c8782e25f6158d76","name":"shape-add","outputs":[[65,"20f701769ee0172fce8cad049b45d970d3a34d4ce94c12b27711c3b6c4d76d03","fd29e71d013fc8f496b763b1e04141e9cb24450e46af2247bbe0fb726c1ba0c5"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[264,"a1309470f6c0dd88bcd8cce077c6c6fd8de07932db8c5dc626e819252c7b23cf","d753955f7beeb68b6eab80fdeaaeb702064b9e11ada2440c504e5799ac639a67"],[188,"fa7ddd3029e9327abd51f3ca90e3bf9da0d2f054ea1f1b17c45c7b9a086a8caa","327f18790e6291f1f823c439035df7f8912040bab7e3102f79ef24cf7fec54fc"],[38939,"bc440aa673f26ff4744821d4decd8487dab0c1e66719655a1fad6883c172bf2d","bb0ed44524613069af7ea4ffff53b9dc4d766d1e2a75e1ad8cc43ba359acc93b"],[38846,"c32db1434923001847d6522ac93541b5ea9ab4a860a1df28e4b5daa35e1fe60d","869d6a6fc4f6444fd515e491fd8058ba46126a31b5452ed85a7b3ed39166018a"],[63,"96e9ed78aeeffef6e03112ebda90b05a552bf3890e6f7e9de7da698d1f128bc4","cd9a8394c365ebe1e10c1db54a86a2eb833c992ec21b6bdce3c1def0ef8d174b"]],"priorRows":369,"priorShape":"ecfe12b468b06d6c9fff28c61b452d3fee0758bb48301de2356e2151c83020e3","route":[2175,"4efd8157a45aef7a6faf9474a62c5af095b5986f194107f4d7140d1ec7ba5eee","a49da20ff799ad55d8b749a070ee6b28459f20ad7d7e5d7ac6f949ec60e019d5"],"rows":370,"shape":"d88c1a744b89cab795f9100c31a414b3ea273ba55324b76fb5eea7ee8c9d735a","transition":true,"tree":"1152b1433f4071a028df3161430b3996e84f31994dfb9c73bea6082340ee5e97"}]''')
 ACTOR_MATERIAL_FIXED = json.loads(r'''{"schema":"FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R2","git_object_format":"sha256","basis":["-std=c++20","-Wall","-Wextra","-Wpedantic","-Werror","-O2"],"reference":{"head":"1111111111111111111111111111111111111111111111111111111111111111","tree":"2222222222222222222222222222222222222222222222222222222222222222","existing_cpu_run":1,"existing_cpu_job":2,"existing_cpu_head":"3333333333333333333333333333333333333333333333333333333333333333"},"scope":"Invented source-only complete material policy","direct_roles":[{"source":"research/adaptive_page/adaptive_page_contract.cpp","local_dependencies":["research/adaptive_page/adaptive_page_contract.cpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/gpu_compact_predecessor_contract.cpp","local_dependencies":["research/adaptive_page/gpu_compact_predecessor_contract.cpp","research/adaptive_page/gpu_compact_predecessor.hpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/link_peer.cpp","local_dependencies":["research/adaptive_page/link_peer.cpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp","local_dependencies":["research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/owned_adaptive_arena_contract.cpp","local_dependencies":["research/adaptive_page/owned_adaptive_arena_contract.cpp","research/adaptive_page/owned_adaptive_arena.hpp","research/adaptive_page/owned_adaptive_buffer.hpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/owned_adaptive_buffer_contract.cpp","local_dependencies":["research/adaptive_page/owned_adaptive_buffer_contract.cpp","research/adaptive_page/owned_adaptive_buffer.hpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/owned_adaptive_page_contract.cpp","local_dependencies":["research/adaptive_page/owned_adaptive_page_contract.cpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]}]}''')
 ACTOR_FAULTS = json.loads(r'''[["event-forced",0],["event-head-contradiction",0],["context-head-before-equal",0],["material-policy-count-minus-one",0],["route-policy-omits-host-gate",0],["git-sha-non-hex",0],["head-raw-other-valid-native",1],["format-sha1",2],["current-commit-body-appended",3],["current-native-parent-other",3],["previous-commit-body-appended",4],["current-tree-mode-mutated",5],["current-material-policy-valid-unrelated-native",5],["current-route-policy-valid-unrelated-native",5],["current-unenrolled-conventional-leaf",5],["previous-tree-mode-mutated",6],["diff-omitted",7],["diff-extra",7],["natural-nonzero",2],["owner-unknown",3],["argv-other",4],["stderr-nonempty",5],["stdout-sha-mismatch-ordinal-1",1],["stdout-sha-mismatch-ordinal-2",2],["stdout-sha-mismatch-ordinal-3",3],["stdout-sha-mismatch-ordinal-4",4],["stdout-sha-mismatch-ordinal-5",5],["stdout-sha-mismatch-ordinal-6",6],["stdout-sha-mismatch-ordinal-7",7]]''')
 ACTOR_CAPS = (128, 32, 1048576, 1048576, 524288, 524288, 16384)
@@ -2052,7 +2611,7 @@ def actor_pin(raw):
 def actor_fixture(case, fault=""):
     import copy
 
-    others = ([f"research/invented/t{i:03d}.cpp" for i in range(146)]
+    others = ([f"research/invented/t{i:03d}.cpp" for i in range(147)]
               + [f"research/invented/h{i:03d}.hpp" for i in range(170)]
               + [f"research/invented/s{i}.hlsl" for i in range(4)])
     conventional = sorted(set(route.SELECTED).union(others))
@@ -2188,7 +2747,7 @@ class AutomaticActorTransportTests(unittest.TestCase):
         return calibration.automatic_route_join(args["env"], args["event"], args["route"],
                                                 args["material"], args["git"], route, material, fake)
 
-    def test_exact_route332_four_frozen_native_transports(self):
+    def test_exact_route333_four_frozen_native_transports(self):
         for case in ACTOR_FROZEN:
             with self.subTest(case=case["name"]):
                 args = actor_fixture(case)
@@ -2197,7 +2756,7 @@ class AutomaticActorTransportTests(unittest.TestCase):
                     self.assertEqual(args[key], case[key])
                 self.assertEqual(actor_pin(args["event"]), case["event"])
                 self.assertEqual(actor_pin(args["route"]), case["route"])
-                self.assertEqual(actor_pin(args["material"]), [35554,"7ff25971762e8efe5b193f3a6f80377efbe17af142cf63f45f143c934d5097c2","f9bf6a6383b6d91e381379db9bfeaffeadd8655073d43829bbf7d34a33e2175e"])
+                self.assertEqual(actor_pin(args["material"]), [35651,"bbe752a7ff6bca0ce6117e7668504467efaaa91ebbbf7a1cda833a81f9ba1e55","0ca3e18d48b6950bd9c5faf31a61342fcd2e66cebfdecc7f07fb3d1464bc82cb"])
                 self.assertEqual([actor_pin(raw) for raw in args["outputs"]], case["outputs"])
                 self.assertEqual([list(argv) for argv in args["argv"]], case["argv"])
                 calls = []
@@ -2205,7 +2764,7 @@ class AutomaticActorTransportTests(unittest.TestCase):
                 self.assertEqual(calls, list(ACTOR_LABELS))
                 self.assertEqual(result["result"]["decision"], case["decision"])
                 self.assertEqual((result["result"]["conventional"], result["result"]["outside_selected"]),
-                                 (332, 320))
+                                 (333, 321))
                 self.assertEqual(len(result["commands"]), 7)
 
     def test_exact_29_prefix_refusals(self):

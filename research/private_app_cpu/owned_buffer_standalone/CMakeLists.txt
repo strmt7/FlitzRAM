@@ -53,6 +53,14 @@ option(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV
 option(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV
   "Enable the separate portable fixed first-party mixed128 workload" OFF
 )
+option(FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV
+  "Enable the separate portable fixed first-party mixed1024 workload" OFF
+)
+if(FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV
+   AND NOT FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
+  message(FATAL_ERROR
+    "Select the explicit standalone sparse volume option first.")
+endif()
 if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV
    AND NOT FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
   message(FATAL_ERROR
@@ -404,6 +412,23 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV)
      OR IS_DIRECTORY "${FLITZ_RAM_MIXED128_PYTHON}")
     message(FATAL_ERROR "Exact canonical ordinary interpreter required.")
   endif()
+endif()
+if(FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV)
+  set(FLITZ_RAM_MIXED1024_PYTHON "" CACHE FILEPATH
+      "Explicit independently admitted exact CPython 3.12.16")
+  if(NOT IS_ABSOLUTE "${FLITZ_RAM_MIXED1024_PYTHON}")
+    message(FATAL_ERROR "Explicit absolute admitted interpreter required.")
+  endif()
+  file(REAL_PATH "${FLITZ_RAM_MIXED1024_PYTHON}" ROLE_CANONICAL)
+  if(NOT ROLE_CANONICAL STREQUAL FLITZ_RAM_MIXED1024_PYTHON
+     OR IS_SYMLINK "${FLITZ_RAM_MIXED1024_PYTHON}"
+     OR NOT EXISTS "${FLITZ_RAM_MIXED1024_PYTHON}"
+     OR IS_DIRECTORY "${FLITZ_RAM_MIXED1024_PYTHON}")
+    message(FATAL_ERROR "Exact canonical ordinary interpreter required.")
+  endif()
+endif()
+
+if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV)
   owned_buffer_require_exact_role(
     "research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp"
     5944
@@ -456,8 +481,8 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV)
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py"
-    43443
-    "cd125d9347a3135b3e6af7bd0543617a354bb8bec358be6c392554cdc423564b"
+    46767
+    "d5f2bb75ceb273ba91b4d437621674e8b69f9a6f211cac2e7799688fd9f54eea"
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp"
@@ -524,6 +549,13 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV)
     20805
     "63a36e432a6334d836269f9900fd3346b264f7a142eb9d39b916bf289034cc8d"
   )
+  if(FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV)
+    owned_buffer_require_exact_role(
+      "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp"
+      21146
+      "a41def6706c5151e48ffee71f32e57f5e8b8a79a2d067c8445cb4cd14a6ac020"
+    )
+  endif()
 endif()
 
 project(FlitzRamOwnedBufferResearch LANGUAGES NONE)
@@ -737,5 +769,63 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV)
   )
   set_tests_properties(${MIXED_TARGET} PROPERTIES
     FIXTURES_REQUIRED flitz_ram_mixed128_input TIMEOUT 2400 RUN_SERIAL TRUE
+  )
+endif()
+
+# Separate full fixed workload, same source closure, explicit opt-in only.
+if(FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV)
+  set(MIXED1024_TARGET flitz_ram_real_mixed1024_contract)
+  add_executable(
+    ${MIXED1024_TARGET}
+    "${OWNED_BUFFER_REPO}/research/common_cpu_block/block_codec_v1.cpp"
+    "${OWNED_BUFFER_STORE}/block_store_v1.cpp"
+    "${OWNED_BUFFER_STORE}/pressure_store_v1.cpp"
+    "${OWNED_BUFFER_APP}/real_mixed1024_sparse_workload_r0_test.cpp"
+  )
+  target_include_directories(
+    ${MIXED1024_TARGET} PRIVATE
+    "${OWNED_BUFFER_REPO}/research/decimal_lane/context_rank"
+    "${OWNED_BUFFER_REPO}/research/decimal_lane/adaptive_context"
+    "${OWNED_BUFFER_REPO}/research/private_app_cpu/owned_clean_phrase"
+  )
+  target_compile_features(${MIXED1024_TARGET} PRIVATE cxx_std_20)
+  target_compile_definitions(
+    ${MIXED1024_TARGET} PRIVATE FLITZ_RAM_CLEAN_PHRASE_PROFILE=1
+  )
+  set_target_properties(${MIXED1024_TARGET} PROPERTIES CXX_EXTENSIONS OFF
+    INTERPROCEDURAL_OPTIMIZATION OFF
+  )
+  target_compile_options(
+    ${MIXED1024_TARGET} PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
+    -Werror -fno-lto -pthread
+  )
+  target_link_options(${MIXED1024_TARGET} PRIVATE -fno-lto -pthread)
+  if(FLITZ_RAM_OWNED_BUFFER_SANITIZERS)
+    target_compile_options(
+      ${MIXED1024_TARGET} PRIVATE
+      -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
+      -fno-omit-frame-pointer -fno-pie
+    )
+    target_link_options(
+      ${MIXED1024_TARGET} PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+    )
+  else()
+    target_compile_options(${MIXED1024_TARGET} PRIVATE -O2)
+  endif()
+  add_test(NAME flitz_ram_real_mixed1024_prepare
+    COMMAND "${FLITZ_RAM_MIXED1024_PYTHON}" -I -S -B
+      "${OWNED_BUFFER_SOURCE}/prepare_mixed128_fixture.py"
+      "${OWNED_BUFFER_REPO}" "${OWNED_BUFFER_BINARY}" --full1024
+  )
+  set_tests_properties(flitz_ram_real_mixed1024_prepare PROPERTIES
+    FIXTURES_SETUP flitz_ram_mixed1024_input TIMEOUT 120 RUN_SERIAL TRUE
+  )
+  add_test(NAME ${MIXED1024_TARGET} COMMAND $<TARGET_FILE:${MIXED1024_TARGET}>
+    WORKING_DIRECTORY "${OWNED_BUFFER_BINARY}/mixed1024-fixture"
+  )
+  set_tests_properties(${MIXED1024_TARGET} PROPERTIES
+    FIXTURES_REQUIRED flitz_ram_mixed1024_input TIMEOUT 7200 RUN_SERIAL TRUE
   )
 endif()

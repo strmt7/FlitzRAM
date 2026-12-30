@@ -2603,3 +2603,32 @@ GPU work, a real mounted drive, an official benchmark or product/default
 activation. No exclusive title, separate proprietary shipping entitlement,
 signing, fees, Store approval, platform rights or commercial deployment
 is established by this designation.
+
+### Original optional fixed first-party mixed1024 workload
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the new full workload test and the narrowly extended
+existing standalone generator, build and documentation roles listed below
+is designated under `LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the
+extent that he holds the applicable rights. Earlier source lineage,
+independently applicable licenses, grants and third-party notices remain
+unchanged. Nothing in this designation limits any rights available under
+applicable AGPL terms in a covered modified or combined work; where AGPL
+applies, the work as a whole, including these changes, remains governed by
+those terms.
+
+- `research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp`
+- `research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py` (new expression only)
+- `research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt` (new expression only)
+- `research/private_app_cpu/owned_buffer_standalone/README.md` (new expression only)
+
+The two existing exact historical first-party input snapshots and all
+other source-derived inputs retain their original rights, attribution and
+grants. No generated binary dataset, external corpus, supplier code, native
+driver, runtime, signing or native provider is incorporated. The separately
+qualified fixed CPU model examines the maintained sparse logical-volume
+owner with invented pressure controls. It does not establish physical RAM
+pressure or residency, persistence, a mounted drive, native GPU work, an
+official benchmark, production/default activation, exclusive title,
+separate proprietary shipping entitlement, signing, fees, Store approval,
+platform rights or commercial deployment.

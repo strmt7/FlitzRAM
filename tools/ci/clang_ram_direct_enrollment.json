@@ -1650,6 +1650,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp",
       "mode": "100644",
       "kind": "CXX_TU",

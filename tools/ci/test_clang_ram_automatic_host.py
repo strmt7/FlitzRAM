@@ -500,8 +500,8 @@ class AutomaticHostTests(unittest.TestCase):
         self.assertEqual(host.LANES["material"], host.Lane(1550, 32 * host.MIB, 20, 20, 2 * host.MIB, False))
         self.assertEqual(host.LANES["calibration"], host.Lane(11, 384 * host.MIB, 180, None, 16 * host.MIB, True))
         self.assertEqual(host.LANES["analysis"], host.Lane(15, 512 * host.MIB, 240, 240, 16 * host.MIB, True))
-        self.assertEqual((6 * 7 + 3 * (332 + 7) + 11 + 15,
-                          6 * 7 + 3 * (768 + 7) + 11 + 15), (1085, 2393))
+        self.assertEqual((6 * 7 + 3 * (333 + 7) + 11 + 15,
+                          6 * 7 + 3 * (768 + 7) + 11 + 15), (1088, 2393))
         self.assertEqual(host.LANES["material"].commands * 3, 4650)
         self.assertEqual(host.DISK_FLOOR, 4294967296)
         self.assertEqual((len(POSITIVE), len(FAULTS)), (4, 43))
