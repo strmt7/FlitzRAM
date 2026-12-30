@@ -184,3 +184,37 @@ remain separate. This is a fixed adapted source-derived workload with
 invented pressure controls, not an official DiskSpd or fio score, actual RAM
 pressure, physical residency, persistence, real mounted drive, GPU timing,
 product default, or Store approval.
+
+## Optional occupied single-page direct-read research witness
+
+FLITZ_RAM_ENABLE_REAL_MIXED128_DIRECT_DEV and
+FLITZ_RAM_ENABLE_REAL_MIXED1024_DIRECT_DEV are separate default-OFF
+standalone options. Each requires the explicit existing owned-buffer and
+sparse-volume options; neither turns on an old mixed target or the other
+direct target. Use the existing exact, independently admitted CPython 3.12.16
+interpreter variable for the selected extent and GNU/Linux Ninja research
+toolchain. The generator accepts only the new exact --direct128 or
+--direct1024 selector for these lanes and writes its own exclusive
+mixed128-direct-fixture or mixed1024-direct-fixture directory with eight
+verified roles. Both earlier seven-role fixture modes remain unchanged.
+
+The legacy sparse class and policy remain unchanged. The separate private
+direct-read class retains the original one-range batch admission charge in
+the parent. Only an occupied single-page read with one actual range uses
+the existing checked Store slice path. Hole, multipage, write-preparation,
+explicit close and refusal behavior retain their separate paths. A direct
+failure or contradictory receipt never falls back to another read; no
+partial caller output is published. The fixed workload tests compile the
+same source bodies using a target-local direct selector; old targets do not
+receive it. The typed direct-control executable links the same three exact
+no-probe core translation units.
+
+For the previously qualified matched fixed workloads, the frozen trace has
+77 eligible occupied reads in the 128-operation prefix and 706 in the
+1,024-operation full sequence. Only the direct-versus-batch call credit
+changes; the old payload, metadata, complete wire prices and parent admission
+remain the comparison authority. This is a separate engineering witness,
+not the production default, physical RAM reservation, measured speed, actual
+OS pressure, native device, mounted drive, persistence or Store release.
+Enable the existing sanitizer option separately for ASan/UBSan; the
+maintained CMake configured/toolchain route still requires its own admission.

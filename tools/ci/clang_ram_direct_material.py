@@ -133,7 +133,7 @@ def enrollment(raw):
     )
     need(type(table["scope"]) is str and 0 < len(table["scope"]) <= 512, "scope-shape")
     rows = table["conventional"]
-    need(type(rows) is list and len(rows) == 333, "conventional-role-count")
+    need(type(rows) is list and len(rows) == 335, "conventional-role-count")
     by_path = {}
     previous = ""
     for row in rows:
@@ -150,13 +150,13 @@ def enrollment(raw):
         )
         by_path[name] = row
     need(
-        sum(row["kind"] == "CXX_TU" for row in rows) == 154
-        and sum(row["kind"] == "CXX_HEADER" for row in rows) == 175
+        sum(row["kind"] == "CXX_TU" for row in rows) == 155
+        and sum(row["kind"] == "CXX_HEADER" for row in rows) == 176
         and sum(row["kind"] == "HLSL" for row in rows) == 4,
         "enrolled-kind-census",
     )
     selected = {name for name, row in by_path.items() if row["disposition"] == "SELECTED_DIRECT"}
-    need(len(selected) == 12 and len(rows) - len(selected) == 321, "selected-material-count")
+    need(len(selected) == 12 and len(rows) - len(selected) == 323, "selected-material-count")
     direct = table["direct_roles"]
     need(type(direct) is list and len(direct) == 7, "direct-role-count")
     seen = set()
@@ -312,7 +312,7 @@ def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path):
         "source_bytes": total,
         "selected_roles": 12,
         "selected_bytes": selected_bytes,
-        "unassessed_roles": 321,
+        "unassessed_roles": 323,
         "selected_direct_units": 7,
         "direct_profile": profile,
         "cmake": "NO",
@@ -353,14 +353,14 @@ def selected_material(manifest, policy_raw, expected_head, expected_tree):
         and manifest.get("git_object_format") == "sha256"
         and manifest.get("enrollment_sha256") == hashlib.sha256(policy_raw).hexdigest()
         and manifest.get("selected_roles") == 12
-        and manifest.get("unassessed_roles") == 321
+        and manifest.get("unassessed_roles") == 323
         and manifest.get("selected_direct_units") == 7
         and manifest.get("compiler") == "NO"
         and manifest.get("analysis") == "NO",
         "selected-material-state",
     )
     rows = manifest.get("source_roles")
-    need(type(rows) is list and len(rows) == 333, "selected-source-rows")
+    need(type(rows) is list and len(rows) == 335, "selected-source-rows")
     approved = {row["path"]: row for row in policy["conventional"]}
     out = {}
     total = 0

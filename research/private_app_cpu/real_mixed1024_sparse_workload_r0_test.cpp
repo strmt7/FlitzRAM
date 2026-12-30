@@ -1,8 +1,21 @@
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD) && FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD != 1
+#error The exact sparse-direct workload selector must be 1.
+#endif
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+// Original matched mixed1024 explicit opt-in sparse-direct workload.
+// Separate private candidate owner over maintained production no-probe Store/PressureStore.
+#include "volatile_sparse_volume_direct_read_r0.hpp"
+#else
 // Original full mixed1024 distinct fixed workload, extending the exact independently qualified mixed128 R1a.
 // Same immutable independently verified workload, maintained production no-probe owner only.
 #include "volatile_sparse_volume_r0.hpp"
+#endif
 #if defined(FLITZ_PRIVATE_V1_STORE_TEST_PROBE) || defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE) || defined(FLITZ_PRIVATE_V1_VOLUME_TEST_PROBE)
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+#error Mixed1024 direct read uses the maintained production no-probe Store.
+#else
 #error Mixed1024 uses the production no-probe owner.
+#endif
 #endif
 #include <algorithm>
 #include <array>
@@ -17,7 +30,11 @@
 #include <vector>
 
 namespace {
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+namespace v=flitz::research::private_v1_sparse_volume_direct;
+#else
 namespace v=flitz::research::private_v1_sparse_volume;
+#endif
 namespace p=v::p;
 namespace s=v::s;
 namespace c=v::c;
@@ -27,18 +44,35 @@ using View=v::View;
 using Mutable=v::Mutable;
 using SV=std::string_view;
 constexpr std::size_t case_count=1032u, trace_count=1024u, block=4096u, pages=16u, image=pages*v::page;
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+constexpr std::size_t max_fixture=4u*1024u*1024u, fixture_bytes=6477456u;
+#else
 constexpr std::size_t max_fixture=4u*1024u*1024u, fixture_bytes=6476432u;
+#endif
 static_assert(v::page==65536u&&v::sector==512u&&v::slots==256u&&v::max_pages==8u&&v::max_bytes==524288u&&image==1048576u&&block==4096u);
 constexpr Byte canary{0xa5};
 struct File {const char* path;std::size_t size;SV sha;};
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+constexpr std::array<File,8u> files{{
+#else
 constexpr std::array<File,7u> files{{
+#endif
  File{"data/initial-1MiB.raw",1048576u,"6d20a78e3ed80a789f2f5800203ba5cadee813ec7eb7769944890e4e9d649476"},
  File{"data/schedule-1024.raw",5120u,"2f217c40feb93f1ef56d9995f104249f8a6f1c6830d1f3db4b4557f7a520a6aa"},
  File{"data/write-stream-1024.raw",1257472u,"80cd2ea6a6a9bb69864ae74245eb09ef55d7c45e23ec7fc04b0e816d2ed5d3e7"},
  File{"data/read-stream-1024.raw",2936832u,"dd2349b592d0f6eb0661abd69cba29b6823cd5c2010c9b579cef7b99d7d87bc5"},
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+ File{"data/direct-trace-1024.raw",179200u,"93711a76eb2de813a592b43f2451e9b8387188e2d4307805468960cae330726c"},
+#else
  File{"data/trace-1024.raw",179200u,"3185ccb23acf868b21448838566c560ada23d6cd4e71517318020c477100d5a2"},
+#endif
  File{"data/full1024-final-1MiB.raw",1048576u,"284c174987b4f6e99af72e3075622908f9c1efc4b888638720cbe09191eb8aa4"},
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+ File{"data/full1024-final-meta.raw",656u,"71b3e134f200a64414733e5f9b0883a8cddd4d167b65640c539e9b8ad292becb"},
+ File{"data/direct-read-flags-1024.raw",1024u,"ee52a2ea3de0c18a51f264efc4930e14bea12fb701486add992a6a74854fb300"}
+#else
  File{"data/full1024-final-meta.raw",656u,"71b3e134f200a64414733e5f9b0883a8cddd4d167b65640c539e9b8ad292becb"}
+#endif
 }};
 static_assert([]() constexpr {std::size_t n=0u;for(const auto& f:files){if(f.size>max_fixture)return false;n+=f.size;}return n==fixture_bytes;}());
 // Exact original same SHA block recurrence, private test extent only. This
@@ -123,7 +157,11 @@ struct Fake {
  }
 };
 
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+using Volume=v::VolatileSparseVolumeDirectReadR0<Fake>;
+#else
 using Volume=v::VolatileSparseVolumeR0<Fake>;
+#endif
 static_assert(v::named_shell_fit<Fake>);
 struct Wire {std::size_t index{},bytes{};unsigned codec{};};
 struct Price {std::size_t named{},occupied{},logical{};std::uint64_t generation{};std::array<Wire,pages> wire{};};
@@ -141,14 +179,22 @@ struct State {
  std::array<std::uint64_t,pages> revision{};
  std::array<d::Digest,pages> digest{};
  std::uint64_t generation{},raw{},parent{},child{};
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+ std::size_t sample{},tick{},batch{},direct{},apply{},parentOnly{},parentConsumed{},childConsumed{},start{},create{},close{},retire{},occupied{};
+#else
  std::size_t sample{},tick{},batch{},apply{},parentOnly{},parentConsumed{},childConsumed{},start{},create{},close{},retire{},occupied{};
+#endif
  bool retired{};
 };
 [[nodiscard]] constexpr p::Cursor cursor(std::uint64_t n) noexcept {
  return n==0u?p::Cursor{}:p::Cursor{n,n*1000u,n*1000u+2u};
 }
 void add_calls(State& st,const Expected& e) noexcept {
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+ st.sample+=e.calls.sample;st.tick+=e.calls.tick;st.batch+=e.calls.batch;st.direct+=e.calls.direct;st.apply+=e.calls.apply;
+#else
  st.sample+=e.calls.sample;st.tick+=e.calls.tick;st.batch+=e.calls.batch;st.apply+=e.calls.apply;
+#endif
  st.parentOnly+=e.parentOnly;st.parentConsumed+=e.calls.parent_consumed;st.childConsumed+=e.calls.child_consumed;
  st.start+=e.calls.start;st.create+=e.calls.create;st.close+=e.calls.close;st.retire+=e.calls.retire;
  st.raw+=e.calls.sample;if(e.calls.parent_consumed!=0u)st.parent=st.raw;
@@ -158,10 +204,18 @@ void add_calls(State& st,const Expected& e) noexcept {
  if(st.retired||cmd.generation!=st.generation||!cmd.confirm)return false;
  if(cmd.op==v::Op::open){
   if(st.raw!=0u||cmd.size!=0u||cmd.offset!=0u||!in.empty())return false;
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+  e.status=v::Status::opened;e.calls={1u,1u,1u,1u,0u,0u,0u,0u,0u,1u,1u,0u};
+#else
   e.status=v::Status::opened;e.calls={1u,1u,1u,1u,0u,0u,0u,0u,0u,1u,1u};
+#endif
  }else if(cmd.op==v::Op::close){
   if(cmd.offset!=0u||cmd.size!=0u||!in.empty())return false;
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+  e.status=v::Status::closed;e.calls={0u,0u,0u,0u,0u,0u,0u,1u,1u,0u,0u,0u};
+#else
   e.status=v::Status::closed;e.calls={0u,0u,0u,0u,0u,0u,0u,1u,1u,0u,0u};
+#endif
   st.retired=true;st.occupied=0u;st.revision.fill(0u);st.digest.fill({});
  }else{
   if(cmd.offset>=image||cmd.size==0u||cmd.size>v::max_bytes||cmd.offset%v::sector!=0u||
@@ -202,7 +256,13 @@ void add_calls(State& st,const Expected& e) noexcept {
     const auto begin=(std::max)(base,off),end=(std::min)(base+v::page,off+cmd.size);
     e.ranges[e.range_count++]={page,begin-base,end-begin};
    }
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+   e.calls.child_consumed=static_cast<std::size_t>(e.range_count!=0u);
+   e.calls.direct=static_cast<std::size_t>(e.geometry.pages==1u&&e.range_count==1u);
+   e.calls.batch=e.calls.child_consumed-e.calls.direct;
+#else
    e.calls.batch=e.calls.child_consumed=static_cast<std::size_t>(e.range_count!=0u);
+#endif
    e.parentOnly=1u-e.calls.child_consumed;e.published=true;e.written=cmd.size;
   }else return false;
  }
@@ -296,6 +356,10 @@ void put(Mutable data,std::size_t at,std::size_t width,std::uint64_t value) noex
   if(*ordinal>=trace_count||(!read&&!wr))return false;
   const auto tr=View(data.roles[4]).subspan(*ordinal*175u,175u);
   if(!trace_match(tr,*ordinal,cmd,before,e,st,read?expected_read:in))return false;
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+  if(std::to_integer<std::size_t>(data.roles[7][*ordinal])!=e.calls.direct)return false;
+#else
+#endif
  }
  Mutable output{};
  if(read){data.output.fill(canary);output=Mutable(data.output).first(cmd.size);}
@@ -344,7 +408,11 @@ void put(Mutable data,std::size_t at,std::size_t width,std::uint64_t value) noex
  if(!step(data,work,st,count,{v::Op::read,309u,8u*v::page,8u*v::page,true},{},final_image.subspan(8u*v::page)))return false;
  if(!step(data,work,st,count,{v::Op::close,309u,0u,0u,true},{},{}))return false;
  return count==case_count&&st.retired&&st.occupied==0u&&st.raw==1336u&&st.parent==1336u&&st.child==1336u&&
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+  st.sample==1336u&&st.tick==1336u&&st.batch==309u&&st.direct==706u&&st.apply==309u&&st.parentOnly==11u&&
+#else
   st.sample==1336u&&st.tick==1336u&&st.batch==1015u&&st.apply==309u&&st.parentOnly==11u&&
+#endif
   st.parentConsumed==1336u&&st.childConsumed==1325u&&st.start==1u&&st.create==1u&&st.close==1u&&st.retire==1u&&
   !work.fake.active&&work.fake.terminal&&!work.fake.bad&&work.fake.starts==1u&&
   work.fake.samples==1336u&&work.fake.ticks==1336u&&work.fake.retires==1u;
@@ -369,6 +437,10 @@ int main() {
   }
   if(std::putchar('\n')==EOF)return 79;
  }
+#if defined(FLITZ_PRIVATE_V1_SPARSE_DIRECT_WORKLOAD)
+ if(std::printf("FLITZ_RAM_REAL_MIXED1024_DIRECT_R0 PASS cases=1032 trace=1024 read=717 write=307 readBytes=2936832 writeBytes=1257472 initial=14 preclose=16 generation=309 sample=1336 tick=1336 batch=309 direct=706 apply=309 parentOnly=11 parentConsumed=1336 childConsumed=1325 retired=1 native=NO realPressure=NO mount=NO timing=NO\n")<0)return 79;
+#else
  if(std::printf("FLITZ_RAM_REAL_MIXED1024_R0 PASS cases=1032 trace=1024 read=717 write=307 readBytes=2936832 writeBytes=1257472 initial=14 preclose=16 generation=309 sample=1336 tick=1336 batch=1015 apply=309 parentOnly=11 parentConsumed=1336 childConsumed=1325 retired=1 native=NO realPressure=NO mount=NO timing=NO\n")<0)return 79;
+#endif
  return std::fflush(stdout)==0?0:79;
 }

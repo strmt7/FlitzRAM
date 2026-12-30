@@ -81,23 +81,23 @@ jobs:
           umask 077
           verify_sources() {
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_material.py')" == 15972 ]] || return 78
-            printf '%s  %s\n' 'd055cf501e21bd1512d828f974fe312e28638127a5e021dbfa03a8351e288354' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 62003 ]] || return 78
-            printf '%s  %s\n' 'a570ae65bd250940e80c50f1fc9f19e54ac3eea20d1b5fa5dbf74063e27a9c9b' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 118274 ]] || return 78
-            printf '%s  %s\n' 'c0ed1cda427c7c0fd0ceff368a53ed98d37565934ec8fc51466893193de1ca99' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'c5a52d5232be9fdac1c750e95fb1cc5fccd9cd452c173233bd6afae7927ef4ff' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
+            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 62364 ]] || return 78
+            printf '%s  %s\n' 'a2bec2aba017bf17addf6a3a20790c5334cc570ced6c0d6e8c6d1c7fc59b612a' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
+            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 118970 ]] || return 78
+            printf '%s  %s\n' '5a3cd15b5a46a3806f01c043e96b3c03bb2749347dd3c2e1bb36048b5ff016d7' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_publisher_tools.py')" == 13102 ]] || return 78
             printf '%s  %s\n' 'cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca' 'tools/ci/clang_ram_publisher_tools.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_known_calibration.py')" == 77391 ]] || return 78
-            printf '%s  %s\n' 'ad4c114355a8cca9b0d728f34a43c90d685aefeac8890719692004a91dee23e5' 'tools/ci/clang_known_calibration.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'e833c46fc4b0a44c6bb086d563bc9b1705af7c9284ef71b85355cccc7110ea8a' 'tools/ci/clang_known_calibration.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_l0_dependency_report.py')" == 15773 ]] || return 78
             printf '%s  %s\n' 'f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7' 'tools/ci/clang_l0_dependency_report.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_sarif_observation.py')" == 10511 ]] || return 78
             printf '%s  %s\n' 'b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6' 'tools/ci/clang_sarif_observation.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_analyzer.py')" == 90455 ]] || return 78
-            printf '%s  %s\n' '27226fea06bb1f15596baed8d5a2c0b05abc53404033bf24d33e3dd5e2ab56bb' 'tools/ci/clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'c27df28a0a1bacbfb52c7f046f368925d0dccd7b12e00622b9cc7d4b52515b29' 'tools/ci/clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_analyzer.py')" == 38227 ]] || return 78
-            printf '%s  %s\n' '5355325ad3fb9bf1e800f86c7c224e095a1a11d485e1e6f2b996ea3359c972a7' 'tools/ci/test_clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' '71feaa3e5ad0e3ce1841ca42ee68142aee593a18ea49b48d6ed1c1616e3138e1' 'tools/ci/test_clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
             [[ "$(/usr/bin/git rev-parse --verify HEAD)" == "$EXPECTED_HEAD" ]] || return 78
             [[ "$(/usr/bin/git rev-parse --show-object-format=storage)" == sha256 ]] || return 78
           }
@@ -139,23 +139,23 @@ jobs:
           [[ -z "${GH_TOKEN:-}" && -z "${GITHUB_TOKEN:-}" ]]
           verify_sources() {
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_material.py')" == 15972 ]] || return 78
-            printf '%s  %s\n' 'd055cf501e21bd1512d828f974fe312e28638127a5e021dbfa03a8351e288354' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 62003 ]] || return 78
-            printf '%s  %s\n' 'a570ae65bd250940e80c50f1fc9f19e54ac3eea20d1b5fa5dbf74063e27a9c9b' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 118274 ]] || return 78
-            printf '%s  %s\n' 'c0ed1cda427c7c0fd0ceff368a53ed98d37565934ec8fc51466893193de1ca99' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'c5a52d5232be9fdac1c750e95fb1cc5fccd9cd452c173233bd6afae7927ef4ff' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
+            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 62364 ]] || return 78
+            printf '%s  %s\n' 'a2bec2aba017bf17addf6a3a20790c5334cc570ced6c0d6e8c6d1c7fc59b612a' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
+            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 118970 ]] || return 78
+            printf '%s  %s\n' '5a3cd15b5a46a3806f01c043e96b3c03bb2749347dd3c2e1bb36048b5ff016d7' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_publisher_tools.py')" == 13102 ]] || return 78
             printf '%s  %s\n' 'cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca' 'tools/ci/clang_ram_publisher_tools.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_known_calibration.py')" == 77391 ]] || return 78
-            printf '%s  %s\n' 'ad4c114355a8cca9b0d728f34a43c90d685aefeac8890719692004a91dee23e5' 'tools/ci/clang_known_calibration.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'e833c46fc4b0a44c6bb086d563bc9b1705af7c9284ef71b85355cccc7110ea8a' 'tools/ci/clang_known_calibration.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_l0_dependency_report.py')" == 15773 ]] || return 78
             printf '%s  %s\n' 'f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7' 'tools/ci/clang_l0_dependency_report.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_sarif_observation.py')" == 10511 ]] || return 78
             printf '%s  %s\n' 'b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6' 'tools/ci/clang_sarif_observation.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_analyzer.py')" == 90455 ]] || return 78
-            printf '%s  %s\n' '27226fea06bb1f15596baed8d5a2c0b05abc53404033bf24d33e3dd5e2ab56bb' 'tools/ci/clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'c27df28a0a1bacbfb52c7f046f368925d0dccd7b12e00622b9cc7d4b52515b29' 'tools/ci/clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_analyzer.py')" == 38227 ]] || return 78
-            printf '%s  %s\n' '5355325ad3fb9bf1e800f86c7c224e095a1a11d485e1e6f2b996ea3359c972a7' 'tools/ci/test_clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' '71feaa3e5ad0e3ce1841ca42ee68142aee593a18ea49b48d6ed1c1616e3138e1' 'tools/ci/test_clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
             [[ "$(/usr/bin/git rev-parse --verify HEAD)" == "$EXPECTED_HEAD" ]] || return 78
             [[ "$(/usr/bin/git rev-parse --show-object-format=storage)" == sha256 ]] || return 78
           }
@@ -171,23 +171,23 @@ jobs:
           umask 077
           verify_sources() {
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_material.py')" == 15972 ]] || return 78
-            printf '%s  %s\n' 'd055cf501e21bd1512d828f974fe312e28638127a5e021dbfa03a8351e288354' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 62003 ]] || return 78
-            printf '%s  %s\n' 'a570ae65bd250940e80c50f1fc9f19e54ac3eea20d1b5fa5dbf74063e27a9c9b' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 118274 ]] || return 78
-            printf '%s  %s\n' 'c0ed1cda427c7c0fd0ceff368a53ed98d37565934ec8fc51466893193de1ca99' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'c5a52d5232be9fdac1c750e95fb1cc5fccd9cd452c173233bd6afae7927ef4ff' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
+            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 62364 ]] || return 78
+            printf '%s  %s\n' 'a2bec2aba017bf17addf6a3a20790c5334cc570ced6c0d6e8c6d1c7fc59b612a' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
+            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 118970 ]] || return 78
+            printf '%s  %s\n' '5a3cd15b5a46a3806f01c043e96b3c03bb2749347dd3c2e1bb36048b5ff016d7' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_publisher_tools.py')" == 13102 ]] || return 78
             printf '%s  %s\n' 'cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca' 'tools/ci/clang_ram_publisher_tools.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_known_calibration.py')" == 77391 ]] || return 78
-            printf '%s  %s\n' 'ad4c114355a8cca9b0d728f34a43c90d685aefeac8890719692004a91dee23e5' 'tools/ci/clang_known_calibration.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'e833c46fc4b0a44c6bb086d563bc9b1705af7c9284ef71b85355cccc7110ea8a' 'tools/ci/clang_known_calibration.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_l0_dependency_report.py')" == 15773 ]] || return 78
             printf '%s  %s\n' 'f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7' 'tools/ci/clang_l0_dependency_report.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_sarif_observation.py')" == 10511 ]] || return 78
             printf '%s  %s\n' 'b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6' 'tools/ci/clang_sarif_observation.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_analyzer.py')" == 90455 ]] || return 78
-            printf '%s  %s\n' '27226fea06bb1f15596baed8d5a2c0b05abc53404033bf24d33e3dd5e2ab56bb' 'tools/ci/clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'c27df28a0a1bacbfb52c7f046f368925d0dccd7b12e00622b9cc7d4b52515b29' 'tools/ci/clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_analyzer.py')" == 38227 ]] || return 78
-            printf '%s  %s\n' '5355325ad3fb9bf1e800f86c7c224e095a1a11d485e1e6f2b996ea3359c972a7' 'tools/ci/test_clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' '71feaa3e5ad0e3ce1841ca42ee68142aee593a18ea49b48d6ed1c1616e3138e1' 'tools/ci/test_clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
             [[ "$(/usr/bin/git rev-parse --verify HEAD)" == "$EXPECTED_HEAD" ]] || return 78
             [[ "$(/usr/bin/git rev-parse --show-object-format=storage)" == sha256 ]] || return 78
           }
@@ -202,23 +202,23 @@ jobs:
           [[ -z "${GH_TOKEN:-}" && -z "${GITHUB_TOKEN:-}" ]]
           verify_sources() {
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_material.py')" == 15972 ]] || return 78
-            printf '%s  %s\n' 'd055cf501e21bd1512d828f974fe312e28638127a5e021dbfa03a8351e288354' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 62003 ]] || return 78
-            printf '%s  %s\n' 'a570ae65bd250940e80c50f1fc9f19e54ac3eea20d1b5fa5dbf74063e27a9c9b' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
-            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 118274 ]] || return 78
-            printf '%s  %s\n' 'c0ed1cda427c7c0fd0ceff368a53ed98d37565934ec8fc51466893193de1ca99' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'c5a52d5232be9fdac1c750e95fb1cc5fccd9cd452c173233bd6afae7927ef4ff' 'tools/ci/clang_ram_direct_material.py' | sha256sum --check --status || return 78
+            [[ "$(wc -c < 'tools/ci/clang_ram_direct_enrollment.json')" == 62364 ]] || return 78
+            printf '%s  %s\n' 'a2bec2aba017bf17addf6a3a20790c5334cc570ced6c0d6e8c6d1c7fc59b612a' 'tools/ci/clang_ram_direct_enrollment.json' | sha256sum --check --status || return 78
+            [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_material.py')" == 118970 ]] || return 78
+            printf '%s  %s\n' '5a3cd15b5a46a3806f01c043e96b3c03bb2749347dd3c2e1bb36048b5ff016d7' 'tools/ci/test_clang_ram_direct_material.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_publisher_tools.py')" == 13102 ]] || return 78
             printf '%s  %s\n' 'cd9f328aa9aa9e9b94674342b0982c34ae393a87e524ff5fbfaa904989eb2aca' 'tools/ci/clang_ram_publisher_tools.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_known_calibration.py')" == 77391 ]] || return 78
-            printf '%s  %s\n' 'ad4c114355a8cca9b0d728f34a43c90d685aefeac8890719692004a91dee23e5' 'tools/ci/clang_known_calibration.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'e833c46fc4b0a44c6bb086d563bc9b1705af7c9284ef71b85355cccc7110ea8a' 'tools/ci/clang_known_calibration.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_l0_dependency_report.py')" == 15773 ]] || return 78
             printf '%s  %s\n' 'f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7' 'tools/ci/clang_l0_dependency_report.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_sarif_observation.py')" == 10511 ]] || return 78
             printf '%s  %s\n' 'b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6' 'tools/ci/clang_sarif_observation.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/clang_ram_direct_analyzer.py')" == 90455 ]] || return 78
-            printf '%s  %s\n' '27226fea06bb1f15596baed8d5a2c0b05abc53404033bf24d33e3dd5e2ab56bb' 'tools/ci/clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' 'c27df28a0a1bacbfb52c7f046f368925d0dccd7b12e00622b9cc7d4b52515b29' 'tools/ci/clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
             [[ "$(wc -c < 'tools/ci/test_clang_ram_direct_analyzer.py')" == 38227 ]] || return 78
-            printf '%s  %s\n' '5355325ad3fb9bf1e800f86c7c224e095a1a11d485e1e6f2b996ea3359c972a7' 'tools/ci/test_clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
+            printf '%s  %s\n' '71feaa3e5ad0e3ce1841ca42ee68142aee593a18ea49b48d6ed1c1616e3138e1' 'tools/ci/test_clang_ram_direct_analyzer.py' | sha256sum --check --status || return 78
             [[ "$(/usr/bin/git rev-parse --verify HEAD)" == "$EXPECTED_HEAD" ]] || return 78
             [[ "$(/usr/bin/git rev-parse --show-object-format=storage)" == sha256 ]] || return 78
           }

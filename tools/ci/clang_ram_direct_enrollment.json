@@ -1662,6 +1662,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/sparse_direct_read_r0_typed_controls.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/volatile_sparse_volume_direct_read_r0.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/volatile_sparse_volume_r0.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

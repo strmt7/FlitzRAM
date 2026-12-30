@@ -886,6 +886,32 @@ MAX_SOURCE = 131072
 MAX_READ = 65536
 OUTPUT_NAME = "mixed128-fixture"
 FULL_OUTPUT_NAME = "mixed1024-fixture"
+DIRECT128_OUTPUT_NAME = "mixed128-direct-fixture"
+DIRECT1024_OUTPUT_NAME = "mixed1024-direct-fixture"
+DIRECT128_TRACE_PIN = [
+    22400,
+    "3f197e57a455a35122038d1b2f105e3695f44e965380018a670ee97eb81063c3",
+    "05d239898200b5375dbc04abff1ad50f91044960",
+    "a8379c91a763523ae0acb12a88f8884635e511ec7d0eea11a07cb691e2552a0e",
+]
+DIRECT1024_TRACE_PIN = [
+    179200,
+    "93711a76eb2de813a592b43f2451e9b8387188e2d4307805468960cae330726c",
+    "e31d4604a76720e7d49c4d18bed6c36d096c2bca",
+    "e6268729cfc47957a042e730ea6235bc399cf1d4f3ec7e5a5006b99d0cc261ec",
+]
+DIRECT128_FLAGS_PIN = [
+    128,
+    "d6069e3fa78e26d8107c0ed57aa769952562ec3ce9388c793c800ba88d279004",
+    "eb2935346e70a486a39964251e124977480ba2f3",
+    "cf7a0d7a20c3e1805188b8c3ff270f0cd99631eff4b11fd450e94b3e76f27080",
+]
+DIRECT1024_FLAGS_PIN = [
+    1024,
+    "ee52a2ea3de0c18a51f264efc4930e14bea12fb701486add992a6a74854fb300",
+    "8dda49b8aafa90563f981b77d99770c2e6d8ba5b",
+    "f42f02a9ef04972fe17b6059695b9d018513f66e0886c6a6b77f90a194210ce6",
+]
 FULL_READ_STREAM_BYTES = 2936832
 
 
@@ -1136,6 +1162,68 @@ def make_fixtures(roles, *, full):
     return out
 
 
+def direct_expected(*, full):
+    need(type(full) is bool)
+    expected = dict(FULL_EXPECTED if full else AUTHORITY["expected"])
+    old_trace = "trace-1024.raw" if full else "prefix128-trace.raw"
+    need(old_trace in expected)
+    del expected[old_trace]
+    if full:
+        expected["direct-trace-1024.raw"] = DIRECT1024_TRACE_PIN
+        expected["direct-read-flags-1024.raw"] = DIRECT1024_FLAGS_PIN
+    else:
+        expected["direct-trace-128.raw"] = DIRECT128_TRACE_PIN
+        expected["direct-read-flags-128.raw"] = DIRECT128_FLAGS_PIN
+    return expected
+
+
+def direct_projection(old, *, full):
+    need(type(full) is bool and type(old) is dict)
+    expected = FULL_EXPECTED if full else AUTHORITY["expected"]
+    need(old.keys() == expected.keys() and
+         all(pin(body) == expected[name] for name, body in old.items()))
+    count = 1024 if full else 128
+    schedule_name = "schedule-1024.raw" if full else "prefix128-schedule.raw"
+    trace_name = "trace-1024.raw" if full else "prefix128-trace.raw"
+    schedule, trace = old[schedule_name], old[trace_name]
+    need(len(schedule) == count * 5 and len(trace) == count * 175)
+    changed = bytearray(trace)
+    direct = bytearray(count)
+    for ordinal in range(count):
+        start = ordinal * 175
+        row = trace[start:start + 175]
+        got_ordinal, op, offset = struct.unpack_from("<IBI", row)
+        wanted_op, block = struct.unpack_from("<BI", schedule, ordinal * 5)
+        need(got_ordinal == ordinal and op == wanted_op and
+             op in (0, 1) and offset == block * BLOCK and
+             offset % BLOCK == 0 and 0 <= offset <= IMAGE - BLOCK)
+        (sample, tick, batch, apply, parent_only, pc, cc, prep,
+         ranges, edit, publish, kind) = row[55:67]
+        written = struct.unpack_from("<I", row, 67)[0]
+        if op == 0:
+            need(sample == tick == pc == 1 and
+                 apply == prep == edit == kind == 0 and publish == 1 and
+                 written == BLOCK and batch == cc == ranges and
+                 batch in (0, 1) and parent_only == 1 - batch)
+            if batch == 1:
+                direct[ordinal] = 1
+                changed[start + 57] = 0
+        else:
+            need(written == 0 and sample == tick == pc == cc and
+                 batch == prep == ranges and apply == edit == 1 and
+                 publish == parent_only == 0 and kind in (1, 2, 3))
+    need(sum(direct) == (706 if full else 77))
+    out = dict(old)
+    del out[trace_name]
+    out[f"direct-trace-{count}.raw"] = bytes(changed)
+    out[f"direct-read-flags-{count}.raw"] = bytes(direct)
+    expected = direct_expected(full=full)
+    need(out.keys() == expected.keys() and
+         sum(map(len, out.values())) == (6477456 if full else 2645264) and
+         all(pin(body) == expected[name] for name, body in out.items()))
+    return out
+
+
 def dir_identity(st):
     need(stat.S_ISDIR(st.st_mode) and not stat.S_ISLNK(st.st_mode) and st.st_uid == os.geteuid())
     return st.st_dev, st.st_ino, st.st_uid
@@ -1149,10 +1237,14 @@ def directory_at(parent, name):
     return fd, ident
 
 
-def materialize(build, out, *, full):
-    need(type(full) is bool and type(out) is dict)
-    expected = FULL_EXPECTED if full else AUTHORITY["expected"]
-    output_name = FULL_OUTPUT_NAME if full else OUTPUT_NAME
+def materialize(build, out, *, full, direct=False):
+    need(type(full) is bool and type(direct) is bool and type(out) is dict)
+    if direct:
+        expected = direct_expected(full=full)
+        output_name = DIRECT1024_OUTPUT_NAME if full else DIRECT128_OUTPUT_NAME
+    else:
+        expected = FULL_EXPECTED if full else AUTHORITY["expected"]
+        output_name = FULL_OUTPUT_NAME if full else OUTPUT_NAME
     need(out.keys() == expected.keys() and all(pin(body) == expected[name] for name, body in out.items()))
     # All bodies verified before exact exclusive output directory creation.
     # Hold the exact build/output/data directory identities; every output
@@ -1224,8 +1316,11 @@ def main():
          sys.flags.dont_write_bytecode == 1 and sys.flags.optimize == 0)
     need(os.name == "posix" and hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_CLOEXEC")
          and hasattr(os, "O_DIRECTORY") and
-         (len(sys.argv) == 3 or (len(sys.argv) == 4 and sys.argv[3] == "--full1024")))
-    full = len(sys.argv) == 4
+         (len(sys.argv) == 3 or (len(sys.argv) == 4 and
+          sys.argv[3] in ("--full1024", "--direct128", "--direct1024"))))
+    mode = sys.argv[3] if len(sys.argv) == 4 else ""
+    full = mode in ("--full1024", "--direct1024")
+    direct = mode in ("--direct128", "--direct1024")
     root, build = map(pathlib.Path, sys.argv[1:3])
     need(str(root) == sys.argv[1] and str(build) == sys.argv[2] and
          root.is_absolute() and build.is_absolute() and
@@ -1233,8 +1328,17 @@ def main():
     ordinary_directory(root)
     ordinary_directory(build)
     out = make_fixtures(source_bytes(root), full=full)
-    materialize(build, out, full=full)
-    if full:
+    if direct:
+        out = direct_projection(out, full=full)
+    materialize(build, out, full=full, direct=direct)
+    if direct:
+        if full:
+            print("FLITZ_RAM_MIXED1024_DIRECT_FIXTURE_R0 PASS sourceRoles=43 sourceBytes=770341 files=8 "
+                  "generatedBytes=6477456 native=NO mount=NO timing=NO")
+        else:
+            print("FLITZ_RAM_MIXED128_DIRECT_FIXTURE_R0 PASS sourceRoles=43 sourceBytes=770341 files=8 "
+                  "generatedBytes=2645264 native=NO mount=NO timing=NO")
+    elif full:
         print("FLITZ_RAM_MIXED1024_FIXTURE_R0 PASS sourceRoles=43 sourceBytes=770341 files=7 "
               "generatedBytes=6476432 native=NO mount=NO timing=NO")
     else:
