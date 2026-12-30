@@ -70,3 +70,40 @@ would require its single explicit `--owned-workspace` argument and process-
 local binary stdin/stdout with unbuffered stdout; no driver or unpressured
 fallback. Native execution, product GUI integration, true local-volume
 mounting, physical RAM claims and Store readiness remain separate.
+
+## Optional sparse logical-volume contracts
+
+The additional `FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV` option is OFF
+by default and requires the explicit standalone owned-buffer option. It
+registers two separate portable sparse-volume contracts, not a shipping
+volume, mount or driver. Each executable separately compiles the same four
+implementation/test translation units. Only the probe executable selects
+the paired Store and batch-read test macros; neither executable changes the
+prior workspace objects or tests. Both use a private volume-witness macro.
+
+The first-party sparse volume is a bounded volatile logical model: 256
+pages of 64 KiB, 512-byte sectors, at most eight touched pages per operation.
+Absent pages restore zeros. Multi-page writes use one maintained
+PressureStore transaction, explicit generation and coherent cursor receipts;
+partial publication is refused, and unknown retained ownership prohibits
+successor operations. The experimental 16 MiB geometry and conservative
+named admission reserves are not a physical RAM reservation, a paging
+guarantee, a shipping limit or actual Windows pressure evidence.
+
+Independently qualified direct GNU strict and ASan/UBSan tests observed 107
+rows / 17 owners in the normal profile and 122 rows / 20 owners in the probe
+profile. Both use 18 pressure-threshold and two sequence-exhaustion controls.
+The exact restored logical bytes total 1,063,936 and 1,067,008 respectively.
+The first 240-second sanitizer-probe watchdog timed out without a passing
+marker; one separately bounded 900-second execution of the same immutable
+binary then completed with the exact marker and unchanged source. Other
+profiles completed naturally, and ordered include closures matched. Leak
+detection remained explicitly disabled in the sanitizer environment; no
+leak-clean, speed, RSS, native, mount, device or product-default claim.
+
+These optional CTest registrations use a 900-second test limit and serial
+execution properties. The exact standalone CMake configure/build/CTest
+route itself has not been qualified; a separate admitted external launcher
+must still establish tool/source custody, actual process outcomes, exact
+markers, no concurrent resource conflict and separate strict/sanitizer
+artifacts. A timeout is not a successful owner retirement.

@@ -47,6 +47,14 @@ option(FLITZ_RAM_ENABLE_OWNED_BUFFER_WORKSPACE_DEV
 option(FLITZ_RAM_OWNED_BUFFER_SANITIZERS
   "Use the separately admitted ASan/UBSan witness profile" OFF
 )
+option(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV
+  "Enable the separate portable sparse logical-volume witnesses" OFF
+)
+if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV
+   AND NOT FLITZ_RAM_ENABLE_OWNED_BUFFER_WORKSPACE_DEV)
+  message(FATAL_ERROR
+    "Select the explicit standalone owned-buffer option first.")
+endif()
 if(NOT FLITZ_RAM_ENABLE_OWNED_BUFFER_WORKSPACE_DEV)
   project(FlitzRamOwnedBufferResearch LANGUAGES NONE)
   return()
@@ -349,6 +357,30 @@ owned_buffer_require_exact_role(
   "cd96ab006274266382400c915b935af23a96eb1cb8ac3c9c195b0bfe2ae5292f"
 )
 
+# Extra exact roles only for the independently enabled sparse witnesses.
+if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/common_block_store/batch_read_v1_test_probe.hpp"
+    1015
+    "2d1cad942e9707634b863080a6544a277d9d70d79b6aabbd816cb55c0be03d5d"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp"
+    752
+    "106770c15115a0ce281aa5caa25b9ad6e1f6c776045972a2120eb734cbe7a690"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/volatile_sparse_volume_r0.hpp"
+    32275
+    "83bfa2c27fc2a156b66cfe4779c8d703fb80b25b77e57ba742da271be835ac67"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp"
+    107387
+    "284f48828ba6c82c3f7595161df13bafe0c112ac656a2bc495cdcec76f80d16a"
+  )
+endif()
+
 project(FlitzRamOwnedBufferResearch LANGUAGES NONE)
 enable_language(CXX)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
@@ -443,3 +475,64 @@ foreach(CONTRACT_NAME IN ITEMS
   add_test(NAME ${CONTRACT_NAME} COMMAND $<TARGET_FILE:${CONTRACT_NAME}>)
   set_tests_properties(${CONTRACT_NAME} PROPERTIES TIMEOUT 600)
 endforeach()
+
+# The sparse logical-volume witness shares only source bodies. Build each
+# four-TU contract independently; the private probe macros never affect the
+# prior object library or executables.
+if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
+  foreach(VOLUME_TARGET IN ITEMS
+      flitz_ram_volatile_sparse_volume_contract
+      flitz_ram_volatile_sparse_volume_probe_contract)
+    add_executable(
+      ${VOLUME_TARGET}
+      "${OWNED_BUFFER_REPO}/research/common_cpu_block/block_codec_v1.cpp"
+      "${OWNED_BUFFER_STORE}/block_store_v1.cpp"
+      "${OWNED_BUFFER_STORE}/pressure_store_v1.cpp"
+      "${OWNED_BUFFER_APP}/volatile_sparse_volume_r0_tests.cpp"
+    )
+    target_include_directories(
+      ${VOLUME_TARGET} PRIVATE
+      "${OWNED_BUFFER_REPO}/research/decimal_lane/context_rank"
+      "${OWNED_BUFFER_REPO}/research/decimal_lane/adaptive_context"
+      "${OWNED_BUFFER_REPO}/research/private_app_cpu/owned_clean_phrase"
+    )
+    target_compile_features(${VOLUME_TARGET} PRIVATE cxx_std_20)
+    target_compile_definitions(
+      ${VOLUME_TARGET} PRIVATE
+      FLITZ_RAM_CLEAN_PHRASE_PROFILE=1
+      FLITZ_PRIVATE_V1_VOLUME_TEST_PROBE=1
+    )
+    if(VOLUME_TARGET STREQUAL "flitz_ram_volatile_sparse_volume_probe_contract")
+      target_compile_definitions(
+        ${VOLUME_TARGET} PRIVATE
+        FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
+        FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE=1
+      )
+    endif()
+    set_target_properties(
+      ${VOLUME_TARGET} PROPERTIES CXX_EXTENSIONS OFF
+      INTERPROCEDURAL_OPTIMIZATION OFF
+    )
+    target_compile_options(
+      ${VOLUME_TARGET} PRIVATE
+      -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
+      -Werror -fno-lto -pthread
+    )
+    target_link_options(${VOLUME_TARGET} PRIVATE -fno-lto -pthread)
+    if(FLITZ_RAM_OWNED_BUFFER_SANITIZERS)
+      target_compile_options(
+        ${VOLUME_TARGET} PRIVATE
+        -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
+        -fno-omit-frame-pointer -fno-pie
+      )
+      target_link_options(
+        ${VOLUME_TARGET} PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+      )
+    else()
+      target_compile_options(${VOLUME_TARGET} PRIVATE -O2)
+    endif()
+    add_test(NAME ${VOLUME_TARGET} COMMAND $<TARGET_FILE:${VOLUME_TARGET}>)
+    set_tests_properties(${VOLUME_TARGET} PROPERTIES TIMEOUT 900 RUN_SERIAL TRUE)
+  endforeach()
+endif()

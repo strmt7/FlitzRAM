@@ -836,3 +836,7 @@ research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp text eol=lf
 /research/private_app_cpu/owned_workspace_app_v1.hpp text eol=lf
 /research/private_app_cpu/owned_workspace_app_v1_tests.cpp text eol=lf
 /research/private_app_cpu/owned_workspace_app_win32.cpp text eol=lf
+
+# Original optional sparse logical-volume witnesses (LF).
+/research/private_app_cpu/volatile_sparse_volume_r0.hpp text eol=lf
+/research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp text eol=lf

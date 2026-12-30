@@ -1650,6 +1650,18 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/volatile_sparse_volume_r0.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
+      "path": "research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp",
+      "mode": "100644",
+      "kind": "CXX_TU",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/self_residency/a6_full_zero_producer.cpp",
       "mode": "100644",
       "kind": "CXX_TU",

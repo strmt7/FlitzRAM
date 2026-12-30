@@ -2423,3 +2423,34 @@ deployment is established.
 - `research/private_app_cpu/owned_workspace_app_win32.cpp`
 - `research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt` (new expression only)
 - `research/private_app_cpu/owned_buffer_standalone/README.md` (new expression only)
+
+### Original optional sparse logical-volume witnesses
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the new roles and the narrowly extended existing
+standalone build/documentation roles listed below is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that he holds
+the applicable rights. Earlier source lineage, independently applicable
+licenses, grants and third-party notices remain unchanged. Nothing in
+this designation limits any rights available under applicable AGPL terms
+in a covered modified or combined work; where AGPL applies, the work as a
+whole, including these changes, remains available under those terms.
+
+The separate default-off sparse logical-volume witnesses use original
+bounded sector/page geometry, private zero semantics, generation-checked
+transactional mutations, existing maintained pressure/store source and
+invented synchronous pressure, cancellation and ownership controls. The
+two isolated portable test profiles do not enable a product feature or
+change the earlier workspace contracts. The 16 MiB logical prototype and
+named admission charges do not establish physical RAM reservation, freedom
+from paging, native pressure, performance, a local mounted drive or
+system-wide compression. Terminating a process can lose volatile data.
+No supplier implementation, driver, SDK or binary is incorporated by these
+changes; prior rights and notices on linked maintained sources remain
+unchanged. No native build, package, signing/WHCP, platform rights, title,
+Store approval, commercial release or fee-free deployment is established.
+
+- `research/private_app_cpu/volatile_sparse_volume_r0.hpp`
+- `research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp`
+- `research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt` (new expression only)
+- `research/private_app_cpu/owned_buffer_standalone/README.md` (new expression only)
