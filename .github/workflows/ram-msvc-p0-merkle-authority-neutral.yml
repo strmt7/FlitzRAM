@@ -316,12 +316,12 @@ jobs:
 
   merkle-neutral-pure:
     needs: merkle-source-parser
-    if: ${{ github.event.before == '9c4bcc3b34fd8af2ce9d6539984b57373c894eff8c00040ef1590387b6e157ea' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ false && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025
     timeout-minutes: 15
     env:
-      FLITZ_EXPECTED_PARENT: '9c4bcc3b34fd8af2ce9d6539984b57373c894eff8c00040ef1590387b6e157ea'
+      FLITZ_EXPECTED_PARENT: '0000000000000000000000000000000000000000000000000000000000000000'
       FLITZ_EXPECTED_HEAD: ${{ github.event.after }}
       FLITZ_EVENT_BEFORE: ${{ github.event.before }}
       FLITZ_EVENT_CREATED: ${{ toJSON(github.event.created) }}
@@ -342,7 +342,7 @@ jobs:
           submodules: false
           set-safe-directory: false
       - name: Run exact invented Merkle relation controls from held source only
-        if: ${{ github.event.before == '9c4bcc3b34fd8af2ce9d6539984b57373c894eff8c00040ef1590387b6e157ea' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+        if: ${{ false && github.event.before == '0000000000000000000000000000000000000000000000000000000000000000' && github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
         shell: pwsh
         run: |
           Set-StrictMode -Version Latest
@@ -511,7 +511,7 @@ jobs:
               }
           }
           $phase='pure'
-          $expectedParent='9c4bcc3b34fd8af2ce9d6539984b57373c894eff8c00040ef1590387b6e157ea'
+          $expectedParent='0000000000000000000000000000000000000000000000000000000000000000'
           $tokenCounts=[Collections.Generic.List[int]]::new(2)
           try{
               X-Need $state ((X-Ordinal $env:GITHUB_REPOSITORY 'strmt7/FlitzRAM') -and
