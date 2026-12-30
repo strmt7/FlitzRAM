@@ -82,6 +82,14 @@ if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV
   message(FATAL_ERROR
     "Select the explicit standalone owned-buffer option first.")
 endif()
+option(FLITZ_RAM_ENABLE_RAW_SLOT_RECOVERY_DEV
+  "Enable the separate portable digest-bound raw slot recovery witness" OFF
+)
+if(FLITZ_RAM_ENABLE_RAW_SLOT_RECOVERY_DEV
+   AND NOT FLITZ_RAM_ENABLE_OWNED_BUFFER_WORKSPACE_DEV)
+  message(FATAL_ERROR
+    "Select the explicit standalone owned-buffer option first.")
+endif()
 if(NOT FLITZ_RAM_ENABLE_OWNED_BUFFER_WORKSPACE_DEV)
   project(FlitzRamOwnedBufferResearch LANGUAGES NONE)
   return()
@@ -320,13 +328,13 @@ owned_buffer_require_exact_role(
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_buffer_workspace_v1.hpp"
-  20110
-  "da350474a2f7460d7f04ce6e2cb64d5897aa258830ff89d78477a961d0999ac4"
+  25206
+  "5b163f90a603ad43d707ed73f0b9c1c9746145986794bb6af17d2e0f6cfbd87e"
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_buffer_workspace_v1_tests.cpp"
-  40919
-  "708dc7919e682e2b66b467b25734edfe1957f85297e1fc7635fabf37960acd8c"
+  54385
+  "8774ee0e4aac358d210cc745c1a845205b36aebb85392069bd54677dd5c4f31d"
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_buffer_workspace_ledger_prefix_tests.cpp"
@@ -383,6 +391,15 @@ owned_buffer_require_exact_role(
   2377
   "cd96ab006274266382400c915b935af23a96eb1cb8ac3c9c195b0bfe2ae5292f"
 )
+
+# The existing store probe is additionally required only by the explicit raw recovery probe.
+if(FLITZ_RAM_ENABLE_RAW_SLOT_RECOVERY_DEV AND NOT FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp"
+    752
+    "106770c15115a0ce281aa5caa25b9ad6e1f6c776045972a2120eb734cbe7a690"
+  )
+endif()
 
 # Extra exact roles only for the independently enabled sparse witnesses.
 if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
@@ -441,6 +458,11 @@ endif()
 
 if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV
    OR FLITZ_RAM_ENABLE_REAL_MIXED128_DIRECT_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DIRECT_DEV)
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/real_mixed_sparse_workload_common_r0.hpp"
+    29874
+    "ffe46d0e33740354c80ca3cfa1b4c3d7148e3fccdcf3360a98fd764f514c94d5"
+  )
   owned_buffer_require_exact_role(
     "research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp"
     5944
@@ -558,14 +580,14 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp"
-    24107
-    "eab1200b6fdbf1479416e81f8839e4056ecadeea281d596b5c3118327777969e"
+    282
+    "768596950fd06eef9149cd2ea11f3d4b16ead7994f05814f16369377ca930ec1"
   )
   if(FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DIRECT_DEV)
     owned_buffer_require_exact_role(
       "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp"
-      24409
-      "70269f72ddfbe6b8a91b901204902dfe552f58df240746d9ca74acb6f3773fec"
+      283
+      "a8861dd1ec8526fd4ec5e0e4f5aed290077d58e151b2b66e6a695a3cf6333a7f"
     )
   endif()
 endif()
@@ -677,6 +699,70 @@ foreach(CONTRACT_NAME IN ITEMS
   add_test(NAME ${CONTRACT_NAME} COMMAND $<TARGET_FILE:${CONTRACT_NAME}>)
   set_tests_properties(${CONTRACT_NAME} PROPERTIES TIMEOUT 600)
 endforeach()
+
+# The raw-slot recovery test is a separate opt-in facade contract. The normal
+# test shares the unmodified five implementation objects; the store fault
+# probe uses its own six TUs and never changes the ordinary object library.
+if(FLITZ_RAM_ENABLE_RAW_SLOT_RECOVERY_DEV)
+  add_executable(
+    flitz_ram_raw_slot_recovery_contract
+    "${OWNED_BUFFER_APP}/owned_buffer_workspace_v1_tests.cpp"
+    $<TARGET_OBJECTS:flitz_ram_owned_buffer_workspace_objects>
+  )
+  add_executable(
+    flitz_ram_raw_slot_recovery_probe_contract
+    "${OWNED_BUFFER_REPO}/research/common_cpu_block/block_codec_v1.cpp"
+    "${OWNED_BUFFER_STORE}/block_store_v1.cpp"
+    "${OWNED_BUFFER_STORE}/pressure_store_v1.cpp"
+    "${OWNED_BUFFER_APP}/private_workspace_command_v1.cpp"
+    "${OWNED_BUFFER_APP}/pressure_workspace_v1.cpp"
+    "${OWNED_BUFFER_APP}/owned_buffer_workspace_v1_tests.cpp"
+  )
+  foreach(RECOVERY_TARGET IN ITEMS
+      flitz_ram_raw_slot_recovery_contract
+      flitz_ram_raw_slot_recovery_probe_contract)
+    target_include_directories(
+      ${RECOVERY_TARGET} PRIVATE
+      "${OWNED_BUFFER_REPO}/research/decimal_lane/context_rank"
+      "${OWNED_BUFFER_REPO}/research/decimal_lane/adaptive_context"
+      "${OWNED_BUFFER_REPO}/research/private_app_cpu/owned_clean_phrase"
+    )
+    target_compile_features(${RECOVERY_TARGET} PRIVATE cxx_std_20)
+    target_compile_definitions(
+      ${RECOVERY_TARGET} PRIVATE FLITZ_RAM_CLEAN_PHRASE_PROFILE=1
+      FLITZ_RAM_RAW_SLOT_RECOVERY_DEV=1
+    )
+    if(RECOVERY_TARGET STREQUAL "flitz_ram_raw_slot_recovery_probe_contract")
+      target_compile_definitions(
+        ${RECOVERY_TARGET} PRIVATE FLITZ_PRIVATE_V1_STORE_TEST_PROBE=1
+      )
+    endif()
+    set_target_properties(${RECOVERY_TARGET} PROPERTIES CXX_EXTENSIONS OFF
+      INTERPROCEDURAL_OPTIMIZATION OFF
+    )
+    target_compile_options(
+      ${RECOVERY_TARGET} PRIVATE
+      -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
+      -Werror -fno-lto -pthread
+    )
+    target_link_options(${RECOVERY_TARGET} PRIVATE -fno-lto -pthread)
+    if(FLITZ_RAM_OWNED_BUFFER_SANITIZERS)
+      target_compile_options(
+        ${RECOVERY_TARGET} PRIVATE
+        -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
+        -fno-omit-frame-pointer -fno-pie
+      )
+      target_link_options(
+        ${RECOVERY_TARGET} PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+      )
+    else()
+      target_compile_options(${RECOVERY_TARGET} PRIVATE -O2)
+    endif()
+    add_test(NAME ${RECOVERY_TARGET} COMMAND $<TARGET_FILE:${RECOVERY_TARGET}>)
+    set_tests_properties(${RECOVERY_TARGET} PROPERTIES TIMEOUT 600 RUN_SERIAL TRUE)
+  endforeach()
+endif()
 
 # The sparse logical-volume witness shares only source bodies. Build each
 # four-TU contract independently; the private probe macros never affect the

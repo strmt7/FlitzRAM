@@ -2,6 +2,9 @@
 // Actual maintained WorkerCore/controller/codec; invented sampler only.
 // No native operation, user content, provider, driver, product runtime or Store.
 #include "owned_buffer_workspace_v1.hpp"
+#if defined(FLITZ_RAM_RAW_SLOT_RECOVERY_DEV) && defined(FLITZ_PRIVATE_V1_STORE_TEST_PROBE)
+#include "common_block_store/block_store_v1_test_probe.hpp"
+#endif
 #include "owned_clean_phrase/owned_v2_sha256.hpp"
 #include <algorithm>
 #include <array>
@@ -638,6 +641,220 @@ void join_controls() {
      check_join("status_slot_unoccupied_nonblank",raw,false,false);}
     NEED(accepted==2U&&refused==32U);
 }
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+using RR=ob::RecoveryReply;using RQ=ob::RecoveryRequest;
+using W=w::Status;using C=c::Status;
+constexpr auto wr=S::worker_result;constexpr auto wc=W::controller_result;
+constexpr auto ex=A::ordinary_existing;constexpr auto nw=A::ordinary_new;
+constexpr ob::Counts put{1,0,1,1,1,0},sample{1,0,1,0,0,0},zero{};
+constexpr std::array<Byte,1> one_byte{Byte{0x7f}};
+struct RecTest {
+    FixtureOwner owner{};
+    std::atomic_bool stop{false},later{false};
+    ob::Counts counts{};
+    std::string trace{};
+    void bind(std::string_view input,std::atomic_bool& flag){
+        auto& f=owner.sampler;f.choices=input;f.used=0U;f.trace_used=0U;f.current_stop=&flag;
+    }
+    void check(const ob::Reply& r,S status,W worker,C child,A admission,ob::Counts calls,
+               std::uint64_t gen,std::uint64_t seq,std::string_view events){
+        auto& f=owner.sampler;
+        NEED(r.status==status&&r.worker_status==worker&&r.child==child&&r.admitted==admission&&
+            r.worker_seen==(calls.worker!=0U)&&r.counts==calls&&r.generation==gen&&
+            r.cursor==p::Cursor{seq,20ULL*seq,seq==0U?0ULL:20ULL*seq+3ULL}&&r.owner_known&&r.cursor_known&&
+            f.used==f.choices.size()&&std::string_view(f.trace.data(),f.trace_used)==events);
+        add(counts,r.counts);trace+=events;
+        if(!r.held){f.current_stop=nullptr;f.context_ptr=nullptr;f.during_first=nullptr;f.choices={};}
+    }
+    ob::Reply line(std::string_view cmd,std::string_view input,std::string_view events,
+        C child,A admission,ob::Counts calls,std::uint64_t gen,std::uint64_t seq,bool fresh=false){
+        auto& flag=fresh?later:stop;bind(input,flag);ob::Reply r{};
+        const auto status=child==C::restored?S::exported:wr;
+        NEED(owner.core.dispatch(cmd,r,flag)==status);
+        check(r,status,child==C::closed?W::closed:wc,child,admission,calls,gen,seq,events);
+        return r;
+    }
+    void open(){const auto r=line("NEW","C","SOT",C::created,nw,{1,1,1,1,1,0},0,1);
+        NEED(r.owner_open&&!r.held&&!r.retired);}
+    ob::Reply status(std::uint64_t gen,std::uint64_t seq,bool fresh=false){
+        return line("STATUS","","",C::observed,ex,{1,0,0,0,1,0},gen,seq,fresh);
+    }
+    void close(std::uint64_t gen,std::uint64_t seq,bool fresh=false){
+        const auto r=line("CLOSE "+std::to_string(gen)+" CONFIRM_VOLATILE","","R",
+            C::closed,A::owned_retirement_only,{1,0,0,0,1,1},gen,seq,fresh);
+        NEED(r.retired&&!r.owner_open&&!r.held);
+    }
+    void empty(std::uint64_t seq,bool fresh=false){
+        auto r=status(0,seq,fresh);NEED(r.occupied==0U&&r.logical==0U&&r.named_retained==w::store::fixed_named);
+        close(0,seq,fresh);
+    }
+};
+RQ req_for(digest::View raw,std::uint64_t gen=0,std::size_t slot=0){
+    const auto h=digest::sha256(raw);NEED(h.has_value());return {gen,slot,raw,*h};
+}
+enum RecFlag : unsigned {checked=1,matched=2,held=4,degraded=8,retained=16,stopped_flag=32};
+RR recover(RecTest& f,const RQ& req,std::string_view input,std::string_view events,
+    S status,W worker,C child,A admit,ob::Counts calls,std::uint64_t gen,std::uint64_t seq,unsigned flags=3){
+    f.bind(input,f.stop);RR r{};r.common.bytes.fill(Byte{0xa5});
+    NEED(f.owner.core.recover_slot(req,r,f.stop)==status);
+    const auto& o=r.common;f.check(o,status,worker,child,admit,calls,gen,seq,events);
+    const auto gate=child==C::sample_refused?p::Status::pressure:
+        (child==C::committed||child==C::child_refused||child==C::cancelled)?p::Status::child_result:p::Status::request;
+    NEED(o.gate==gate&&o.held==bool(flags&held)&&o.degraded==bool(flags&degraded)&&
+        o.stop_seen==bool(flags&stopped_flag)&&r.digest_checked==bool(flags&checked)&&
+        r.digest_match==bool(flags&matched)&&r.command_retained==bool(flags&retained)&&
+        r.retained_extent==((flags&retained)?1U:0U)&&o.preview_size==0U&&o.export_size==0U&&
+        std::all_of(o.bytes.begin(),o.bytes.end(),[](Byte b){return b==Byte{};})&&
+        std::all_of(o.rows.begin(),o.rows.end(),[](const ob::SlotSummary& row){return row==ob::SlotSummary{};}));
+    return r;
+}
+#if !defined(FLITZ_PRIVATE_V1_STORE_TEST_PROBE)
+struct RecPin {std::size_t n;std::string_view raw,chunks;};
+constexpr RecPin pins[]{
+    {1U,"620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731","71cbc9ab23fe6e8047fbfbb0f7e292df51c033063fd70d051013f76e0e72555d"},
+    {255U,"b5ea95e97adb9fb578d3f3bbd8ffda06f234dae2c2555867c0ede53730ad37be","4fdad506f25379fdde13387354618097c559132d384ed2609694920d8451b8e7"},
+    {256U,"951e182dbaa32bf0d354e085862d9111cd105fff93bc928e3a0d6e7789f1ea28","2feedc1c14ca87e1c77194ace0e8f2914fb7f937b6ee03a6c7f2d17e4394d89e"},
+    {257U,"f509df9072dd72618663b15f5659f6ff25309990740e3b9d353dba27eb772d2c","6039b839f801577f79be1e6309e8c153a14c59ba40320ff56355c258cab464dd"},
+    {4096U,"a0d4f8766bad232f1c50d48b7b23b0adb49b48dab5a170d0a14cd6d7aaff8c81","c839d0f15023d864d6aacf0bda96f3a320e3a4c6d90f3be1cd3bf254264be06a"},
+    {16383U,"e199c0027462fba0410e00e8915fe6be9c8bf7dd651d8c2b62645dfc03b87be7","41cd823a85c59fcb636af276a17f2e482eaaf5f9160c57b0c86077ef3db6af57"},
+    {16384U,"8db27a1acf9ec8d3c827202786c5be4d4d425293b96b05f0c9370ed3871614e9","34f98ecc30cc835e44a344b93bdb738f392f79d5bf98d4bf8a5db8bfd4c6f812"},
+    {16384U,"5647aae13e1158654742e91322310ace1e77cfe707d1cfc7583f409600f0c255","55301aaa7bb1d11d8d20e60f1851993f5d9743f1b0fef12c5e20d9f133891d7b"},
+};
+std::vector<Byte> rec_data(std::size_t s){
+    std::vector<Byte> b(pins[s].n);std::uint32_t x=s==4U?74001U:74002U;
+    constexpr unsigned motif[]{0,1,2,255,90,165,127};
+    for(std::size_t i=0;i<b.size();++i){
+        std::size_t v=127U;
+        switch(s){
+        case 1:v=73U*i+41U;break;
+        case 2:v=197U*i+19U;break;
+        case 3:v=73U*i+29U;break;
+        case 4:case 6:x^=x<<13U;x^=x>>17U;x^=x<<5U;v=x;break;
+        case 5:v=73U*i+31U+11U*(i/251U);break;
+        case 7:v=motif[i%7U];break;
+        default:break;
+        }
+        b[i]=static_cast<Byte>(v&255U);
+    }
+    return b;
+}
+void export_raw(RecTest& f,digest::View input,std::size_t slot,std::uint64_t base,bool frozen){
+    const auto k=(input.size()+255U)/256U;std::string trace;
+    for(std::size_t i=0;i<k;++i)trace+="OT";
+    auto r=f.line("EXPORT 1 "+std::to_string(slot),std::string(k,'C'),trace,C::restored,ex,
+        {1U+k,0,k,k,1U+k,0},1,base+k);
+    const auto actual=digest::View{r.bytes}.first(input.size());
+    NEED(r.export_size==input.size()&&r.chunk_attempts==k&&r.chunk_complete==k&&
+        std::ranges::equal(actual,input)&&std::all_of(r.bytes.begin()+static_cast<std::ptrdiff_t>(input.size()),
+        r.bytes.end(),[](Byte b){return b==Byte{};}));
+    if(frozen){
+        std::array<Byte,2048> hashes{};
+        for(std::size_t i=0;i<k;++i){
+            const auto part=digest::sha256(actual.subspan(256U*i,(std::min)(std::size_t{256U},input.size()-256U*i)));
+            NEED(part.has_value());std::copy(part->begin(),part->end(),hashes.begin()+static_cast<std::ptrdiff_t>(32U*i));
+        }
+        NEED(sha(actual)==pins[slot].raw&&sha(digest::View{hashes}.first(32U*k))==pins[slot].chunks);
+    }
+}
+void positive_recovery(){
+    for(std::size_t s=0;s<8U;++s){
+        auto raw=rec_data(s);NEED(sha(raw)==pins[s].raw);
+        const auto req=req_for(raw,0,s);const auto k=(raw.size()+255U)/256U;
+        ob::Reply baseline{};
+        for(bool typed:{false,true}){
+            RecTest f{};f.open();NEED(f.status(0,1).occupied==0U);
+            ob::Reply mutation{};
+            if(typed)mutation=recover(f,req,"C","OT",wr,wc,C::committed,ex,put,1,2).common;
+            else mutation=f.line("PUT 0 "+std::to_string(s)+" "+hex(raw),"C","OT",C::committed,nw,put,1,2);
+            const auto summary=f.status(1,2);
+            NEED(summary.occupied==1U&&summary.logical==raw.size()&&summary.rows[s].revision==1U&&
+                summary.named_retained==w::store::fixed_named+summary.rows[s].wire&&
+                mutation.occupied==summary.occupied&&mutation.logical==summary.logical&&
+                mutation.named_retained==summary.named_retained);
+            if(typed)NEED(same_reply(summary,baseline));else baseline=summary;
+            export_raw(f,raw,s,2,true);f.close(1,2U+k);
+            std::string trace="S";for(std::size_t i=0;i<2U+k;++i)trace+="OT";trace+="R";
+            NEED(f.counts==ob::Counts{6U+k,1,2U+k,2U+k,6U+k,1}&&f.trace==trace&&sha(raw)==pins[s].raw);
+        }
+    }
+}
+bool same_rec(const RR& a,const RR& b){
+    return same_reply(a.common,b.common)&&a.digest_checked==b.digest_checked&&a.digest_match==b.digest_match&&
+        a.command_retained==b.command_retained&&a.retained_extent==b.retained_extent;
+}
+void nested_recover(void* q){
+    constexpr std::array<Byte,1> raw{Byte{0xc3}};const auto req=req_for(raw);RR r{};
+    r.common.generation=99U;r.digest_match=true;const auto before=r;std::atomic_bool stop{false};
+    NEED(static_cast<Core*>(q)->recover_slot(req,r,stop)==S::busy&&same_rec(r,before));
+}
+void controls_recovery(){
+    constexpr auto ns=W::syntax;constexpr auto cs=C::syntax;constexpr auto inv=A::invalid;
+    constexpr S before[]{S::syntax,S::syntax,S::syntax,S::stale,S::digest_mismatch,S::cancelled,S::recovery_state};
+    for(std::size_t i=0;i<7U;++i){
+        RecTest f{};if(i!=6U)f.open();auto req=req_for(one_byte);
+        std::array<Byte,ws::max_each+1U> over{};
+        switch(i){case 0:req.raw={};break;case 1:req.raw=over;break;case 2:req.slot=8U;break;
+            case 3:req.generation=1;break;case 4:req.expected[0]^=Byte{1};break;
+            case 5:f.stop.store(true);break;default:break;}
+        const auto r=recover(f,req,"","",before[i],ns,cs,i<3U?inv:ex,zero,0,i==6U?0U:1U,
+            i==4U?checked:i==5U?stopped_flag:0U);NEED(r.common.owner_open==(i!=6U));
+        if(i!=6U)f.empty(1,i==5U);
+    }
+    const auto req=req_for(one_byte);
+    {RecTest f{};f.open();auto saved=f.line("PUT 0 0 7f","C","OT",C::committed,nw,put,1,2);
+     auto different=rec_data(1);const auto other=req_for(different,1);
+     (void)recover(f,other,"C","OT",wr,wc,C::occupied,ex,put,1,2);
+     const auto observed=f.status(1,2);
+     NEED(observed.logical==1U&&observed.occupied==1U&&observed.named_retained==saved.named_retained&&
+         observed.rows[0].revision==1U);export_raw(f,one_byte,0,3,false);f.close(1,4);}
+    {RecTest f{};f.open();
+     (void)recover(f,req,"P","OT",wr,wc,C::sample_refused,ex,put,0,2);
+     NEED(f.status(0,2).occupied==0U);
+     (void)recover(f,req,"C","OT",wr,wc,C::committed,ex,put,1,3);
+     export_raw(f,one_byte,0,3,false);f.close(1,4);}
+    {RecTest f{};f.open();
+     (void)recover(f,req,"M","O",wr,W::sampler_failed,cs,ex,sample,0,1,3U|degraded);
+     (void)recover(f,req,"","",S::recovery_state,ns,cs,ex,zero,0,1,degraded);f.empty(1);}
+    // No mutation or explicit cleanup of the held graph/token after unknown.
+    {static RecTest f;f.open();(void)recover(f,req,"U","O",S::held,W::held,cs,ex,sample,0,1,3U|held|retained);
+     constexpr std::array<Byte,1> other{Byte{0xc3}};const auto next=req_for(other);RR r{};
+     NEED(f.owner.core.recover_slot(next,r,f.later)==S::held&&r.common.held&&r.common.admitted==inv&&
+         !r.common.worker_seen&&r.common.counts==zero&&!r.digest_checked&&r.command_retained&&
+         r.retained_extent==1U&&f.owner.sampler.trace_used==1U);}
+    {RecTest f{};f.open();f.owner.sampler.context_ptr=&f.owner.core;f.owner.sampler.during_first=nested_recover;
+     (void)recover(f,req,"C","OT",wr,wc,C::committed,ex,put,1,2);
+     NEED(f.owner.sampler.busy_calls==1U);f.close(1,2);}
+    {RecTest f{};f.open();RQ a=req;RR r{};r.common.generation=99;r.command_retained=true;
+     const auto before_reply=r;using w::detail::object_bytes;
+     const std::array<w::detail::View,5> aliases{object_bytes(a),object_bytes(f.owner.core),
+        object_bytes(f.owner.sampler),object_bytes(r),object_bytes(f.stop)};
+     for(const auto v:aliases){a.raw=v.first(1);NEED(f.owner.core.recover_slot(a,r,f.stop)==S::alias&&
+         same_rec(r,before_reply)&&f.owner.sampler.sequence==1U);}f.empty(1);}
+    {RecTest f{};f.open();f.close(0,1);const auto r=recover(f,req,"","",S::retired,ns,cs,inv,zero,0,1,0);
+     NEED(r.common.retired&&!r.common.owner_open);}
+    {RecTest f{};f.open();(void)recover(f,req,"L","O",wr,W::cancelled,cs,ex,sample,0,1,3U|stopped_flag);
+     f.empty(1,true);}
+}
+void recovery_checks(){
+    context="digest_bound_recovery";positive_recovery();controls_recovery();
+    (void)std::printf("RAM_TYPED_RAW_RECOVERY_R0 PASS pairs=8 raw=54016 chunks=213 controls=22 probe=NO native=NO persistence=NO\n");
+}
+#else
+void recovery_checks(){
+    context="digest_bound_recovery_probe";
+    for(std::size_t i=0;i<2U;++i){
+        RecTest f{};f.open();const auto req=req_for(one_byte);
+        w::store::fixture::arm(i==0U?1U:0U,i==0U?nullptr:&f.stop,false);
+        (void)recover(f,req,"C","OT",wr,wc,i==0U?C::child_refused:C::cancelled,ex,put,0,2,
+            i==0U?3U:3U|stopped_flag);
+        const auto o=w::store::fixture::observe();
+        NEED(o.allocations==(i==0U?1U:3U)&&o.stop_injected==(i!=0U)&&!o.busy_seen);
+        w::store::fixture::clear();f.empty(2,i!=0U);
+    }
+    (void)std::printf("RAM_TYPED_RAW_RECOVERY_R0_PROBE PASS controls=2 native=NO persistence=NO\n");
+}
+#endif
+#endif
 } // namespace
 int main() {
     std::size_t valid=0U;
@@ -677,5 +894,8 @@ int main() {
         aggregate.export_bytes==19205U&&aggregate.preview_bytes==3U&&aggregate.held==5U&&
         aggregate.retired==9U&&aggregate.busy==1U);
     (void)std::printf("RAM_OWNED_BUFFER_R0_OK configs=9 valid=3 lexical=29 admitted=10 scenarios=9 steps=57 worker=137 start=8 sample=110 tick=107 controller=131 retire=7 chunks=89/85 exports=9 exportBytes=19205 previewBytes=3 held=5 retired=9 join=34/2/32 alias=1 busy=1 checks=%zu native=NO store=NO\n",checks);
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+    recovery_checks();
+#endif
     return 0;
 }

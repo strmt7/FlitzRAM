@@ -204,7 +204,7 @@ class DirectMaterialTests(unittest.TestCase):
         self.assertEqual(record["git_object_format"], "sha256")
         self.assertEqual(record["selected_direct_units"], 7)
         self.assertEqual(record["selected_roles"], 12)
-        self.assertEqual(record["unassessed_roles"], 323)
+        self.assertEqual(record["unassessed_roles"], 324)
         self.assertEqual(record["compile_database"], "NO")
         self.assertEqual(record["cmake"], "NO")
         self.assertEqual(record["analysis"], "NO")
@@ -526,50 +526,50 @@ class DirectMaterialTests(unittest.TestCase):
                         gate.parse_rows(raw)
         # Preserve the former implicit all-blob ceiling for the manual material path.
         self.assertEqual(_native_cap_pin(self.policy_raw), (
-            62364,
-            "a2bec2aba017bf17addf6a3a20790c5334cc570ced6c0d6e8c6d1c7fc59b612a",
-            "8a4b4d7ded41ed5ac17ce3ea2b80f37f146b8130",
-            "03f1a8907059a2123ccc1033d8c2a2172c2acdd1598215ffb6af6bd63e3af31d",
+            62546,
+            "019699ea748ed2c4a4bd35ef53ba6cc5ae0d3a32a7d92b1af79fd9a66bcd8f8c",
+            "dfa8975cb66ee1926916485e4a64cfeac6d931c2",
+            "d535bf1b70e1b42777775b1ec3f15d42ae261a6cf626d5f3caaee7c54edaeae7",
         ))
-        self.assertEqual(len(self.bodies), 335)
-        self.assertEqual(len(self.files), 337)
+        self.assertEqual(len(self.bodies), 336)
+        self.assertEqual(len(self.files), 338)
         baseline = self.observe()
-        self.assertEqual(baseline["source_bytes"], 27452)
+        self.assertEqual(baseline["source_bytes"], 27538)
         self.assertEqual(baseline["selected_bytes"], 857)
         material_cases = (
             (
-                768, 431, 809, 42,
-                "21c14bac29b78ea356543c01540ebc54de5313cad4cd7d47200e35ea5ae5b300",
-                "82cb9f1106683990ae0ed11230700cdc2db5410495ad796f5d08f4b12a1e9885",
+                768, 430, 809, 42,
+                "30d60f5464abb2cb3e86d61fc005546fbb8065a4f2be23e8992f1f924bc7cba7",
+                "e375a2853f891efb40239efe634dc07240bdf19a768913ff544a0f0f06eeedfc",
                 (
                     193,
-                    "6c8f0f7335c5a025a1e0935a962498f63fd8602393c3fddf6d606ed682cfee3c",
-                    "b4ccbe0a4da4a0580d8f04af5ea7ee9ea95f7ee1",
-                    "8e9a44a0ca76d21dd9cd47bfab7c7ca0394a077e1d838e575b08bd3805e9c6b7",
+                    "134c2b624f55296df2baa2a64523a7760c4b7435a6b08cb2143e48b8931079ee",
+                    "cbd1da54f1f558574fc6b22026b2d183b1be186d",
+                    "9bfd519760e424c13f68e39c00fbb62dbb2e734d3457a37b7f78beaef328b619",
                 ),
                 (
-                    92103,
-                    "4bd5c924291ae6ae1a41f7a529bb37d8d5d14335e172c57a0bb5a1d9200ae4f1",
-                    "3e6e4b528314e4d4493dd5c70e0c493122e4ab29",
-                    "dbcbfa9321c78574e197e911cb785cf6a02558d08c6caf1808a7d29ed3093dea",
+                    92151,
+                    "f4be4c9dab740c2b0d5a9e93ea88c2c13ab951611b778c58883ecd86bfdf5807",
+                    "75ecc8076d016536e46551040b06807073ed35fd",
+                    "6928315a848b889f6b46f19724d8efcae5d31e40f93c859a169ac81004edaa95",
                 ),
                 "PASS",
             ),
             (
-                769, 432, 810, 42,
-                "23aa3adba76914423f62049cf2432d6ad849af3f5f5d46eab0f597948f9be173",
-                "d0cb48f271387b397501a0ea676bb348b8a667cfc08577ba3615fe52659779c5",
+                769, 431, 810, 42,
+                "1c13affaebdc1b890b0dce8924dca620fad391ba43bb4eb6a4bd795c4e0d49ba",
+                "42512a6d99c2b9396b19bf4e70f3aec8386ceea57f159b21847f12d1fb75d386",
                 (
                     193,
-                    "0d14949b1359c48fe514b8ce797d4f1def927a110b61f8d09cff8c890dfa064e",
-                    "488785089c3e0cf3abb2ad1cdf6ce7b94a3d8113",
-                    "06f02e3c3fd9457a43ec0bb15074e42189dd0937541119a30fc79f031bf44d8d",
+                    "0fdef980f93e45bd381bb55b34df498d799d858d2cb3d37de0f745c41601edd4",
+                    "858f64b8ca1dd7368be2e7dfb3ded6b4a3659997",
+                    "493ad28fcc59f383ed4a8c61ba1e8123cf7a76a44b45592e630921c938063d16",
                 ),
                 (
-                    92198,
-                    "6012847e93ed568be7c349a0ac40aed22d9dc82e4419f91e9d9d372cee09e522",
-                    "8d4567bf9e7450f68d6c51f1462be9ccea92f3f3",
-                    "04bf7fd3901a9573a046da4d5ea91b44f0cf12d9c0ca78ad0783a1de2255f766",
+                    92246,
+                    "54eeb04f003d75f424c6b850b6cbdbb8da66ec7c6fa3e74ce8b0eae050228b14",
+                    "b1aeb351f7bf77972b9474fe5d4cb36a971c53b0",
+                    "5d265510db20db29acca8c0128ed04a98a9520d7cab95b05e5696c30ada7ad0f",
                 ),
                 "tree-leaf-count",
             ),
@@ -597,7 +597,7 @@ class DirectMaterialTests(unittest.TestCase):
                     }
                     self.assertEqual(self.observe(head=head, commit=commit, rows=raw), expected)
                     self.assertEqual((expected["selected_roles"], expected["selected_direct_units"],
-                                      expected["unassessed_roles"]), (12, 7, 323))
+                                      expected["unassessed_roles"]), (12, 7, 324))
                 else:
                     with self.assertRaisesRegex(gate.MaterialHold, "^" + result + "$"):
                         self.observe(head=head, commit=commit, rows=raw)
@@ -890,6 +890,7 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp": "CXX_TU",
             "research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp": "CXX_TU",
             "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp": "CXX_TU",
+            "research/private_app_cpu/real_mixed_sparse_workload_common_r0.hpp": "CXX_HEADER",
             "research/private_app_cpu/sparse_direct_read_r0_typed_controls.cpp": "CXX_TU",
             "research/private_app_cpu/volatile_sparse_volume_direct_read_r0.hpp": "CXX_HEADER",
             "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp": "CXX_HEADER",
@@ -991,10 +992,10 @@ class DirectMaterialTests(unittest.TestCase):
             "tests/store_provider_owner_model_tests.cpp": "CXX_TU",
         }
         observed = {row["path"]: row for row in record["source_roles"]}
-        self.assertEqual(len(observed), 335)
+        self.assertEqual(len(observed), 336)
         self.assertEqual(
             {kind: sum(row["kind"] == kind for row in observed.values()) for kind in ("CXX_TU", "CXX_HEADER", "HLSL")},
-            {"CXX_TU": 155, "CXX_HEADER": 176, "HLSL": 4},
+            {"CXX_TU": 155, "CXX_HEADER": 177, "HLSL": 4},
         )
         for before, after, kind in (
             (
@@ -1380,6 +1381,8 @@ class DirectMaterialTests(unittest.TestCase):
              "research/private_app_cpu/foreign_real_mixed128.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp",
              "research/private_app_cpu/foreign_real_mixed1024.hpp", "CXX_HEADER"),
+            ("research/private_app_cpu/real_mixed_sparse_workload_common_r0.hpp",
+             "research/private_app_cpu/foreign_real_mixed_sparse_workload_common_r0.cpp", "CXX_TU"),
             ("research/private_app_cpu/sparse_direct_read_r0_typed_controls.cpp",
              "research/private_app_cpu/foreign_sparse_direct_read_controls.hpp", "CXX_HEADER"),
             ("research/private_app_cpu/volatile_sparse_volume_direct_read_r0.hpp",
@@ -1604,6 +1607,7 @@ class DirectMaterialTests(unittest.TestCase):
             "research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp",
             "research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp",
             "research/private_app_cpu/real_mixed1024_sparse_workload_r0_test.cpp",
+            "research/private_app_cpu/real_mixed_sparse_workload_common_r0.hpp",
             "research/private_app_cpu/sparse_direct_read_r0_typed_controls.cpp",
             "research/private_app_cpu/volatile_sparse_volume_direct_read_r0.hpp",
             "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp",
@@ -1698,7 +1702,7 @@ class DirectMaterialTests(unittest.TestCase):
     def test_never_claim_unselected_roles_verified_analysis(self):
         record = self.observe()
         unassessed = [row for row in record["source_roles"] if row["disposition"] == "UNASSESSED"]
-        self.assertEqual(len(unassessed), 323)
+        self.assertEqual(len(unassessed), 324)
         self.assertTrue(any(row["kind"] == "HLSL" for row in unassessed))
         self.assertTrue(any("warp" in row["path"] for row in unassessed))
         self.assertTrue(all(row["sha256"] and row["git_sha256"] for row in unassessed))

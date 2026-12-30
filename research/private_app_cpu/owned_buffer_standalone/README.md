@@ -71,6 +71,18 @@ local binary stdin/stdout with unbuffered stdout; no driver or unpressured
 fallback. Native execution, product GUI integration, true local-volume
 mounting, physical RAM claims and Store readiness remain separate.
 
+## Optional digest-bound raw slot recovery contract
+
+The explicit `FLITZ_RAM_ENABLE_RAW_SLOT_RECOVERY_DEV=ON` child option requires
+`FLITZ_RAM_ENABLE_OWNED_BUFFER_WORKSPACE_DEV=ON`. The default remains off.
+Separate normal and store-fault probe contracts exercise the bounded free
+`ram_recover` typed single-slot entry, with exact owned-input digest before
+sampling or admission and no overwrite. The probe never changes the ordinary
+workspace object library. The fixed mixed workload wrappers share one counted
+header; all prior old and direct-read profiles remain separately selectable.
+This is portable private CPU evidence, not native Windows, persistence,
+physical memory pressure, device, timing, production or Store qualification.
+
 ## Optional sparse logical-volume contracts
 
 The additional `FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV` option is OFF

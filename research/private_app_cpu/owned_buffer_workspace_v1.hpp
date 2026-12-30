@@ -12,6 +12,12 @@
 #include <limits>
 #include <span>
 #include <string_view>
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+#if FLITZ_RAM_RAW_SLOT_RECOVERY_DEV != 1
+#error "Select exact recovery fixture profile."
+#endif
+#include "owned_clean_phrase/owned_v2_sha256.hpp"
+#endif
 
 namespace flitz::research::private_v1_owned_buffer {
 namespace w=flitz::research::private_v1_pressure_worker;
@@ -108,6 +114,9 @@ namespace detail {
 enum class Status : std::uint8_t {
     syntax,alias,busy,configuration,retired,held,stale,cancelled,
     worker_result,exported,export_refused,export_empty,export_state
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+    ,digest_mismatch,recovery_state
+#endif
 };
 struct Counts {
     std::size_t worker{},start{},sample{},tick{},controller{},retire{};
@@ -129,6 +138,24 @@ struct Reply {
     std::array<SlotSummary,ws::slots> rows{};
     std::array<Byte,ws::max_each> bytes{};
 };
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+namespace recovery_digest=flitz::research::app_owned_v2::digest;
+struct RecoveryRequest {
+    std::uint64_t generation{};
+    std::size_t slot{};
+    recovery_digest::View raw{};
+    recovery_digest::Digest expected{};
+};
+struct RecoveryReply {
+    Reply common{};
+    bool digest_checked{},digest_match{},command_retained{};
+    std::size_t retained_extent{};
+};
+[[nodiscard]] inline commerce::Admission recovery_admission() noexcept {
+    return commerce::decide({commerce::Product::ram,commerce::Action::ram_recover,
+        commerce::Intent::ordinary},nullptr,{});
+}
+#endif
 namespace detail {
 struct Totals {
     std::size_t occupied{},logical{},named{};
@@ -201,6 +228,12 @@ template<class Sampler> class OwnedBufferWorkspaceV1 final {
         static_assert(sizeof(OwnedBufferWorkspaceV1)+sizeof(Sampler)+ws::line_limit+
             sizeof(Reply)*2U+sizeof(Intent)*2U+sizeof(Command)*4U+
             sizeof(w::Reply)+65536U<=product_outer);
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+        static_assert(sizeof(OwnedBufferWorkspaceV1)+sizeof(Sampler)+ws::line_limit+
+            sizeof(Reply)*2U+sizeof(Intent)*2U+sizeof(Command)*4U+sizeof(w::Reply)+65536U+
+            sizeof(RecoveryReply)*2U+sizeof(RecoveryRequest)*2U+ws::max_each+3U*sizeof(recovery_digest::Digest)
+            <=product_outer);
+#endif
     }
     OwnedBufferWorkspaceV1(const OwnedBufferWorkspaceV1&)=delete;
     OwnedBufferWorkspaceV1& operator=(const OwnedBufferWorkspaceV1&)=delete;
@@ -208,22 +241,55 @@ template<class Sampler> class OwnedBufferWorkspaceV1 final {
     OwnedBufferWorkspaceV1& operator=(OwnedBufferWorkspaceV1&&)=delete;
     ~OwnedBufferWorkspaceV1() noexcept=default;
 
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
     [[nodiscard]] Status dispatch(std::string_view line,Reply& out,const std::atomic_bool& stop) noexcept {
+        return dispatch_impl(line,out,stop,nullptr,nullptr);
+    }
+    [[nodiscard]] Status recover_slot(const RecoveryRequest& request,RecoveryReply& result,
+                                      const std::atomic_bool& stop) noexcept {
+        return dispatch_impl({},result.common,stop,&request,&result);
+    }
+  private:
+    [[nodiscard]] Status dispatch_impl(std::string_view line,Reply& out,const std::atomic_bool& stop,
+                                      const RecoveryRequest* recovery,RecoveryReply* recovery_result) noexcept {
+#else
+    [[nodiscard]] Status dispatch(std::string_view line,Reply& out,const std::atomic_bool& stop) noexcept {
+#endif
         using w::detail::object_bytes;
         using w::detail::overlaps;
         using w::detail::stopped;
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+        if(recovery!=nullptr){
+            const std::array<w::detail::View,6U> ranges{object_bytes(*this),object_bytes(sampler_),
+                object_bytes(*recovery),recovery->raw,object_bytes(*recovery_result),object_bytes(stop)};
+            for(std::size_t i=0U;i<ranges.size();++i)for(std::size_t j=0U;j<i;++j)
+                if(overlaps(ranges[i],ranges[j]))return Status::alias;
+        }else{
+#endif
         const std::array<w::detail::View,5U> ranges{object_bytes(*this),object_bytes(sampler_),
             std::as_bytes(std::span<const char>{line.data(),line.size()}),object_bytes(out),object_bytes(stop)};
         for(std::size_t i=0U;i<ranges.size();++i)for(std::size_t j=0U;j<i;++j)
             if(overlaps(ranges[i],ranges[j]))return Status::alias;
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+        }
+#endif
         w::detail::Lock lock(entered_);
         if(!lock.held)return Status::busy;
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+        if(recovery_result!=nullptr)*recovery_result=RecoveryReply{};
+#endif
         out=Reply{};
         const auto finish=[&](Status status) noexcept {
             out.status=status;out.owner_known=owner_known_;out.owner_open=owner_;
             out.cursor_known=cursor_known_;out.cursor=cursor_;out.generation=generation_;
             out.retired=retired_;out.held=held_;out.degraded=degraded_;out.stop_seen=stopped(stop);
             out.private_scratch=held_?scratch_used_:0U;
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+            if(recovery_result!=nullptr){
+                recovery_result->command_retained=recovery_active_;
+                recovery_result->retained_extent=recovery_active_?recovery_command_.size:0U;
+            }
+#endif
             return status;
         };
         // Do not erase the raw last dispatch or partial scratch on a held graph.
@@ -231,8 +297,18 @@ template<class Sampler> class OwnedBufferWorkspaceV1 final {
         if(retired_)return finish(Status::retired);
         std::fill_n(ledger_.begin(),ledger_used_,w::Reply{});ledger_used_=0U;
         if(!plan_.valid)return finish(Status::configuration);
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+        Intent intent{};
+        if(recovery!=nullptr){
+            if(recovery->slot>=ws::slots||recovery->raw.empty()||recovery->raw.size()>ws::max_each)
+                return finish(Status::syntax);
+            out.admitted=recovery_admission();
+            if(out.admitted!=commerce::Admission::ordinary_existing)return finish(Status::syntax);
+        }else{intent=parse(line);out.admitted=admission(intent.action);}
+#else
         const auto intent=parse(line);
         out.admitted=admission(intent.action);
+#endif
         if(out.admitted==commerce::Admission::invalid)return finish(Status::syntax);
         if(stopped(stop))return finish(Status::cancelled);
         const auto hold=[&](bool contradiction=false) noexcept {
@@ -259,6 +335,30 @@ template<class Sampler> class OwnedBufferWorkspaceV1 final {
         const auto project=[&](const w::Reply& raw) noexcept {
             out.occupied=raw.occupied;out.logical=raw.logical;out.named_retained=raw.named_retained;
         };
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+        if(recovery!=nullptr){
+            if(!owner_||degraded_||!owner_known_||!cursor_known_)return finish(Status::recovery_state);
+            if(recovery->generation!=generation_)return finish(Status::stale);
+            if(recovery_active_)return hold(true);
+            recovery_command_=Command{};recovery_command_.op=ws::Op::put;
+            recovery_command_.generation=recovery->generation;recovery_command_.index=recovery->slot;
+            recovery_command_.size=recovery->raw.size();recovery_expected_=recovery->expected;recovery_active_=true;
+            std::copy(recovery->raw.begin(),recovery->raw.end(),recovery_command_.data.begin());
+            const auto discard=[&]() noexcept {
+                recovery_command_=Command{};recovery_expected_={};recovery_active_=false;
+            };
+            if(!ws::canonical_command(recovery_command_))return hold(true);
+            const auto calculated=recovery_digest::sha256(recovery_digest::View{recovery_command_.data}
+                .first(recovery_command_.size));
+            if(!calculated)return hold(true);
+            recovery_result->digest_checked=true;recovery_result->digest_match=*calculated==recovery_expected_;
+            if(!recovery_result->digest_match){discard();return finish(Status::digest_mismatch);}
+            if(stopped(stop)){discard();return finish(Status::cancelled);}
+            if(!call(recovery_command_))return finish(Status::held);
+            const auto& raw=latest();project(raw);out.rows=raw.rows;
+            discard();return finish(Status::worker_result);
+        }
+#endif
         if(intent.action!=Action::export_slot){
             // A failed sampler does not create an alternate read path. The
             // maintained worker refuses new/sample operations in failed phase;
@@ -361,6 +461,11 @@ template<class Sampler> class OwnedBufferWorkspaceV1 final {
         if(raw.all_retired){retired_=true;degraded_=false;}
         return true;
     }
+#ifdef FLITZ_RAM_RAW_SLOT_RECOVERY_DEV
+    Command recovery_command_{};
+    recovery_digest::Digest recovery_expected_{};
+    bool recovery_active_{};
+#endif
     Sampler& sampler_;
     ConfigPlan plan_{};
     w::detail::WorkerCore<Sampler> worker_;
