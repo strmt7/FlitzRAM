@@ -23,9 +23,10 @@ MAX_SOURCE_BYTES = 2 * 1024 * 1024
 # All conventional immutable source bodies are charged to the fixed aggregate.
 MAX_SOURCE_TOTAL = 6 * 1024 * 1024
 # Native text row: mode/role prefix 12, OID64, tab1, path <=512, NUL1.
-# 768 * (12 + 64 + 1 + 512 + 1) = 453120 < MAX_TREE_BYTES (512 KiB).
-# Independent hard extent and path/role/native-tree checks remain unchanged.
+# 832 * (12 + 64 + 1 + 512 + 1) = 490880 < MAX_TREE_BYTES (512 KiB).
+# Native metadata row geometry is separate from the unchanged leaf/list cap.
 MAX_ROWS = 768
+MAX_NATIVE_ROWS = 832
 MAX_POLICY_BYTES = 64 * 1024
 # Canonical retained role/profile objects fit the admitted 64-KiB policy.
 # At most 192 extra identity bytes for each of MAX_ROWS (768) source rows,
@@ -214,7 +215,7 @@ def parse_rows(raw):
     """Parse only NUL-terminated native git ls-tree -r -t -z --full-tree rows."""
     need(type(raw) is bytes and 0 < len(raw) <= MAX_TREE_BYTES and raw.endswith(b"\x00"), "tree-row-extent")
     entries = raw[:-1].split(b"\x00")
-    need(0 < len(entries) <= MAX_ROWS, "tree-row-count")
+    need(0 < len(entries) <= MAX_NATIVE_ROWS, "tree-row-count")
     rows = {}
     for item in entries:
         match = ITEM.fullmatch(item)
@@ -231,7 +232,7 @@ def parse_rows(raw):
 
 def verify_tree(rows, expected_root):
     """Reconstruct every canonical tree object with exactly 32 native OID bytes."""
-    need(type(rows) is dict and 0 < len(rows) <= MAX_ROWS and is_oid(expected_root), "tree-verify-shape")
+    need(type(rows) is dict and 0 < len(rows) <= MAX_NATIVE_ROWS and is_oid(expected_root), "tree-verify-shape")
     children = defaultdict(list)
     directories = {""}
     for name, row in rows.items():
@@ -268,6 +269,7 @@ def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path):
     root = commit_tree(commit_raw, head)
     rows = parse_rows(tree_raw)
     geometry = verify_tree(rows, root)
+    need(sum(row["role"] == "blob" for row in rows.values()) <= MAX_ROWS, "tree-leaf-count")
     conventional = {name: row for name, row in rows.items() if row["role"] == "blob" and kind_for(name) is not None}
     want = {row["path"]: row for row in policy["conventional"]}
     need(set(conventional) == set(want), "current-conventional-roster-changed")

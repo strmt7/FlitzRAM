@@ -762,7 +762,7 @@ AUTO_MODULES = {
     "flitz_unreaped_direct_child": (4186, "ff987c3019b1f5d5d15e553754bfe34636dbb4273f0629c582ba9acad3c649ff"),
     "clang_ram_automatic_scoped_sarif": (28093, "5a393eda77d431178517f5b236769e68f0b60ddcb91299da6e02a9f87f6c5622"),
     "flitz_automatic_scoped_sarif": (16973, "73f69e2abc9deb01da184114fecf86ae874de2404ef0215e9ad56211e6df0241"),
-    "clang_ram_direct_material": (15843, "ac913872b7f4775f2d89a74bfd9c565a9bc32048f236f6a954e2c2a41aa78f29"),
+    "clang_ram_direct_material": (15972, "c0c2360a8bd4c8546fe7f1067bed1861dcb1d999e8630acfdf4c572d0b485454"),
 }
 _AUTO_PHASES = []
 

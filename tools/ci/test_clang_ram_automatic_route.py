@@ -53,6 +53,40 @@ def invented_tree(bodies):
     return root, rows
 
 
+def _native_cap_bodies(case):
+    """Fixed invented native row fixture bodies, independent of the gate."""
+    if case in ("N526_HISTORICAL", "N768_FLAT", "N769_FLAT", "N832_FLAT"):
+        count = {"N526_HISTORICAL": 526, "N768_FLAT": 768, "N769_FLAT": 769, "N832_FLAT": 832}[case]
+        return {f"role{index:04d}.txt": b"synthetic row\n" for index in range(count)}
+    if case in ("N769_ONE_DIR", "N832_64_DIRS", "N833_65_DIRS"):
+        directories = {"N769_ONE_DIR": 1, "N832_64_DIRS": 64, "N833_65_DIRS": 65}[case]
+        return {
+            (f"d{index:03d}/" if index < directories else "") + f"role{index:04d}.txt": b"native metadata row\n"
+            for index in range(768)
+        }
+    if case in ("N832_LONG_512_PATH", "N833_LONG_512_PATH"):
+        result = {}
+        for group in range(16):
+            parts = [f"d{group:02d}" + "a" * 117, "b" * 120, "c" * 120, "d" * 120]
+            for member in range(48):
+                path = "/".join(parts + [f"f{member:03d}" + "x" * 20 + ".txt"])
+                if case == "N833_LONG_512_PATH" and group == 0 and member == 0:
+                    path = "extra/role0000.txt"
+                result[path] = b"long native row\n"
+        return result
+    if case in ("N512_PATH", "N513_PATH"):
+        extent = 512 if case == "N512_PATH" else 513
+        path = "/".join(["a" * 120, "b" * 120, "c" * 120, "d" * 120, "x" * (extent - 488) + ".txt"])
+        return {path: b"max path\n"}
+    raise AssertionError("unknown frozen native cap fixture")
+
+
+def _native_cap_pin(raw):
+    framed = b"blob " + str(len(raw)).encode() + b"\x00" + raw
+    return (len(raw), hashlib.sha256(raw).hexdigest(),
+            hashlib.sha1(framed, usedforsecurity=False).hexdigest(), hashlib.sha256(framed).hexdigest())
+
+
 def commit(tree, parents=(), marker="a"):
     return (
         "tree " + tree + "\n"
@@ -247,6 +281,120 @@ class AutomaticRouteTests(unittest.TestCase):
         changed["current_tree_raw"] = changed["current_tree_raw"].replace(b"100644 blob", b"100755 blob", 1)
         self.assert_hold(changed)
         self.assert_hold(fixture({}))
+        # The expanded native parser must not change this leaf or exact-path roster cap.
+        self.assertEqual(material.MAX_NATIVE_ROWS, 832)
+        self.assertEqual(material.MAX_ROWS, 768)
+        cases = (
+            (
+                "N526_HISTORICAL", "8df951ce2333111b781f794722798d6c9ea91d35f56660bd0d40e97abe2cb7f4", 526,
+                (
+                    47340,
+                    "105c7b85bbdd60df2fb9710edd422cfab9498976e33634985345945e5cd8209b",
+                    "7166d15153453557c604422ee13f418addfccdb9",
+                    "654ebc0b89dd2011197371cc5ba666451afb8c40dafe35843d5632981ecbd546",
+                ), "PASS",
+            ),
+            (
+                "N768_FLAT", "e747ac35e92c790ab5f821d56366b3551c9fb3cd51b5fc53c0bf0b7f49ff3917", 768,
+                (
+                    69120,
+                    "637a00c322676144eb2bc1efe7af8a6c0734b41aa99344039551997821afbdb6",
+                    "1f89d770fe337017199ac17e815f4961e7eb3974",
+                    "e843886e4fd1b9cdb625ea4d057d4fd0bb59c8a23f59d5f67e31b0a283f11493",
+                ), "PASS",
+            ),
+            (
+                "N769_ONE_DIR", "0a870d581d961ce385e44d922a08dfbb78f9dbd173460446fe540e66b4064af3", 768,
+                (
+                    69207,
+                    "4b73134fe1e815065925271e7ea195934d6e045a8830cba8162d1f51d47a05e4",
+                    "65b1b54788bc67dac9c1e1ad2e55929509362115",
+                    "a840e8e9ac0e1a708edb67f036c3aff09118347e2fb644b6c44375df0952c341",
+                ), "PASS",
+            ),
+            (
+                "N832_64_DIRS", "814e03b397b2562c12a282961e1c56a74b49432d081ceb8456e8a2a63c176e97", 768,
+                (
+                    74688,
+                    "28c1203aff28274f2bc924c8332133357a609bba3b60d4fe780df7ba1cc88ec5",
+                    "f2f2758aad83182eb4509b749e81621cc2a93969",
+                    "647d1d624a1c2a4ec642c91837583b8dad9b018d1483fb43524a0b596d97ae05",
+                ), "PASS",
+            ),
+            (
+                "N769_FLAT", "6082147ac692c6f8b8222f2ad511e1c1dd45b41eaad531eadc233d980d08e75f", 769,
+                (
+                    69210,
+                    "877d053c0f853b9aa6a4a77cdf34e1707cfb5ef82e9168e8949d9547b56c6fc3",
+                    "67e1a29e51462841eefd288c55e3a7a89e5a3480",
+                    "c06011ab0256f5512a06eff7ad074dd1b5e48f0ffbc8e2b6beda54b23c20b0f7",
+                ), "LEAF_SHAPE",
+            ),
+            (
+                "N832_FLAT", "8b76458cd55929990386193fa5acf29eb96337c9954158243e33e87a9fe5000a", 832,
+                (
+                    74880,
+                    "e36ce1557cd4122eb6924d737886447e5877800ad58d14bae40a490a395a1623",
+                    "be081116cc0914b9cbe684c385f9723dc5801a0a",
+                    "6b3374403aaabf00d824aed8036ccb9f26d5ecb5c800f8316f62aa4fbc8fa8a1",
+                ), "LEAF_SHAPE",
+            ),
+            (
+                "N832_LONG_512_PATH", "a10971d5f3c6c3c18e26b1d05f758777720495029f946774005477bd08d12ff3", 768,
+                (
+                    477408,
+                    "bc285b6a0a25a635e57c23a4acda3b1c8726af939d2c507a9835f68b22f84f37",
+                    "3df0bf205e3ea2b9ef02e045d1831c5651859ed9",
+                    "b57bfcf5cb9e9cb24401fffb469c3d5223f13974ef48835312d8869cf41798b7",
+                ), "PASS",
+            ),
+            (
+                "N512_PATH", "6a10ffc1aebabbb9ca9c2a653a72500677d4a7010d812671ad06c1adfac6d28a", 1,
+                (
+                    2108,
+                    "21a809ad680e45c75ac4c2486a05d7c8191922c8a352b7e637039624814b85ac",
+                    "34e41f1b8415eadd93321f12540e536eb9402aae",
+                    "3b58207925252b432a11da4b4d3c0b33b251f98f906c7d9fe1d721f188d644b6",
+                ), "PASS",
+            ),
+        )
+        for case, expected_root, count, pin, result in cases:
+            with self.subTest(cap_case=case):
+                bodies = _native_cap_bodies(case)
+                root, raw = invented_tree(bodies)
+                self.assertEqual(root, expected_root)
+                self.assertEqual(_native_cap_pin(raw), pin)
+                self.assertEqual(len(bodies), count)
+                if result == "PASS":
+                    actual, actual_shape = route.leaves(raw, root, material)
+                    self.assertEqual(actual, {name: ("100644", blob(b"blob", body)) for name, body in bodies.items()})
+                    self.assertEqual(actual_shape, shape(bodies))
+                else:
+                    with self.assertRaisesRegex(route.RouteHold, "^" + result + "$"):
+                        route.leaves(raw, root, material)
+        path_cases = (
+            (768, (
+                11522,
+                "437e5055bb7571b05f45827bc12f971337ffb1b366a6700885211473085a78bf",
+                "71f7108ae669856fe517221cc774051f81643b61",
+                "e5651606732af40fbe75668715fab0e1fc7652548a8ac26eb53c0dbfefe8702d",
+            ), "PASS"),
+            (769, (
+                11537,
+                "a1d4eb5e01a1c5b3ef7cb160d3b6bbafa89aaffc2b29fbeb79ce6c701dbf0b46",
+                "9700e6e24206cc33867f981f379ddce77ece7fa2",
+                "83bf3afef5de25c18050c5fd2a0d03a12753cf332f5a2feb5f8d860c948caafa",
+            ), "PATH_ROSTER"),
+        )
+        for count, pin, result in path_cases:
+            with self.subTest(path_count=count):
+                names = [f"role{index:04d}.txt" for index in range(count)]
+                self.assertEqual(_native_cap_pin(canonical(names)), pin)
+                if result == "PASS":
+                    self.assertEqual(route.exact_paths(names, material), names)
+                else:
+                    with self.assertRaisesRegex(route.RouteHold, "^" + result + "$"):
+                        route.exact_paths(names, material)
 
     def test_native_shape_and_policy_refusals(self):
         self.assert_hold(fixture({"new-invented.txt": b"new"}))

@@ -141,6 +141,40 @@ def git_fixture(files):
     return head, root, commit, raw
 
 
+def _native_cap_bodies(case):
+    """Fixed invented native row fixture bodies, independent of the gate."""
+    if case in ("N526_HISTORICAL", "N768_FLAT", "N769_FLAT", "N832_FLAT"):
+        count = {"N526_HISTORICAL": 526, "N768_FLAT": 768, "N769_FLAT": 769, "N832_FLAT": 832}[case]
+        return {f"role{index:04d}.txt": b"synthetic row\n" for index in range(count)}
+    if case in ("N769_ONE_DIR", "N832_64_DIRS", "N833_65_DIRS"):
+        directories = {"N769_ONE_DIR": 1, "N832_64_DIRS": 64, "N833_65_DIRS": 65}[case]
+        return {
+            (f"d{index:03d}/" if index < directories else "") + f"role{index:04d}.txt": b"native metadata row\n"
+            for index in range(768)
+        }
+    if case in ("N832_LONG_512_PATH", "N833_LONG_512_PATH"):
+        result = {}
+        for group in range(16):
+            parts = [f"d{group:02d}" + "a" * 117, "b" * 120, "c" * 120, "d" * 120]
+            for member in range(48):
+                path = "/".join(parts + [f"f{member:03d}" + "x" * 20 + ".txt"])
+                if case == "N833_LONG_512_PATH" and group == 0 and member == 0:
+                    path = "extra/role0000.txt"
+                result[path] = b"long native row\n"
+        return result
+    if case in ("N512_PATH", "N513_PATH"):
+        extent = 512 if case == "N512_PATH" else 513
+        path = "/".join(["a" * 120, "b" * 120, "c" * 120, "d" * 120, "x" * (extent - 488) + ".txt"])
+        return {path: b"max path\n"}
+    raise AssertionError("unknown frozen native cap fixture")
+
+
+def _native_cap_pin(raw):
+    framed = b"blob " + str(len(raw)).encode() + b"\x00" + raw
+    return (len(raw), hashlib.sha256(raw).hexdigest(),
+            hashlib.sha1(framed, usedforsecurity=False).hexdigest(), hashlib.sha256(framed).hexdigest())
+
+
 class DirectMaterialTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -242,25 +276,331 @@ class DirectMaterialTests(unittest.TestCase):
 
     def test_native_tree_row_shape_and_duplicate_refused(self):
         self.assertEqual(gate.MAX_ROWS, 768)
+        self.assertEqual(gate.MAX_NATIVE_ROWS, 832)
         self.assertEqual(gate.MAX_TREE_BYTES, 512 * 1024)
-        self.assertLessEqual(gate.MAX_ROWS * (12 + 64 + 1 + gate.MAX_PATH + 1), gate.MAX_TREE_BYTES)
-        for count in (526, gate.MAX_ROWS, gate.MAX_ROWS + 1):
-            files = {f"role{index:04d}.txt": b"synthetic row\n" for index in range(count)}
-            _, root, _, raw = git_fixture(files)
-            with self.subTest(native_rows=count):
-                if count <= gate.MAX_ROWS:
+        self.assertEqual(gate.MAX_PATH, 512)
+        self.assertLessEqual(gate.MAX_NATIVE_ROWS * (12 + 64 + 1 + gate.MAX_PATH + 1), gate.MAX_TREE_BYTES)
+        # Native cap is independent of the leaf/list cap. Exact historical 526/768
+        # and flat 769 fixture bytes are retained; only the native 769 verdict changes.
+        cases = (
+            (
+                "N526_HISTORICAL", "8df951ce2333111b781f794722798d6c9ea91d35f56660bd0d40e97abe2cb7f4",
+                526, 526, 1, 12,
+                (
+                    47340,
+                    "105c7b85bbdd60df2fb9710edd422cfab9498976e33634985345945e5cd8209b",
+                    "7166d15153453557c604422ee13f418addfccdb9",
+                    "654ebc0b89dd2011197371cc5ba666451afb8c40dafe35843d5632981ecbd546",
+                ),
+                "PASS", "PASS",
+            ),
+            (
+                "N768_FLAT", "e747ac35e92c790ab5f821d56366b3551c9fb3cd51b5fc53c0bf0b7f49ff3917",
+                768, 768, 1, 12,
+                (
+                    69120,
+                    "637a00c322676144eb2bc1efe7af8a6c0734b41aa99344039551997821afbdb6",
+                    "1f89d770fe337017199ac17e815f4961e7eb3974",
+                    "e843886e4fd1b9cdb625ea4d057d4fd0bb59c8a23f59d5f67e31b0a283f11493",
+                ),
+                "PASS", "PASS",
+            ),
+            (
+                "N769_ONE_DIR", "0a870d581d961ce385e44d922a08dfbb78f9dbd173460446fe540e66b4064af3",
+                769, 768, 2, 17,
+                (
+                    69207,
+                    "4b73134fe1e815065925271e7ea195934d6e045a8830cba8162d1f51d47a05e4",
+                    "65b1b54788bc67dac9c1e1ad2e55929509362115",
+                    "a840e8e9ac0e1a708edb67f036c3aff09118347e2fb644b6c44375df0952c341",
+                ),
+                "PASS", "PASS",
+            ),
+            (
+                "N832_64_DIRS", "814e03b397b2562c12a282961e1c56a74b49432d081ceb8456e8a2a63c176e97",
+                832, 768, 65, 17,
+                (
+                    74688,
+                    "28c1203aff28274f2bc924c8332133357a609bba3b60d4fe780df7ba1cc88ec5",
+                    "f2f2758aad83182eb4509b749e81621cc2a93969",
+                    "647d1d624a1c2a4ec642c91837583b8dad9b018d1483fb43524a0b596d97ae05",
+                ),
+                "PASS", "PASS",
+            ),
+            (
+                "N833_65_DIRS", "73330f5f7cd877a2a55b2ef78cdb36d848b17918a789436e2e7e29e2743c0279",
+                833, 768, 66, 17,
+                (
+                    74775,
+                    "4a20c25cd61dc0c127b17c887884235d3260d9dc3ee7144bb5b62ef73a65bdc6",
+                    "dc6f07ef8718faf347d045f4c8937650773f6044",
+                    "76dc16774e62b209265d4e98a9fbe8a77974be980f2670dd5a959369a3e4fabb",
+                ),
+                "tree-row-count", "tree-verify-shape",
+            ),
+            (
+                "N769_FLAT", "6082147ac692c6f8b8222f2ad511e1c1dd45b41eaad531eadc233d980d08e75f",
+                769, 769, 1, 12,
+                (
+                    69210,
+                    "877d053c0f853b9aa6a4a77cdf34e1707cfb5ef82e9168e8949d9547b56c6fc3",
+                    "67e1a29e51462841eefd288c55e3a7a89e5a3480",
+                    "c06011ab0256f5512a06eff7ad074dd1b5e48f0ffbc8e2b6beda54b23c20b0f7",
+                ),
+                "PASS", "PASS",
+            ),
+            (
+                "N832_FLAT", "8b76458cd55929990386193fa5acf29eb96337c9954158243e33e87a9fe5000a",
+                832, 832, 1, 12,
+                (
+                    74880,
+                    "e36ce1557cd4122eb6924d737886447e5877800ad58d14bae40a490a395a1623",
+                    "be081116cc0914b9cbe684c385f9723dc5801a0a",
+                    "6b3374403aaabf00d824aed8036ccb9f26d5ecb5c800f8316f62aa4fbc8fa8a1",
+                ),
+                "PASS", "PASS",
+            ),
+            (
+                "N832_LONG_512_PATH", "a10971d5f3c6c3c18e26b1d05f758777720495029f946774005477bd08d12ff3",
+                832, 768, 65, 512,
+                (
+                    477408,
+                    "bc285b6a0a25a635e57c23a4acda3b1c8726af939d2c507a9835f68b22f84f37",
+                    "3df0bf205e3ea2b9ef02e045d1831c5651859ed9",
+                    "b57bfcf5cb9e9cb24401fffb469c3d5223f13974ef48835312d8869cf41798b7",
+                ),
+                "PASS", "PASS",
+            ),
+            (
+                "N833_LONG_512_PATH", "d126992ebc44a5de6c63e656fa2fe8e15dc3872bf9f00268598532807389675b",
+                833, 768, 66, 512,
+                (
+                    476997,
+                    "97aecc4af5ce3b4375093612dee69202781cc4e69c3818501e9845d35aa22dca",
+                    "0bed7c207745209fbbd8d56d19b687da0580e0a2",
+                    "67c79c4cf28aa5b681b1df56c73eae699ea75d847ad3f661eb4c5dc5b1567f57",
+                ),
+                "tree-row-count", "tree-verify-shape",
+            ),
+            (
+                "N512_PATH", "6a10ffc1aebabbb9ca9c2a653a72500677d4a7010d812671ad06c1adfac6d28a",
+                5, 1, 5, 512,
+                (
+                    2108,
+                    "21a809ad680e45c75ac4c2486a05d7c8191922c8a352b7e637039624814b85ac",
+                    "34e41f1b8415eadd93321f12540e536eb9402aae",
+                    "3b58207925252b432a11da4b4d3c0b33b251f98f906c7d9fe1d721f188d644b6",
+                ),
+                "PASS", "PASS",
+            ),
+            (
+                "N513_PATH", "f824fe415e3a30830d829fe368d211c506bf044f6bdedf6cc4aa801d53b5aba6",
+                5, 1, 5, 513,
+                (
+                    2109,
+                    "762ce59ce8ad3bef1837130889efabcafa952c97b8b513231ab22a44f088a701",
+                    "e715aa925cac457ee14728ca7b9bae78a1bfbcd4",
+                    "6872c49b8b055c8aa8069c6248999a04a41b02e98ed69731b6e66e0af3597578",
+                ),
+                "path-extent", "path-extent",
+            ),
+        )
+        generated = {}
+        for case, root, count, leaf_count, dirs, max_path, pin, parse_result, verify_result in cases:
+            with self.subTest(case=case):
+                files = _native_cap_bodies(case)
+                _, actual_root, _, raw = git_fixture(files)
+                self.assertEqual(actual_root, root)
+                self.assertEqual(_native_cap_pin(raw), pin)
+                generated[case] = raw
+                # Independent valid raw-row shape for the direct verify controls,
+                # including rows refused by the native parser.
+                synthetic = {}
+                for entry in raw[:-1].split(b"\x00"):
+                    fields, name = entry.decode("ascii").split("\t")
+                    mode, role, oid = fields.split(" ")
+                    synthetic[name] = {"mode": mode, "role": role, "oid": oid}
+                self.assertEqual(len(synthetic), count)
+                self.assertEqual(len(files), leaf_count)
+                self.assertEqual(sum(row["role"] == "tree" for row in synthetic.values()) + 1, dirs)
+                self.assertEqual(max(map(len, synthetic)), max_path)
+                if parse_result == "PASS":
                     parsed = gate.parse_rows(raw)
-                    self.assertEqual(len(parsed), count)
-                    self.assertEqual(gate.verify_tree(parsed, root)["rows"], count)
+                    self.assertEqual(parsed, synthetic)
+                    self.assertEqual(gate.verify_tree(parsed, root), {"root": root, "rows": count, "directories": dirs})
                 else:
-                    with self.assertRaisesRegex(gate.MaterialHold, "^tree-row-count$"):
+                    with self.assertRaisesRegex(gate.MaterialHold, "^" + parse_result + "$"):
                         gate.parse_rows(raw)
-                    # Independently supplied shape reaches the same finite verify cap.
-                    synthetic = {name: {"mode": "100644", "role": "blob",
-                                        "oid": gate.native("blob", body)}
-                                 for name, body in files.items()}
-                    with self.assertRaisesRegex(gate.MaterialHold, "^tree-verify-shape$"):
+                    with self.assertRaisesRegex(gate.MaterialHold, "^" + verify_result + "$"):
                         gate.verify_tree(synthetic, root)
+        base = generated["N769_ONE_DIR"]
+        flat = generated["N768_FLAT"]
+        full = generated["N832_64_DIRS"]
+        mutated = {
+            "M_RAW_EXACT_512KiB": b"x" * 524287 + b"\x00",
+            "M_RAW_PLUS1_512KiB": b"x" * 524288 + b"\x00",
+            "M_NUL_MISSING": base[:-1],
+            "M_DUPLICATE_769": flat + flat.split(b"\x00", 1)[0] + b"\x00",
+            "M_MODE_100755": base.replace(b"100644 blob", b"100755 blob", 1),
+            "M_WRONG_ROOT": full,
+            "M_MISSING_PARENT": b"\x00".join(
+                row for row in full[:-1].split(b"\x00") if row.rsplit(b"\t", 1)[-1] != b"d000"
+            ) + b"\x00",
+        }
+        mutation_cases = (
+            (
+                "M_RAW_EXACT_512KiB", (
+                    524288,
+                    "6ab434ea42bf7dbc461f061595ee2beee6a1fbaf19b89e4703d1963efc052d3b",
+                    "6d42d2dfad804e08630435e476a227a86f340913",
+                    "d90dfe22ef86dcd9586400ce08f789fa7acac63e7e34b06d2edaae253508b15c",
+                ),
+                "tree-row-shape", None, None,
+            ),
+            (
+                "M_RAW_PLUS1_512KiB", (
+                    524289,
+                    "24745efdafe766724481451f12d14cc50d00feeee3410cfa891b45124de8f7f2",
+                    "1fb4c143932afaa0e18a3b72008e758f7b6b4641",
+                    "5c6c1c84c50affa2243b1790f63018d632194ddd189e13ca69d468c90f7fc4c8",
+                ),
+                "tree-row-extent", None, None,
+            ),
+            (
+                "M_NUL_MISSING", (
+                    69206,
+                    "f839493b420b35974531b9b98f30e863a707f4563201f3030dcc3be3b38264c0",
+                    "cb4c9594ef7c6d15d0336be8700f46b0cb5c67dc",
+                    "60f5a90781ff74ae1688d5beafe831a34f0ac4cdc090dd04852151aa712d6d19",
+                ),
+                "tree-row-extent", None, "0a870d581d961ce385e44d922a08dfbb78f9dbd173460446fe540e66b4064af3",
+            ),
+            (
+                "M_DUPLICATE_769", (
+                    69210,
+                    "bacb3255035bac9b1360ea514abcb891c782cadde9bf3cfade3be0549e51d949",
+                    "65be33dcc046be8c2b379e5cc6f49186070af033",
+                    "52e189c6f2a1f27bc8860370f005e10092fc90dbd9c371baf33965e9e7664744",
+                ),
+                "duplicate-native-path", None, "e747ac35e92c790ab5f821d56366b3551c9fb3cd51b5fc53c0bf0b7f49ff3917",
+            ),
+            (
+                "M_MODE_100755", (
+                    69207,
+                    "3634d6482015e357c8932baaf0d580ff07af11d47a77429b71716a9cbe08c0dd",
+                    "2eda8455b58d2ba567111e21bccc2a18bcef54d6",
+                    "1024427700fe91e526ee77311977f07f4d57cf0e3b84165b4c9d815c9e696beb",
+                ),
+                "tree-row-shape", None, "0a870d581d961ce385e44d922a08dfbb78f9dbd173460446fe540e66b4064af3",
+            ),
+            (
+                "M_WRONG_ROOT", (
+                    74688,
+                    "28c1203aff28274f2bc924c8332133357a609bba3b60d4fe780df7ba1cc88ec5",
+                    "f2f2758aad83182eb4509b749e81621cc2a93969",
+                    "647d1d624a1c2a4ec642c91837583b8dad9b018d1483fb43524a0b596d97ae05",
+                ),
+                "PASS", "native-tree-identity", "014e03b397b2562c12a282961e1c56a74b49432d081ceb8456e8a2a63c176e97",
+            ),
+            (
+                "M_MISSING_PARENT", (
+                    74606,
+                    "9de19ca9b7af69b15dc654c97b44814d65eff48e11c9a26306109fbbaec2a3af",
+                    "4e5fb390bc8002a0089dd3670737a5ffaba05ff2",
+                    "c82ef1375bcf078d87ffa7ad5d4c88f22a57eed8a6a1a2798c7f08663b0ca946",
+                ),
+                "PASS", "tree-parent-closure", "814e03b397b2562c12a282961e1c56a74b49432d081ceb8456e8a2a63c176e97",
+            ),
+        )
+        for case, pin, parse_result, verify_result, root in mutation_cases:
+            with self.subTest(case=case):
+                raw = mutated[case]
+                self.assertEqual(_native_cap_pin(raw), pin)
+                if parse_result == "PASS":
+                    parsed = gate.parse_rows(raw)
+                    self.assertEqual(len(parsed), 831 if case == "M_MISSING_PARENT" else 832)
+                    with self.assertRaisesRegex(gate.MaterialHold, "^" + verify_result + "$"):
+                        gate.verify_tree(parsed, root)
+                else:
+                    with self.assertRaisesRegex(gate.MaterialHold, "^" + parse_result + "$"):
+                        gate.parse_rows(raw)
+        # Preserve the former implicit all-blob ceiling for the manual material path.
+        self.assertEqual(_native_cap_pin(self.policy_raw), (
+            61629,
+            "94d45ad971b5cb864e2b01dc870bfafc8fead049ae54035560c3e426287c8de4",
+            "861395e3c220af9e70661108adcc51260b1add27",
+            "7223a316a33cb5dd093e1e31580a3ce167d4140032799fd66c29a16b2c2f4f5c",
+        ))
+        self.assertEqual(len(self.bodies), 331)
+        self.assertEqual(len(self.files), 333)
+        baseline = self.observe()
+        self.assertEqual(baseline["source_bytes"], 27089)
+        self.assertEqual(baseline["selected_bytes"], 857)
+        material_cases = (
+            (
+                768, 435, 809, 42,
+                "914190227790bb6e659d68dd956ce85dc09b950f1b58c66dda7686228e2666f5",
+                "abaa70ed5d7150412865987e73290cd6b09a1d84df2eb948306bae50f93e79f6",
+                (
+                    193,
+                    "5b9961d0f212380c52bf04def4d42cfef027c64ae12da969b0010fa377477ee1",
+                    "26d6adc41d51007915b1a4dc55a4a39010b8634a",
+                    "45f06d18a96d192e8cadb2c850ae66d21a833b700fc101f257ce14e2036d68bf",
+                ),
+                (
+                    91892,
+                    "a4822cdf1b97ae2da87c027ea646acdd6c57855a171d768f1f5dcb591de8f8ba",
+                    "063d84df0993eb1847b251b8a32d2fc17dd3aea1",
+                    "b1a928868e6921d37b9a384fad723b01fe51d74c7308245a8de76f4c4218fc29",
+                ),
+                "PASS",
+            ),
+            (
+                769, 436, 810, 42,
+                "2efc72ec9c644ad30881725461485bcb736fdaf86ca4af0168c909944dc28ab7",
+                "5c865110ec9a0f8304283d09aa63c714f9fd9417a3398750c558b5c9059f34ad",
+                (
+                    193,
+                    "9427c5d7bae5bcb36b139c98ea00eaf5413d4878b04d89026367f90e7c68cb47",
+                    "82c38a29313bec9b4b3591bd76ed9a9665e523fe",
+                    "88da17847b4c25887521b537a83c3f965098400d80fae23c5c3b6a5b47528f4d",
+                ),
+                (
+                    91987,
+                    "f1c8578d8ea6623f8796fa7b861b1839d5892c82acae40202d9b6e32f4216789",
+                    "117d1da51667a3e98714f987083009e00a938444",
+                    "ca30b3e4a1efa83e674dcc8aa1f1d78208f2a79c2788ed11bdf4f7d80bf48c45",
+                ),
+                "tree-leaf-count",
+            ),
+        )
+        for leaves, extra, count, dirs, root, head, commit_pin, raw_pin, result in material_cases:
+            with self.subTest(material_leaves=leaves):
+                files = {
+                    **self.files,
+                    **{f"cap-leaf-{index:04d}.txt": b"synthetic material leaf\n" for index in range(extra)},
+                }
+                self.assertEqual(len(files), leaves)
+                actual_head, actual_root, commit, raw = git_fixture(files)
+                self.assertEqual((actual_root, actual_head), (root, head))
+                self.assertEqual(_native_cap_pin(commit), commit_pin)
+                self.assertEqual(_native_cap_pin(raw), raw_pin)
+                parsed = gate.parse_rows(raw)
+                geometry = {"root": root, "rows": count, "directories": dirs}
+                self.assertEqual(gate.verify_tree(parsed, root), geometry)
+                self.assertEqual(sum(row["role"] == "blob" for row in parsed.values()), leaves)
+                if result == "PASS":
+                    expected = {
+                        **baseline, "source": head, "tree": root, "native_tree": geometry,
+                        "commit": {"bytes": commit_pin[0], "sha256": commit_pin[1], "git_sha256": head},
+                        "tree_rows_sha256": raw_pin[1],
+                    }
+                    self.assertEqual(self.observe(head=head, commit=commit, rows=raw), expected)
+                    self.assertEqual((expected["selected_roles"], expected["selected_direct_units"],
+                                      expected["unassessed_roles"]), (12, 7, 319))
+                else:
+                    with self.assertRaisesRegex(gate.MaterialHold, "^" + result + "$"):
+                        self.observe(head=head, commit=commit, rows=raw)
         first = self.rows.split(b"\x00", 1)[0] + b"\x00"
         for raw in (
             self.rows[:-1],
