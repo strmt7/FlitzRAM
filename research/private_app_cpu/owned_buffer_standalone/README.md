@@ -107,3 +107,41 @@ route itself has not been qualified; a separate admitted external launcher
 must still establish tool/source custody, actual process outcomes, exact
 markers, no concurrent resource conflict and separate strict/sanitizer
 artifacts. A timeout is not a successful owner retirement.
+
+## Optional first-party fixed mixed128 workload
+
+The additional developer-only graph is disabled by default. It requires the
+existing standalone owned workspace and sparse volume options, plus
+`-DFLITZ_RAM_ENABLE_REAL_MIXED128_DEV=ON` and an explicitly admitted canonical
+CPython 3.12.16 path via `-DFLITZ_RAM_MIXED128_PYTHON=<absolute-path>`.
+No interpreter discovery, installation, product runtime or legacy target is
+added. The independent stock launcher must qualify the interpreter, native
+compiler and complete environment before configure and execution.
+
+The test-only generator reconstructs seven exact private raw fixture files
+(2,645,136 bytes) from 43 pinned first-party text roles, two independently
+specified sensitivity controls, and a fixed 128-operation prefix of the
+preregistered 1 MiB mixed schedule. The two exact historical standalone
+CMake/README text snapshots are necessary because enrolling this graph
+changes those original data paths. No generated binary dataset is shipped.
+The generator refuses a pre-existing output directory; use a fresh, separate
+external build root for each run. It creates only the fixed owned fixture
+directory and seven names after all expected input/output pins agree, then
+repeats and retires known file owners. Do not retry or remove an ambiguous
+partial fixture automatically.
+
+The no-probe four-translation-unit test independently checks every exact
+typed receipt, complete 4 KiB read output, page revisions and digest,
+full initial/final image and all current slot metadata. In the separate
+protected strict GNU 14.2 and ASan/UBSan CPU tests, all 136 commands finished
+naturally, 86 random reads and 42 writes were exact, generation advanced to
+44 and all 176 invented pressure samples and 122 batches were accounted.
+The 14 initial occupied pages held 917,504 logical bytes and 281,032 named
+bytes; before explicit close 15 held 983,040 logical bytes and 335,625 named
+bytes. Named metadata includes 65,536 fixed bytes plus complete current
+occupied wire bytes. Close retired all 15; no use of unoccupied address space
+as a compression divisor. This is an adapted, fixed test workload, not an
+official DiskSpd or fio score, actual RAM pressure, physical residency,
+persistence, mount, native/GPU performance, production default or Store
+approval. The prior strict/SAN tests used the same exact fixture bytes
+directly; the maintained build and CTest stock qualification is separate.

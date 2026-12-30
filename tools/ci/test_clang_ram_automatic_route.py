@@ -1232,6 +1232,447 @@ def merkle_route_fixture(case):
                                 "tools/ci/ram_msvc_merkle_extra_unenrolled.json")
 
 
+# Current mixed128 source-enrollment shape, separately frozen invented full native trees.
+MIXED128_ROUTE_ADDED = tuple(json.loads(r'''[
+  "research/private_app_cpu/owned_buffer_standalone/mixed128_historical_CMakeLists.txt",
+  "research/private_app_cpu/owned_buffer_standalone/mixed128_historical_README.txt",
+  "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+  "research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp"
+]'''))
+MIXED128_ROUTE_MODIFIED = tuple(json.loads(r'''[
+  ".gitattributes",
+  ".github/workflows/clang-ram-automatic-scoped.yml",
+  ".github/workflows/clang-ram-direct-command.yml",
+  "LICENSING.md",
+  "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+  "research/private_app_cpu/owned_buffer_standalone/README.md",
+  "tools/ci/clang_known_calibration.py",
+  "tools/ci/clang_ram_automatic_route_policy.json",
+  "tools/ci/clang_ram_direct_analyzer.py",
+  "tools/ci/clang_ram_direct_enrollment.json",
+  "tools/ci/clang_ram_direct_material.py",
+  "tools/ci/test_clang_ram_automatic_host.py",
+  "tools/ci/test_clang_ram_automatic_route.py",
+  "tools/ci/test_clang_ram_direct_analyzer.py",
+  "tools/ci/test_clang_ram_direct_material.py"
+]'''))
+MIXED128_ROUTE_CASES = json.loads(r'''[
+  {
+    "case": "PASS",
+    "verdict": "PASS",
+    "before": "db8f1d2ba6bc5e375bd404130d4cb371c957efd74f5ead0349ea469683b117de",
+    "head": "efa5f706e3e6b0aa92b07006fbc2da9508892dc1d24f1f3f3332006c605ac2e8",
+    "beforeTree": "407014d84f3a70b50454168dd6f718bc07fd9de59ca8e9e971addd184bf8655f",
+    "tree": "1b6069ec7a2677562ebb82cf91e474d52efd5e3fb60f50d2e009b5b794f9f78b",
+    "priorRows": 782,
+    "rows": 786,
+    "priorLeaves": 714,
+    "leaves": 718,
+    "conventional": 332,
+    "raw": [
+      [
+        263,
+        "7f002ad672379c74bd5f059206e15fbdda9090e1651a7c3ce7de5da4ee2e6d57",
+        "b7e8ed055b0b69f5699ea17c7281f62a3d066530",
+        "d7b59c1ba01ab9151ea5ee3640ef4e40041e545db707b999bce02c4c95ccc894"
+      ],
+      [
+        190,
+        "d31588cc1a6c52bc299734ca7da5020ea371d0c10e17f0d931e2610b925a6d48",
+        "1dd34183748b36a8eb5e093cfdbea44159686e7e",
+        "ad9d7a32d6f66320dda6bfc591d74746382336c130bcc327984bda08b722a4ef"
+      ],
+      [
+        101426,
+        "f08e98e95883cf063bcd7cbe64fb46f98708292bc48dcb7cff16695f42ac57b1",
+        "f1cef7f25821ef0814c83ae9bbbe0b17f49c243d",
+        "6140f7ddac8e08d50d9e45fbaad55c7b3d6db4cc2c6f360a8ce1a6d3c737cb86"
+      ],
+      [
+        100795,
+        "2fbb665f2d8b644ae1b303832552884b6010b03879e573f6fb45fc79f3df89dd",
+        "f86b89ef974daa013628aa409745571cb0c36bd6",
+        "36e52896843060766fe1813b9f56a5845ab1cf0b6d3b46faee3a98514220d0c2"
+      ],
+      [
+        2488,
+        "3897e6dc17b2c4d32ad2b25ffec6aad67245fdd7c52a8e404de016f2e7df13f6",
+        "a88ec41751441e187269e965f93e94cb708b7291",
+        "7d9a54f026919919e630c1eac4dc7f1c25c2896d76c5290b8cda90c1623b57a7"
+      ],
+      [
+        21295,
+        "742e52568f7b080024260bc45aec927de6a983c6bd902b74d02268659251a518",
+        "e67c5675d4a1f68457d66458468c83c655a73363",
+        "c77d7bc067987e9743a35ad432c7839fd67ad6ae2c6eab857b2b7e6ebbb089b0"
+      ],
+      [
+        942,
+        "0d32b6ab4b9d4605134f2de821acf90841ddebac0b02dc63e2102a89090c35db",
+        "7a65db3851bf6f008ad8941fa12fa85141718e65",
+        "ce9d7be75c9c765c1fe1ce5882989bfd480094b737614efd4b528ec9625b386d"
+      ]
+    ],
+    "receipt": [
+      2468,
+      "ac9a7189409a1798ecfed1530458f3261f3df3249af034500fa1ffdcd5a5ce43",
+      "3189d66da1b7d5d74ade5988ca9f4a398767712e",
+      "5ab7adba68f95557563ca887b9ba3fb967d7c05e425c5272439dea3c68b0068a"
+    ],
+    "typed": [
+      [
+        ".gitattributes",
+        "GATE_INPUT"
+      ],
+      [
+        ".github/workflows/clang-ram-automatic-scoped.yml",
+        "GATE_INPUT"
+      ],
+      [
+        ".github/workflows/clang-ram-direct-command.yml",
+        "GATE_INPUT"
+      ],
+      [
+        "LICENSING.md",
+        "GATE_INPUT"
+      ],
+      [
+        "research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt",
+        "OUTSIDE_SELECTED_SCOPE"
+      ],
+      [
+        "research/private_app_cpu/owned_buffer_standalone/README.md",
+        "OUTSIDE_SELECTED_SCOPE"
+      ],
+      [
+        "research/private_app_cpu/owned_buffer_standalone/mixed128_historical_CMakeLists.txt",
+        "ENROLLED_TRANSITION"
+      ],
+      [
+        "research/private_app_cpu/owned_buffer_standalone/mixed128_historical_README.txt",
+        "ENROLLED_TRANSITION"
+      ],
+      [
+        "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py",
+        "ENROLLED_TRANSITION"
+      ],
+      [
+        "research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp",
+        "ENROLLED_TRANSITION"
+      ],
+      [
+        "tools/ci/clang_known_calibration.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/clang_ram_automatic_route_policy.json",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/clang_ram_direct_analyzer.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/clang_ram_direct_enrollment.json",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/clang_ram_direct_material.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/test_clang_ram_automatic_host.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/test_clang_ram_automatic_route.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/test_clang_ram_direct_analyzer.py",
+        "GATE_INPUT"
+      ],
+      [
+        "tools/ci/test_clang_ram_direct_material.py",
+        "GATE_INPUT"
+      ]
+    ]
+  },
+  {
+    "case": "EXTRA_OTHER",
+    "verdict": "CURRENT_SHAPE",
+    "before": "db8f1d2ba6bc5e375bd404130d4cb371c957efd74f5ead0349ea469683b117de",
+    "head": "9a8f5c7a9bae3a1136fbae4c71fa83685103427f3f6f20e0806e9c8964b70793",
+    "beforeTree": "407014d84f3a70b50454168dd6f718bc07fd9de59ca8e9e971addd184bf8655f",
+    "tree": "aaac215ae980dce5829b02da0073aa86ad5c2d4e8e64ac275ecae0f37635593f",
+    "priorRows": 782,
+    "rows": 787,
+    "priorLeaves": 714,
+    "leaves": 719,
+    "conventional": 332,
+    "raw": [
+      [
+        263,
+        "2ef0a2166b052dda75dfe3aa7a9d1e45037ebeb334b576b93c47e978100fe6ea",
+        "5b930da4547af1f0f940b5c4eaf79b57cdf2d048",
+        "f9472ea205a716fba58a7b414bf61fce02d7430127ced737b40202c258e1a44d"
+      ],
+      [
+        190,
+        "d31588cc1a6c52bc299734ca7da5020ea371d0c10e17f0d931e2610b925a6d48",
+        "1dd34183748b36a8eb5e093cfdbea44159686e7e",
+        "ad9d7a32d6f66320dda6bfc591d74746382336c130bcc327984bda08b722a4ef"
+      ],
+      [
+        101582,
+        "9eecc04a279eb22f197722fbe48b494961df6db3669d0f563bee002ae5ffe3d2",
+        "ffd47c305e51156a3b579be408720d2292166c85",
+        "9ca376a9045f4c8252246e0aee8e03faa3e390743c506cf83e1ac1604ed17c2f"
+      ],
+      [
+        100795,
+        "2fbb665f2d8b644ae1b303832552884b6010b03879e573f6fb45fc79f3df89dd",
+        "f86b89ef974daa013628aa409745571cb0c36bd6",
+        "36e52896843060766fe1813b9f56a5845ab1cf0b6d3b46faee3a98514220d0c2"
+      ],
+      [
+        2488,
+        "3897e6dc17b2c4d32ad2b25ffec6aad67245fdd7c52a8e404de016f2e7df13f6",
+        "a88ec41751441e187269e965f93e94cb708b7291",
+        "7d9a54f026919919e630c1eac4dc7f1c25c2896d76c5290b8cda90c1623b57a7"
+      ],
+      [
+        21295,
+        "742e52568f7b080024260bc45aec927de6a983c6bd902b74d02268659251a518",
+        "e67c5675d4a1f68457d66458468c83c655a73363",
+        "c77d7bc067987e9743a35ad432c7839fd67ad6ae2c6eab857b2b7e6ebbb089b0"
+      ],
+      [
+        1021,
+        "abb532778d99b8eb54b1782fd354b72d053504722e896c7b18b43ce93c7173c2",
+        "c6aea86b341e035fdbc238380f091f84060b88b9",
+        "6407d2e65ec8817cce4a52ad85d931f677dcdff33036acd89106e34f018f62e8"
+      ]
+    ]
+  },
+  {
+    "case": "MISSING_TRANSITION",
+    "verdict": "SHAPE_TRANSITION",
+    "before": "db8f1d2ba6bc5e375bd404130d4cb371c957efd74f5ead0349ea469683b117de",
+    "head": "bc9ecc0a6840020d9ea9b1b828ecb3453d320b8431bf6b00502dba16c903554c",
+    "beforeTree": "407014d84f3a70b50454168dd6f718bc07fd9de59ca8e9e971addd184bf8655f",
+    "tree": "11129c795061b7dc0fddf30f83196403cc328d950ca69ef2fb2f90da5f1dd6ef",
+    "priorRows": 782,
+    "rows": 786,
+    "priorLeaves": 714,
+    "leaves": 718,
+    "conventional": 332,
+    "raw": [
+      [
+        263,
+        "df5cfe8b9a16d651c1e0966f27ff16c47a228dea3dc313be150d54b20c036406",
+        "c50cf97ea2db26be2a3d04195248b7a56034091d",
+        "5cabc624211eb718ba52ceae0a288e609b525f53d1bc18f258086c6eb5be316b"
+      ],
+      [
+        190,
+        "d31588cc1a6c52bc299734ca7da5020ea371d0c10e17f0d931e2610b925a6d48",
+        "1dd34183748b36a8eb5e093cfdbea44159686e7e",
+        "ad9d7a32d6f66320dda6bfc591d74746382336c130bcc327984bda08b722a4ef"
+      ],
+      [
+        101426,
+        "f9e46189f40ce80a1dca73a3a1bba3140b7f20edcaa64876e5a4ccc3544d82df",
+        "34aee9c41746e33254551adb2f009ff0b321a897",
+        "7db0bbdfc1c3377b40d5f9c42cc8c54559aa391af8f3a1ab3e962ab482e90866"
+      ],
+      [
+        100795,
+        "2fbb665f2d8b644ae1b303832552884b6010b03879e573f6fb45fc79f3df89dd",
+        "f86b89ef974daa013628aa409745571cb0c36bd6",
+        "36e52896843060766fe1813b9f56a5845ab1cf0b6d3b46faee3a98514220d0c2"
+      ],
+      [
+        2404,
+        "7e80c0556b4d6a5fd548c800aaf10dd8c81cabc52886bd96d77c5d027a4a99d2",
+        "612ad9b2bfdc44850ee4310ee0694bcb866d66d7",
+        "237ce2c2b4ade5428f1b12a2c1e725049c376b1d20e4146a6aa14da648437c4c"
+      ],
+      [
+        21295,
+        "742e52568f7b080024260bc45aec927de6a983c6bd902b74d02268659251a518",
+        "e67c5675d4a1f68457d66458468c83c655a73363",
+        "c77d7bc067987e9743a35ad432c7839fd67ad6ae2c6eab857b2b7e6ebbb089b0"
+      ],
+      [
+        942,
+        "0d32b6ab4b9d4605134f2de821acf90841ddebac0b02dc63e2102a89090c35db",
+        "7a65db3851bf6f008ad8941fa12fa85141718e65",
+        "ce9d7be75c9c765c1fe1ce5882989bfd480094b737614efd4b528ec9625b386d"
+      ]
+    ]
+  },
+  {
+    "case": "MISSING_DIFF",
+    "verdict": "DIFF_EXACT",
+    "before": "db8f1d2ba6bc5e375bd404130d4cb371c957efd74f5ead0349ea469683b117de",
+    "head": "efa5f706e3e6b0aa92b07006fbc2da9508892dc1d24f1f3f3332006c605ac2e8",
+    "beforeTree": "407014d84f3a70b50454168dd6f718bc07fd9de59ca8e9e971addd184bf8655f",
+    "tree": "1b6069ec7a2677562ebb82cf91e474d52efd5e3fb60f50d2e009b5b794f9f78b",
+    "priorRows": 782,
+    "rows": 786,
+    "priorLeaves": 714,
+    "leaves": 718,
+    "conventional": 332,
+    "raw": [
+      [
+        263,
+        "7f002ad672379c74bd5f059206e15fbdda9090e1651a7c3ce7de5da4ee2e6d57",
+        "b7e8ed055b0b69f5699ea17c7281f62a3d066530",
+        "d7b59c1ba01ab9151ea5ee3640ef4e40041e545db707b999bce02c4c95ccc894"
+      ],
+      [
+        190,
+        "d31588cc1a6c52bc299734ca7da5020ea371d0c10e17f0d931e2610b925a6d48",
+        "1dd34183748b36a8eb5e093cfdbea44159686e7e",
+        "ad9d7a32d6f66320dda6bfc591d74746382336c130bcc327984bda08b722a4ef"
+      ],
+      [
+        101426,
+        "f08e98e95883cf063bcd7cbe64fb46f98708292bc48dcb7cff16695f42ac57b1",
+        "f1cef7f25821ef0814c83ae9bbbe0b17f49c243d",
+        "6140f7ddac8e08d50d9e45fbaad55c7b3d6db4cc2c6f360a8ce1a6d3c737cb86"
+      ],
+      [
+        100795,
+        "2fbb665f2d8b644ae1b303832552884b6010b03879e573f6fb45fc79f3df89dd",
+        "f86b89ef974daa013628aa409745571cb0c36bd6",
+        "36e52896843060766fe1813b9f56a5845ab1cf0b6d3b46faee3a98514220d0c2"
+      ],
+      [
+        2488,
+        "3897e6dc17b2c4d32ad2b25ffec6aad67245fdd7c52a8e404de016f2e7df13f6",
+        "a88ec41751441e187269e965f93e94cb708b7291",
+        "7d9a54f026919919e630c1eac4dc7f1c25c2896d76c5290b8cda90c1623b57a7"
+      ],
+      [
+        21295,
+        "742e52568f7b080024260bc45aec927de6a983c6bd902b74d02268659251a518",
+        "e67c5675d4a1f68457d66458468c83c655a73363",
+        "c77d7bc067987e9743a35ad432c7839fd67ad6ae2c6eab857b2b7e6ebbb089b0"
+      ],
+      [
+        858,
+        "664666d20e18e020680e53478494682ccbfe6bff46906702087a86505974060b",
+        "fdecf214d5922db88beba579ee3390b0fc5f62d4",
+        "3f24d78638ad3cd904220d70007a23550809ede528bc92d658cc19747cb7016d"
+      ]
+    ]
+  },
+  {
+    "case": "MISSING_CONVENTIONAL",
+    "verdict": "CONVENTIONAL_ROSTER",
+    "before": "db8f1d2ba6bc5e375bd404130d4cb371c957efd74f5ead0349ea469683b117de",
+    "head": "efa5f706e3e6b0aa92b07006fbc2da9508892dc1d24f1f3f3332006c605ac2e8",
+    "beforeTree": "407014d84f3a70b50454168dd6f718bc07fd9de59ca8e9e971addd184bf8655f",
+    "tree": "1b6069ec7a2677562ebb82cf91e474d52efd5e3fb60f50d2e009b5b794f9f78b",
+    "priorRows": 782,
+    "rows": 786,
+    "priorLeaves": 714,
+    "leaves": 718,
+    "conventional": 331,
+    "raw": [
+      [
+        263,
+        "7f002ad672379c74bd5f059206e15fbdda9090e1651a7c3ce7de5da4ee2e6d57",
+        "b7e8ed055b0b69f5699ea17c7281f62a3d066530",
+        "d7b59c1ba01ab9151ea5ee3640ef4e40041e545db707b999bce02c4c95ccc894"
+      ],
+      [
+        190,
+        "d31588cc1a6c52bc299734ca7da5020ea371d0c10e17f0d931e2610b925a6d48",
+        "1dd34183748b36a8eb5e093cfdbea44159686e7e",
+        "ad9d7a32d6f66320dda6bfc591d74746382336c130bcc327984bda08b722a4ef"
+      ],
+      [
+        101426,
+        "f08e98e95883cf063bcd7cbe64fb46f98708292bc48dcb7cff16695f42ac57b1",
+        "f1cef7f25821ef0814c83ae9bbbe0b17f49c243d",
+        "6140f7ddac8e08d50d9e45fbaad55c7b3d6db4cc2c6f360a8ce1a6d3c737cb86"
+      ],
+      [
+        100795,
+        "2fbb665f2d8b644ae1b303832552884b6010b03879e573f6fb45fc79f3df89dd",
+        "f86b89ef974daa013628aa409745571cb0c36bd6",
+        "36e52896843060766fe1813b9f56a5845ab1cf0b6d3b46faee3a98514220d0c2"
+      ],
+      [
+        2488,
+        "3897e6dc17b2c4d32ad2b25ffec6aad67245fdd7c52a8e404de016f2e7df13f6",
+        "a88ec41751441e187269e965f93e94cb708b7291",
+        "7d9a54f026919919e630c1eac4dc7f1c25c2896d76c5290b8cda90c1623b57a7"
+      ],
+      [
+        21295,
+        "742e52568f7b080024260bc45aec927de6a983c6bd902b74d02268659251a518",
+        "e67c5675d4a1f68457d66458468c83c655a73363",
+        "c77d7bc067987e9743a35ad432c7839fd67ad6ae2c6eab857b2b7e6ebbb089b0"
+      ],
+      [
+        942,
+        "0d32b6ab4b9d4605134f2de821acf90841ddebac0b02dc63e2102a89090c35db",
+        "7a65db3851bf6f008ad8941fa12fa85141718e65",
+        "ce9d7be75c9c765c1fe1ce5882989bfd480094b737614efd4b528ec9625b386d"
+      ]
+    ]
+  }
+]''')
+
+
+def mixed128_route_fixture(case):
+    names = sorted(set(MERKLE_ROUTE_BEFORE_PATHS).union(MERKLE_ROUTE_ADDED))
+    assert len(names) == 714 and shape(names) == "e1e2178a1b23ff4139d89130fe92c4808d38fddb9fabcdf897d89a6efaaca4cd"
+    old_conventional = sorted(name for name in names if name.endswith((".cpp", ".hpp", ".hlsl")))
+    current_conventional = sorted(set(old_conventional).union(
+        name for name in MIXED128_ROUTE_ADDED if name.endswith((".cpp", ".hpp", ".hlsl"))))
+    assert len(old_conventional) == 331 and len(current_conventional) == 332
+    previous = {name: ("prior mixed128 route witness " + name + "\n").encode() for name in names}
+    previous[route.MATERIAL] = canonical({"scope": "MIXED128_CONVENTIONAL_OTHER_TRANSITION",
+                                          "conventional": old_conventional, "version": 1})
+    previous[route.POLICY] = canonical(policy_for(previous))
+    before_tree, before_rows = invented_tree(previous)
+    previous_commit = commit(before_tree, marker="mixed128-before")
+    before = blob(b"commit", previous_commit)
+    current = dict(previous)
+    for name in MIXED128_ROUTE_MODIFIED + MIXED128_ROUTE_ADDED:
+        current[name] = ("current mixed128 route witness " + name + "\n").encode()
+    material_raw = canonical({"scope": "MIXED128_CONVENTIONAL_OTHER_TRANSITION",
+                              "conventional": current_conventional, "version": 1})
+    current[route.MATERIAL] = material_raw
+    current[route.POLICY] = canonical(policy_for(current, previous))
+    if case == "EXTRA_OTHER":
+        current["research/private_app_cpu/owned_buffer_standalone/mixed128_extra_unenrolled.txt"] = b"invented extra OTHER\n"
+    if case == "MISSING_TRANSITION":
+        bad = json.loads(current[route.POLICY])
+        bad["transition"]["added"] = bad["transition"]["added"][:-1]
+        current[route.POLICY] = canonical(bad)
+    if case == "MISSING_CONVENTIONAL":
+        current_conventional.remove("research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp")
+    current_tree, current_rows = invented_tree(current)
+    current_commit = commit(current_tree, [before], marker="mixed128-current")
+    head = blob(b"commit", current_commit)
+    changed = sorted(name for name in set(previous) | set(current) if previous.get(name) != current.get(name))
+    if case == "MISSING_DIFF":
+        changed.remove(MIXED128_ROUTE_ADDED[0])
+    changed_raw = ("\0".join(changed) + "\0").encode()
+    return {
+        "head": head, "before": before, "current_commit": current_commit, "previous_commit": previous_commit,
+        "current_tree_raw": current_rows, "previous_tree_raw": before_rows, "changed_raw": changed_raw,
+        "route_raw": current[route.POLICY], "material_raw": material_raw,
+        "conventional": current_conventional, "material": material,
+    }
+
+
 class AutomaticRouteTests(unittest.TestCase):
     def assert_hold(self, arguments):
         with self.assertRaises((route.RouteHold, material.MaterialHold)):
@@ -1559,9 +2000,42 @@ class AutomaticRouteTests(unittest.TestCase):
                         route.classify(**args)
 
 
+        # Current 332 conventional + three OTHER additions: exact five separately frozen native witnesses.
+        self.assertEqual(len(MIXED128_ROUTE_ADDED), 4)
+        self.assertEqual(len(MIXED128_ROUTE_MODIFIED), 15)
+        self.assertEqual(len(MIXED128_ROUTE_CASES), 5)
+        for expected in MIXED128_ROUTE_CASES:
+            with self.subTest(mixed128_native_route=expected["case"]):
+                args = mixed128_route_fixture(expected["case"])
+                self.assertEqual((args["head"], args["before"]), (expected["head"], expected["before"]))
+                self.assertEqual(len(args["conventional"]), expected["conventional"])
+                keys = ("current_commit", "previous_commit", "current_tree_raw", "previous_tree_raw",
+                        "route_raw", "material_raw", "changed_raw")
+                for key, pin in zip(keys, expected["raw"], strict=True):
+                    self.assertEqual(_native_cap_pin(args[key]), tuple(pin))
+                for key, tree_root, count, leaf_count in (
+                    ("previous_tree_raw", expected["beforeTree"], expected["priorRows"], expected["priorLeaves"]),
+                    ("current_tree_raw", expected["tree"], expected["rows"], expected["leaves"]),
+                ):
+                    tree = material.parse_rows(args[key])
+                    self.assertEqual(material.verify_tree(tree, tree_root),
+                                     {"root": tree_root, "rows": count, "directories": 69})
+                    self.assertEqual(sum(row["role"] == "blob" for row in tree.values()), leaf_count)
+                if expected["verdict"] == "PASS":
+                    receipt = route.classify(**args)
+                    self.assertEqual(_native_cap_pin(canonical(receipt)), tuple(expected["receipt"]))
+                    self.assertEqual(receipt["roster"], expected["typed"])
+                    self.assertEqual((receipt["decision"], receipt["changed"], receipt["conventional"],
+                                       receipt["selected_roles"], receipt["selected_tu"], receipt["outside_selected"]),
+                                     ("PILOT", 19, 332, 12, 7, 320))
+                else:
+                    with self.assertRaisesRegex(route.RouteHold, "^" + expected["verdict"] + "$"):
+                        route.classify(**args)
+
+
 # Actual-actor pure injection KATs. These bodies and native objects are
 # invented independently; no checkout source content, Git process or token.
-ACTOR_FROZEN = json.loads(r'''[{"name":"docs-only","edit":"README.md","transition":false,"decision":"NOT_SELECTED","head":"0c7ae6f325223d23bede7f3e73293db622de3672be10e7c8155c80e2d590cf58","before":"8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d","tree":"4b846a632e847b45bf53529817a36c1f1d9e4e134712e50a3b1bdc494532c760","beforeTree":"4f86479e1907e517bf600719cc060a8807c7ed3d5158eb0c92d7882380db026d","rows":367,"priorRows":367,"shape":"a2dfd91c12cc1d6abf8c1b93933c2cf618e9c60690b5254f63152766dbc60f88","priorShape":"a2dfd91c12cc1d6abf8c1b93933c2cf618e9c60690b5254f63152766dbc60f88","delta":["README.md"],"route":[1958,"8ebec1bf7134d70fbdedc25208942f415cac250bfd4118b8b7f2ec5ac41928e4","a65bbef34e9f53c5d39d970272d93c40df4eeab6b17f4bb6ef8af691a1d6955f"],"event":[541,"576b5a24136b7448001f117bacbdb729104a1c1d8214a3381591cd51042ff2c7","44700a184df0470a3ca115debdec29194f1159ca98fc2f133598398ba505310c"],"outputs":[[65,"d67ba8223c63b48a8be91a33eb7e07b8a2b0743479d416acde5b1fe0e385f4a0","6ffa52388da8b1d130720de4ca8575273edd341c242718d50262a202a9894361"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[264,"05ef476fda0ace87d81209aeeaad870bb53baa0df07335de93f888c4a8ecd3a4","df4bf94c18d59ae0a54a95dbfc6a6e93adfa95b713343100db25d021ad9da141"],[188,"b8f28dfbd2991ecfe66b4b150ea6bcafc457b430ee87faf12cf3288be7595085","743b20305a999c85dc787448499329008bc9d57c490798a6f51408c6c54d7c90"],[38638,"18149eed65849028111a88368a4faad27bbfe7f8d7e3c32ef028043cf7149cf9","5e82d855d47e3c876d8a18e7238b87a2b58a1acc17d643adaa0600637393683d"],[38638,"a8d658ae238955295009edd547109ce26217ff8d582327aa48c17e52812333de","aa91f5f4a8f96200dd6bf516dc5778724aad73ef77f7ddb95aa28095fb855f21"],[10,"786036777b90bca85beb523cadc94d9b2197bf45208344304080b45cb7365df2","4ea56e8e67b5eb173e71476e94651648927682a1ef329616b5607bcacbffe578"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","0c7ae6f325223d23bede7f3e73293db622de3672be10e7c8155c80e2d590cf58"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","4b846a632e847b45bf53529817a36c1f1d9e4e134712e50a3b1bdc494532c760"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","4f86479e1907e517bf600719cc060a8807c7ed3d5158eb0c92d7882380db026d"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d","0c7ae6f325223d23bede7f3e73293db622de3672be10e7c8155c80e2d590cf58"]]},{"name":"selected","edit":"research/adaptive_page/adaptive_page.hpp","transition":false,"decision":"PILOT","head":"99bc52b2a6404283ac2b540a40f5847a41f750c019ca723e5886d8a770eff1cc","before":"8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d","tree":"f70eb5e3c750f9873e440285788b18ccacdb02f0d47dcf38a1c397ceea2b4ea6","beforeTree":"4f86479e1907e517bf600719cc060a8807c7ed3d5158eb0c92d7882380db026d","rows":367,"priorRows":367,"shape":"a2dfd91c12cc1d6abf8c1b93933c2cf618e9c60690b5254f63152766dbc60f88","priorShape":"a2dfd91c12cc1d6abf8c1b93933c2cf618e9c60690b5254f63152766dbc60f88","delta":["research/adaptive_page/adaptive_page.hpp"],"route":[1958,"8ebec1bf7134d70fbdedc25208942f415cac250bfd4118b8b7f2ec5ac41928e4","a65bbef34e9f53c5d39d970272d93c40df4eeab6b17f4bb6ef8af691a1d6955f"],"event":[541,"96aeaaf54861da7aa7c3f2097a876a5aec2bb555783843dd538a1fe52e0b242c","5aa3d2b825a7115f4d39cb973e6d53331d12692df81e7a12072cf4083695c284"],"outputs":[[65,"db1682a36bfce1d158b630db3cca4da37654355760f221629e6c515a2f524adb","39026181ebec2f6b79c5276c3b4cdd1010c141ad9df5ee4d9ca9e09378524f07"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[263,"4ea65163e56c16aa1aa4783791477fcddb4645d0d45bd2b4b9d35596ae6b36a6","d14b624055688ed415258f2c88f9d3458bb3eb0036dc62f474b51f7164e66da7"],[188,"b8f28dfbd2991ecfe66b4b150ea6bcafc457b430ee87faf12cf3288be7595085","743b20305a999c85dc787448499329008bc9d57c490798a6f51408c6c54d7c90"],[38638,"e98e82c95a59760487e56e817c2a38ed0d156556a58e79192455722684ed44a5","91e230c3bfa963e03067abbd42812cc48cb7788c5a306bb415a5b2da5296f4ba"],[38638,"a8d658ae238955295009edd547109ce26217ff8d582327aa48c17e52812333de","aa91f5f4a8f96200dd6bf516dc5778724aad73ef77f7ddb95aa28095fb855f21"],[41,"80357d39cd3f721b77d088324fce1ea8525da2a5d639790a52386da0de23e24a","698ebad2c1d8904c88f1a6cca30e62723cfc9536650c865dcf57b8f146b057c2"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","99bc52b2a6404283ac2b540a40f5847a41f750c019ca723e5886d8a770eff1cc"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","f70eb5e3c750f9873e440285788b18ccacdb02f0d47dcf38a1c397ceea2b4ea6"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","4f86479e1907e517bf600719cc060a8807c7ed3d5158eb0c92d7882380db026d"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d","99bc52b2a6404283ac2b540a40f5847a41f750c019ca723e5886d8a770eff1cc"]]},{"name":"outside","edit":"research/invented/t000.cpp","transition":false,"decision":"PILOT","head":"dbec588855d24a381858681b7cf709fc68d2c0fe61927dddb92bc52355495466","before":"8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d","tree":"40ebd7f5e8cd4c4ccf79995c6a9d5ecf7f9500339a1496fb7286e7cfec55bc24","beforeTree":"4f86479e1907e517bf600719cc060a8807c7ed3d5158eb0c92d7882380db026d","rows":367,"priorRows":367,"shape":"a2dfd91c12cc1d6abf8c1b93933c2cf618e9c60690b5254f63152766dbc60f88","priorShape":"a2dfd91c12cc1d6abf8c1b93933c2cf618e9c60690b5254f63152766dbc60f88","delta":["research/invented/t000.cpp"],"route":[1958,"8ebec1bf7134d70fbdedc25208942f415cac250bfd4118b8b7f2ec5ac41928e4","a65bbef34e9f53c5d39d970272d93c40df4eeab6b17f4bb6ef8af691a1d6955f"],"event":[541,"3afee42a547d3ed9548539f1569b36a0f8606ff769c4e93349666c85c795951b","2618e394ed45fb77a29d0bb0391e9187703b332da2fa74285f3e04f6f228ccbf"],"outputs":[[65,"61e3210549222ea9e3f2332c80ac2d1d6881806a5922f253d30e343ae855afb5","bdcf3eb0941c798c2c19af2858b83f1a67fa361bdfb1a316b9e7a6ef811817e6"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[262,"25c6543bc5f75cd3fb34e257fe38215936ec721e61c7a414be34e5e3f3e411bb","eabb14d8a4db2f8be5181d420d171d49dad93576e22d70cd1e401219234349a4"],[188,"b8f28dfbd2991ecfe66b4b150ea6bcafc457b430ee87faf12cf3288be7595085","743b20305a999c85dc787448499329008bc9d57c490798a6f51408c6c54d7c90"],[38638,"f58f3b6c2c7609077327952a128422143d20898d13791d6e5d439a696de64c9a","d1daee4c8a6dea78a4e7a6fec52c27c41f27611cbbb57293c0c593b3bd1c2d6b"],[38638,"a8d658ae238955295009edd547109ce26217ff8d582327aa48c17e52812333de","aa91f5f4a8f96200dd6bf516dc5778724aad73ef77f7ddb95aa28095fb855f21"],[27,"e21ce3a4607a9288006de2a690a22b3b8e2a65c643f81cca7e94a12d495469f2","b5fb9d088314d23ea935258ca2f70e19a432b2e6c79448de1569e75c3c279513"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","dbec588855d24a381858681b7cf709fc68d2c0fe61927dddb92bc52355495466"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","40ebd7f5e8cd4c4ccf79995c6a9d5ecf7f9500339a1496fb7286e7cfec55bc24"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","4f86479e1907e517bf600719cc060a8807c7ed3d5158eb0c92d7882380db026d"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d","dbec588855d24a381858681b7cf709fc68d2c0fe61927dddb92bc52355495466"]]},{"name":"shape-add","edit":"fixture-new.txt","transition":true,"decision":"PILOT","head":"559ec576917a7af21a7971761c1751638c02f2808a7b7fbef662c86142077280","before":"8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d","tree":"9996e5004c1b3466e728da0808d049c3b392c8be64952b8a1491436982d5d9b7","beforeTree":"4f86479e1907e517bf600719cc060a8807c7ed3d5158eb0c92d7882380db026d","rows":368,"priorRows":367,"shape":"afd8d0f9eb329af9d01864f5e3090a77e0815c71c347d79ffca1606bfaa044d2","priorShape":"a2dfd91c12cc1d6abf8c1b93933c2cf618e9c60690b5254f63152766dbc60f88","delta":["fixture-new.txt","tools/ci/clang_ram_automatic_route_policy.json"],"route":[2175,"f96a4ccb23d0835d1afbe18aace4038eb93187ace24d6e0c87ac595c0741e82a","f798451da3ac6f012a3282fa9afba65d8c639cf1a4c4c438234166cdc742f932"],"event":[541,"a061dfffd4ff8fbea6de898ceade19851cab968a4c850df9917215675b24e7b8","9d9467ff06f3b2a49e4d6aaee17901d57d53b38e78f616b47a677236fc238ff9"],"outputs":[[65,"c3f9ead9c3f3c97905503af7fda31d84d5f472aafdca352600863b32354cc5a9","0ff5b6626b2622d60ee1fdfa50214b5c8e8d11fb1e84203f4fc22d3954e646a7"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[264,"7c15bab3bfe88eb49187ab4418102c1c2c0f08a76d003bfd54a271b369f17b47","e9e652d446ed2c3c08fc19f32f58cc7110bf4189f9698ce9b9c5003a5c9c8365"],[188,"b8f28dfbd2991ecfe66b4b150ea6bcafc457b430ee87faf12cf3288be7595085","743b20305a999c85dc787448499329008bc9d57c490798a6f51408c6c54d7c90"],[38731,"a123a248e67a6e085243de8ee2fa930a4a7023a2c685b4a8b9781b99c8683a9c","8240af22e769c8441aeeabe538cd293d0de2f212475a2d40eb13370c4124a6a8"],[38638,"a8d658ae238955295009edd547109ce26217ff8d582327aa48c17e52812333de","aa91f5f4a8f96200dd6bf516dc5778724aad73ef77f7ddb95aa28095fb855f21"],[63,"96e9ed78aeeffef6e03112ebda90b05a552bf3890e6f7e9de7da698d1f128bc4","cd9a8394c365ebe1e10c1db54a86a2eb833c992ec21b6bdce3c1def0ef8d174b"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","559ec576917a7af21a7971761c1751638c02f2808a7b7fbef662c86142077280"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","9996e5004c1b3466e728da0808d049c3b392c8be64952b8a1491436982d5d9b7"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","4f86479e1907e517bf600719cc060a8807c7ed3d5158eb0c92d7882380db026d"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","8335badd9b5612bc753b8ac86eba6a942a13f4a4eb3b75dfb3029473a8d23a8d","559ec576917a7af21a7971761c1751638c02f2808a7b7fbef662c86142077280"]]}]''')
+ACTOR_FROZEN = json.loads(r'''[{"name":"docs-only","edit":"README.md","transition":false,"decision":"NOT_SELECTED","head":"debdc3d83b2ab78bdd7f522d0599b1a491b35ed992c16a056d020ac3e30f0644","before":"b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","tree":"24fb92e5f9431620d86dab1dbf1951c432237f47b15489cbefdfdafdb4e9efc5","beforeTree":"7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb","rows":368,"priorRows":368,"shape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","priorShape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","delta":["README.md"],"route":[1958,"95cf1a3589b72fb8b0ce1729d56857e5201a1f69f264c95596191f00ec61adbf","db7fa0e6cf5c7fb1df0c0fd3ca29192ef610f3dbd2744876dafa7dfe74faf8cb"],"event":[541,"ef4a3fe3d9e4000e2b5e36f622861f13085232f8b260c45e6b4a0986aaa6350e","352b566c72a22a09ff55b442562b7cf5247aaf8a2bc7049173210358c5a0ec60"],"outputs":[[65,"8bf2e56fb16511467de95f787b201686fa7419f5685778a3d0d875d3209ae1aa","b02f456bff14185a61a1c29c821ab2e212f7e3d003434bf1fb34932e771a16e6"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[264,"0392ff7cb686c47383224d3e0ed815af959d22fa5b6b75efd96dfe7eadbde49b","c190d8868a76329df359997cc425bdbaaee1d03439e5cbe21a74450f63f7a351"],[188,"46fccdeed7431ffd5f2633e924a1d9db857ada58286ab6e3980bf79681ae2ee3","3286d5d43f04b4c02a3430a1197ef70fc800c3d86a596bacdfdc545aa0a8123d"],[38742,"faeb491b6803dca88fd11250f9b6f5f77ab47821ad083fec49d4a8ca47b9debb","3ea2b7e67490dfa237bbdc9904b7139f09f7e70e7b167229558da8cb877a4033"],[38742,"015815ed1f152baf8afe5337f232118b6c404aa8b17f93141a5dc124ff0155e8","d604c5b973cc34d8bc1ea4c3c3daeaf8ea6745275974aaadfc5438484b18864b"],[10,"786036777b90bca85beb523cadc94d9b2197bf45208344304080b45cb7365df2","4ea56e8e67b5eb173e71476e94651648927682a1ef329616b5607bcacbffe578"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","debdc3d83b2ab78bdd7f522d0599b1a491b35ed992c16a056d020ac3e30f0644"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","24fb92e5f9431620d86dab1dbf1951c432237f47b15489cbefdfdafdb4e9efc5"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","debdc3d83b2ab78bdd7f522d0599b1a491b35ed992c16a056d020ac3e30f0644"]]},{"name":"selected","edit":"research/adaptive_page/adaptive_page.hpp","transition":false,"decision":"PILOT","head":"ccb9e5c7266f25bea6ce4b77319c78e25ea914dbef3c63ae70548f764051cb79","before":"b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","tree":"31413b21f272c2cae30505e237b37b1ff3205ed08213366a282245f8b28d44b3","beforeTree":"7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb","rows":368,"priorRows":368,"shape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","priorShape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","delta":["research/adaptive_page/adaptive_page.hpp"],"route":[1958,"95cf1a3589b72fb8b0ce1729d56857e5201a1f69f264c95596191f00ec61adbf","db7fa0e6cf5c7fb1df0c0fd3ca29192ef610f3dbd2744876dafa7dfe74faf8cb"],"event":[541,"449db6ce0f3538d9cd3de98851bd4a2a7221d47e4aac278158f5a3bb7eb9abbb","0324c4ad43a6449cefc4b0435fecc3c5dd0edf1576230eab927298b8411cb877"],"outputs":[[65,"d5d4de8e41ef3a38682fc269eafb9473487ad2e2de70eb21d0c00d8630a90167","7834ba529a24106f5499768559eee46cf9ac6da2c66c4575c614304bc0d63e4c"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[263,"8153fd440a59723b35c6626cc25209d241f6180797cc69eb2e10f8063edde04c","58d773254daba94df38aa0a6667fdfd51dada7d76fdf839dfc551a75ed2371be"],[188,"46fccdeed7431ffd5f2633e924a1d9db857ada58286ab6e3980bf79681ae2ee3","3286d5d43f04b4c02a3430a1197ef70fc800c3d86a596bacdfdc545aa0a8123d"],[38742,"482d05cc84d3708961bd3ab2cdee343fbfcf6a54f5a35085a2f6d0d055bf317d","2d39751675143742a346b86edbf0f72e82c1e3d7665bab1dd7e99ad4a1999c45"],[38742,"015815ed1f152baf8afe5337f232118b6c404aa8b17f93141a5dc124ff0155e8","d604c5b973cc34d8bc1ea4c3c3daeaf8ea6745275974aaadfc5438484b18864b"],[41,"80357d39cd3f721b77d088324fce1ea8525da2a5d639790a52386da0de23e24a","698ebad2c1d8904c88f1a6cca30e62723cfc9536650c865dcf57b8f146b057c2"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","ccb9e5c7266f25bea6ce4b77319c78e25ea914dbef3c63ae70548f764051cb79"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","31413b21f272c2cae30505e237b37b1ff3205ed08213366a282245f8b28d44b3"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","ccb9e5c7266f25bea6ce4b77319c78e25ea914dbef3c63ae70548f764051cb79"]]},{"name":"outside","edit":"research/invented/t000.cpp","transition":false,"decision":"PILOT","head":"e07c1deac89e059c43c3e296de6460e81db8f00f054b1f8d2e9a59eb9d0c6d4e","before":"b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","tree":"8e877ec3ef3d22c03b49297b7f106ca6fc4be0086f22e7b1a94e1317079890ea","beforeTree":"7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb","rows":368,"priorRows":368,"shape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","priorShape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","delta":["research/invented/t000.cpp"],"route":[1958,"95cf1a3589b72fb8b0ce1729d56857e5201a1f69f264c95596191f00ec61adbf","db7fa0e6cf5c7fb1df0c0fd3ca29192ef610f3dbd2744876dafa7dfe74faf8cb"],"event":[541,"13b3d1f73877485d266f21d0e132b8e8fbd9bf26db06216f4b07855147d646bb","0560e3afd6436e84d8b1d9a0a6c242ea6159ac16958290c4a3b3774e0ea67824"],"outputs":[[65,"94524bf11477da80a31d3aee0f76b3f9654cf174038673a5fb359b73ea8a3719","35bd45aeb7248b034ae8e1a73be3b7de6fcb59b6ba3ce2f5c88f3ac6a1bd39c1"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[262,"637065362a33a7c18129e05008344a12b4c99cdbe15d268682c589062f241b05","4690f1166b2b423d533bfc1dd61ff88c94269b05e1f8637cca98aa90e0f917e8"],[188,"46fccdeed7431ffd5f2633e924a1d9db857ada58286ab6e3980bf79681ae2ee3","3286d5d43f04b4c02a3430a1197ef70fc800c3d86a596bacdfdc545aa0a8123d"],[38742,"168a023ba354c7a91f22b75d0e40d13dfd08d3ce5ced776ac46592f67b484a85","10d7656e8e77be6a086a9046516303266aef1619c161d370eda8f03817a78fa5"],[38742,"015815ed1f152baf8afe5337f232118b6c404aa8b17f93141a5dc124ff0155e8","d604c5b973cc34d8bc1ea4c3c3daeaf8ea6745275974aaadfc5438484b18864b"],[27,"e21ce3a4607a9288006de2a690a22b3b8e2a65c643f81cca7e94a12d495469f2","b5fb9d088314d23ea935258ca2f70e19a432b2e6c79448de1569e75c3c279513"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","e07c1deac89e059c43c3e296de6460e81db8f00f054b1f8d2e9a59eb9d0c6d4e"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","8e877ec3ef3d22c03b49297b7f106ca6fc4be0086f22e7b1a94e1317079890ea"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","e07c1deac89e059c43c3e296de6460e81db8f00f054b1f8d2e9a59eb9d0c6d4e"]]},{"name":"shape-add","edit":"fixture-new.txt","transition":true,"decision":"PILOT","head":"deaa43c4d89c2f62ef5f5dda29102e95081fe4e5a1d2e72d860ed4c465b92e4e","before":"b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","tree":"27324cf45cabe6cf8248b2c8ceba79684e3254f7650f48aa7f5794a604098224","beforeTree":"7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb","rows":369,"priorRows":368,"shape":"19240baea699fc18f447b11b72a43c8ae4bb2cea6634dbb15161a0f1d6e128be","priorShape":"dbb9130bf60625e90b8d5376e42e166c94eb64f0b5ac0d4ecab3f5505c506d93","delta":["fixture-new.txt","tools/ci/clang_ram_automatic_route_policy.json"],"route":[2175,"4637e4e041fe3727b0cd5ad5c575555f1bdb74cd2664ab394f928a85f4b62208","ee5c02000d3d7e4604ed783133374e9fee5d7f695ed4095374c564af5cd7d010"],"event":[541,"6ab0d4349320610c990ff1c7fc8adaaa919bf1678b9e6d9d95a488152360637c","629e18856478def344bef7b47806ab772795bb7a969e3b1fa6e00da70a2b1ebd"],"outputs":[[65,"c278ad655cb5a2ababaa8d4ee8ae061f597a24281ca359cb4d8d51690fa677c5","cb49028f086d652dbed4e8e580cde636511679835fab3d07fce16d8df28d6d70"],[7,"74b4147957813b62cc8987f2b711ddb31f8cb46dcbf71502033da66053c8780a","7228341094873855aab16bee01cec898a1d98688a59553d58eddd1a18a62c6e5"],[264,"859d7790bc819628c443599c3ae21dbbdfbe0bf509361c2e813c1b92e29e43e9","fe9352e6cfcdc390591334a9fd1f54af6afc573e73bbd48812f8ca6698eaaf44"],[188,"46fccdeed7431ffd5f2633e924a1d9db857ada58286ab6e3980bf79681ae2ee3","3286d5d43f04b4c02a3430a1197ef70fc800c3d86a596bacdfdc545aa0a8123d"],[38835,"ec561b9b19ec576993493c32de3fc4704bb151d38c4f8d178a2dee1c02de4f82","8a06237c0be2d52f4864b910d299fbf4be5ba83790347f7084af4bd01712f9b2"],[38742,"015815ed1f152baf8afe5337f232118b6c404aa8b17f93141a5dc124ff0155e8","d604c5b973cc34d8bc1ea4c3c3daeaf8ea6745275974aaadfc5438484b18864b"],[63,"96e9ed78aeeffef6e03112ebda90b05a552bf3890e6f7e9de7da698d1f128bc4","cd9a8394c365ebe1e10c1db54a86a2eb833c992ec21b6bdce3c1def0ef8d174b"]],"argv":[["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--verify","HEAD"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","rev-parse","--show-object-format=storage"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","deaa43c4d89c2f62ef5f5dda29102e95081fe4e5a1d2e72d860ed4c465b92e4e"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","cat-file","commit","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","27324cf45cabe6cf8248b2c8ceba79684e3254f7650f48aa7f5794a604098224"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","ls-tree","-r","-t","-z","--full-tree","7c26b83230016cf02da3c6a0ff39bac4082b42717bf432ab507f1e964d87a4eb"],["/usr/bin/git","-c","core.fsmonitor=false","-c","core.hooksPath=/dev/null","-c","protocol.allow=never","--no-replace-objects","--no-optional-locks","diff-tree","--no-commit-id","--name-only","-z","-r","--no-renames","--no-ext-diff","--no-textconv","b521ff904b8bf42387f1be41918f78d52523acf4a48f8d70e10934ad42dc5621","deaa43c4d89c2f62ef5f5dda29102e95081fe4e5a1d2e72d860ed4c465b92e4e"]]}]''')
 ACTOR_MATERIAL_FIXED = json.loads(r'''{"schema":"FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R2","git_object_format":"sha256","basis":["-std=c++20","-Wall","-Wextra","-Wpedantic","-Werror","-O2"],"reference":{"head":"1111111111111111111111111111111111111111111111111111111111111111","tree":"2222222222222222222222222222222222222222222222222222222222222222","existing_cpu_run":1,"existing_cpu_job":2,"existing_cpu_head":"3333333333333333333333333333333333333333333333333333333333333333"},"scope":"Invented source-only complete material policy","direct_roles":[{"source":"research/adaptive_page/adaptive_page_contract.cpp","local_dependencies":["research/adaptive_page/adaptive_page_contract.cpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/gpu_compact_predecessor_contract.cpp","local_dependencies":["research/adaptive_page/gpu_compact_predecessor_contract.cpp","research/adaptive_page/gpu_compact_predecessor.hpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/link_peer.cpp","local_dependencies":["research/adaptive_page/link_peer.cpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp","local_dependencies":["research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/owned_adaptive_arena_contract.cpp","local_dependencies":["research/adaptive_page/owned_adaptive_arena_contract.cpp","research/adaptive_page/owned_adaptive_arena.hpp","research/adaptive_page/owned_adaptive_buffer.hpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/owned_adaptive_buffer_contract.cpp","local_dependencies":["research/adaptive_page/owned_adaptive_buffer_contract.cpp","research/adaptive_page/owned_adaptive_buffer.hpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]},{"source":"research/adaptive_page/owned_adaptive_page_contract.cpp","local_dependencies":["research/adaptive_page/owned_adaptive_page_contract.cpp","research/adaptive_page/owned_adaptive_page.hpp","research/adaptive_page/adaptive_page.hpp"]}]}''')
 ACTOR_FAULTS = json.loads(r'''[["event-forced",0],["event-head-contradiction",0],["context-head-before-equal",0],["material-policy-count-minus-one",0],["route-policy-omits-host-gate",0],["git-sha-non-hex",0],["head-raw-other-valid-native",1],["format-sha1",2],["current-commit-body-appended",3],["current-native-parent-other",3],["previous-commit-body-appended",4],["current-tree-mode-mutated",5],["current-material-policy-valid-unrelated-native",5],["current-route-policy-valid-unrelated-native",5],["current-unenrolled-conventional-leaf",5],["previous-tree-mode-mutated",6],["diff-omitted",7],["diff-extra",7],["natural-nonzero",2],["owner-unknown",3],["argv-other",4],["stderr-nonempty",5],["stdout-sha-mismatch-ordinal-1",1],["stdout-sha-mismatch-ordinal-2",2],["stdout-sha-mismatch-ordinal-3",3],["stdout-sha-mismatch-ordinal-4",4],["stdout-sha-mismatch-ordinal-5",5],["stdout-sha-mismatch-ordinal-6",6],["stdout-sha-mismatch-ordinal-7",7]]''')
 ACTOR_CAPS = (128, 32, 1048576, 1048576, 524288, 524288, 16384)
@@ -1578,7 +2052,7 @@ def actor_pin(raw):
 def actor_fixture(case, fault=""):
     import copy
 
-    others = ([f"research/invented/t{i:03d}.cpp" for i in range(145)]
+    others = ([f"research/invented/t{i:03d}.cpp" for i in range(146)]
               + [f"research/invented/h{i:03d}.hpp" for i in range(170)]
               + [f"research/invented/s{i}.hlsl" for i in range(4)])
     conventional = sorted(set(route.SELECTED).union(others))
@@ -1714,7 +2188,7 @@ class AutomaticActorTransportTests(unittest.TestCase):
         return calibration.automatic_route_join(args["env"], args["event"], args["route"],
                                                 args["material"], args["git"], route, material, fake)
 
-    def test_exact_route331_four_frozen_native_transports(self):
+    def test_exact_route332_four_frozen_native_transports(self):
         for case in ACTOR_FROZEN:
             with self.subTest(case=case["name"]):
                 args = actor_fixture(case)
@@ -1723,7 +2197,7 @@ class AutomaticActorTransportTests(unittest.TestCase):
                     self.assertEqual(args[key], case[key])
                 self.assertEqual(actor_pin(args["event"]), case["event"])
                 self.assertEqual(actor_pin(args["route"]), case["route"])
-                self.assertEqual(actor_pin(args["material"]), [35457,"4dbb02861064c86c27b84d4db94ce916389b2f7dcbee12fabbc93b830bf25bea","db898672603df07a2a7b0f892031110958672af79f9c52066b23a64549274650"])
+                self.assertEqual(actor_pin(args["material"]), [35554,"7ff25971762e8efe5b193f3a6f80377efbe17af142cf63f45f143c934d5097c2","f9bf6a6383b6d91e381379db9bfeaffeadd8655073d43829bbf7d34a33e2175e"])
                 self.assertEqual([actor_pin(raw) for raw in args["outputs"]], case["outputs"])
                 self.assertEqual([list(argv) for argv in args["argv"]], case["argv"])
                 calls = []
@@ -1731,7 +2205,7 @@ class AutomaticActorTransportTests(unittest.TestCase):
                 self.assertEqual(calls, list(ACTOR_LABELS))
                 self.assertEqual(result["result"]["decision"], case["decision"])
                 self.assertEqual((result["result"]["conventional"], result["result"]["outside_selected"]),
-                                 (331, 319))
+                                 (332, 320))
                 self.assertEqual(len(result["commands"]), 7)
 
     def test_exact_29_prefix_refusals(self):

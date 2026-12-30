@@ -50,6 +50,14 @@ option(FLITZ_RAM_OWNED_BUFFER_SANITIZERS
 option(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV
   "Enable the separate portable sparse logical-volume witnesses" OFF
 )
+option(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV
+  "Enable the separate portable fixed first-party mixed128 workload" OFF
+)
+if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV
+   AND NOT FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
+  message(FATAL_ERROR
+    "Select the explicit standalone sparse volume option first.")
+endif()
 if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV
    AND NOT FLITZ_RAM_ENABLE_OWNED_BUFFER_WORKSPACE_DEV)
   message(FATAL_ERROR
@@ -381,6 +389,143 @@ if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
   )
 endif()
 
+# Extra exact roles only for the independently enabled fixed mixed workload.
+# No supplied interpreter discovery, installation or default runtime dependency.
+if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV)
+  set(FLITZ_RAM_MIXED128_PYTHON "" CACHE FILEPATH
+      "Explicit independently admitted exact CPython 3.12.16")
+  if(NOT IS_ABSOLUTE "${FLITZ_RAM_MIXED128_PYTHON}")
+    message(FATAL_ERROR "Explicit absolute admitted interpreter required.")
+  endif()
+  file(REAL_PATH "${FLITZ_RAM_MIXED128_PYTHON}" ROLE_CANONICAL)
+  if(NOT ROLE_CANONICAL STREQUAL FLITZ_RAM_MIXED128_PYTHON
+     OR IS_SYMLINK "${FLITZ_RAM_MIXED128_PYTHON}"
+     OR NOT EXISTS "${FLITZ_RAM_MIXED128_PYTHON}"
+     OR IS_DIRECTORY "${FLITZ_RAM_MIXED128_PYTHON}")
+    message(FATAL_ERROR "Exact canonical ordinary interpreter required.")
+  endif()
+  owned_buffer_require_exact_role(
+    "research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp"
+    5944
+    "aa2ad57fe4e4a35520cf18e6e4756b81b1cc517154d884be150188606bd7155b"
+  )
+  owned_buffer_require_exact_role(
+    "research/common_cpu_block/owned_paid_record_lane_v1.cpp"
+    18386
+    "22a1a1814013e701f29a4e7c1b618f940641b86dfb93ec083df8666a539efc76"
+  )
+  owned_buffer_require_exact_role(
+    "research/common_cpu_block/owned_stable_radix_graph.hpp"
+    5317
+    "bff82b6787c815b8e097b423dcf997d304653490cca590d0f400bc5aeacfdd0a"
+  )
+  owned_buffer_require_exact_role(
+    "research/common_cpu_block/owned_stable_radix_predecessor.hpp"
+    8288
+    "cb4f02b55e9cf9c4e6a88be9629e2634ddb11e3a2297ff1b56ae14e6b86f7677"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.cpp"
+    15360
+    "c61ddefc8e6a298f94055176f76c397eb4874b1b87dcc9a926a036a8cad0fe6f"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/common_block_store/snapshot_manifest_v1.cpp"
+    20050
+    "7557f0531bfa6c914f107391e8eb4a4f152bd3930ba82398a368fe3a898b95a3"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/common_block_store/win32_pressure_sample_model.hpp"
+    8520
+    "6f76a4e6d79c21f6fa4f0a8133a17874ffa299020ac1b1771969cc24eb4af038"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/common_block_store/win32_pressure_session_v1.cpp"
+    11074
+    "d6e4178c6b29086ac7048704cf5b0970ad5f8eebf803cc257a5c67a0603eaf31"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_buffer_standalone/mixed128_historical_CMakeLists.txt"
+    20487
+    "d6f99e34475686feb2573523580e25d1cb98badb427512426c5748b9459b5a5a"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_buffer_standalone/mixed128_historical_README.txt"
+    7114
+    "342b6962e8248677c7de09eff9819015c6b6c111863e78ec1d371dc2d7e4dd0c"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py"
+    43443
+    "cd125d9347a3135b3e6af7bd0543617a354bb8bec358be6c392554cdc423564b"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp"
+    13530
+    "a0d2b2c89f465689cebf50625d20c14e1e0d1bbb7545f50f464504b6326a1522"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_clean_phrase/owned_suffix_proof.hpp"
+    10515
+    "7613f1265bdb6021153e806e7f489ea5808344b8b18a28b6afacbfc9633ebcd4"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_dataset_file_bridge.hpp"
+    34926
+    "4e1f332d25d742819d90985b67358687cdcc4d567122c7cf0066b011970c0ee5"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_dataset_session.hpp"
+    27270
+    "083bfddff142e2712f5c05f01728323ae28987ab6e747e4a64ab425fa446d6d7"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp"
+    10466
+    "a7f3bf14e9f4a74dbe566864be4ad6574391205fa82c0ee581b17f00286e4fa0"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.cpp"
+    27700
+    "d948c57e8c0b8be78523ce378f82bfc22253694928d811c4c9964f895e77669d"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.hpp"
+    4777
+    "7117d6058a79f5b64b6012ec3896f042d69d3bdb90d3c5af011e222f6b7dfcae"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/owned_workspace_app_win32.cpp"
+    2649
+    "5657b3b7f28f1db5493f4e8610d014dac1db45da4b1cfd4e25a1f05fce5ea452"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/pressure_workspace_gui_mailbox_v1.hpp"
+    15371
+    "20ca34a2bdd694a3d3939a364b58c028bf44c45b40246ad84c520263604eb0bb"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1.hpp"
+    19312
+    "7c89e4b2a7eed2e6e4e3f0cf99a62f626eefe6265912f78d6428a3a427b7700f"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/private_workspace_v1.cpp"
+    12418
+    "21274cb8d4a34ce9140c320f2f294188a5ecfdb754f7e6e860275a2482a7a8da"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/private_workspace_v1_cli.cpp"
+    4982
+    "60fd08777075b60d61db6567b701a24edf9b01fb0be0b901ef8e80e21d882fec"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp"
+    20805
+    "63a36e432a6334d836269f9900fd3346b264f7a142eb9d39b916bf289034cc8d"
+  )
+endif()
+
 project(FlitzRamOwnedBufferResearch LANGUAGES NONE)
 enable_language(CXX)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux"
@@ -535,4 +680,62 @@ if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
     add_test(NAME ${VOLUME_TARGET} COMMAND $<TARGET_FILE:${VOLUME_TARGET}>)
     set_tests_properties(${VOLUME_TARGET} PROPERTIES TIMEOUT 900 RUN_SERIAL TRUE)
   endforeach()
+endif()
+
+# Exact production-no-probe maintained sparse owner and test-only fixture setup.
+if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV)
+  set(MIXED_TARGET flitz_ram_real_mixed128_contract)
+  add_executable(
+    ${MIXED_TARGET}
+    "${OWNED_BUFFER_REPO}/research/common_cpu_block/block_codec_v1.cpp"
+    "${OWNED_BUFFER_STORE}/block_store_v1.cpp"
+    "${OWNED_BUFFER_STORE}/pressure_store_v1.cpp"
+    "${OWNED_BUFFER_APP}/real_mixed128_sparse_workload_reconstitution_r1_test.cpp"
+  )
+  target_include_directories(
+    ${MIXED_TARGET} PRIVATE
+    "${OWNED_BUFFER_REPO}/research/decimal_lane/context_rank"
+    "${OWNED_BUFFER_REPO}/research/decimal_lane/adaptive_context"
+    "${OWNED_BUFFER_REPO}/research/private_app_cpu/owned_clean_phrase"
+  )
+  target_compile_features(${MIXED_TARGET} PRIVATE cxx_std_20)
+  target_compile_definitions(
+    ${MIXED_TARGET} PRIVATE FLITZ_RAM_CLEAN_PHRASE_PROFILE=1
+  )
+  set_target_properties(${MIXED_TARGET} PROPERTIES CXX_EXTENSIONS OFF
+    INTERPROCEDURAL_OPTIMIZATION OFF
+  )
+  target_compile_options(
+    ${MIXED_TARGET} PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
+    -Werror -fno-lto -pthread
+  )
+  target_link_options(${MIXED_TARGET} PRIVATE -fno-lto -pthread)
+  if(FLITZ_RAM_OWNED_BUFFER_SANITIZERS)
+    target_compile_options(
+      ${MIXED_TARGET} PRIVATE
+      -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
+      -fno-omit-frame-pointer -fno-pie
+    )
+    target_link_options(
+      ${MIXED_TARGET} PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie
+    )
+  else()
+    target_compile_options(${MIXED_TARGET} PRIVATE -O2)
+  endif()
+  add_test(NAME flitz_ram_real_mixed128_prepare
+    COMMAND "${FLITZ_RAM_MIXED128_PYTHON}" -I -S -B
+      "${OWNED_BUFFER_SOURCE}/prepare_mixed128_fixture.py"
+      "${OWNED_BUFFER_REPO}" "${OWNED_BUFFER_BINARY}"
+  )
+  set_tests_properties(flitz_ram_real_mixed128_prepare PROPERTIES
+    FIXTURES_SETUP flitz_ram_mixed128_input TIMEOUT 60 RUN_SERIAL TRUE
+  )
+  add_test(NAME ${MIXED_TARGET} COMMAND $<TARGET_FILE:${MIXED_TARGET}>
+    WORKING_DIRECTORY "${OWNED_BUFFER_BINARY}/mixed128-fixture"
+  )
+  set_tests_properties(${MIXED_TARGET} PROPERTIES
+    FIXTURES_REQUIRED flitz_ram_mixed128_input TIMEOUT 2400 RUN_SERIAL TRUE
+  )
 endif()

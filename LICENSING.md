@@ -2565,3 +2565,41 @@ There is no claim of exclusive legal title, redistribution rights, current
 security coverage, product release, Store approval, Smart App Control
 acceptance, signing or fee-free deployment. Independent runtime, provider,
 tool, publisher and service terms and admission remain applicable.
+
+### Original optional fixed first-party mixed128 workload
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the new test/generator and the narrowly extended
+standalone build/documentation roles listed below is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that he holds
+the applicable rights. Earlier source lineage, independently applicable
+licenses, grants and third-party notices remain unchanged. Nothing in
+this designation limits any rights available under applicable AGPL terms
+in a covered modified or combined work; where AGPL applies, the work as a
+whole, including these changes, remains governed by those terms.
+
+The default-off witness uses existing maintained sparse logical-volume
+source, original deterministic first-party source-derived fixtures and
+invented pressure controls. No generated binary dataset, external corpus,
+supplier implementation, driver, runtime, signing or native provider is
+incorporated. The two exact historical text fixture copies preserve the
+original standalone CMake and README prior rights, attribution and grants;
+they are not newly claimed copyrightable expression or a new restriction.
+All other fixed source bodies retain their earlier rights and grants.
+
+- `research/private_app_cpu/real_mixed128_sparse_workload_reconstitution_r1_test.cpp`
+- `research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py`
+- `research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt` (new expression only)
+- `research/private_app_cpu/owned_buffer_standalone/README.md` (new expression only)
+
+Exact historical first-party fixture copies (prior rights unchanged):
+
+- `research/private_app_cpu/owned_buffer_standalone/mixed128_historical_CMakeLists.txt`
+- `research/private_app_cpu/owned_buffer_standalone/mixed128_historical_README.txt`
+
+The protected strict and ASan/UBSan source-only runtime evidence is a
+bounded CPU test, not physical RAM pressure/residency, persistence, native
+GPU work, a real mounted drive, an official benchmark or product/default
+activation. No exclusive title, separate proprietary shipping entitlement,
+signing, fees, Store approval, platform rights or commercial deployment
+is established by this designation.
