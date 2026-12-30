@@ -63,8 +63,10 @@ EXTRA_REASONS = frozenset(("CLASSIFICATION_SHAPE", "CLASSIFICATION_LIMIT"))
 
 def class_text(B, raw):
     B.need(
-        type(raw) is str and 0 < len(raw) <= MAX_CLASS_TEXT
-        and raw.isascii() and all(32 <= ord(ch) <= 126 for ch in raw),
+        type(raw) is str
+        and 0 < len(raw) <= MAX_CLASS_TEXT
+        and raw.isascii()
+        and all(32 <= ord(ch) <= 126 for ch in raw),
         "CLASSIFICATION_SHAPE",
     )
     return raw
@@ -148,10 +150,7 @@ def project(B, observed):
         else:
             groups[(OTHER_TOOL, OTHER_RULE)] += 1
     B.need(len(groups) <= MAX_GROUPS and sum(groups.values()) == len(observed), "CLASSIFICATION_LIMIT")
-    return [
-        {"tool": tool, "rule": rule, "count": count}
-        for (tool, rule), count in sorted(groups.items())
-    ], known
+    return [{"tool": tool, "rule": rule, "count": count} for (tool, rule), count in sorted(groups.items())], known
 
 
 def result_base():
@@ -246,7 +245,9 @@ def job_authority(B, environ):
     workflow_sha = environ.get("GITHUB_WORKFLOW_SHA")
     B.need(
         all(
-            type(value) is str and len(value) == 64 and value != "0" * 64
+            type(value) is str
+            and len(value) == 64
+            and value != "0" * 64
             and all(char in "0123456789abcdef" for char in value)
             for value in (before, required, after, sha, workflow_sha)
         ),
@@ -265,13 +266,13 @@ def main(B):
         B.need(B.token_ok(token), "TOKEN")
         context = B.tls_context(B.ssl)
 
-        def factory(host, timeout):
-            B.need(host == B.API_HOST, "PATH")
-            return B.http.client.HTTPSConnection(B.API_HOST, port=443, timeout=timeout, context=context)
+        factory, connection_check = B.api_connection_policy(B.http.client, B.ssl, context)
 
         def fetch(repo, lane, pagination, remaining, deadline):
             B.need(repo == REPO and lane == "code", "AUTHORITY")
-            return B.fetch_page(repo, lane, pagination, remaining, deadline, token, factory, time.monotonic)
+            return B.fetch_page(
+                repo, lane, pagination, remaining, deadline, token, factory, connection_check, time.monotonic
+            )
 
         result = observe(B, fetch, time.monotonic)
     except B.Hold as error:

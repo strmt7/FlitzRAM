@@ -116,7 +116,7 @@ jobs:
           PINS = {
               ".gitattributes": (50538, "58fc5999aa2baf1b9941f02ba273c6dc3e3175b8b0a1e598b85e023d2f5cc459"),
               ".github/workflows/clang-ram-direct-command.yml": (16760, "b8533a1a3dc2886c258b980a9e2e823bc0f88f671881541618871c37c94ecae5"),
-              "LICENSING.md": (229427, "4f32fd4c78204196a7b48974dcd5712409c836e9b4fc5b4d13880be6ae328e48"),
+              "LICENSING.md": (231674, "aa5c0246acabc608892f692387f3e8703b5ef3d3b00499f39ced16ffa43add6d"),
               "tools/ci/clang_known_calibration.py": (77391, "eae2d4cfc4dc664a6e9e9e7e3b7fa96dda94b37177985d426ae8d0f81e79f66f"),
               "tools/ci/clang_l0_dependency_report.py": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
               "tools/ci/clang_ram_automatic_child.py": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
@@ -213,7 +213,7 @@ jobs:
           def retain_sources():
               global source_unknown
               need(len(PINS) == len(slots) == 25
-                   and sum(pair[0] for pair in PINS.values()) == 1048132)
+                   and sum(pair[0] for pair in PINS.values()) == 1050379)
               for i, (name, pin) in enumerate(PINS.items()):
                   path = source / name
                   need(path.resolve(strict=True) == path)

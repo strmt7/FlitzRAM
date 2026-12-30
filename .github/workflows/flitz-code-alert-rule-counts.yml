@@ -83,7 +83,7 @@ jobs:
                   need(type(path) is type(workflow_root) is pathlib.PosixPath
                        and workflow_root.is_absolute()
                        and path == workflow_root / ".github/workflows/flitz-code-alert-rule-counts.yml")
-                  cap = 67584
+                  cap = 73728
               need(type(size) is int and 0 <= size <= cap and before.st_size == size
                    and stat.S_ISREG(before.st_mode) and before.st_nlink == 1)
               READ_SLOT["phase"] = "RESERVED"
@@ -138,21 +138,21 @@ jobs:
               need(root == pathlib.Path.cwd() == root.resolve(strict=True))
               need("FLITZ_ALERT_COUNT_TOKEN" not in os.environ)
               need(not any(key.startswith("FLITZ_ALERT_COUNT_SOURCE") for key in os.environ))
-              base = read_role(root, "tools/ci/flitz_code_alert_counts.py", 20457,
-                               "a3a4b818267af2a3b635818821d654bf3ff4ed981589f5dd4d48a9942408df3b")
-              classifier = read_role(root, "tools/ci/flitz_code_alert_rule_counts.py", 10520,
-                                     "0ff7a190a54478f3ce323b6b75dcd4d33719a86e6ee19390bbaa88fc37623bbf")
+              base = read_role(root, "tools/ci/flitz_code_alert_counts.py", 25312,
+                               "063b8d81cc4a0ce5feba63a142a173fef24bd38072e622c44f0100e3036fd020")
+              classifier = read_role(root, "tools/ci/flitz_code_alert_rule_counts.py", 10489,
+                                     "5ef95d2a76840a6e122e0b6ceb2b9cd21f6723821d6f6e389bd552f0876b8815")
               tests = read_role(root, "tools/ci/test_flitz_code_alert_rule_counts.py", 11746,
                                 "de87deda0bdfe83bbd1fb8b2c2ebf7a2bf747c4ad702274812ded02ab061537b")
               workflow_name = ".github/workflows/flitz-code-alert-rule-counts.yml"
               workflow_size = (root / workflow_name).lstat().st_size
-              need(0 < workflow_size <= 67584)
+              need(0 < workflow_size <= 73728)
               workflow = read_role(root, workflow_name, workflow_size, None)
-              pieces = (base[:9921], base[9921:], classifier[:5286], classifier[5286:])
-              expected = ((9921, "c6f669b9b72d071e7a88edc7f7d337593da8ad0239aa5e9fd2f6679b1e5cd6c8"),
-                          (10536, "d7177c9bcb2f5c049feaef7ec101171561cf69adbe7e32ac508591c0c4caf001"),
-                          (5286, "ccb02825a874c92e41b91de148bea495c0c7908efa87a22b32d35c28553c1390"),
-                          (5234, "b7454a17ad36379be5cd1b83891958f00a97e49c80b82add2421c4fa31272293"))
+              pieces = (base[:12654], base[12654:], classifier[:5302], classifier[5302:])
+              expected = ((12654, "3982968f7480c53890aa34e07bfe74ca7c4cd156089eb7b3ad849be3024113dc"),
+                          (12658, "cdb78eaba9e3e8acd6eb76c765fac511b6060ef4006abccb3f8133eca6e66df4"),
+                          (5302, "ddd465ae686779a9f424992fa13a98c07bf491d131aef3cb967772de025808de"),
+                          (5187, "00614a2acd23a0c7d8da2b0c1b4f2486d1ab524c5e04e434e017afcb9e255447"))
               for ordinal, (piece, (extent, digest)) in enumerate(zip(pieces, expected)):
                   need(len(piece) == extent and hashlib.sha256(piece).hexdigest() == digest)
                   literal = f"          FLITZ_ALERT_COUNT_SOURCE_{ordinal:02d}: |2\n".encode("ascii") + b"".join(
@@ -160,7 +160,7 @@ jobs:
                   )
                   need(workflow.count(literal) == 1)
               trees = (ast.parse(base), ast.parse(classifier), ast.parse(tests))
-              need(tuple(sum(1 for _ in ast.walk(tree)) for tree in trees) == (3752, 1868, 2591))
+              need(tuple(sum(1 for _ in ast.walk(tree)) for tree in trees) == (4476, 1853, 2591))
               modules = (types.ModuleType("base_count_contract"), types.ModuleType("rule_count_contract"),
                          types.ModuleType("rule_count_fixture"))
               modules[0].__dict__.update(json=json, math=math, re=re, urllib=urllib)
@@ -525,7 +525,7 @@ jobs:
                 )
 
 
-            def fetch_page(repo, lane, pagination, remaining, deadline, token, connection_factory, clock):
+            def fetch_page(repo, lane, pagination, remaining, deadline, token, connection_factory, connection_check, clock):
                 # This function is not a generic HTTP client. Endpoint, method, host and
                 # query are determined by the fixed repository/lane/typed pagination.
                 need(token_ok(token), "TOKEN")
@@ -557,6 +557,7 @@ jobs:
                         graph["connection"] = connection_factory(API_HOST, timeout)
                         graph["connectionReturned"] = True
                         connection = graph["connection"]
+                        connection_check(connection, API_HOST, timeout)
                         connection.request(
                             "GET",
                             path,
@@ -566,7 +567,6 @@ jobs:
                                 "Authorization": "Bearer " + token,
                                 "User-Agent": "Flitz-read-only-alert-counts/1",
                                 "Accept-Encoding": "identity",
-          FLITZ_ALERT_COUNT_SOURCE_01: |2
                                 "Connection": "close",
                             },
                         )
@@ -628,11 +628,24 @@ jobs:
                             or graph["responseReturned"] is not True
                             or graph["closeAttempted"] is not False
                         ):
+          FLITZ_ALERT_COUNT_SOURCE_01: |2
                             graph["known"] = False
                             raise Hold("CLOSE_UNKNOWN")
                         graph["closeAttempted"] = True
                         try:
-                            graph["owner"].close()
+                            # A natural close also has an exact Python graph post-state.
+                            # getresponse() detaches or retains the response as above;
+                            # do not independently close the other owner or infer native FD retirement.
+                            need(graph["owner"].close() is None, "CLOSE_UNKNOWN")
+                            response = graph["response"]
+                            connection = graph["connection"]
+                            need(
+                                response.closed is True
+                                and response.isclosed() is True
+                                and connection.sock is None
+                                and connection._HTTPConnection__response is None,
+                                "CLOSE_UNKNOWN",
+                            )
                         except BaseException:
                             graph["known"] = False
                             raise Hold("CLOSE_UNKNOWN") from None
@@ -784,6 +797,110 @@ jobs:
                 return context
 
 
+            def api_connection_policy(http_client, ssl_module, context):
+                """Fixed stock constructor and separate retained-owner pre-request gate."""
+                try:
+                    https_type = http_client.HTTPSConnection
+                    response_type = http_client.HTTPResponse
+                    socket_module = http_client.socket
+                    create_connection = socket_module.create_connection
+                    context_type = ssl_module.SSLContext
+                    minimum = ssl_module.TLSVersion.TLSv1_2
+                    required = ssl_module.CERT_REQUIRED
+                    idle = http_client._CS_IDLE
+                    need(
+                        type(https_type) is type
+                        and type(response_type) is type
+                        and type(context_type) is type
+                        and type(context) is context_type
+                        and type(idle) is str
+                        and http_client.ssl is ssl_module
+                        and https_type.response_class is response_type
+                        and callable(create_connection),
+                        "TRANSPORT",
+                    )
+                except Hold:
+                    raise
+                except BaseException:
+                    raise Hold("TRANSPORT") from None
+
+                def stock():
+                    need(
+                        http_client.HTTPSConnection is https_type
+                        and http_client.HTTPResponse is response_type
+                        and http_client.socket is socket_module
+                        and socket_module.create_connection is create_connection
+                        and http_client.ssl is ssl_module
+                        and ssl_module.SSLContext is context_type
+                        and ssl_module.TLSVersion.TLSv1_2 is minimum
+                        and ssl_module.CERT_REQUIRED is required
+                        and http_client._CS_IDLE is idle
+                        and https_type.response_class is response_type
+                        and type(context) is context_type
+                        and context.minimum_version is minimum
+                        and context.verify_mode is required
+                        and context.check_hostname is True
+                        and context.keylog_filename is None,
+                        "TRANSPORT",
+                    )
+
+                def endpoint(host, timeout):
+                    need(
+                        type(host) is str
+                        and host == API_HOST
+                        and (type(timeout) is float or type(timeout) is int)
+                        and 0 < timeout <= 10,
+                        "TRANSPORT",
+                    )
+                    stock()
+
+                def construct(host, timeout):
+                    endpoint(host, timeout)
+                    # No inspection or retirement here: fetch_page must retain the raw
+                    # returned object before any post-constructor validation can fail.
+                    return https_type(API_HOST, port=443, timeout=timeout, context=context)
+
+                def check(connection, host, timeout):
+                    endpoint(host, timeout)
+                    need(type(connection) is https_type, "TRANSPORT")
+                    need(
+                        type(connection.host) is str
+                        and connection.host == API_HOST
+                        and type(connection.port) is int
+                        and connection.port == 443
+                        and type(connection.timeout) is type(timeout)
+                        and connection.timeout == timeout
+                        and connection._context is context
+                        and connection.source_address is None
+                        and connection.sock is None
+                        and connection._HTTPConnection__response is None
+                        and type(connection._HTTPConnection__state) is str
+                        and connection._HTTPConnection__state == idle
+                        and connection._method is None
+                        and type(connection._buffer) is list
+                        and not connection._buffer
+                        and type(connection.blocksize) is int
+                        and connection.blocksize == 8192
+                        and connection._tunnel_host is None
+                        and connection._tunnel_port is None
+                        and type(connection._tunnel_headers) is dict
+                        and not connection._tunnel_headers
+                        and connection._raw_proxy_headers is None
+                        and type(connection.debuglevel) is int
+                        and connection.debuglevel == 0
+                        and connection.response_class is response_type
+                        and connection._create_connection is create_connection
+                        and type(connection._http_vsn) is int
+                        and connection._http_vsn == 11
+                        and type(connection._http_vsn_str) is str
+                        and connection._http_vsn_str == "HTTP/1.1",
+                        "TRANSPORT",
+                    )
+                    stock()
+
+                return construct, check
+
+
             def main():
                 try:
                     repo = job_authority(os.environ)
@@ -793,13 +910,13 @@ jobs:
                     # retrieval, subprocess, package installation, or API mutation.
                     context = tls_context(ssl)
 
-                    def connection_factory(host, timeout):
-                        need(host == API_HOST, "PATH")
-                        return http.client.HTTPSConnection(API_HOST, port=443, timeout=timeout, context=context)
+                    connection_factory, connection_check = api_connection_policy(http.client, ssl, context)
 
                     def fetch(repo_, lane, pagination, remaining, deadline):
                         need(repo_ == repo, "AUTHORITY")
-                        return fetch_page(repo, lane, pagination, remaining, deadline, token, connection_factory, time.monotonic)
+                        return fetch_page(
+                            repo, lane, pagination, remaining, deadline, token, connection_factory, connection_check, time.monotonic
+                        )
 
                     result = observe(repo, fetch, time.monotonic)
                 except Hold as error:
@@ -900,8 +1017,10 @@ jobs:
 
             def class_text(B, raw):
                 B.need(
-                    type(raw) is str and 0 < len(raw) <= MAX_CLASS_TEXT
-                    and raw.isascii() and all(32 <= ord(ch) <= 126 for ch in raw),
+                    type(raw) is str
+                    and 0 < len(raw) <= MAX_CLASS_TEXT
+                    and raw.isascii()
+                    and all(32 <= ord(ch) <= 126 for ch in raw),
                     "CLASSIFICATION_SHAPE",
                 )
                 return raw
@@ -986,10 +1105,7 @@ jobs:
                         groups[(OTHER_TOOL, OTHER_RULE)] += 1
           FLITZ_ALERT_COUNT_SOURCE_03: |2
                 B.need(len(groups) <= MAX_GROUPS and sum(groups.values()) == len(observed), "CLASSIFICATION_LIMIT")
-                return [
-                    {"tool": tool, "rule": rule, "count": count}
-                    for (tool, rule), count in sorted(groups.items())
-                ], known
+                return [{"tool": tool, "rule": rule, "count": count} for (tool, rule), count in sorted(groups.items())], known
 
 
             def result_base():
@@ -1084,7 +1200,9 @@ jobs:
                 workflow_sha = environ.get("GITHUB_WORKFLOW_SHA")
                 B.need(
                     all(
-                        type(value) is str and len(value) == 64 and value != "0" * 64
+                        type(value) is str
+                        and len(value) == 64
+                        and value != "0" * 64
                         and all(char in "0123456789abcdef" for char in value)
                         for value in (before, required, after, sha, workflow_sha)
                     ),
@@ -1103,13 +1221,13 @@ jobs:
                     B.need(B.token_ok(token), "TOKEN")
                     context = B.tls_context(B.ssl)
 
-                    def factory(host, timeout):
-                        B.need(host == B.API_HOST, "PATH")
-                        return B.http.client.HTTPSConnection(B.API_HOST, port=443, timeout=timeout, context=context)
+                    factory, connection_check = B.api_connection_policy(B.http.client, B.ssl, context)
 
                     def fetch(repo, lane, pagination, remaining, deadline):
                         B.need(repo == REPO and lane == "code", "AUTHORITY")
-                        return B.fetch_page(repo, lane, pagination, remaining, deadline, token, factory, time.monotonic)
+                        return B.fetch_page(
+                            repo, lane, pagination, remaining, deadline, token, factory, connection_check, time.monotonic
+                        )
 
                     result = observe(B, fetch, time.monotonic)
                 except B.Hold as error:
@@ -1145,10 +1263,10 @@ jobs:
           import os
           import types
           pieces = []
-          expected = ((9921, "c6f669b9b72d071e7a88edc7f7d337593da8ad0239aa5e9fd2f6679b1e5cd6c8"),
-                      (10536, "d7177c9bcb2f5c049feaef7ec101171561cf69adbe7e32ac508591c0c4caf001"),
-                      (5286, "ccb02825a874c92e41b91de148bea495c0c7908efa87a22b32d35c28553c1390"),
-                      (5234, "b7454a17ad36379be5cd1b83891958f00a97e49c80b82add2421c4fa31272293"))
+          expected = ((12654, "3982968f7480c53890aa34e07bfe74ca7c4cd156089eb7b3ad849be3024113dc"),
+                      (12658, "cdb78eaba9e3e8acd6eb76c765fac511b6060ef4006abccb3f8133eca6e66df4"),
+                      (5302, "ddd465ae686779a9f424992fa13a98c07bf491d131aef3cb967772de025808de"),
+                      (5187, "00614a2acd23a0c7d8da2b0c1b4f2486d1ab524c5e04e434e017afcb9e255447"))
           for ordinal, (extent, digest) in enumerate(expected):
               source = os.environ.pop(f"FLITZ_ALERT_COUNT_SOURCE_{ordinal:02d}", None)
               if type(source) is not str:
@@ -1162,10 +1280,10 @@ jobs:
           base = b"".join(pieces[:2])
           classifier = b"".join(pieces[2:])
           if (any(key.startswith("FLITZ_ALERT_COUNT_SOURCE") for key in os.environ)
-                  or len(base) != 20457 or hashlib.sha256(base).hexdigest() !=
-                  "a3a4b818267af2a3b635818821d654bf3ff4ed981589f5dd4d48a9942408df3b"
-                  or len(classifier) != 10520 or hashlib.sha256(classifier).hexdigest() !=
-                  "0ff7a190a54478f3ce323b6b75dcd4d33719a86e6ee19390bbaa88fc37623bbf"):
+                  or len(base) != 25312 or hashlib.sha256(base).hexdigest() !=
+                  "063b8d81cc4a0ce5feba63a142a173fef24bd38072e622c44f0100e3036fd020"
+                  or len(classifier) != 10489 or hashlib.sha256(classifier).hexdigest() !=
+                  "5ef95d2a76840a6e122e0b6ceb2b9cd21f6723821d6f6e389bd552f0876b8815"):
               print("FLITZ_CODE_ALERT_RULE_COUNTS HOLD source=IDENTITY")
               raise SystemExit(78)
           B = types.ModuleType("flitz_code_alert_count_base")
