@@ -2392,3 +2392,34 @@ submission, commercial release or fee-free deployment is established.
 - `research/private_app_cpu/owned_buffer_workspace_ledger_prefix_tests.cpp`
 - `research/private_app_cpu/owned_buffer_workspace_v1.hpp`
 - `research/private_app_cpu/owned_buffer_workspace_v1_tests.cpp`
+
+### Original optional owned-workspace console and native launcher
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the new roles and the narrowly extended existing
+standalone build/documentation roles listed below is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that he holds
+the applicable rights. Earlier source lineage, independently applicable
+licenses, grants and third-party notices remain unchanged. Nothing in
+this designation limits any rights available under applicable AGPL terms
+in a covered modified or combined work; where AGPL applies, the work as a
+whole, including these changes, remains available under those terms.
+
+The separate default-off developer console contract uses the actual
+maintained app-owned workspace, free ordinary operations, bounded typed
+stream transport and invented pressure inputs. The original Win32 launcher
+source remains separate from the portable build and requires independent
+native stock, build, execution and deployment admission. The known direct
+portable test result is not actual CRT or physical memory behavior,
+provider integration, a local RAM drive or system-wide compression.
+Volatile content can be lost when its process terminates. No third-party
+SDK, driver or binary is incorporated by these changes; prior rights and
+notices on maintained linked source remain unchanged. No native build,
+package, signing, Store approval, title, commercial release or fee-free
+deployment is established.
+
+- `research/private_app_cpu/owned_workspace_app_v1.hpp`
+- `research/private_app_cpu/owned_workspace_app_v1_tests.cpp`
+- `research/private_app_cpu/owned_workspace_app_win32.cpp`
+- `research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt` (new expression only)
+- `research/private_app_cpu/owned_buffer_standalone/README.md` (new expression only)

@@ -2,7 +2,7 @@
 
 This separate research target is default OFF. It does not change the existing
 direct private workspace CLI, common CPU block graph, product or native
-dispatch. Two independent test entrypoints use the actual maintained pressure
+dispatch. Three independent test entrypoints use the actual maintained pressure
 worker, controller, volatile block store and original common codec with an
 invented synchronous sampler. The separately isolated shared object target
 compiles the same five implementation translation units once per profile.
@@ -31,6 +31,18 @@ The direct paired test observes public receipt/price and logical restoration,
 including four complete exports (18,691 bytes). Source-level codec and stored
 frame logic are unchanged; internal compressed frame bodies were not directly
 compared. Uncertain retained ledger ownership is not cleared or reused.
+A separate direct strict and ASan/UBSan console contract passed 576 checks,
+with ten primary commands, four maximum-size commands and twenty fault
+scenarios. Both prior contracts passed unchanged in both profiles. It tests
+only invented input data and a synchronous invented pressure sampler, not
+actual Windows pressure or CRT stream behavior. The separately authored
+Win32 console launcher is not built by this graph; it is an explicit
+opt-in developer entrypoint whose native build, execution and deployment
+require separate qualification. The console retains no persistent data by
+design: terminating a process can lose all volatile data, and an EOF or
+error does not credit a successful CLOSE or data deletion. Only complete
+known CLOSE results permit explicit owner destruction; native process-exit
+reclamation and atomic external output are unassessed.
 No CMake configure/build has been qualified for this standalone registration.
 
 The facade retains one nonmoving app-owned graph and external sampler.
@@ -51,5 +63,10 @@ retirement. Do not fetch, install or redistribute tools. OFF registers no
 language, optional target or test and does not request compiler discovery;
 an external CMake configuration may still write build-directory state. The
 active option and sanitizer profile require separate fresh approved builds.
-A native Windows sampler/worker, product GUI or
-console integration, actual hardware and Store readiness remain separate.
+A native Windows console build must separately admit an exact stock MSVC x64
+compiler, linker, Windows SDK, CRT/standard-library closure and all source
+roles before executing any compiler or linker. A qualified native launcher
+would require its single explicit `--owned-workspace` argument and process-
+local binary stdin/stdout with unbuffered stdout; no driver or unpressured
+fallback. Native execution, product GUI integration, true local-volume
+mounting, physical RAM claims and Store readiness remain separate.

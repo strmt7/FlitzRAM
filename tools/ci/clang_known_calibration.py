@@ -753,8 +753,8 @@ AUTO_GIT_PREFIX = (
     "/usr/bin/git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
     "-c", "protocol.allow=never", "--no-replace-objects", "--no-optional-locks",
 )
-AUTO_ROUTE_POLICY = (2478, "305675b2a1616a1eaf3f56703fe65b32145c545893e5e73272ea145dc1696836")
-AUTO_MATERIAL_POLICY = (60780, "65a62d40d70f20ae17df126545b7685964ac9511ccab058abdd8a36ee5da2728")
+AUTO_ROUTE_POLICY = (2328, "c55091a6b43503ce2a8895b261b1c1c474fa23857ad2f735110ce10e313d6826")
+AUTO_MATERIAL_POLICY = (61285, "6a4e0acaccf7e411e21422167917d800a390d0204ecba2df722bb46fb072be39")
 AUTO_MODULES = {
     "clang_ram_automatic_route": (13544, "a14587047e4adc46a870f730317cf59bba73ad748279e0c23693d378d5827602"),
     "clang_ram_automatic_child": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
@@ -762,7 +762,7 @@ AUTO_MODULES = {
     "flitz_unreaped_direct_child": (4186, "ff987c3019b1f5d5d15e553754bfe34636dbb4273f0629c582ba9acad3c649ff"),
     "clang_ram_automatic_scoped_sarif": (28093, "5a393eda77d431178517f5b236769e68f0b60ddcb91299da6e02a9f87f6c5622"),
     "flitz_automatic_scoped_sarif": (16973, "73f69e2abc9deb01da184114fecf86ae874de2404ef0215e9ad56211e6df0241"),
-    "clang_ram_direct_material": (15843, "d1e80b08797446adb796deae3418b533416ac1943a531542cf2122109ac78a22"),
+    "clang_ram_direct_material": (15843, "99da706808fe7bf883ca9b9dc3a128645749dc93b5abf8a7b4370ad61ced4053"),
 }
 _AUTO_PHASES = []
 

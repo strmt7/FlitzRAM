@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 
 # Standalone optional app-owned volatile workspace witness only. No product,
 # native sampler, provider, driver or maintained legacy target links this.
+# The explicit console contract uses an invented sampler in this graph.
 file(REAL_PATH "${CMAKE_CURRENT_SOURCE_DIR}" OWNED_BUFFER_SOURCE)
 file(REAL_PATH "${OWNED_BUFFER_SOURCE}/../../.." OWNED_BUFFER_REPO)
 file(REAL_PATH "${CMAKE_CURRENT_BINARY_DIR}" OWNED_BUFFER_BINARY)
@@ -298,6 +299,16 @@ owned_buffer_require_exact_role(
   "2aed32e3c2ca45d92905f129bfdb4fa6f39f7afe179003a0957c0aaed55adbd7"
 )
 owned_buffer_require_exact_role(
+  "research/private_app_cpu/owned_workspace_app_v1.hpp"
+  14768
+  "f9aee2218cdaf07a8e3e0e820d1c8c177299dc96f868ecda5e1424e34e15e099"
+)
+owned_buffer_require_exact_role(
+  "research/private_app_cpu/owned_workspace_app_v1_tests.cpp"
+  20340
+  "7b45d2c2589ae8fb0a61030055e0295021cdbb47fc00b5b0f34553ae78c132b9"
+)
+owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp"
   22230
   "cf21ef973b481e3ff59ebf24a4a97cfc4a92f23048836ea511fb22c6e8df673b"
@@ -357,7 +368,7 @@ set(OWNED_BUFFER_APP "${OWNED_BUFFER_REPO}/research/private_app_cpu")
 set(OWNED_BUFFER_STORE "${OWNED_BUFFER_APP}/common_block_store")
 
 # Five identical maintained implementation TUs are compiled once per exact
-# research profile. The two independent contract entrypoints do not link a
+# research profile. The three independent contract entrypoints do not link a
 # shipping or legacy target, and never mix strict and sanitizer artifacts.
 add_library(
   flitz_ram_owned_buffer_workspace_objects OBJECT
@@ -377,10 +388,16 @@ add_executable(
   "${OWNED_BUFFER_APP}/owned_buffer_workspace_ledger_prefix_tests.cpp"
   $<TARGET_OBJECTS:flitz_ram_owned_buffer_workspace_objects>
 )
+add_executable(
+  flitz_ram_owned_workspace_app_contract
+  "${OWNED_BUFFER_APP}/owned_workspace_app_v1_tests.cpp"
+  $<TARGET_OBJECTS:flitz_ram_owned_buffer_workspace_objects>
+)
 foreach(TARGET_NAME IN ITEMS
     flitz_ram_owned_buffer_workspace_objects
     flitz_ram_owned_buffer_workspace_contract
-    flitz_ram_owned_buffer_ledger_prefix_contract)
+    flitz_ram_owned_buffer_ledger_prefix_contract
+    flitz_ram_owned_workspace_app_contract)
   target_include_directories(
     ${TARGET_NAME} PRIVATE
     "${OWNED_BUFFER_REPO}/research/decimal_lane/context_rank"
@@ -414,7 +431,8 @@ endforeach()
 enable_testing()
 foreach(CONTRACT_NAME IN ITEMS
     flitz_ram_owned_buffer_workspace_contract
-    flitz_ram_owned_buffer_ledger_prefix_contract)
+    flitz_ram_owned_buffer_ledger_prefix_contract
+    flitz_ram_owned_workspace_app_contract)
   target_link_options(${CONTRACT_NAME} PRIVATE -fno-lto -pthread)
   if(FLITZ_RAM_OWNED_BUFFER_SANITIZERS)
     target_link_options(
