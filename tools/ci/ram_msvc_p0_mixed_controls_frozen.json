@@ -1,0 +1,46 @@
+{
+  "scope": "Root-approved additive three mixed postattempt receipt shape controls; already frozen A30 known mismatch returns REFUSE_KNOWN unchanged. Separate actual predispatch exact class gate before any native call. All prior 44 page, 44 grouped phase (71 subevents), 18 cap, 4 pending controls unchanged. No native or actual owner observation.",
+  "cases": [
+    {
+      "id": "wrong-class-unreturned",
+      "event": {
+        "kind": "enumeration",
+        "expectedClass": 20,
+        "actualClass": 19,
+        "returned": false,
+        "value": 1,
+        "error": 0,
+        "errorKnown": true
+      },
+      "expected": "HOLD_UNKNOWN"
+    },
+    {
+      "id": "wrong-class-error-unknown",
+      "event": {
+        "kind": "enumeration",
+        "expectedClass": 19,
+        "actualClass": 20,
+        "returned": true,
+        "value": 0,
+        "error": 18,
+        "errorKnown": false
+      },
+      "expected": "HOLD_UNKNOWN"
+    },
+    {
+      "id": "wrong-class-malformed-bool",
+      "event": {
+        "kind": "enumeration",
+        "expectedClass": 20,
+        "actualClass": 19,
+        "returned": true,
+        "value": true,
+        "error": 0,
+        "errorKnown": true
+      },
+      "expected": "HOLD_UNKNOWN"
+    }
+  ],
+  "total": 3,
+  "rule": "After an attempted call, require complete exact primitive fields, returned true, errorKnown true, value exact 0/1 and DWORD error before treating any actual/expected class mismatch as known refusal. A wrong class cannot hide uncertainty. Actual predispatch validates class19/20 and exact expected class before acquisition; known returned mismatch still refuses."
+}

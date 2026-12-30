@@ -1,0 +1,691 @@
+{
+  "scope": "Root-approved source-only future hosted MSVC stock metadata P0 preregistration. Exact historical six leaves only, current candidate/source/stock not qualified. No actual file, native/runtime, compiler, host, desktop, network, driver, signing, Store or repo mutation. No rights/cryptographic trust, production/default or package claim. All new owner/page/budget controls invented.",
+  "current": {
+    "head": "5cb7646893becc14bb7a9d73b569ea776d97cb854a16f6bfc7de0fef046587e1",
+    "tree": "f1e8282a593db18cbbbb7f73a9646d5753db2cf19b28cb29a48520de7fc4962e",
+    "officialTreeRows": 757,
+    "officialExactOwnedSourceRoles": 51,
+    "sourceBodyRead": false,
+    "oldNeutral59HistoricalCurrent": "5ab596c1037d97fda6ea68d588dd5673ed057e4e2d10f63515da5129b3e77b6e",
+    "sourceScope": "Exact 49 C++ current portable original roles/705674 and 51 graph roles725419 unchanged; do not silently relabel prior neutral fake current. Private EXPORT_ONCE candidate is separate source experiment not current."
+  },
+  "history": {
+    "source": "/workspace/scratch/f89a22d2256b/flitz-fs-cfapi-same-held-archive-obj11-R0-source-z8thc2_i/source/flitz_clean_cfapi_same_held_archive_relation_r0.ps1",
+    "sourceExtent": 233459,
+    "sourceSHA256Prefix": "baa73aa…1de2",
+    "actual160f": "/agent_notes/flitz/2026-12-29-fs-CURRENT160F-CFAPI-EMITTED-TWO-COMPILE-GENUINE-HOSTED-NATURAL-PASS-RECEIPT.json",
+    "actual0a6d": "/agent_notes/flitz/2026-12-29-fs-CURRENT0A6D-CFAPI-SAME-HELD-ARCHIVE-OBJ11-GENUINE-HOSTED-NATURAL-PASS-RECEIPT.json",
+    "runner": "win25-vs2026/20261213.340.1; Windows build26100; x64 process; PowerShell Core fullLanguage PSHOME fixed C:\\Program Files\\PowerShell\\7; prior historical PowerShell7.6.11; no refreshed image claim",
+    "priorEvidence": "Two direct compile-only prior FS TUs natural0 under exact common roots, 263 stock unique/34 repeats per TU and 10 project headers; only postcompile root classification + retained named marks and file reads for explicit prior pinned stock. Not current full STL/include body preflight, loaded DLL closure, cryptographic trust, publisher rights, or RAM compiler authority."
+  },
+  "authority": {
+    "ancestors": [
+      "C:\\",
+      "C:\\Program Files",
+      "C:\\Program Files (x86)",
+      "C:\\Program Files (x86)\\Windows Kits",
+      "C:\\Program Files\\Microsoft Visual Studio",
+      "C:\\Program Files\\PowerShell",
+      "C:\\Program Files (x86)\\Windows Kits\\10",
+      "C:\\Program Files\\Microsoft Visual Studio\\18",
+      "C:\\Program Files\\PowerShell\\7",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64",
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64"
+    ],
+    "roots": [
+      "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\include",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\ucrt",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\shared",
+      "C:\\Program Files (x86)\\Windows Kits\\10\\Include\\10.0.26100.0\\um"
+    ],
+    "stock": [
+      {
+        "extent": 301344,
+        "historicalSHA256": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+        "path": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "perPassReads": 6,
+        "role": "PWSH"
+      },
+      {
+        "extent": 19674936,
+        "historicalSHA256": "f650c1e47a91991bb2abea37f1cbd3bc73c17d28c096d91f25896f37e0c34fcf",
+        "path": "C:\\Program Files\\PowerShell\\7\\System.Management.Automation.dll",
+        "perPassReads": 302,
+        "role": "SMA"
+      },
+      {
+        "extent": 784232,
+        "historicalSHA256": "d8c46a127d398eba987caecda686ec54f8563774535d364a784aaffac7daadee",
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+        "perPassReads": 13,
+        "role": "CL"
+      },
+      {
+        "extent": 12583264,
+        "historicalSHA256": "b81dee743af12f5447d091b132a15613e3ab28aeae69b3c16c708101a7926691",
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\c1xx.dll",
+        "perPassReads": 194,
+        "role": "C1XX"
+      },
+      {
+        "extent": 12683576,
+        "historicalSHA256": "edec5bd39cd78cf31137e7a387f94753dc69b5a1ed5a16725a61aa1bfbe67580",
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\c2.dll",
+        "perPassReads": 195,
+        "role": "C2"
+      },
+      {
+        "extent": 3511608,
+        "historicalSHA256": "afc642f7f1f8aa0b872ce021ad5539689425f2b6a8338bdf017063d069ea1f14",
+        "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\c1.dll",
+        "perPassReads": 55,
+        "role": "C1_DLL"
+      }
+    ],
+    "totals": {
+      "canonicalRowMaxBytes": 384,
+      "canonicalTwoCopyBound": 7077888,
+      "fixedAncestorCount": 23,
+      "maxCanonicalRows": 9216,
+      "maxDynamicDirectoryDepth": 12,
+      "maxFileOpenSimultaneous": 42,
+      "otherRetainedBound": 155648,
+      "retainedCap": 8388608,
+      "stockBytes": 49538960,
+      "stockPerPassReadCalls": 765,
+      "stockTwoPassBytes": 99077920,
+      "stockTwoPassReadCalls": 1530,
+      "sumConservative": 7233536
+    }
+  },
+  "primary": [
+    "https://learn.microsoft.com/windows/win32/api/winbase/ns-winbase-file_id_extd_dir_info",
+    "https://learn.microsoft.com/windows/win32/api/minwinbase/ne-minwinbase-file_info_by_handle_class",
+    "https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex",
+    "https://github.com/microsoft/wil/blob/master/include/wil/filesystem.h (Microsoft implementation handles ERROR_NO_MORE_FILES as end for folder enumeration; source behavior reference only, no code copied)",
+    "https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-createfilew",
+    "https://learn.microsoft.com/en-us/windows/win32/api/aclapi/nf-aclapi-getsecurityinfo",
+    "https://learn.microsoft.com/en-us/cpp/build/reference/x-ignore-standard-include-paths?view=msvc-180",
+    "https://learn.microsoft.com/en-us/cpp/build/reference/sourcedependencies?view=msvc-180"
+  ],
+  "futureGeometry": {
+    "paths": "Exact C: fixed NTFS local drive; no path search, alternate version, junction, symlink, UNC, ADS, ENV expansion or fallback. Root-to-leaf fixed 23 directory chain distinct; path exact ASCII case-sensitive expected names for fixed roles, descendants lexical name and canonical same-volume FileID from same-held directory entry, separate same-held leaf FileIdInfo immediate join prior to standard/basic/tag/ACL. Ancestor direct static ACL no OTHER mutation (C:\\ volume root prior child-create-only limited rule, no direct replace/delete/control); unknown/ambiguous inheritance/conditional ACE HOLD. Same-held read-only desired file access body only six, directory metadata/list + READ_CONTROL, FILE_SHARE_READ only, no loosen on denied joint. No backup/restore privilege, changes, process/module/LOAD or signing. Native declarations and role/bootstrap authority separately unqualified until root explicit actual approval.",
+    "directory": "Use documented FileIdExtdDirectoryRestartInfo 0x14 start for each complete pass, continuation 0x13 on same held directory, 64KiB zero-initialized fixed input buffer. Success decode only defined counted record fields, no actual valid-written-byte count or unused tail inference; canonical stride strict align8(header88+nameBytes), no general Windows validity claim. False known immediate error18 only terminal, all other codes HOLD without grow or retry. At most682 records/page. Accept exact . and .. pseudo dir at most once per pass (never traverse/open, ID ignored); non-dot exact path/ID duplicates refused before any new path. No directory enumeration of arbitrary paths or root recursively beyond four exact include roots. Recursion depth12 beyond root, DFS each current directory retained through two passes and child traversal; current leaf closes immediately after same-held metadata ACL and exact parent occurrence join. Repeat two full canonical ordered sets independently; compare sorted exact name/ID/attributes/EA/tag/EOF/allocation/creation/write/change; ignore directory index undefined and access time volatile. Directory known normal second-pass change refuses; impossible same-held identity contradiction sticky. P0 per-object metadata receipt is not simultaneous complete file body snapshot.",
+    "caps": "Files8192, directories1024 including four roots, depth12 relative, enumeration calls4096 across both passes incl terminals, per include leaf extent2MiB and all file logical extents total512MiB charged before acquisition/accumulation; zero extent accepted metadata. 42 maximum simultaneously held file/directory handles =23 fixed parents+12 dynamic depth+6 fixed stock+1 current leaf; one additional descriptor allocated at a time, no descriptor accumulation, inspected SD <=64KiB prior copy, not native allocation cap. Canonical row max376 bytes padded/charge bound384 (root/kind/pathLen4, exact path<=240, volume8, id16, parentId16, five64-bit fields40, four32-bit fields16, ACL digest32, owner/group class and two flags4). Two full metadata copies <=7,077,888, fixed64 rows24576 plus two64KiB buffers131072 =>7,233,536<8MiB. Canonical retained bytes only, not process RSS or native memory. Deadline cooperative180s and external hosted job explicit later; if cap/deadline fails HOLD, no partial receipt or tool. No file body read of enumerated include candidates in P0.",
+    "stock": "Six exact historical paths and expected extents/strong pins only, total49,538,960B. Current exact same-held file identity/attributes/ACL before reads; two separate complete streaming64KiB same-held digest/EOF passes, 99,077,920B,1530 exact reads including zero-byte EOF each per pass. Do not read unknown/foreign or unqualified root. Fixed known file caps64MiB each, first total64MiB (historical exact), repeat weighted128MiB. Raw file role retained through P0 final repeat, known close in reverse prior to typed OBSERVE_METADATA_ONLY. Current raw source/stock DLL loaded dependency graph and cryptographic publisher not established. No raw FileID, path, ACL SID or header bodies in public outputs; private exact canonical hashed metadata map for separately reviewed next source gate.",
+    "owner": "Reserve exact raw slot before any attempted acquisition; on throw/unknown, immediate sticky stop, retain owner/descriptor/buffers and entire current graph for terminal process, no explicit close/retry/reopen/successor. A documented known refusal with owner facts intact may perform one authorized reverse retirement; exact raw CloseHandle success and LocalFree null return, no success claim on contradiction. Native API and managed release are distinct. All acquisition, query, descriptor allocation, close and final repeat bounds require separately reviewed exact source; no inferred current owner retirement."
+  },
+  "pageFixture": {
+    "path": "/agent_notes/flitz/2026-12-30-ram-OPTIONAL-OWNED-BUFFER-MSVCP0-EXTD-DIRECTORY-PAGE-PURE-PRE-SOURCE-FROZEN.json",
+    "pin": [
+      "34764",
+      "9d8ff23fef38665163bf0ebe0c475501b1afc7481996cc8fa1a168a236d79e2d"
+    ]
+  },
+  "controls": [
+    {
+      "id": "A01",
+      "phase": "HOST",
+      "input": "all exact primitive external runner image, architecture, root current authority, prior six expected separate",
+      "state": "CONTINUE",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A02",
+      "phase": "HOST",
+      "input": "ImageVersion differs by one digit",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A03",
+      "phase": "HOST",
+      "input": "not exact Windows-2025/VS2026 image label",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A04",
+      "phase": "HOST",
+      "input": "primitive build field bool True instead of int",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A05",
+      "phase": "HOST",
+      "input": "candidate self-stated current/source authority differs from separately frozen current",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A06",
+      "phase": "ROLE",
+      "input": "exact first fixed expected name/extent/digest authority before any open",
+      "state": "CONTINUE",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A07",
+      "phase": "ROLE",
+      "input": "valid-looking adjacent VC version14.52.37026",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A08",
+      "phase": "ROLE",
+      "input": "other leaf same directory and identical bytes/pin",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A09",
+      "phase": "ROLE",
+      "input": "duplicate name or case alias before acquisition",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A10",
+      "phase": "ROLE",
+      "input": "expected admitted named FileID aliases earlier distinct role",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A11",
+      "phase": "OPEN",
+      "input": "reserve before call, exact sole returned valid raw nonalias handle from current known phase",
+      "state": "CONTINUE",
+      "owner": "raw retained",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A12",
+      "phase": "OPEN",
+      "input": "call throws or unknown return after reservation",
+      "state": "HOLD_UNKNOWN",
+      "owner": "pending raw slot",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A13",
+      "phase": "OPEN",
+      "input": "exact documented INVALID_HANDLE_VALUE, normal return and no returned owner",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A14",
+      "phase": "OPEN",
+      "input": "raw return aliases already owned role; unclear ownership transfer",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A15",
+      "phase": "ID",
+      "input": "same held FileIdInfo exact volume128 ID and immediate expected compare before other queries",
+      "state": "CONTINUE",
+      "owner": "raw retained",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A16",
+      "phase": "ID",
+      "input": "same held repeated FileID contradiction before standard/tag/ACL/body",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A17",
+      "phase": "ID",
+      "input": "new independently opened named leaf has different ID than parent directory occurrence",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A18",
+      "phase": "ID",
+      "input": "actual regular file has link count2 or deletion pending",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A19",
+      "phase": "ATTR",
+      "input": "reparse tag, offline, sparse/compressed/encrypted/recall, unrecognized attribute or non-NTFS",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A20",
+      "phase": "ACL",
+      "input": "same-held descriptor owner/group,DACL valid exact static policy with only accepted direct mutators and no ambiguity",
+      "state": "CONTINUE",
+      "owner": "raw descriptor until known LocalFree",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A21",
+      "phase": "ACL",
+      "input": "descriptor call throws or failure returns nonzero candidate pointer",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain descriptor slot and all",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A22",
+      "phase": "ACL",
+      "input": "exact nonzero status with null descriptor and known raw file owner",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A23",
+      "phase": "ACL",
+      "input": "ordinary returned descriptor invalid shape/ambiguous ACE/OTHER direct replace/delete/control",
+      "state": "REFUSE_KNOWN",
+      "owner": "one known LocalFree then reverse known",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A24",
+      "phase": "ACL",
+      "input": "LocalFree throws or natural nonzero return",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain descriptor pointer and all",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A25",
+      "phase": "READ",
+      "input": "exact stock role same-held pre-read ID/ACL, extent/tag/mark, 2 complete digest/EOF passes identical historical pin",
+      "state": "CONTINUE",
+      "owner": "raw retained",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A26",
+      "phase": "READ",
+      "input": "historical role body digest mismatch on known normal full return",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A27",
+      "phase": "READ",
+      "input": "normal short read, extra byte at expected EOF, extent drift from known independent named mark",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A28",
+      "phase": "READ",
+      "input": "throw/unknown or impossible same-held raw identity contradiction",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A29",
+      "phase": "ENUM",
+      "input": "first class0x14, then 0x13 each success, false+18 exact typed terminal",
+      "state": "CONTINUE",
+      "owner": "raw directory retained",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A30",
+      "phase": "ENUM",
+      "input": "first 0x13 without restart or second restart during same pass",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A31",
+      "phase": "ENUM",
+      "input": "false known result error234/87/5 other than18, no grow/retry/fallback",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A32",
+      "phase": "ENUM",
+      "input": "throw or malformed native return/last-error observation",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A33",
+      "phase": "PAGE",
+      "input": "valid page all rows staged private; exact canonical same held parent and per-row caps before next call",
+      "state": "CONTINUE",
+      "owner": "raw retained",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A34",
+      "phase": "PAGE",
+      "input": "known returned malformed page or duplicate cross-page casefold/ID; no partial row publish",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A35",
+      "phase": "TREE",
+      "input": "two complete same-held directory passes exact sorted canonical rows, per-dir known child observations",
+      "state": "CONTINUE",
+      "owner": "raw directory retained",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A36",
+      "phase": "TREE",
+      "input": "known normal independently enumerated second pass differs row/count/metadata",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A37",
+      "phase": "CLOSE",
+      "input": "known exact nonaliased current owner reverse once, natural documented BOOL success",
+      "state": "CONTINUE",
+      "owner": "retired exact slot",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A38",
+      "phase": "CLOSE",
+      "input": "false/throw/owner alias or ambiguous terminal CloseHandle",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all no retry or next",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A39",
+      "phase": "CLOSE",
+      "input": "attempt out of order or previously retired raw slot",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all no retry or next",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A40",
+      "phase": "FINAL",
+      "input": "all fixed/descendant loops completed and all acquired owners known retired, exact named post-repeat and deadline",
+      "state": "OBSERVE_METADATA_ONLY",
+      "owner": "no compile authorization",
+      "compile": false,
+      "publishMetadata": true
+    },
+    {
+      "id": "A41",
+      "phase": "FINAL",
+      "input": "any pending/unknown owner or expired deadline prior to final join",
+      "state": "HOLD_UNKNOWN",
+      "owner": "no publish or successor",
+      "compile": false,
+      "publishMetadata": false
+    },
+    {
+      "id": "A42",
+      "phase": "FINAL",
+      "input": "all known retired but independent named post-observation differs or cap proof incomplete",
+      "state": "REFUSE_KNOWN",
+      "owner": "no publish or successor",
+      "compile": false,
+      "publishMetadata": false
+    }
+  ],
+  "capControls": [
+    {
+      "id": "files-exact",
+      "lane": "files",
+      "before": 8191,
+      "charge": 1,
+      "cap": 8192,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "files-plus1",
+      "lane": "files",
+      "before": 8192,
+      "charge": 1,
+      "cap": 8192,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    },
+    {
+      "id": "directories-exact",
+      "lane": "directories",
+      "before": 1023,
+      "charge": 1,
+      "cap": 1024,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "directories-plus1",
+      "lane": "directories",
+      "before": 1024,
+      "charge": 1,
+      "cap": 1024,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    },
+    {
+      "id": "relativeDepth-exact",
+      "lane": "relativeDepth",
+      "before": 11,
+      "charge": 1,
+      "cap": 12,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "relativeDepth-plus1",
+      "lane": "relativeDepth",
+      "before": 12,
+      "charge": 1,
+      "cap": 12,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    },
+    {
+      "id": "enumerationCalls-exact",
+      "lane": "enumerationCalls",
+      "before": 4095,
+      "charge": 1,
+      "cap": 4096,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "enumerationCalls-plus1",
+      "lane": "enumerationCalls",
+      "before": 4096,
+      "charge": 1,
+      "cap": 4096,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    },
+    {
+      "id": "includeLeafExtent-exact",
+      "lane": "includeLeafExtent",
+      "before": 2097151,
+      "charge": 1,
+      "cap": 2097152,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "includeLeafExtent-plus1",
+      "lane": "includeLeafExtent",
+      "before": 2097152,
+      "charge": 1,
+      "cap": 2097152,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    },
+    {
+      "id": "includeTotalExtent-exact",
+      "lane": "includeTotalExtent",
+      "before": 536870911,
+      "charge": 1,
+      "cap": 536870912,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "includeTotalExtent-plus1",
+      "lane": "includeTotalExtent",
+      "before": 536870912,
+      "charge": 1,
+      "cap": 536870912,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    },
+    {
+      "id": "canonicalRetainedBytes-exact",
+      "lane": "canonicalRetainedBytes",
+      "before": 8388607,
+      "charge": 1,
+      "cap": 8388608,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "canonicalRetainedBytes-plus1",
+      "lane": "canonicalRetainedBytes",
+      "before": 8388608,
+      "charge": 1,
+      "cap": 8388608,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    },
+    {
+      "id": "liveFileHandles-exact",
+      "lane": "liveFileHandles",
+      "before": 41,
+      "charge": 1,
+      "cap": 42,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "liveFileHandles-plus1",
+      "lane": "liveFileHandles",
+      "before": 42,
+      "charge": 1,
+      "cap": 42,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    },
+    {
+      "id": "descriptorInspectedBytes-exact",
+      "lane": "descriptorInspectedBytes",
+      "before": 65535,
+      "charge": 1,
+      "cap": 65536,
+      "expected": "ADMIT_CHARGE_ONLY",
+      "successor": "not actual"
+    },
+    {
+      "id": "descriptorInspectedBytes-plus1",
+      "lane": "descriptorInspectedBytes",
+      "before": 65536,
+      "charge": 1,
+      "cap": 65536,
+      "expected": "REFUSE_BEFORE_CHARGE",
+      "successor": "none"
+    }
+  ],
+  "totals": {
+    "phaseControls": 42,
+    "phaseContinue": 10,
+    "phaseKnownRefusal": 21,
+    "phaseUnknown": 10,
+    "metadataOnly": 1,
+    "capControls": 18,
+    "capAdmit": 9
+  },
+  "next": "P0 actual, if separately authorized later, only qualifies exact current six-leaf body pins and per-object metadata census under prior strict root and fresh hosted image identity, never compile authority. P1 must independently admit current compiler load/bootstrap role scope and selected finite header path/body whitelist, same-held deny-write/delete across use, actual exact /X fixed stock roots /I and three exact project roots, one natural /c per predeclared TU with /sourceDependencies and bounded explicit output; inspect no modules or unsupported raw JSON shape, exact project headers and stock subset joined to preadmitted body authority before any COFF result. No blind fallback, install, link, run compiled code, native sampler/device or Store. Preceding P0 no actual source/stock and candidate neutral59 not actual compiler."
+}

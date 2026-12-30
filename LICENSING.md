@@ -2454,3 +2454,44 @@ Store approval, commercial release or fee-free deployment is established.
 - `research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp`
 - `research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt` (new expression only)
 - `research/private_app_cpu/owned_buffer_standalone/README.md` (new expression only)
+
+### Original dormant MSVC stock metadata prerequisites and invented controls
+
+Only the newly authored copyrightable original expression owned by
+Efstratios Mitridis in the exact new roles listed below is designated under
+`LICENSES/Flitz-Noncommercial-1.0.txt`, solely to the extent that he holds
+the applicable rights. Earlier source lineage, independently applicable
+licenses, grants and third-party notices remain unchanged. Nothing in
+this designation limits any rights available under applicable AGPL terms
+in a covered modified or combined work; where AGPL applies, the work as a
+whole, including these changes, remains available under those terms.
+
+The separately guarded source parser, invented extended-directory metadata
+and ownership controls and prospective MSVC metadata owner are developer
+prerequisites for a possible future native app build. Public factual stock
+identifiers, API declarations, historical observed extents and digests, and
+invented fixtures are not a grant of rights to any supplier implementation,
+SDK, compiler, Windows binary, driver, runtime, certificate or other
+third-party work. The existing separately governed FL11 file ACL component
+is reused unchanged; no previous designation or independent grant is
+modified. The native metadata path remains dormant and requires separate
+external current source authority before even metadata observation. No
+compiler or linker invocation, native file or process identity, installed
+stock provenance, SDK compatibility, physical RAM, mounted volume, signing,
+WHCP, title, package, Store approval, commercial release or fee-free
+deployment is established by this source enrollment.
+
+- `.github/workflows/ram-msvc-stock-p0.yml`
+- `tools/ci/ram_msvc_p0_extd_page.ps1`
+- `tools/ci/ram_msvc_p0_extd_pages_frozen.json`
+- `tools/ci/ram_msvc_p0_frozen_verifier.ps1`
+- `tools/ci/ram_msvc_p0_mixed_controls_frozen.json`
+- `tools/ci/ram_msvc_p0_native_abi.ps1`
+- `tools/ci/ram_msvc_p0_native_actor.ps1`
+- `tools/ci/ram_msvc_p0_native_owner.ps1`
+- `tools/ci/ram_msvc_p0_owner_clarifier_frozen.json`
+- `tools/ci/ram_msvc_p0_pending_controls_frozen.json`
+- `tools/ci/ram_msvc_p0_phase_decision.ps1`
+- `tools/ci/ram_msvc_p0_phase_inputs_frozen.json`
+- `tools/ci/ram_msvc_p0_row_projection_frozen.json`
+- `tools/ci/ram_msvc_p0_stock_plan_frozen.json`

@@ -1,0 +1,54 @@
+{
+  "scope": "Root-approved additive preregistration clarity before source only; original44 full raw pages, original42 phase controls, 18 cap rows remain exact bytes with no candidate/source/stock/native/desktop actual. Explicit classification branches refine broad ambiguous prose, no post-result changes.",
+  "priorPlan": [
+    "/agent_notes/flitz/2026-12-30-ram-OPTIONAL-OWNED-BUFFER-MSVCP0-HOSTED-STOCK-SIX-EXTD-METADATA-OWNER-PRE-SOURCE-FROZEN.json",
+    28602,
+    "499ebc07779864e773c877b343a98bdb0046e27487856553e1e16a481e496d5a"
+  ],
+  "priorPage": [
+    "/agent_notes/flitz/2026-12-30-ram-OPTIONAL-OWNED-BUFFER-MSVCP0-EXTD-DIRECTORY-PAGE-PURE-PRE-SOURCE-FROZEN.json",
+    34764,
+    "9d8ff23fef38665163bf0ebe0c475501b1afc7481996cc8fa1a168a236d79e2d"
+  ],
+  "historicalDonorExact": [
+    233459,
+    "baa73aa02144c2a5e74b09f11e2d43b145249a196dcc8c1b4b81c4f7e30c1de2"
+  ],
+  "clarifiers": [
+    {
+      "id": "A23",
+      "input": "Natural GetSecurityInfo success DWORD0 with a distinct non-null returned security-descriptor owner, known documented allocator role, pointer/custody unambiguous. Bounded format/ACE/policy rejection only (no unknown read or alias).",
+      "state": "REFUSE_KNOWN",
+      "owner": "At most one exact LocalFree attempt then authorized reverse known file retire; if retirement result unknown, sticky no successor; never interpret a pointer whose identity or ownership is uncertain."
+    },
+    {
+      "id": "A41",
+      "input": "Any pending/unknown owner or deadline expires with in-flight/unknown native operation. No already-known false classification merely on elapsed time.",
+      "state": "HOLD_UNKNOWN",
+      "owner": "Retain complete raw graph including pending call/descriptor and all borrowed data; no close/reopen/successor/publication."
+    },
+    {
+      "id": "A43",
+      "input": "All required natural returned operations and reverse retirements known; all owners retired, final repeat known, otherwise exact data but elapsed cooperative deadline at final gate.",
+      "state": "REFUSE_KNOWN",
+      "owner": "Already retired exact, no later observation/publication/compile. No uncertainty claim merely from elapsed time."
+    },
+    {
+      "id": "A44",
+      "input": "Natural result DWORD0 but descriptor pointer null, alias to any prior live raw owner, or unqualified pointer identity/allocator/return shape before interpretation.",
+      "state": "HOLD_UNKNOWN",
+      "owner": "Retain reserved descriptor slot and full prior graph even when pointer absent; no dereference/LocalFree/close/successor based on assumption."
+    }
+  ],
+  "totals": {
+    "phaseControls": 44,
+    "continue": 10,
+    "knownRefusal": 22,
+    "unknown": 11,
+    "metadataOnly": 1,
+    "pageControls": 44,
+    "capControls": 18,
+    "total": 106
+  },
+  "scopeNote": "P0 metadata only. Historical PWSH/SMA fixed path body pins observed separately do not prove their currently executing loaded module identity, current OS/bootstrap trust or cryptographic publisher rights. Explicit future host/root approval and separate native declaration/ABI/bootstrap role authority prerequisite. Do not copy implementation from Microsoft WIL or source examples; primary behavior documentation only. Current project source proof unchanged; no stock current query."
+}

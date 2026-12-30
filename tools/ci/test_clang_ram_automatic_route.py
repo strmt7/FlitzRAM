@@ -172,6 +172,986 @@ def event():
     }
 
 
+# Exact current path metadata only; every fixture body below is invented.
+P0_ROUTE_BEFORE_PATHS = """.gitattributes
+.github/dependabot.yml
+.github/gitleaks.toml
+.github/pull_request_template.md
+.github/requirements/requirements-cmake-lint-linux.txt
+.github/requirements/requirements-ruff-linux.txt
+.github/requirements/requirements-zizmor-linux.txt
+.github/workflows/clang-ram-automatic-scoped.yml
+.github/workflows/clang-ram-direct-command.yml
+.github/workflows/dependency-review.yml
+.github/workflows/flitz-adaptive-arena-self-residency.yml
+.github/workflows/flitz-adaptive-ingest-native-cng.yml
+.github/workflows/flitz-adaptive-page-cpu-controls.yml
+.github/workflows/flitz-cmake-lint.yml
+.github/workflows/flitz-cng-aead-known-answer.yml
+.github/workflows/flitz-code-alert-counts.yml
+.github/workflows/flitz-code-alert-rule-counts.yml
+.github/workflows/flitz-codeql-source.yml
+.github/workflows/flitz-d3d12-recorder-compile-only.yml
+.github/workflows/flitz-d3d12-tile-dxc-compile-listing-pulse.yml
+.github/workflows/flitz-d3d12-tile-dxc-compile-listing.yml
+.github/workflows/flitz-d3d12-warp-dxc-cohort.yml
+.github/workflows/flitz-d3d12-warp-operation-ladder.yml
+.github/workflows/flitz-d3d12-warp-selected-qualification.yml
+.github/workflows/flitz-d3d12-warp-stock-metadata.yml
+.github/workflows/flitz-dependency-inventory.yml
+.github/workflows/flitz-mandatory-development-tools.yml
+.github/workflows/flitz-owned-buffer-controls.yml
+.github/workflows/flitz-private-history-identity-proof.yml
+.github/workflows/flitz-ram-clang-containment-stock-metadata.yml
+.github/workflows/flitz-ram-cmake-inert-fd-bootstrap.yml
+.github/workflows/flitz-ram-cmake-m0-fixed21-package-provenance.yml
+.github/workflows/flitz-ram-cmake-m0-hosted-interpreter-metadata.yml
+.github/workflows/flitz-ram-cmake-native-stock-metadata.yml
+.github/workflows/flitz-ram-cmake-native-stock-own-child-metadata.yml
+.github/workflows/flitz-ram-existing-two-configure-pulse.yml
+.github/workflows/flitz-ram-fixed3-hosted-stock-observation.yml
+.github/workflows/flitz-ram-fixed7-configure-pulse.yml
+.github/workflows/flitz-ram-fixed7-configured-analysis-pulse.yml
+.github/workflows/flitz-ram-fl11-file-acl-pe-neutral.yml
+.github/workflows/flitz-ram-owned-hybrid-cmake-alternative.yml
+.github/workflows/flitz-ram-owned-hybrid-cmake-stock.yml
+.github/workflows/flitz-ram-private-win32-pressure-header-metadata.yml
+.github/workflows/flitz-ram-r7a-dxil-loader-metadata.yml
+.github/workflows/flitz-ram-r7a-dxil-native-compile.yml
+.github/workflows/flitz-ram-r7a-dxil-native-link.yml
+.github/workflows/flitz-ram-r7a-dxil-stock-metadata.yml
+.github/workflows/flitz-ram-r7a-inert-pe-candidate-pure.yml
+.github/workflows/flitz-ram-r7a-inert-pe-partial-pure.yml
+.github/workflows/flitz-ram-r7a-inert-pe-stock-graph.yml
+.github/workflows/flitz-ram-r7a-terminal-schema-pure.yml
+.github/workflows/flitz-ram-r7c-native-compile-only.yml
+.github/workflows/flitz-ram-r7c-native-fxc-import-metadata.yml
+.github/workflows/flitz-ram-r7c-native-fxc-metadata.yml
+.github/workflows/flitz-ram-r7c-native-link-metadata.yml
+.github/workflows/flitz-ram-r7c-native-signature-dependency-metadata.yml
+.github/workflows/flitz-ram-r7c-native-signature-json-declarations.yml
+.github/workflows/flitz-ram-r7c-native-stock-headers.yml
+.github/workflows/flitz-ram-r7c-selected-target-declaration-metadata.yml
+.github/workflows/flitz-ram-r7c-selected-target-declaration-neutral.yml
+.github/workflows/flitz-ram-vclibs-b1a-pure.yml
+.github/workflows/flitz-ram-wintrust-fixed3-export-decl-neutral.yml
+.github/workflows/flitz-ram-wintrust-retained-subownership-neutral.yml
+.github/workflows/flitz-ruff.yml
+.github/workflows/flitz-security-coverage-receipt.yml
+.github/workflows/flitz-store-native-stock-s0-managed-metadata.yml
+.github/workflows/flitz-store-preflight.yml
+.github/workflows/flitz-workflow-lint.yml
+.github/workflows/flitz-workflow-security.yml
+.github/workflows/p0-private-cpu-exe-engineering.yml
+.github/workflows/p0-private-cpu-exe-stock.yml
+.github/workflows/p0-private-cpu-macro-preprocess.yml
+.github/workflows/p0-private-cpu-stock-metadata.yml
+.github/workflows/source-evidence.yml
+.ruff.toml
+AGENTS.md
+CONTRIBUTING.md
+LICENSE
+LICENSES/AGPL-3.0.txt
+LICENSES/Flitz-Noncommercial-1.0.txt
+LICENSING.md
+README.md
+RELEASE-DEPENDENCIES.md
+SECURITY.md
+docs/OSV-RELEASE-COVERAGE.md
+docs/README.md
+docs/STORE_ENTITLEMENT_READINESS.md
+docs/STORE_PRIVACY_READINESS.md
+docs/STORE_WACK_READINESS.md
+docs/STORE_ZERO_FEE_DRIVER_EVIDENCE.md
+docs/brand/flitzram-cover-dark.svg
+docs/brand/flitzram-cover-light.svg
+docs/security-reviews/flitz-shared-source-assurance.md
+include/flitz/commerce/store_entitlement_adapter_r0.hpp
+include/flitz/commerce/store_entitlement_gate.hpp
+include/flitz/commerce/store_feature_policy.hpp
+include/flitz/commerce/store_product_operation_policy_r0.hpp
+include/flitz/commerce/store_provider_owner_model.hpp
+include/flitz/research/aead_envelope_preflight.hpp
+research/adaptive_page/README.md
+research/adaptive_page/Test-AdaptivePageControls.ps1
+research/adaptive_page/adaptive_page.hpp
+research/adaptive_page/adaptive_page_contract.cpp
+research/adaptive_page/arena_ingest_contract_tests.hpp
+research/adaptive_page/arena_ingest_fixture.hpp
+research/adaptive_page/dedup/CMakeLists.txt
+research/adaptive_page/dedup/README.md
+research/adaptive_page/dedup/deduplicated_adaptive_arena.hpp
+research/adaptive_page/dedup/deduplicated_adaptive_arena_contract.cpp
+research/adaptive_page/dedup/fixture-prereg.json
+research/adaptive_page/dedup/run_fixture.py
+research/adaptive_page/gpu_compact_d3d12.hpp
+research/adaptive_page/gpu_compact_predecessor.hlsl
+research/adaptive_page/gpu_compact_predecessor.hpp
+research/adaptive_page/gpu_compact_predecessor_contract.cpp
+research/adaptive_page/gpu_compact_recording_compile_only.cpp
+research/adaptive_page/gpu_compact_warp_dxc_cohort.cpp
+research/adaptive_page/gpu_compact_warp_ladder.cpp
+research/adaptive_page/gpu_compact_warp_ladder_canary.hlsl
+research/adaptive_page/gpu_compact_warp_parity.cpp
+research/adaptive_page/ingest_cng_sha256.hpp
+research/adaptive_page/lane_lag/CMakeLists.txt
+research/adaptive_page/lane_lag/README.md
+research/adaptive_page/lane_lag/fixture-prereg.json
+research/adaptive_page/lane_lag/neutral-expected-transform-digests.json
+research/adaptive_page/lane_lag_equivalence/CMakeLists.txt
+research/adaptive_page/lane_lag_equivalence/README.md
+research/adaptive_page/lane_lag_equivalence_provider_join_v1_tests.cpp
+research/adaptive_page/lane_lag_equivalence_v1.hpp
+research/adaptive_page/lane_lag_equivalence_v1_tests.cpp
+research/adaptive_page/lane_lag_page.hpp
+research/adaptive_page/lane_lag_page_controls.hpp
+research/adaptive_page/lane_lag_page_fixture.cpp
+research/adaptive_page/lane_lag_page_samples.hpp
+research/adaptive_page/link_peer.cpp
+research/adaptive_page/owned_adaptive_anchor_pool_contract.cpp
+research/adaptive_page/owned_adaptive_arena.hpp
+research/adaptive_page/owned_adaptive_arena_contract.cpp
+research/adaptive_page/owned_adaptive_buffer.hpp
+research/adaptive_page/owned_adaptive_buffer_contract.cpp
+research/adaptive_page/owned_adaptive_ingest.hpp
+research/adaptive_page/owned_adaptive_ingest_cng_contract.cpp
+research/adaptive_page/owned_adaptive_ingest_contract.cpp
+research/adaptive_page/owned_adaptive_page.hpp
+research/adaptive_page/owned_adaptive_page_contract.cpp
+research/adaptive_page/tier_fixture.cpp
+research/adaptive_page/word_fixture.cpp
+research/adaptive_page/word_page.hpp
+research/aead/README.md
+research/aead/cng_aes_gcm_known_answer.cpp
+research/common_cpu_block/CMakeLists.txt
+research/common_cpu_block/README.md
+research/common_cpu_block/block_codec_v1.cpp
+research/common_cpu_block/block_codec_v1.hpp
+research/common_cpu_block/block_codec_v1_exact_rank_candidate.cpp
+research/common_cpu_block/block_codec_v1_exact_rank_candidate.hpp
+research/common_cpu_block/block_codec_v1_exact_rank_candidate_tests.cpp
+research/common_cpu_block/block_codec_v1_fast_nomatch.hpp
+research/common_cpu_block/block_codec_v1_fast_nomatch_tests.cpp
+research/common_cpu_block/block_codec_v1_public_consumer.cpp
+research/common_cpu_block/block_codec_v1_test_fixtures.hpp
+research/common_cpu_block/block_codec_v1_tests.cpp
+research/common_cpu_block/block_codec_v1_wire.hpp
+research/common_cpu_block/exact_rank_standalone/CMakeLists.txt
+research/common_cpu_block/exact_rank_standalone/README.md
+research/common_cpu_block/owned_paid_record_lane_v1.cpp
+research/common_cpu_block/owned_paid_record_lane_v1.hpp
+research/common_cpu_block/owned_stable_radix_graph.hpp
+research/common_cpu_block/owned_stable_radix_graph_tests.cpp
+research/common_cpu_block/owned_stable_radix_predecessor.hpp
+research/common_cpu_block/owned_stable_radix_predecessor_tests.cpp
+research/common_cpu_block/test_owned_paid_record_lane_v1.cpp
+research/decimal_lane/README.md
+research/decimal_lane/adaptive_context/README.md
+research/decimal_lane/adaptive_context/adaptive_context_frame.hpp
+research/decimal_lane/adaptive_context/adaptive_context_frame_oracle.hpp
+research/decimal_lane/adaptive_context/adaptive_context_frame_tests.cpp
+research/decimal_lane/adaptive_context/adaptive_context_oracle.hpp
+research/decimal_lane/adaptive_context/adaptive_context_oracle_tests.cpp
+research/decimal_lane/adaptive_context/adaptive_context_reference.hpp
+research/decimal_lane/adaptive_context/adaptive_context_reference_tests.cpp
+research/decimal_lane/adaptive_context/gpu_shape/README.md
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape.hpp
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_predictor_gpu_shape_tests.cpp
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_probability_shader.hlsl
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger.hpp
+research/decimal_lane/adaptive_context/gpu_shape/adaptive_shader_dispatch_ledger_tests.cpp
+research/decimal_lane/adaptive_context/phrase_dependency_profile.hpp
+research/decimal_lane/adaptive_surrogate_plan/README.md
+research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan.hpp
+research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_large_oracle.hpp
+research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_oracle.hpp
+research/decimal_lane/adaptive_surrogate_plan/adaptive_surrogate_plan_tests.cpp
+research/decimal_lane/byte_rank_permutation/byte_rank_frame.hpp
+research/decimal_lane/byte_rank_permutation/byte_rank_oracle.hpp
+research/decimal_lane/byte_rank_permutation/byte_rank_permutation.hpp
+research/decimal_lane/byte_rank_permutation/byte_rank_tests.cpp
+research/decimal_lane/causal_literal_rank/README.md
+research/decimal_lane/causal_literal_rank/causal_literal_rank.hpp
+research/decimal_lane/causal_literal_rank/causal_literal_rank_oracle.hpp
+research/decimal_lane/causal_literal_rank/causal_literal_rank_tests.cpp
+research/decimal_lane/causal_literal_rank/rpl_full_plan_compare_tests.cpp
+research/decimal_lane/context_rank/README.md
+research/decimal_lane/context_rank/context_rank_frame.hpp
+research/decimal_lane/context_rank/context_rank_frame_oracle.hpp
+research/decimal_lane/context_rank/context_rank_frame_tests.cpp
+research/decimal_lane/context_rank/context_rank_oracle.hpp
+research/decimal_lane/context_rank/context_rank_reference.hpp
+research/decimal_lane/context_rank/context_rank_tests.cpp
+research/decimal_lane/context_rank/cr_jl_oracle.hpp
+research/decimal_lane/context_rank/cr_jl_reference.hpp
+research/decimal_lane/context_rank/cr_jl_tests.cpp
+research/decimal_lane/context_rank/cr_jl_types.hpp
+research/decimal_lane/context_rank/cr_joint_literal_frame.hpp
+research/decimal_lane/context_rank/cr_joint_literal_frame_oracle.hpp
+research/decimal_lane/context_rank/cr_joint_literal_frame_tests.cpp
+research/decimal_lane/context_rank/cr_joint_residual_dev/CMakeLists.txt
+research/decimal_lane/context_rank/cr_joint_residual_frame.hpp
+research/decimal_lane/context_rank/cr_joint_residual_frame_oracle.hpp
+research/decimal_lane/context_rank/cr_joint_residual_frame_tests.cpp
+research/decimal_lane/context_rank/cr_joint_residual_oracle.hpp
+research/decimal_lane/context_rank/cr_joint_residual_reference.hpp
+research/decimal_lane/context_rank/cr_joint_residual_tests.cpp
+research/decimal_lane/context_rank/cr_joint_schedule_frame.hpp
+research/decimal_lane/context_rank/cr_joint_schedule_frame_oracle.hpp
+research/decimal_lane/context_rank/cr_joint_schedule_frame_tests.cpp
+research/decimal_lane/context_rank/cr_joint_schedule_oracle.hpp
+research/decimal_lane/context_rank/cr_joint_schedule_reference.hpp
+research/decimal_lane/context_rank/cr_joint_schedule_tests.cpp
+research/decimal_lane/context_rank/cr_joint_tail_frame.hpp
+research/decimal_lane/context_rank/cr_joint_tail_frame_oracle.hpp
+research/decimal_lane/context_rank/cr_joint_tail_frame_tests.cpp
+research/decimal_lane/context_rank/cr_jt_oracle.hpp
+research/decimal_lane/context_rank/cr_jt_reference.hpp
+research/decimal_lane/context_rank/cr_jt_tests.cpp
+research/decimal_lane/context_rank/cr_jt_types.hpp
+research/decimal_lane/decimal_digit_lane.py
+research/decimal_lane/distance_class/README.md
+research/decimal_lane/distance_class/distance_class_frame.hpp
+research/decimal_lane/distance_class/distance_class_frame_oracle.hpp
+research/decimal_lane/distance_class/distance_class_frame_tests.cpp
+research/decimal_lane/distance_class/distance_class_oracle.hpp
+research/decimal_lane/distance_class/distance_class_reference.hpp
+research/decimal_lane/distance_class/distance_class_reference_tests.cpp
+research/decimal_lane/distance_tail_stripe/README.md
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe.hpp
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame.hpp
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_oracle.hpp
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe_frame_tests.cpp
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe_oracle.hpp
+research/decimal_lane/distance_tail_stripe/distance_tail_stripe_tests.cpp
+research/decimal_lane/lag_context/lag_context_oracle.hpp
+research/decimal_lane/lag_context/lag_context_reference.hpp
+research/decimal_lane/lag_context/lag_context_tests.cpp
+research/decimal_lane/lag_context/lc_full_plan_compare_reference.hpp
+research/decimal_lane/lag_context/lc_full_plan_compare_tests.cpp
+research/decimal_lane/lag_context/lc_full_plan_sink_contract_tests.cpp
+research/decimal_lane/mixed_decimal_run.py
+research/decimal_lane/origin_motif/README.md
+research/decimal_lane/origin_motif/origin_motif.hpp
+research/decimal_lane/origin_motif/origin_motif_tests.cpp
+research/decimal_lane/run_fixture.py
+research/decimal_lane/semantic_literal/README.md
+research/decimal_lane/semantic_literal/semantic_literal_frame.hpp
+research/decimal_lane/semantic_literal/semantic_literal_frame_oracle.hpp
+research/decimal_lane/semantic_literal/semantic_literal_frame_tests.cpp
+research/decimal_lane/semantic_literal/semantic_literal_oracle.hpp
+research/decimal_lane/semantic_literal/semantic_literal_reference.hpp
+research/decimal_lane/semantic_literal/semantic_literal_tests.cpp
+research/decimal_lane/t21_a_adaptive_context_comparison.md
+research/decimal_lane/t21_a_new_chronology_comparison.md
+research/decimal_lane/t21_c_comparison.md
+research/decimal_lane/t21_clean_dev/CMakeLists.txt
+research/decimal_lane/t21_cr_sl_new_chronology_comparison.md
+research/decimal_lane/t21_d_distance_class_comparison.md
+research/decimal_lane/t21_lc_fixed_synthetic_full_plan_comparison.md
+research/decimal_lane/t21_pq_distance_tail_comparison.md
+research/decimal_lane/t21_r_alternate_plan_new_chronology_comparison.md
+research/decimal_lane/t21_s_standard_comparison.md
+research/decimal_lane/tagged_context/README.md
+research/decimal_lane/tagged_context/tagged_context_oracle.hpp
+research/decimal_lane/tagged_context/tagged_context_reference.hpp
+research/decimal_lane/tagged_context/tagged_context_tests.cpp
+research/decimal_lane/tagged_context/tagged_direct_frame.hpp
+research/decimal_lane/tagged_context/tagged_direct_frame_oracle.hpp
+research/decimal_lane/tagged_context/tagged_direct_frame_tests.cpp
+research/decimal_lane/tail_significance/README.md
+research/decimal_lane/tail_significance/tail_significance_frame.hpp
+research/decimal_lane/tail_significance/tail_significance_frame_oracle.hpp
+research/decimal_lane/tail_significance/tail_significance_frame_tests.cpp
+research/decimal_lane/tail_significance/tail_significance_oracle.hpp
+research/decimal_lane/tail_significance/tail_significance_reference.hpp
+research/decimal_lane/tail_significance/tail_significance_tests.cpp
+research/decimal_lane/test_decimal_digit_lane.py
+research/decimal_lane/test_mixed_decimal_run.py
+research/owned_buffer/README.md
+research/owned_buffer/check_owned_result.ps1
+research/owned_buffer/check_u1_observe.py
+research/owned_buffer/contract_tests.cpp
+research/owned_buffer/owned_pool.hpp
+research/owned_buffer/owned_unit.hpp
+research/owned_buffer/pool_tests.cpp
+research/owned_buffer/test_owned_result.ps1
+research/owned_buffer/u1_control.cpp
+research/owned_buffer/u1_observe.cpp
+research/owned_buffer/u1_owners.hpp
+research/owned_buffer/xpress_smoke.cpp
+research/private_app_cpu/README.md
+research/private_app_cpu/build_graph/ram_private_cpu_graph.py
+research/private_app_cpu/build_graph/ram_private_cpu_macro_probe.cpp.in
+research/private_app_cpu/build_graph/test_ram_private_cpu_graph.py
+research/private_app_cpu/common_block_store/batch_read_v1_test_probe.hpp
+research/private_app_cpu/common_block_store/batch_read_v1_tests.cpp
+research/private_app_cpu/common_block_store/block_store_v1.cpp
+research/private_app_cpu/common_block_store/block_store_v1.hpp
+research/private_app_cpu/common_block_store/block_store_v1_test_probe.hpp
+research/private_app_cpu/common_block_store/block_store_v1_tests.cpp
+research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.cpp
+research/private_app_cpu/common_block_store/pressure_snapshot_access_v1.hpp
+research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_test_probe.hpp
+research/private_app_cpu/common_block_store/pressure_snapshot_access_v1_tests.cpp
+research/private_app_cpu/common_block_store/pressure_store_v1.cpp
+research/private_app_cpu/common_block_store/pressure_store_v1.hpp
+research/private_app_cpu/common_block_store/pressure_store_v1_tests.cpp
+research/private_app_cpu/common_block_store/snapshot_delta_v1.cpp
+research/private_app_cpu/common_block_store/snapshot_delta_v1.hpp
+research/private_app_cpu/common_block_store/snapshot_delta_v1_test_probe.hpp
+research/private_app_cpu/common_block_store/snapshot_delta_v1_tests.cpp
+research/private_app_cpu/common_block_store/snapshot_manifest_v1.cpp
+research/private_app_cpu/common_block_store/snapshot_manifest_v1.hpp
+research/private_app_cpu/common_block_store/snapshot_manifest_v1_test_probe.hpp
+research/private_app_cpu/common_block_store/snapshot_manifest_v1_tests.cpp
+research/private_app_cpu/common_block_store/win32_pressure_sample_model.hpp
+research/private_app_cpu/common_block_store/win32_pressure_sample_model_tests.cpp
+research/private_app_cpu/common_block_store/win32_pressure_session_v1.cpp
+research/private_app_cpu/common_block_store/win32_pressure_session_v1.hpp
+research/private_app_cpu/owned_buffer_standalone/CMakeLists.txt
+research/private_app_cpu/owned_buffer_standalone/README.md
+research/private_app_cpu/owned_buffer_workspace_ledger_prefix_tests.cpp
+research/private_app_cpu/owned_buffer_workspace_v1.hpp
+research/private_app_cpu/owned_buffer_workspace_v1_tests.cpp
+research/private_app_cpu/owned_clean_phrase/CMakeLists.txt
+research/private_app_cpu/owned_clean_phrase/compact_dev/CMakeLists.txt
+research/private_app_cpu/owned_clean_phrase/entropy_proxy_dev/CMakeLists.txt
+research/private_app_cpu/owned_clean_phrase/monotone/CMakeLists.txt
+research/private_app_cpu/owned_clean_phrase/owned_compact_discovery.hpp
+research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_test_helper.hpp
+research/private_app_cpu/owned_clean_phrase/owned_compact_discovery_tests.cpp
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_monotone.hpp
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_monotone_tests.cpp
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_oracle.hpp
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan_tests.cpp
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale.hpp
+research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_work_scale_tests.cpp
+research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder.hpp
+research/private_app_cpu/owned_clean_phrase/owned_exact_rank_ladder_tests.cpp
+research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp
+research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives_tests.cpp
+research/private_app_cpu/owned_clean_phrase/owned_suffix_proof.hpp
+research/private_app_cpu/owned_clean_phrase/owned_suffix_proof_test_helper.hpp
+research/private_app_cpu/owned_clean_phrase/owned_suffix_proof_tests.cpp
+research/private_app_cpu/owned_clean_phrase/owned_suffix_selector.hpp
+research/private_app_cpu/owned_clean_phrase/owned_suffix_selector_tests.cpp
+research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp
+research/private_app_cpu/owned_clean_phrase/owned_wire_primitives.hpp
+research/private_app_cpu/owned_clean_phrase/selector_dev/CMakeLists.txt
+research/private_app_cpu/owned_clean_phrase/suffix_dev/CMakeLists.txt
+research/private_app_cpu/owned_clean_phrase/work_scale/CMakeLists.txt
+research/private_app_cpu/owned_dataset_file_bridge.hpp
+research/private_app_cpu/owned_dataset_file_bridge_linux.hpp
+research/private_app_cpu/owned_dataset_file_bridge_linux_tests.cpp
+research/private_app_cpu/owned_dataset_file_bridge_tests.cpp
+research/private_app_cpu/owned_dataset_session.hpp
+research/private_app_cpu/owned_dataset_session_tests.cpp
+research/private_app_cpu/owned_hybrid_block.hpp
+research/private_app_cpu/owned_hybrid_block_allocation_fault_fixture.cpp
+research/private_app_cpu/owned_hybrid_block_allocation_fault_hook.cpp
+research/private_app_cpu/owned_hybrid_block_tests.cpp
+research/private_app_cpu/owned_hybrid_facade/CMakeLists.txt
+research/private_app_cpu/owned_hybrid_facade/owned_hybrid_facade_gate.hpp
+research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.cpp
+research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api.hpp
+research/private_app_cpu/owned_hybrid_facade/owned_hybrid_static_api_tests.cpp
+research/private_app_cpu/owned_hybrid_research/CMakeLists.txt
+research/private_app_cpu/owned_v2_geometry/owned_v2_record.hpp
+research/private_app_cpu/owned_v3/CMakeLists.txt
+research/private_app_cpu/owned_v3/owned_v3_api.cpp
+research/private_app_cpu/owned_v3/owned_v3_api.hpp
+research/private_app_cpu/owned_v3/owned_v3_codec.hpp
+research/private_app_cpu/owned_v3/owned_v3_owner_tests.cpp
+research/private_app_cpu/owned_v3/owned_v3_record.hpp
+research/private_app_cpu/owned_v3/owned_v3_record_tests.cpp
+research/private_app_cpu/owned_v3_dataset/CMakeLists.txt
+research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.cpp
+research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_api.hpp
+research/private_app_cpu/owned_v3_dataset/owned_v3_dataset_tests.cpp
+research/private_app_cpu/owned_workspace_app_v1.hpp
+research/private_app_cpu/owned_workspace_app_v1_tests.cpp
+research/private_app_cpu/owned_workspace_app_win32.cpp
+research/private_app_cpu/pressure_workspace_gui_fake_transport_v1.hpp
+research/private_app_cpu/pressure_workspace_gui_fake_transport_v1_tests.cpp
+research/private_app_cpu/pressure_workspace_gui_mailbox_v1.hpp
+research/private_app_cpu/pressure_workspace_gui_mailbox_v1_tests.cpp
+research/private_app_cpu/pressure_workspace_gui_model_v1.hpp
+research/private_app_cpu/pressure_workspace_gui_model_v1_tests.cpp
+research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1.hpp
+research/private_app_cpu/pressure_workspace_gui_native_shaped_ops_v1_tests.cpp
+research/private_app_cpu/pressure_workspace_gui_native_transport_policy_v1.hpp
+research/private_app_cpu/pressure_workspace_gui_native_transport_policy_v1_tests.cpp
+research/private_app_cpu/pressure_workspace_v1.cpp
+research/private_app_cpu/pressure_workspace_v1.hpp
+research/private_app_cpu/pressure_workspace_v1_tests.cpp
+research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp
+research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp
+research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp
+research/private_app_cpu/private_workspace_command_v1.cpp
+research/private_app_cpu/private_workspace_command_v1.hpp
+research/private_app_cpu/private_workspace_v1.cpp
+research/private_app_cpu/private_workspace_v1.hpp
+research/private_app_cpu/private_workspace_v1_cli.cpp
+research/private_app_cpu/private_workspace_v1_tests.cpp
+research/private_app_cpu/ram_private_cpu_gui_win32.cpp
+research/private_app_cpu/ram_private_cpu_harness.hpp
+research/private_app_cpu/ram_private_cpu_harness_tests.cpp
+research/private_app_cpu/ram_private_cpu_main.cpp
+research/private_app_cpu/ram_private_cpu_view_model.hpp
+research/private_app_cpu/ram_private_cpu_view_model_tests.cpp
+research/private_app_cpu/ram_private_cpu_worker_bridge.hpp
+research/private_app_cpu/ram_private_cpu_worker_bridge_tests.cpp
+research/private_app_cpu/ram_private_cpu_worker_win32.hpp
+research/private_app_cpu/volatile_sparse_volume_r0.hpp
+research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp
+research/self_residency/README.md
+research/self_residency/a6_full_zero_producer.cpp
+research/self_residency/a6_full_zero_verify.py
+research/self_residency/a6_full_zero_verify_tests.py
+research/self_residency/a6_private_producer_component_tests.cpp
+research/self_residency/a6_private_producer_reference.hpp
+research/self_residency/a6_wire_geometry.hpp
+research/self_residency/a6_wire_geometry_tests.cpp
+research/self_residency/adaptive_arena_self_residency.cpp
+research/self_residency/arena.hpp
+research/self_residency/arena_controls.cpp
+research/self_residency/frm1_wire_contract.cpp
+research/self_residency/probe.hpp
+research/self_residency/region_tests.cpp
+research/tile_rank/CMakeLists.txt
+research/tile_rank/README.md
+research/tile_rank/authority/CMakeLists.txt
+research/tile_rank/authority/README.md
+research/tile_rank/authority/file_owner/CMakeLists.txt
+research/tile_rank/authority/file_owner/README.md
+research/tile_rank/authority/file_owner/file_owner.hpp
+research/tile_rank/authority/file_owner/file_owner_contract_tests.cpp
+research/tile_rank/authority/file_owner/fixture.hpp
+research/tile_rank/authority/fixed7_bridge/CMakeLists.txt
+research/tile_rank/authority/fixed7_bridge/README.md
+research/tile_rank/authority/fixed7_bridge/fixed7_acl_shape.hpp
+research/tile_rank/authority/fixed7_bridge/fixed7_bytes_sha.hpp
+research/tile_rank/authority/fixed7_bridge/fixed7_contract_tests.cpp
+research/tile_rank/authority/fixed7_bridge/fixed7_fake_ops.hpp
+research/tile_rank/authority/fixed7_bridge/fixed7_fixture_composition.hpp
+research/tile_rank/authority/fixed7_bridge/fixed7_fixture_shapes.hpp
+research/tile_rank/authority/fixed7_bridge/fixed7_graph.hpp
+research/tile_rank/authority/fixed7_bridge/fixed7_ops.hpp
+research/tile_rank/authority/fixed7_bridge/fixed7_shapes.hpp
+research/tile_rank/authority/native_queue_readback_lifecycle.hpp
+research/tile_rank/authority/native_queue_readback_lifecycle_tests.cpp
+research/tile_rank/authority/tile_native_authority.hpp
+research/tile_rank/authority/tile_native_authority_tests.cpp
+research/tile_rank/hardware_r7c/CMakeLists.txt
+research/tile_rank/hardware_r7c/README.md
+research/tile_rank/hardware_r7c/pe_embedded_range_plan.hpp
+research/tile_rank/hardware_r7c/test_pe_embedded_range_plan.cpp
+research/tile_rank/hardware_r7c/test_tile_r7c_compiled_declaration.cpp
+research/tile_rank/hardware_r7c/tile_r7c_compiled_declaration.hpp
+research/tile_rank/hardware_r7c/tile_r7c_fixture.hpp
+research/tile_rank/hardware_r7c/tile_r7c_fixture_tests.cpp
+research/tile_rank/hardware_r7c/tile_r7c_native_host.cpp
+research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp
+research/tile_rank/hardware_r7c/tile_r7c_native_input_tests.cpp
+research/tile_rank/hardware_r7c/tile_r7c_native_owners.hpp
+research/tile_rank/hardware_r7c/wintrust_fixed3_export_decl.hpp
+research/tile_rank/hardware_r7c/wintrust_fixed3_export_decl_tests.cpp
+research/tile_rank/split16_bridge/CMakeLists.txt
+research/tile_rank/split16_bridge/split16_tiny_handoff.hpp
+research/tile_rank/split16_bridge/split16_tiny_handoff_tests.cpp
+research/tile_rank/split16_bridge/tiny_handoff/CMakeLists.txt
+research/tile_rank/split16_predecessor_bridge.hpp
+research/tile_rank/split16_predecessor_bridge_tests.cpp
+research/tile_rank/tile_dispatch_ledger.hpp
+research/tile_rank/tile_dxil_shape.hpp
+research/tile_rank/tile_native_validator.hpp
+research/tile_rank/tile_native_validator_compile_only.cpp
+research/tile_rank/tile_native_validator_link_only.cpp
+research/tile_rank/tile_postcompiler_receipt.hpp
+research/tile_rank/tile_postcompiler_receipt_tests.cpp
+research/tile_rank/tile_rank_shader.hlsl
+tests/aead/CMakeLists.txt
+tests/aead/README.md
+tests/aead_envelope_preflight_tests.cpp
+tests/commerce/CMakeLists.txt
+tests/commerce/README.md
+tests/store_entitlement_adapter_r0_tests.cpp
+tests/store_entitlement_gate_tests.cpp
+tests/store_feature_policy_tests.cpp
+tests/store_product_operation_policy_r0_tests.cpp
+tests/store_provider_owner_model_tests.cpp
+tools/Test-OwnedBufferControls.ps1
+tools/ci/clang_known_calibration.py
+tools/ci/clang_l0_dependency_report.py
+tools/ci/clang_ram_automatic_child.py
+tools/ci/clang_ram_automatic_host.py
+tools/ci/clang_ram_automatic_route.py
+tools/ci/clang_ram_automatic_route_policy.json
+tools/ci/clang_ram_automatic_scoped_sarif.py
+tools/ci/clang_ram_direct_analyzer.py
+tools/ci/clang_ram_direct_enrollment.json
+tools/ci/clang_ram_direct_material.py
+tools/ci/clang_ram_publisher_tools.py
+tools/ci/clang_sarif_observation.py
+tools/ci/fixed7_configure_receipt.py
+tools/ci/flitz_automatic_scoped_sarif.py
+tools/ci/flitz_clean_shipping_closure.py
+tools/ci/flitz_cmake_lint_route.py
+tools/ci/flitz_code_alert_counts.py
+tools/ci/flitz_code_alert_rule_counts.py
+tools/ci/flitz_completed_producer_projection.py
+tools/ci/flitz_configured_route_adapter.py
+tools/ci/flitz_gitleaks_boundary.py
+tools/ci/flitz_license_provenance.py
+tools/ci/flitz_mandatory_development_tool_route.py
+tools/ci/flitz_mandatory_development_tools.json
+tools/ci/flitz_native_coverage_hosted.py
+tools/ci/flitz_nested_source_consistency.py
+tools/ci/flitz_nested_source_registry.py
+tools/ci/flitz_private_store_evidence.py
+tools/ci/flitz_producer_custody.py
+tools/ci/flitz_ram_completed_producer_bridge.py
+tools/ci/flitz_retail_artifact_evidence.py
+tools/ci/flitz_retail_source_map.py
+tools/ci/flitz_ruff_route.py
+tools/ci/flitz_security_coverage.py
+tools/ci/flitz_security_current_held.py
+tools/ci/flitz_security_current_held_bootstrap.py
+tools/ci/flitz_security_current_receipt.py
+tools/ci/flitz_security_event_route.py
+tools/ci/flitz_security_route.py
+tools/ci/flitz_source_policy_v2.py
+tools/ci/flitz_store_audit_contract.py
+tools/ci/flitz_store_audit_matrix.json
+tools/ci/flitz_store_audit_policy.py
+tools/ci/flitz_store_audit_security.py
+tools/ci/flitz_store_local_msix_profile.py
+tools/ci/flitz_store_preflight.py
+tools/ci/flitz_store_preflight_hosted.py
+tools/ci/flitz_store_preflight_native_route.py
+tools/ci/flitz_store_ui_selector.py
+tools/ci/flitz_store_wack_metadata.ps1
+tools/ci/flitz_store_wack_preflight.py
+tools/ci/flitz_unreaped_direct_child.py
+tools/ci/flitz_zizmor_scope.py
+tools/ci/nested_source_plans/held_security_bootstrap.json
+tools/ci/nested_source_plans/registry.json
+tools/ci/ram_existing_two_configure_actor.py
+tools/ci/ram_existing_two_configure_gate.py
+tools/ci/ram_existing_two_configure_receipt.py
+tools/ci/ram_fixed3_hosted_stock_inventory.py
+tools/ci/ram_fixed7_configure/CMakeLists.txt
+tools/ci/ram_fixed7_configure_actor.py
+tools/ci/ram_fixed7_configured_analysis_actor.py
+tools/ci/ram_fixed7_configured_analysis_gate.py
+tools/ci/ram_fixed7_configured_analysis_plan.py
+tools/ci/ram_fixed7_configured_analysis_runner.py
+tools/ci/ram_fixed7_public_pulse.py
+tools/ci/ram_fixed7_stock_transport.py
+tools/ci/ram_fl11_file_acl_component.ps1
+tools/ci/ram_fl11_file_acl_fixture.json
+tools/ci/ram_fl11_file_acl_neutral.ps1
+tools/ci/ram_fl11_pe_certificate_fixture.json
+tools/ci/ram_fl11_pe_component.ps1
+tools/ci/ram_fl11_pe_fixture.json
+tools/ci/ram_fl11_pe_neutral.ps1
+tools/ci/ram_fl11_pe_virtual_image_fixture.json
+tools/ci/ram_native_link_wire_metadata.ps1
+tools/ci/ram_owned_hybrid_cmake_alternative.py
+tools/ci/ram_owned_hybrid_cmake_stock.py
+tools/ci/ram_private_cpu_exe_engineering.ps1
+tools/ci/ram_private_cpu_exe_pe_pure.ps1
+tools/ci/ram_private_win32_pressure_header_metadata.ps1
+tools/ci/ram_r7a_dxil_compile_only.ps1
+tools/ci/ram_r7a_dxil_link_only.ps1
+tools/ci/ram_r7a_dxil_loader_metadata.ps1
+tools/ci/ram_r7a_dxil_loader_metadata_stock.ps1
+tools/ci/ram_r7a_dxil_loader_metadata_tests.ps1
+tools/ci/ram_r7a_inert_pe_candidate_graph.ps1
+tools/ci/ram_r7a_inert_pe_candidate_tests.ps1
+tools/ci/ram_r7a_inert_pe_candidate_wire.ps1
+tools/ci/ram_r7a_inert_pe_partial_graph.ps1
+tools/ci/ram_r7a_inert_pe_partial_pure_stock.ps1
+tools/ci/ram_r7a_inert_pe_partial_tests.ps1
+tools/ci/ram_r7a_inert_pe_pure_stock.ps1
+tools/ci/ram_r7a_inert_pe_stock_graph_actor.ps1
+tools/ci/ram_r7a_terminal_pure_stock.ps1
+tools/ci/ram_r7a_terminal_schema.ps1
+tools/ci/ram_r7a_terminal_schema_tests.ps1
+tools/ci/ram_r7c_native_compile_only.ps1
+tools/ci/ram_r7c_native_fxc_import_metadata.ps1
+tools/ci/ram_r7c_native_fxc_metadata.ps1
+tools/ci/ram_r7c_native_link_metadata.ps1
+tools/ci/ram_r7c_native_signature_dependency_metadata.ps1
+tools/ci/ram_r7c_native_signature_json_declarations.ps1
+tools/ci/ram_r7c_native_stock_headers.ps1
+tools/ci/ram_r7c_selected_target_declaration.ps1
+tools/ci/ram_r7c_selected_target_declaration_metadata.ps1
+tools/ci/ram_r7c_selected_target_declaration_neutral.ps1
+tools/ci/ram_vclibs_deflate_reference.ps1
+tools/ci/ram_vclibs_runtime_metadata.ps1
+tools/ci/ram_vclibs_runtime_metadata_pure.ps1
+tools/ci/ram_wintrust_fixed3_export_decl_helper.ps1
+tools/ci/ram_wintrust_fixed3_export_decl_neutral.ps1
+tools/ci/ram_wintrust_fixed3_export_decl_prereg.json
+tools/ci/ram_wintrust_retained_subownership_borrowed_supplement.json
+tools/ci/ram_wintrust_retained_subownership_component.ps1
+tools/ci/ram_wintrust_retained_subownership_custody_supplement.json
+tools/ci/ram_wintrust_retained_subownership_facts.json
+tools/ci/ram_wintrust_retained_subownership_leaf_clarifier.json
+tools/ci/ram_wintrust_retained_subownership_neutral.ps1
+tools/ci/ram_wintrust_retained_subownership_prereg.json
+tools/ci/ram_wintrust_retained_subownership_ticket_clarifier.json
+tools/ci/test_clang_ram_automatic_child.py
+tools/ci/test_clang_ram_automatic_host.py
+tools/ci/test_clang_ram_automatic_route.py
+tools/ci/test_clang_ram_automatic_scoped_sarif.py
+tools/ci/test_clang_ram_direct_analyzer.py
+tools/ci/test_clang_ram_direct_material.py
+tools/ci/test_fixed7_configure_receipt.py
+tools/ci/test_flitz_automatic_scoped_sarif.py
+tools/ci/test_flitz_clean_shipping_closure.py
+tools/ci/test_flitz_cmake_lint_route.py
+tools/ci/test_flitz_code_alert_counts.py
+tools/ci/test_flitz_code_alert_rule_counts.py
+tools/ci/test_flitz_completed_producer_projection.py
+tools/ci/test_flitz_configured_route_adapter.py
+tools/ci/test_flitz_gitleaks_boundary.py
+tools/ci/test_flitz_license_provenance.py
+tools/ci/test_flitz_mandatory_development_tool_route.py
+tools/ci/test_flitz_native_coverage_hosted.py
+tools/ci/test_flitz_nested_source_consistency.py
+tools/ci/test_flitz_nested_source_registry.py
+tools/ci/test_flitz_private_store_evidence.py
+tools/ci/test_flitz_producer_custody.py
+tools/ci/test_flitz_ram_completed_producer_bridge.py
+tools/ci/test_flitz_retail_artifact_evidence.py
+tools/ci/test_flitz_retail_source_map.py
+tools/ci/test_flitz_ruff_route.py
+tools/ci/test_flitz_security_coverage.py
+tools/ci/test_flitz_security_current_held.py
+tools/ci/test_flitz_security_current_receipt.py
+tools/ci/test_flitz_security_event_route.py
+tools/ci/test_flitz_security_route.py
+tools/ci/test_flitz_source_policy_v2.py
+tools/ci/test_flitz_store_audit_policy.py
+tools/ci/test_flitz_store_audit_security.py
+tools/ci/test_flitz_store_local_msix_profile.py
+tools/ci/test_flitz_store_preflight.py
+tools/ci/test_flitz_store_preflight_hosted.py
+tools/ci/test_flitz_store_preflight_native_route.py
+tools/ci/test_flitz_store_ui_selector.py
+tools/ci/test_flitz_store_wack_preflight.py
+tools/ci/test_flitz_unreaped_direct_child.py
+tools/ci/test_flitz_zizmor_scope.py
+tools/ci/test_ram_existing_two_configure_gate.py
+tools/ci/test_ram_existing_two_configure_receipt.py
+tools/ci/test_ram_fixed3_hosted_stock_inventory.py
+tools/ci/test_ram_fixed7_configured_analysis_gate.py
+tools/ci/test_ram_fixed7_configured_analysis_plan.py
+tools/ci/test_ram_fixed7_public_pulse.py
+tools/ci/test_tile_dxc_public_pulse.py
+tools/ci/tile_dxc_public_pulse.py
+tools/export_source_evidence.py
+tools/native_qualification/compile_gpu_compact_d3d12.ps1
+tools/native_qualification/observe_gpu_warp_stock_roles.ps1
+tools/native_qualification/run_adaptive_arena_self_residency.ps1
+tools/native_qualification/run_adaptive_ingest_native_cng.ps1
+tools/native_qualification/run_cng_aead_known_answer.ps1
+tools/native_qualification/run_gpu_compact_warp.ps1
+tools/native_qualification/run_gpu_compact_warp_dxc_cohort.ps1
+tools/native_qualification/run_gpu_compact_warp_ladder.ps1
+tools/native_qualification/run_tile_rank_dxc_compile_listing.ps1
+tools/native_qualification/warp_stock_role_pins.json
+tools/release_osv_inputs.py
+tools/test_export_source_evidence.py
+""".splitlines()
+P0_ROUTE_ADDED = (
+    ".github/workflows/ram-msvc-stock-p0.yml",
+    "tools/ci/ram_msvc_p0_extd_page.ps1",
+    "tools/ci/ram_msvc_p0_extd_pages_frozen.json",
+    "tools/ci/ram_msvc_p0_frozen_verifier.ps1",
+    "tools/ci/ram_msvc_p0_mixed_controls_frozen.json",
+    "tools/ci/ram_msvc_p0_native_abi.ps1",
+    "tools/ci/ram_msvc_p0_native_actor.ps1",
+    "tools/ci/ram_msvc_p0_native_owner.ps1",
+    "tools/ci/ram_msvc_p0_owner_clarifier_frozen.json",
+    "tools/ci/ram_msvc_p0_pending_controls_frozen.json",
+    "tools/ci/ram_msvc_p0_phase_decision.ps1",
+    "tools/ci/ram_msvc_p0_phase_inputs_frozen.json",
+    "tools/ci/ram_msvc_p0_row_projection_frozen.json",
+    "tools/ci/ram_msvc_p0_stock_plan_frozen.json",
+)
+P0_ROUTE_MODIFIED = (
+    ".gitattributes",
+    ".github/workflows/clang-ram-automatic-scoped.yml",
+    ".github/workflows/clang-ram-direct-command.yml",
+    ".github/workflows/flitz-store-preflight.yml",
+    "LICENSING.md",
+    "tools/ci/clang_known_calibration.py",
+    "tools/ci/clang_ram_automatic_route_policy.json",
+    "tools/ci/clang_ram_direct_analyzer.py",
+    "tools/ci/flitz_store_preflight_hosted.py",
+    "tools/ci/test_clang_ram_automatic_route.py",
+)
+P0_ROUTE_CASES = (
+    (
+        "P0_OTHER_EXACT", "PASS",
+        "945a466b2145f1f648f19e36848aa8265c291b59e6f655016012836d7e381de6",
+        "25f31b7002a6e4638669479bc9e5b301491d6451332e865e9bd9c81f3a6e54d6",
+        776, 708,
+        {
+            "changed_raw": (
+                970,
+                "19c8f3a6a8171d06e990be2310124ef4e0f0a85ac11cdcb4d62d8fa33e1423cd",
+                "3c8f7dcc1176932c7acea986e3f97a956c880e25",
+                "54ab811ec0d2725abb85339a1d497f308c94f66336f34a2d1160d054da310c8a",
+            ),
+            "current_commit": (
+                257,
+                "78869f417a1134a3fdae72d90d0d591c17191750de3dd746ab3ac6b46840c584",
+                "65e7eb8ded3ac0e58abad1ff57bcf66edbbc7f34",
+                "c199114b1fe530c71c555ee1fd288aeb88dada4ad7baee8a1d9ad1ed7943f3a7",
+            ),
+            "current_tree_raw": (
+                100061,
+                "2344229ee0560447f0b46eb2fc7a13f3327c92b93172352f2f91bb786de6aebc",
+                "ab704caafe7cf39e0e3901673346e0f2af50a4f7",
+                "a5df2b82e0d596587d006c6d6510379101f78f6417e84c7d81f04869231ba622",
+            ),
+            "material_raw": (
+                21186,
+                "a55f8f6adf2155bfe966cf92174148b34b69753d3c460b0ace3ee8dc95e49ab6",
+                "0a6dade7ca04dcb5264c6aec8be2b0faf9c32a96",
+                "939cf6ccb49fc6e3bdf04bcb1b85fd577592a7c5c94036a3556b5277791695a3",
+            ),
+            "previous_commit": (
+                184,
+                "43d773b567fac5434dcca6d69cb74eb08ed3c97f59525c9d1c83ba6212578829",
+                "2584a5696aacd11fda65cca272e9dcfd80e288d2",
+                "82d5ed9e3a80a8d8d249d305ba2cdf6cf4bb7cd407008e4d76274a20bc370ab7",
+            ),
+            "previous_tree_raw": (
+                98386,
+                "66335603a5816d6905bc6cc5c61dc638e53e362e99f856c0860c894541d267db",
+                "70db7bc99524aa5d7dd74d2c6a4bffcf47336aa1",
+                "6a2fab7edfd1957b5e749461b3c4f435e992c8ee79f2abe5be3a4e08e081df27",
+            ),
+            "route_raw": (
+                2782,
+                "e95b6fcd789a165f0029d88d7d7e2706b69bb2b5d5fad8508e017061c5b04030",
+                "ceee46f1fcbe0f3309145ad5003882b7c0b3c9ff",
+                "a468e8dba47e733b6554df525489e4b37fa8f095a8057769288acda262746149",
+            ),
+        },
+        (
+            2671,
+            "5478ed60942d2b1aa502a67b06f3b7bd9c45036401c707b19fc3f4cca18d68d2",
+            "8a7ed32228a295428e4f055baac1441227246580",
+            "4fc960192fae4231ac22f8ab7e80dc1f14c8b8c9d1171bf0b1e6e649870e0991",
+        ),
+    ),
+    (
+        "P0_EXTRA_OTHER", "CURRENT_SHAPE",
+        "69663d0f0bc9054ee8713f2c0b69c269440f43cdb6d2111394f5b8cde1501fa5",
+        "11c89dd905d358a0b9f3cb613c31326b0bef7195490b215139d7cdacae6288dd",
+        777, 709,
+        {
+            "changed_raw": (
+                1013,
+                "0c89f5c7bccf269b20057c5fbdf752ba8d1bb6da04dfa316bcbe3aaca72b3def",
+                "de484090dbd519620d9086aa6e26dbbfc2f4dfad",
+                "f2bca419f03c969082e2d2007168df1fde4f1d717065284ba10f346e9883bcb2",
+            ),
+            "current_commit": (
+                257,
+                "9e8a95a9f0f52b069c27c69af24164c9f4b82b5fbc2c3807058ba764a46c5299",
+                "299f86fe0c138679dd0ea840ff4106b9932851c5",
+                "98cef83a2d4fb5916f284032c4e295a4c64ed74fd1e7d2580ab9d141b60b9be5",
+            ),
+            "current_tree_raw": (
+                100181,
+                "fdeb8dce87ba6cf1e4fc5cf2ace4e9d1f317df0f264b56072118e2be11c5ba77",
+                "f37ef67cf4ab0a2ad2cecf956932766da37b0a7e",
+                "7c2fd4b4f15441bf6252a649ac567d743c3d20123a094d8eb678e5dc64b5c05f",
+            ),
+            "material_raw": (
+                21186,
+                "a55f8f6adf2155bfe966cf92174148b34b69753d3c460b0ace3ee8dc95e49ab6",
+                "0a6dade7ca04dcb5264c6aec8be2b0faf9c32a96",
+                "939cf6ccb49fc6e3bdf04bcb1b85fd577592a7c5c94036a3556b5277791695a3",
+            ),
+            "previous_commit": (
+                184,
+                "43d773b567fac5434dcca6d69cb74eb08ed3c97f59525c9d1c83ba6212578829",
+                "2584a5696aacd11fda65cca272e9dcfd80e288d2",
+                "82d5ed9e3a80a8d8d249d305ba2cdf6cf4bb7cd407008e4d76274a20bc370ab7",
+            ),
+            "previous_tree_raw": (
+                98386,
+                "66335603a5816d6905bc6cc5c61dc638e53e362e99f856c0860c894541d267db",
+                "70db7bc99524aa5d7dd74d2c6a4bffcf47336aa1",
+                "6a2fab7edfd1957b5e749461b3c4f435e992c8ee79f2abe5be3a4e08e081df27",
+            ),
+            "route_raw": (
+                2782,
+                "e95b6fcd789a165f0029d88d7d7e2706b69bb2b5d5fad8508e017061c5b04030",
+                "ceee46f1fcbe0f3309145ad5003882b7c0b3c9ff",
+                "a468e8dba47e733b6554df525489e4b37fa8f095a8057769288acda262746149",
+            ),
+        },
+        None,
+    ),
+    (
+        "P0_MISSING_TRANSITION", "SHAPE_TRANSITION",
+        "ceb6ac04c7f18b7a24539f09502da007a2ee32772f4671121ad3191eaa2a795b",
+        "bdf82ea05a671c907003142370cf8932ab2b45e560c3c580eb477bca95e8153a",
+        776, 708,
+        {
+            "changed_raw": (
+                970,
+                "19c8f3a6a8171d06e990be2310124ef4e0f0a85ac11cdcb4d62d8fa33e1423cd",
+                "3c8f7dcc1176932c7acea986e3f97a956c880e25",
+                "54ab811ec0d2725abb85339a1d497f308c94f66336f34a2d1160d054da310c8a",
+            ),
+            "current_commit": (
+                257,
+                "42bd1f8182a165872d18b5be8d8aa146843bf7715a0b303a67ee663a7a4e9ed0",
+                "16adc522eed015b025f563df5dbf173d762b6ab2",
+                "4610fddf71f0f2bd02a9d6a967af1cb23776d7a97dea8380e5245d857621ee31",
+            ),
+            "current_tree_raw": (
+                100061,
+                "b5a1f17bc0c20d130ce39c9b3cb08095be07ae114153fea9bb32413dd07baa57",
+                "30ce1c90d9ee7b52df52c6f1d67b57a3eb037de6",
+                "012215249ed4a6230b4592ef9a512e7e86ba5bd8601b6d2d5053798bac96301b",
+            ),
+            "material_raw": (
+                21186,
+                "a55f8f6adf2155bfe966cf92174148b34b69753d3c460b0ace3ee8dc95e49ab6",
+                "0a6dade7ca04dcb5264c6aec8be2b0faf9c32a96",
+                "939cf6ccb49fc6e3bdf04bcb1b85fd577592a7c5c94036a3556b5277791695a3",
+            ),
+            "previous_commit": (
+                184,
+                "43d773b567fac5434dcca6d69cb74eb08ed3c97f59525c9d1c83ba6212578829",
+                "2584a5696aacd11fda65cca272e9dcfd80e288d2",
+                "82d5ed9e3a80a8d8d249d305ba2cdf6cf4bb7cd407008e4d76274a20bc370ab7",
+            ),
+            "previous_tree_raw": (
+                98386,
+                "66335603a5816d6905bc6cc5c61dc638e53e362e99f856c0860c894541d267db",
+                "70db7bc99524aa5d7dd74d2c6a4bffcf47336aa1",
+                "6a2fab7edfd1957b5e749461b3c4f435e992c8ee79f2abe5be3a4e08e081df27",
+            ),
+            "route_raw": (
+                2736,
+                "192f74ab5db79860bdd4da545c9ddaaed84c3268053868b7864f9e5986979cb7",
+                "5c5bfcf10ada0ed4090b8e418a663ea4c5c6d49a",
+                "5016f058a0114e803a0da2ef3929a4f4e2036d075071caeef74495f2ecb96e1e",
+            ),
+        },
+        None,
+    ),
+    (
+        "P0_MISSING_DIFF", "DIFF_EXACT",
+        "945a466b2145f1f648f19e36848aa8265c291b59e6f655016012836d7e381de6",
+        "25f31b7002a6e4638669479bc9e5b301491d6451332e865e9bd9c81f3a6e54d6",
+        776, 708,
+        {
+            "changed_raw": (
+                930,
+                "32de1c596bf7c2cee476dcb0ecedad6ee668a8281f5d2cb69793582311ff9ba8",
+                "c94cdeaee3c050df7dea9e34c568bf83a4fad6a1",
+                "d35b4cd9f6505c2111507cfdc7f161e13f050ede86d61c8226dc3e1d0ecc8edc",
+            ),
+            "current_commit": (
+                257,
+                "78869f417a1134a3fdae72d90d0d591c17191750de3dd746ab3ac6b46840c584",
+                "65e7eb8ded3ac0e58abad1ff57bcf66edbbc7f34",
+                "c199114b1fe530c71c555ee1fd288aeb88dada4ad7baee8a1d9ad1ed7943f3a7",
+            ),
+            "current_tree_raw": (
+                100061,
+                "2344229ee0560447f0b46eb2fc7a13f3327c92b93172352f2f91bb786de6aebc",
+                "ab704caafe7cf39e0e3901673346e0f2af50a4f7",
+                "a5df2b82e0d596587d006c6d6510379101f78f6417e84c7d81f04869231ba622",
+            ),
+            "material_raw": (
+                21186,
+                "a55f8f6adf2155bfe966cf92174148b34b69753d3c460b0ace3ee8dc95e49ab6",
+                "0a6dade7ca04dcb5264c6aec8be2b0faf9c32a96",
+                "939cf6ccb49fc6e3bdf04bcb1b85fd577592a7c5c94036a3556b5277791695a3",
+            ),
+            "previous_commit": (
+                184,
+                "43d773b567fac5434dcca6d69cb74eb08ed3c97f59525c9d1c83ba6212578829",
+                "2584a5696aacd11fda65cca272e9dcfd80e288d2",
+                "82d5ed9e3a80a8d8d249d305ba2cdf6cf4bb7cd407008e4d76274a20bc370ab7",
+            ),
+            "previous_tree_raw": (
+                98386,
+                "66335603a5816d6905bc6cc5c61dc638e53e362e99f856c0860c894541d267db",
+                "70db7bc99524aa5d7dd74d2c6a4bffcf47336aa1",
+                "6a2fab7edfd1957b5e749461b3c4f435e992c8ee79f2abe5be3a4e08e081df27",
+            ),
+            "route_raw": (
+                2782,
+                "e95b6fcd789a165f0029d88d7d7e2706b69bb2b5d5fad8508e017061c5b04030",
+                "ceee46f1fcbe0f3309145ad5003882b7c0b3c9ff",
+                "a468e8dba47e733b6554df525489e4b37fa8f095a8057769288acda262746149",
+            ),
+        },
+        None,
+    ),
+)
+P0_ROUTE_BEFORE_ROOT = "c7148ac955d44c4bb5130fd7e996a464401015edeca0b562ce1befe61e570ab3"
+P0_ROUTE_BEFORE_HEAD = "ddd565af460cfdb045b4f7eddf9fb593b5573d37785ff6d6973f915ae2358453"
+
+
+def p0_route_fixture(case):
+    conventional_suffixes = {
+        "c", "cc", "cpp", "cxx", "c++", "h", "hh", "hpp", "hxx", "h++", "ipp", "inl", "inc", "ixx",
+        "hlsl", "hlsli",
+    }
+    conventional = sorted(
+        name for name in P0_ROUTE_BEFORE_PATHS
+        if "." in name and name.rsplit(".", 1)[-1].lower() in conventional_suffixes
+    )
+    previous = {name: ("prior P0 route witness " + name + "\n").encode() for name in P0_ROUTE_BEFORE_PATHS}
+    material_raw = canonical({"scope": "P0_OTHER_ONLY", "conventional": conventional, "version": 1})
+    previous[route.MATERIAL] = material_raw
+    previous[route.POLICY] = canonical(policy_for(previous))
+    before_tree, before_rows = invented_tree(previous)
+    previous_commit = commit(before_tree, marker="p0-before")
+    before = blob(b"commit", previous_commit)
+    current = dict(previous)
+    for name in P0_ROUTE_MODIFIED + P0_ROUTE_ADDED:
+        current[name] = ("current P0 route witness " + name + "\n").encode()
+    current[route.POLICY] = canonical(policy_for(current, previous))
+    if case == "P0_EXTRA_OTHER":
+        current["tools/ci/ram_msvc_p0_extra_unenrolled.json"] = b"invented extra OTHER\n"
+    if case == "P0_MISSING_TRANSITION":
+        bad = json.loads(current[route.POLICY])
+        bad["transition"]["added"] = bad["transition"]["added"][:-1]
+        current[route.POLICY] = canonical(bad)
+    current_tree, current_rows = invented_tree(current)
+    current_commit = commit(current_tree, [before], marker="p0-current")
+    head = blob(b"commit", current_commit)
+    changed = sorted(name for name in set(previous) | set(current) if previous.get(name) != current.get(name))
+    if case == "P0_MISSING_DIFF":
+        changed.remove(P0_ROUTE_ADDED[0])
+    changed_raw = ("\0".join(changed) + "\0").encode()
+    return {
+        "head": head, "before": before, "current_commit": current_commit, "previous_commit": previous_commit,
+        "current_tree_raw": current_rows, "previous_tree_raw": before_rows, "changed_raw": changed_raw,
+        "route_raw": current[route.POLICY], "material_raw": material_raw,
+        "conventional": conventional, "material": material,
+    }
+
+
 class AutomaticRouteTests(unittest.TestCase):
     def assert_hold(self, arguments):
         with self.assertRaises((route.RouteHold, material.MaterialHold)):
@@ -413,6 +1393,52 @@ class AutomaticRouteTests(unittest.TestCase):
         changed = fixture({route.SELECTED[0]: b"edit"})
         changed["conventional"] = changed["conventional"][:-1]
         self.assert_hold(changed)
+        # Exact native shape transition with 14 new OTHER roles and unchanged 331 conventional.
+        self.assertEqual(_native_cap_pin(canonical(P0_ROUTE_BEFORE_PATHS)), (
+            38909,
+            "af3fd9f4119e61a2f61a9602be444e995f47b3bcff78e08deb328f91d52b3bc1",
+            "68d48944c4ff64a1d0c18b84c2936ed738d896ed",
+            "402e47ad4a693985560cd7bc29ca70722a9a751b19660beb267900d497984df4",
+        ))
+        self.assertEqual(_native_cap_pin(canonical(list(P0_ROUTE_ADDED))), (
+            627,
+            "0dc79604003ecf389a3fa7837b2f72be0933bbd143c1713f92db37c9865bfb09",
+            "bde444b84ce8461a054da01a34e9a3f4efcb6d06",
+            "89a14c47dfcb89bb362ad93b1915591cbae89e5d213a0b063dadc07bed5bc6ea",
+        ))
+        self.assertEqual(len(P0_ROUTE_BEFORE_PATHS), 694)
+        self.assertEqual(len(P0_ROUTE_ADDED), 14)
+        self.assertEqual(len(P0_ROUTE_MODIFIED), 10)
+        for case, verdict, head, root, rows, leaves, pins, receipt_pin in P0_ROUTE_CASES:
+            with self.subTest(p0_native_route=case):
+                args = p0_route_fixture(case)
+                self.assertEqual(args["head"], head)
+                self.assertEqual(args["before"], P0_ROUTE_BEFORE_HEAD)
+                self.assertEqual(_native_cap_pin(canonical(args["conventional"])), (
+                    21133,
+                    "5278cb2cf11ec50ffd60fed403919961bf2b1343f3dbfcbef22a66b37a7a443b",
+                    "e4aa7b965387d7f9f2dec6b10d754f7f2417656f",
+                    "1eab6202a76cc458ec7eaff730e4ecb61652fc15e1c4dcf001a5a20198b4ba3a",
+                ))
+                self.assertEqual(len(args["conventional"]), 331)
+                for key, pin in pins.items():
+                    self.assertEqual(_native_cap_pin(args[key]), pin)
+                before = material.parse_rows(args["previous_tree_raw"])
+                after = material.parse_rows(args["current_tree_raw"])
+                self.assertEqual(material.verify_tree(before, P0_ROUTE_BEFORE_ROOT),
+                                 {"root": P0_ROUTE_BEFORE_ROOT, "rows": 762, "directories": 69})
+                self.assertEqual(material.verify_tree(after, root), {"root": root, "rows": rows, "directories": 69})
+                self.assertEqual(sum(row["role"] == "blob" for row in before.values()), 694)
+                self.assertEqual(sum(row["role"] == "blob" for row in after.values()), leaves)
+                if verdict == "PASS":
+                    receipt = route.classify(**args)
+                    self.assertEqual(_native_cap_pin(canonical(receipt)), receipt_pin)
+                    self.assertEqual((receipt["decision"], receipt["changed"], receipt["conventional"],
+                                       receipt["selected_roles"], receipt["selected_tu"], receipt["outside_selected"]),
+                                     ("PILOT", 24, 331, 12, 7, 319))
+                else:
+                    with self.assertRaisesRegex(route.RouteHold, "^" + verdict + "$"):
+                        route.classify(**args)
 
 
 # Actual-actor pure injection KATs. These bodies and native objects are

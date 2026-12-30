@@ -1,0 +1,1007 @@
+{
+  "scope": "Exact additive typed representation of prior frozen 44 phase-control groups, no expected state/owner/compile/publication change. Events are invented bounded primitive classifier inputs, not native return observations. Group count remains 44; subevents instantiate already-described alternatives. Current stock/runtime/authority unassessed. No new native source or actual.",
+  "prior": [
+    "/agent_notes/flitz/2026-12-30-ram-OPTIONAL-OWNED-BUFFER-MSVCP0-HOSTED-STOCK-SIX-EXTD-METADATA-OWNER-PRE-SOURCE-FROZEN.json",
+    "/agent_notes/flitz/2026-12-30-ram-OPTIONAL-OWNED-BUFFER-MSVCP0-DEADLINE-DESCRIPTOR-OWNER-CLARIFIER-FROZEN.json"
+  ],
+  "cases": [
+    {
+      "id": "A01",
+      "state": "CONTINUE",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "host",
+          "image": "win25-vs2026",
+          "version": "20261213.340.1",
+          "architecture": "X64",
+          "build": 26100,
+          "runtime": true,
+          "authority": true
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "host",
+          "image": "win25-vs2026",
+          "version": "20261213.340.2",
+          "architecture": "X64",
+          "build": 26100,
+          "runtime": true,
+          "authority": true
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "host",
+          "image": "win25-vs2022",
+          "version": "20261213.340.1",
+          "architecture": "X64",
+          "build": 26100,
+          "runtime": true,
+          "authority": true
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "host",
+          "image": "win25-vs2026",
+          "version": "20261213.340.1",
+          "architecture": "X64",
+          "build": true,
+          "runtime": true,
+          "authority": true
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "host",
+          "image": "win25-vs2026",
+          "version": "20261213.340.1",
+          "architecture": "X64",
+          "build": 26100,
+          "runtime": true,
+          "authority": false
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "state": "CONTINUE",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "fixed",
+          "path": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "expected": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "extent": 301344,
+          "expectedExtent": 301344,
+          "sha": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "expectedSha": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "distinct": true,
+          "identityDistinct": true
+        }
+      ]
+    },
+    {
+      "id": "A07",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "fixed",
+          "path": "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37026\\bin\\Hostx64\\x64\\cl.exe",
+          "expected": "C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+          "extent": 784232,
+          "expectedExtent": 784232,
+          "sha": "d8c46a127d398eba987caecda686ec54f8563774535d364a784aaffac7daadee",
+          "expectedSha": "d8c46a127d398eba987caecda686ec54f8563774535d364a784aaffac7daadee",
+          "distinct": true,
+          "identityDistinct": true
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "fixed",
+          "path": "C:\\Program Files\\PowerShell\\7\\other.exe",
+          "expected": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "extent": 301344,
+          "expectedExtent": 301344,
+          "sha": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "expectedSha": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "distinct": true,
+          "identityDistinct": true
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "fixed",
+          "path": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "expected": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "extent": 301344,
+          "expectedExtent": 301344,
+          "sha": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "expectedSha": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "distinct": false,
+          "identityDistinct": true
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "state": "REFUSE_KNOWN",
+      "owner": "none",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "fixed",
+          "path": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "expected": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+          "extent": 301344,
+          "expectedExtent": 301344,
+          "sha": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "expectedSha": "d654a4b483453f5dde56c8529100387e3996023dce1c4b414156fdc0cc44b734",
+          "distinct": true,
+          "identityDistinct": false
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "state": "CONTINUE",
+      "owner": "raw retained",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "open",
+          "reserved": true,
+          "returned": true,
+          "raw": "VALID",
+          "alias": false
+        }
+      ]
+    },
+    {
+      "id": "A12",
+      "state": "HOLD_UNKNOWN",
+      "owner": "pending raw slot",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "open",
+          "reserved": true,
+          "returned": false,
+          "raw": "UNKNOWN",
+          "alias": false
+        },
+        {
+          "kind": "open",
+          "reserved": true,
+          "returned": true,
+          "raw": "UNKNOWN",
+          "alias": false
+        }
+      ]
+    },
+    {
+      "id": "A13",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "open",
+          "reserved": true,
+          "returned": true,
+          "raw": "INVALID",
+          "alias": false
+        }
+      ]
+    },
+    {
+      "id": "A14",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "open",
+          "reserved": true,
+          "returned": true,
+          "raw": "VALID",
+          "alias": true
+        }
+      ]
+    },
+    {
+      "id": "A15",
+      "state": "CONTINUE",
+      "owner": "raw retained",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "identity",
+          "returned": true,
+          "sameHeld": true,
+          "equal": true
+        }
+      ]
+    },
+    {
+      "id": "A16",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "identity",
+          "returned": true,
+          "sameHeld": true,
+          "equal": false
+        }
+      ]
+    },
+    {
+      "id": "A17",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "identity",
+          "returned": true,
+          "sameHeld": false,
+          "equal": false
+        }
+      ]
+    },
+    {
+      "id": "A18",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 2,
+          "deletePending": false,
+          "attributes": 32,
+          "tag": 0,
+          "ntfs": true,
+          "extentValid": true
+        },
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": true,
+          "attributes": 32,
+          "tag": 0,
+          "ntfs": true,
+          "extentValid": true
+        }
+      ]
+    },
+    {
+      "id": "A19",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": false,
+          "attributes": 1056,
+          "tag": 2684354572,
+          "ntfs": true,
+          "extentValid": true
+        },
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": false,
+          "attributes": 4128,
+          "tag": 0,
+          "ntfs": true,
+          "extentValid": true
+        },
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": false,
+          "attributes": 544,
+          "tag": 0,
+          "ntfs": true,
+          "extentValid": true
+        },
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": false,
+          "attributes": 2080,
+          "tag": 0,
+          "ntfs": true,
+          "extentValid": true
+        },
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": false,
+          "attributes": 16416,
+          "tag": 0,
+          "ntfs": true,
+          "extentValid": true
+        },
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": false,
+          "attributes": 262176,
+          "tag": 0,
+          "ntfs": true,
+          "extentValid": true
+        },
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": false,
+          "attributes": 0,
+          "tag": 0,
+          "ntfs": true,
+          "extentValid": true
+        },
+        {
+          "kind": "metadata",
+          "known": true,
+          "directory": false,
+          "links": 1,
+          "deletePending": false,
+          "attributes": 32,
+          "tag": 0,
+          "ntfs": false,
+          "extentValid": true
+        }
+      ]
+    },
+    {
+      "id": "A20",
+      "state": "CONTINUE",
+      "owner": "raw descriptor until known LocalFree",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "descriptor",
+          "returned": true,
+          "status": 0,
+          "pointer": "DISTINCT",
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "id": "A21",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain descriptor slot and all",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "descriptor",
+          "returned": false,
+          "status": 0,
+          "pointer": "UNKNOWN",
+          "qualified": true
+        },
+        {
+          "kind": "descriptor",
+          "returned": true,
+          "status": 5,
+          "pointer": "DISTINCT",
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "id": "A22",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "descriptor",
+          "returned": true,
+          "status": 5,
+          "pointer": "NULL",
+          "qualified": true
+        }
+      ]
+    },
+    {
+      "id": "A23",
+      "state": "REFUSE_KNOWN",
+      "owner": "one known LocalFree then reverse known",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "descriptor",
+          "returned": true,
+          "status": 0,
+          "pointer": "DISTINCT",
+          "qualified": false
+        }
+      ]
+    },
+    {
+      "id": "A24",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain descriptor pointer and all",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "free",
+          "owner": "OWNED",
+          "returned": false,
+          "zero": true
+        },
+        {
+          "kind": "free",
+          "owner": "OWNED",
+          "returned": true,
+          "zero": false
+        }
+      ]
+    },
+    {
+      "id": "A25",
+      "state": "CONTINUE",
+      "owner": "raw retained",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "stock",
+          "returned": true,
+          "identityKnown": true,
+          "bodyMatch": true,
+          "eofMatch": true
+        }
+      ]
+    },
+    {
+      "id": "A26",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "stock",
+          "returned": true,
+          "identityKnown": true,
+          "bodyMatch": false,
+          "eofMatch": true
+        }
+      ]
+    },
+    {
+      "id": "A27",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "stock",
+          "returned": true,
+          "identityKnown": true,
+          "bodyMatch": true,
+          "eofMatch": false
+        }
+      ]
+    },
+    {
+      "id": "A28",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "stock",
+          "returned": false,
+          "identityKnown": true,
+          "bodyMatch": true,
+          "eofMatch": true
+        },
+        {
+          "kind": "stock",
+          "returned": true,
+          "identityKnown": false,
+          "bodyMatch": true,
+          "eofMatch": true
+        }
+      ]
+    },
+    {
+      "id": "A29",
+      "state": "CONTINUE",
+      "owner": "raw directory retained",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "enumeration",
+          "expectedClass": 20,
+          "actualClass": 20,
+          "returned": true,
+          "value": 1,
+          "error": 0,
+          "errorKnown": true
+        },
+        {
+          "kind": "enumeration",
+          "expectedClass": 19,
+          "actualClass": 19,
+          "returned": true,
+          "value": 1,
+          "error": 0,
+          "errorKnown": true
+        },
+        {
+          "kind": "enumeration",
+          "expectedClass": 19,
+          "actualClass": 19,
+          "returned": true,
+          "value": 0,
+          "error": 18,
+          "errorKnown": true
+        }
+      ]
+    },
+    {
+      "id": "A30",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "enumeration",
+          "expectedClass": 20,
+          "actualClass": 19,
+          "returned": true,
+          "value": 1,
+          "error": 0,
+          "errorKnown": true
+        },
+        {
+          "kind": "enumeration",
+          "expectedClass": 19,
+          "actualClass": 20,
+          "returned": true,
+          "value": 1,
+          "error": 0,
+          "errorKnown": true
+        }
+      ]
+    },
+    {
+      "id": "A31",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "enumeration",
+          "expectedClass": 20,
+          "actualClass": 20,
+          "returned": true,
+          "value": 0,
+          "error": 234,
+          "errorKnown": true
+        },
+        {
+          "kind": "enumeration",
+          "expectedClass": 20,
+          "actualClass": 20,
+          "returned": true,
+          "value": 0,
+          "error": 87,
+          "errorKnown": true
+        },
+        {
+          "kind": "enumeration",
+          "expectedClass": 20,
+          "actualClass": 20,
+          "returned": true,
+          "value": 0,
+          "error": 5,
+          "errorKnown": true
+        }
+      ]
+    },
+    {
+      "id": "A32",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "enumeration",
+          "expectedClass": 20,
+          "actualClass": 20,
+          "returned": false,
+          "value": 1,
+          "error": 0,
+          "errorKnown": true
+        },
+        {
+          "kind": "enumeration",
+          "expectedClass": 20,
+          "actualClass": 20,
+          "returned": true,
+          "value": 2,
+          "error": 0,
+          "errorKnown": true
+        },
+        {
+          "kind": "enumeration",
+          "expectedClass": 20,
+          "actualClass": 20,
+          "returned": true,
+          "value": 1,
+          "error": 0,
+          "errorKnown": false
+        }
+      ]
+    },
+    {
+      "id": "A33",
+      "state": "CONTINUE",
+      "owner": "raw retained",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "page",
+          "known": true,
+          "complete": true,
+          "distinct": true,
+          "charge": true
+        }
+      ]
+    },
+    {
+      "id": "A34",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "page",
+          "known": true,
+          "complete": false,
+          "distinct": true,
+          "charge": true
+        },
+        {
+          "kind": "page",
+          "known": true,
+          "complete": true,
+          "distinct": false,
+          "charge": true
+        }
+      ]
+    },
+    {
+      "id": "A35",
+      "state": "CONTINUE",
+      "owner": "raw directory retained",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "repeat",
+          "known": true,
+          "equal": true
+        }
+      ]
+    },
+    {
+      "id": "A36",
+      "state": "REFUSE_KNOWN",
+      "owner": "reverse known prior",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "repeat",
+          "known": true,
+          "equal": false
+        }
+      ]
+    },
+    {
+      "id": "A37",
+      "state": "CONTINUE",
+      "owner": "retired exact slot",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "close",
+          "owner": "OWNED",
+          "reverse": true,
+          "returned": true,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "A38",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all no retry or next",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "close",
+          "owner": "OWNED",
+          "reverse": true,
+          "returned": true,
+          "value": 0
+        },
+        {
+          "kind": "close",
+          "owner": "OWNED",
+          "reverse": true,
+          "returned": false,
+          "value": 1
+        },
+        {
+          "kind": "close",
+          "owner": "OWNED",
+          "reverse": true,
+          "returned": true,
+          "value": 2
+        },
+        {
+          "kind": "close",
+          "owner": "ALIAS",
+          "reverse": true,
+          "returned": true,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "A39",
+      "state": "HOLD_UNKNOWN",
+      "owner": "retain all no retry or next",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "close",
+          "owner": "OWNED",
+          "reverse": false,
+          "returned": true,
+          "value": 1
+        },
+        {
+          "kind": "close",
+          "owner": "RETIRED",
+          "reverse": true,
+          "returned": true,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "A40",
+      "state": "OBSERVE_METADATA_ONLY",
+      "owner": "no compile authorization",
+      "compile": false,
+      "publishMetadata": true,
+      "events": [
+        {
+          "kind": "final",
+          "unknown": false,
+          "inFlight": false,
+          "allRetired": true,
+          "deadline": true,
+          "repeat": true,
+          "caps": true
+        }
+      ]
+    },
+    {
+      "id": "A41",
+      "state": "HOLD_UNKNOWN",
+      "owner": "no publish or successor",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "final",
+          "unknown": true,
+          "inFlight": true,
+          "allRetired": false,
+          "deadline": false,
+          "repeat": true,
+          "caps": true
+        }
+      ]
+    },
+    {
+      "id": "A42",
+      "state": "REFUSE_KNOWN",
+      "owner": "no publish or successor",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "final",
+          "unknown": false,
+          "inFlight": false,
+          "allRetired": true,
+          "deadline": true,
+          "repeat": false,
+          "caps": true
+        },
+        {
+          "kind": "final",
+          "unknown": false,
+          "inFlight": false,
+          "allRetired": true,
+          "deadline": true,
+          "repeat": true,
+          "caps": false
+        }
+      ]
+    },
+    {
+      "id": "A43",
+      "state": "REFUSE_KNOWN",
+      "owner": "Already retired exact, no later observation/publication/compile. No uncertainty claim merely from elapsed time.",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "final",
+          "unknown": false,
+          "inFlight": false,
+          "allRetired": true,
+          "deadline": false,
+          "repeat": true,
+          "caps": true
+        }
+      ]
+    },
+    {
+      "id": "A44",
+      "state": "HOLD_UNKNOWN",
+      "owner": "Retain reserved descriptor slot and full prior graph even when pointer absent; no dereference/LocalFree/close/successor based on assumption.",
+      "compile": false,
+      "publishMetadata": false,
+      "events": [
+        {
+          "kind": "descriptor",
+          "returned": true,
+          "status": 0,
+          "pointer": "NULL",
+          "qualified": true
+        },
+        {
+          "kind": "descriptor",
+          "returned": true,
+          "status": 0,
+          "pointer": "ALIAS",
+          "qualified": true
+        },
+        {
+          "kind": "descriptor",
+          "returned": true,
+          "status": 0,
+          "pointer": "UNKNOWN",
+          "qualified": true
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "CONTINUE": 10,
+    "REFUSE_KNOWN": 22,
+    "HOLD_UNKNOWN": 11,
+    "OBSERVE_METADATA_ONLY": 1
+  },
+  "subevents": 71,
+  "correctedFrom": {
+    "path": "/agent_notes/flitz/2026-12-30-ram-MSVCP0-EXTD-44-PHASE-TYPED-PRIMITIVE-INPUT-CLARIFICATION-FROZEN.json",
+    "pin": "21405 4fb194463267e3a8f16b4284cae8c4dfa6b8b1ccdb3c6f1781db9268a206b453",
+    "scope": "Exact CL adjacent-version authority values instead of borrowed PWSH extent; explicit original link/delete, unsafe attr/tag/NTFS, close alias alternatives instantiated. Same 44 case groups and states, no actual."
+  }
+}

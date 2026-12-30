@@ -1,0 +1,80 @@
+{
+  "scope": "Additive source-only four synchronous/null-overlapped pending/incomplete anomaly controls. Prior 44 page, 44 grouped phase (71 subevents), 18 cap controls and natural false errors 234/87/5 unchanged. No native observation, call completion or timeout proof.",
+  "primary": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-readfile",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex",
+    "https://learn.microsoft.com/en-us/windows/win32/sync/synchronization-and-overlapped-input-and-output"
+  ],
+  "actor": "Expected synchronous call unexpectedly returns FALSE with one of these two exact errors. Treat output/count as unobserved; retain exact GCHandle/data/count and raw owner graph; no dereference/unpin/cleanup/retry/wait/successor. This is a conservative qualification rule, not assertion the sync API normally returns pending/incomplete. All other natural false known errors remain prior typed scope.",
+  "cases": [
+    {
+      "id": "EXTD-997",
+      "api": "EXTD",
+      "returned": true,
+      "value": 0,
+      "error": 997,
+      "lastErrorKnown": true,
+      "expected": "HOLD_UNKNOWN",
+      "rawOutput": "UNOBSERVED",
+      "count": "UNOBSERVED",
+      "pinOwner": "RETAINED",
+      "fileOwner": "RETAINED",
+      "nextCalls": 0,
+      "unpinAttempts": 0,
+      "closeAttempts": 0,
+      "publish": false
+    },
+    {
+      "id": "EXTD-996",
+      "api": "EXTD",
+      "returned": true,
+      "value": 0,
+      "error": 996,
+      "lastErrorKnown": true,
+      "expected": "HOLD_UNKNOWN",
+      "rawOutput": "UNOBSERVED",
+      "count": "UNOBSERVED",
+      "pinOwner": "RETAINED",
+      "fileOwner": "RETAINED",
+      "nextCalls": 0,
+      "unpinAttempts": 0,
+      "closeAttempts": 0,
+      "publish": false
+    },
+    {
+      "id": "READ-997",
+      "api": "READ",
+      "returned": true,
+      "value": 0,
+      "error": 997,
+      "lastErrorKnown": true,
+      "expected": "HOLD_UNKNOWN",
+      "rawOutput": "UNOBSERVED",
+      "count": "UNOBSERVED",
+      "pinOwner": "RETAINED",
+      "fileOwner": "RETAINED",
+      "nextCalls": 0,
+      "unpinAttempts": 0,
+      "closeAttempts": 0,
+      "publish": false
+    },
+    {
+      "id": "READ-996",
+      "api": "READ",
+      "returned": true,
+      "value": 0,
+      "error": 996,
+      "lastErrorKnown": true,
+      "expected": "HOLD_UNKNOWN",
+      "rawOutput": "UNOBSERVED",
+      "count": "UNOBSERVED",
+      "pinOwner": "RETAINED",
+      "fileOwner": "RETAINED",
+      "nextCalls": 0,
+      "unpinAttempts": 0,
+      "closeAttempts": 0,
+      "publish": false
+    }
+  ],
+  "total": 4
+}

@@ -1,0 +1,137 @@
+{
+  "scope": "Additive frozen positive EXTD per-fixture exact typed row projection before candidate row-verifier source. Existing R0 aggregate page proof retained and not relabeled. No actual or native source execution.",
+  "independentPeer": "/agent_notes/flitz/2026-12-30-tools-INDEPENDENT-PEER-RAM-MSVCP0-EXTD-PURE-R0-ORIGINAL-MATH-SOURCE-PRELIMINARY-HOLD.json",
+  "format": "Compact ASCII JSON list, exact original page record order excluding dots, fixed sorted keys allocation,attributes,change,creation,directory,ea,eof,id,name,path,tag,write; lowercase JSON bool, invariant decimal signed int64/uint32, exact ordinal ASCII strings with JSON backslash/quote escaping, one terminal LF. No serializer-dependent formatting or raw unspecified tail.",
+  "types": {
+    "allocation": "Int64",
+    "attributes": "UInt32",
+    "change": "Int64",
+    "creation": "Int64",
+    "directory": "Boolean",
+    "ea": "UInt32",
+    "eof": "Int64",
+    "id": "String lowercase hex32",
+    "name": "String",
+    "path": "String",
+    "tag": "UInt32",
+    "write": "Int64"
+  },
+  "rows": [
+    {
+      "id": "P01",
+      "rowCount": 1,
+      "rowProjection": [
+        213,
+        "af2b9595668e51de267f7e5094db9337e823ff02b2af2d5ff97bd352a5ff0caf",
+        "520d70ef7bcb19cecbfe8ab6e8837b379a54edcd",
+        "e9628652828a15e140caef94019b3028371549319d91ef95bd6c3f4d5b8862e3"
+      ],
+      "dots": 0,
+      "logical": 17
+    },
+    {
+      "id": "P02",
+      "rowCount": 2,
+      "rowProjection": [
+        416,
+        "72c3d75f9dc8cbe151137db6420c485ddf699056ae3bdf3edb5775a7dec5abfb",
+        "84033343c5a0a42191e0f2eb39c38f8347874564",
+        "a0df3298f71f1d3bb788d3eca3ff3a69aaec19381d34f9e5f4ddd190003d7c1c"
+      ],
+      "dots": 0,
+      "logical": 1
+    },
+    {
+      "id": "P03",
+      "rowCount": 1,
+      "rowProjection": [
+        214,
+        "9a60bdddf3f4069699353b4073ec5b5788d9d383eb4fb60c05e781dd92b785e7",
+        "81ea4d714c8c443899b413816970d9b540e057b3",
+        "eaea4ec5ba9767c09a417601a71dc985265c3099cf8d6566011c0672e11082a9"
+      ],
+      "dots": 2,
+      "logical": 11
+    },
+    {
+      "id": "P04",
+      "rowCount": 1,
+      "rowProjection": [
+        212,
+        "22c2d84f420f6b2595e855859705d4c45d01f5797faf6a5659238e5cfd509215",
+        "3e94e7461b5447999a2861a652967f372bcf7c3b",
+        "f29bfa002e43e47a25447105d75c00f9797aca8207f0456c676405004a6af829"
+      ],
+      "dots": 0,
+      "logical": 0
+    },
+    {
+      "id": "P05",
+      "rowCount": 1,
+      "rowProjection": [
+        219,
+        "3de5da245be0a35696fc215d921d19b7a84767a214e4da9fa3a19eb233916603",
+        "139a7c050f0a170fad0ec10116a5ae0fdfc90489",
+        "e6c206be7b875908df1342783ece5c85db8f852f55ee4d0cee59431be0c70f4c"
+      ],
+      "dots": 0,
+      "logical": 37
+    },
+    {
+      "id": "P06",
+      "rowCount": 1,
+      "rowProjection": [
+        213,
+        "af2b9595668e51de267f7e5094db9337e823ff02b2af2d5ff97bd352a5ff0caf",
+        "520d70ef7bcb19cecbfe8ab6e8837b379a54edcd",
+        "e9628652828a15e140caef94019b3028371549319d91ef95bd6c3f4d5b8862e3"
+      ],
+      "dots": 0,
+      "logical": 17
+    },
+    {
+      "id": "P07",
+      "rowCount": 1,
+      "rowProjection": [
+        442,
+        "cab2421f91d96b4fff938b5ce8ccdcaa74ef4bf73c3202bab923586d212bd4a1",
+        "8084cc6a443eb5952cac6371aa2c8235c37ec7a4",
+        "b22d50ffaeed127ac343a308378e23ddd408c01019ad0b0dcaa8a06a62ee7824"
+      ],
+      "dots": 0,
+      "logical": 20
+    },
+    {
+      "id": "P08",
+      "rowCount": 1,
+      "rowProjection": [
+        427,
+        "007ae2257a8a551c6bec8539916c3c09e9a2072d2d848e3e8b3eadf0094aff1d",
+        "1e3cdbb0477ffa90798638b72a3e0f4da09ededc",
+        "0df5a2cefeb403c45a3abebfcfe1b51c7be44fd9161fd190edf7d1026b7e8442"
+      ],
+      "dots": 0,
+      "logical": 1
+    },
+    {
+      "id": "P09",
+      "rowCount": 682,
+      "rowProjection": [
+        138448,
+        "562ad6c16aac472b7b2370f85a80fef064454cc01462b4789473246f049c9eef",
+        "afb43fdbfa83627989ee709c14e0a05161811dcc",
+        "59a70c629c2cadcfbe4413a79af59a138b9ad84997320de4bf9ba31fcb0d7873"
+      ],
+      "dots": 0,
+      "logical": 682
+    }
+  ],
+  "totals": {
+    "cases": 9,
+    "typedRows": 691,
+    "projectionBytes": 140804,
+    "dots": 2,
+    "logical": 786
+  },
+  "unchanged": "Original 44 raw pages/9+/35−, 44 grouped phases with 71 events, 18 caps, 4 pending and 3 mixed controls. Added projection exact positive field comparison, not new page cases."
+}

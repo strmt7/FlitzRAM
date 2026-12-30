@@ -1,0 +1,758 @@
+{
+  "cases": [
+    {
+      "description": "One extensionless regular header-shaped entry; terminal NextEntryOffset=0.",
+      "expected": "PASS",
+      "id": "P01",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "6cf0c9b2f60cb38ebeed1ef6985652cf4d60042a72133d95cc83bb8bddfab627",
+        "07117cb33543b6d7ca9e13c2a99d6cec7c85a172",
+        "88371c8f4103253deeeeb11d1b615ff08b64d7003bbbebc468cd26d58ae4c3c1"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "receipt": {
+        "dots": 0,
+        "logical": 17,
+        "nonDot": 1
+      },
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Two records exact first canonical next offset; regular and directory.",
+      "expected": "PASS",
+      "id": "P02",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "53c08d484c42d5867e3d6fdae06d2928b101b119bd9a36304a995067a76ef6e9",
+        "f62eed62f9e1c4fb4155a67305358bfd1e982e6b",
+        "0e4e9d7427a7cec242f86729136de842d96724bffe768d99745ffaa08b48c872"
+      ],
+      "prefixHex": "680000000000000009000000000000000b000000000000000d000000000000000f0000000000000001000000000000000010000000000000200000000a00000000000000000000000200000000000000000000000000000061002e00680070007000000000000000000000000000000009000000000000000b000000000000000d000000000000000f0000000000000000000000000000000000000000000000100000000a0000000000000000000000030000000000000000000000000000007a005f006400690072",
+      "receipt": {
+        "dots": 0,
+        "logical": 1,
+        "nonDot": 2
+      },
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "One each pseudo directory entry ignored, never opened.",
+      "expected": "PASS",
+      "id": "P03",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "ca9dae19c1f7ab3d0d25f5206f3b08b470726af2d1bda6bddfa39065df6d378b",
+        "8f44abc8087f4e474a358913a530f05df2532279",
+        "9fa4bca947f6cedeeaa260719521119bde727f82b7b60913e90c6631078cd560"
+      ],
+      "prefixHex": "600000000000000009000000000000000b000000000000000d000000000000000f000000000000000000000000000000000000000000000010000000020000000000000000000000000000000000000000000000000000002e00000000000000600000000000000009000000000000000b000000000000000d000000000000000f000000000000000000000000000000000000000000000010000000040000000000000000000000000000000000000000000000000000002e002e0000000000000000000000000009000000000000000b000000000000000d000000000000000f000000000000000b000000000000000010000000000000200000000c0000000000000000000000040000000000000000000000000000006d0065006d006f00720079",
+      "receipt": {
+        "dots": 2,
+        "logical": 11,
+        "nonDot": 1
+      },
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Zero-length ordinary named leaf admitted as metadata only.",
+      "expected": "PASS",
+      "id": "P04",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "4b04a8fab9129436229aa237ea7bcc608a22c058e4bd4b9c3d304d26c349469c",
+        "dc066ea88b70c2e3813a0624823da9ab9ad48d53",
+        "e829319228c26fe99cbb3cd61a6b83ba53c3f4befb88cf81d0d43c40f6ff3287"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000000000000000000000000000000000000200000000e00000000000000000000000500000000000000000000000000000065006d007000740079002e0068",
+      "receipt": {
+        "dots": 0,
+        "logical": 0,
+        "nonDot": 1
+      },
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Resident logical37 with allocation0; undefined index and volatile access not authority.",
+      "expected": "PASS",
+      "id": "P05",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "60bc312ef5689fae367b54e749600e113b1e2bf7481cd0fec354fac21b2d7e41",
+        "ba53d80c7d5d087407e12afa02942b93e8f782e4",
+        "1fd9c16f43b8b804e83980c4f2638314fd46db88f32351d92f5da2f2c3944b9f"
+      ],
+      "prefixHex": "00000000ffffffff090000000000000011111111070000000d000000000000000f000000000000002500000000000000000000000000000020000000140000000000000000000000060000000000000000000000000000007200650073006900640065006e0074002e0068",
+      "receipt": {
+        "dots": 0,
+        "logical": 37,
+        "nonDot": 1
+      },
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Undefined bytes beyond terminal record ignored, no valid extent assertion.",
+      "expected": "PASS",
+      "id": "P06",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "3211c4eb551933f32b0db5ef51a10bac5d710b83ac6a34ee21891180d1d2b162",
+        "6d1b28c5ed9acfb2a88d7ab5efc95914764d9096",
+        "c8bdadde69ae6679162a026651ede492deca91d82006051613eb7b4902766925"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a0000000000000000000000010000000000000000000000000000006100720072006100790000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a5",
+      "receipt": {
+        "dots": 0,
+        "logical": 17,
+        "nonDot": 1
+      },
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Exact max component120 ASCII code units.",
+      "expected": "PASS",
+      "id": "P07",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "bbd0a05ac3bb24b15dc0a81e06590fd3791be4ca82e3e6e6cfeb9da5df070a97",
+        "eba59e43fffa155a75c156956d76c0586e0f759d",
+        "2a04b92b57993087b20e43b28731e36c17fe346a4ce5a4056e2daed79d0c9dc2"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f000000000000001400000000000000001000000000000020000000f00000000000000000000000070000000000000000000000000000007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076",
+      "receipt": {
+        "dots": 0,
+        "logical": 20,
+        "nonDot": 1
+      },
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Exact complete path length240.",
+      "expected": "PASS",
+      "id": "P08",
+      "parent": "C:\\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "pin": [
+        65536,
+        "a16c6199d250fe146e01fa50c92e7a71fb4915f22c6171262dd33e8d56e40fcb",
+        "46455205b9edc21f3021d2f6f99f6361de85352c",
+        "47fb916de589e002d9e605726575fbedf98970fc05de9fa97fd252e8a8c2ca3a"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f00000000000000010000000000000000100000000000002000000012000000000000000000000008000000000000000000000000000000610062006300640065002e006800700070",
+      "receipt": {
+        "dots": 0,
+        "logical": 1,
+        "nonDot": 1
+      },
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Max682 exact records; final offset681*96, final record92 bytes, trailing68 bytes outside terminal record.",
+      "expected": "PASS",
+      "generator": {
+        "access": 11,
+        "alloc": 4096,
+        "alphabet": "abcdefghijklmnopqrstuvwxyz0123456789",
+        "attrs": 32,
+        "cartesian": "ordered product first682 two-character combinations",
+        "change": 15,
+        "create": 9,
+        "ea": 0,
+        "eof": 1,
+        "fullBytes": 65536,
+        "id": "little-endian16 1024+i",
+        "index": 0,
+        "next": "96 except terminal0",
+        "tag": 0,
+        "write": 13
+      },
+      "id": "P09",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "bf4cd3958289bee50025a48d7cb22cd00d404c64b0bb1c5b2d6f20a5fcbdd2a3",
+        "fc93229766417e80cf53f7db99b46b9452bb8ab5",
+        "84bcf97b341aa8b1c37d40d5e555ccc26d6b97143c3fb0b3797272023c785ae6"
+      ],
+      "receipt": {
+        "dots": 0,
+        "logical": 682,
+        "nonDot": 682
+      }
+    },
+    {
+      "description": "Empty counted name.",
+      "expected": "NAME_LENGTH",
+      "id": "N01",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "c2a4af065363689ad994970a8d7ab4b31ac6c88b6ee0808c8207ebbc73cdd141",
+        "2b923496b2fc613567d1235f004d9d2a856c6a45",
+        "8b56510e65f6fed73039b11b9e5bd35d0a1c3069c4211f8ed2625f16e2dbf1a1"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f00000000000000110000000000000000100000000000008000000000000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Odd count in UTF16 bytes.",
+      "expected": "NAME_LENGTH",
+      "id": "N02",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "b2d6abcc7d124dcada2848a5bed3e22bf90956946be9e69be6c7c619f9b858d6",
+        "5974f7f9a0d146793ad8dd1cd3823cdcc5dad619",
+        "d2af9314e0e8157b29f4cacfe183e5900b752491048cafc6d843157fb0ce589d"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f00000000000000110000000000000000100000000000008000000009000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Count larger than120 UTF16 code units.",
+      "expected": "NAME_LENGTH",
+      "id": "N03",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "c15d23011db16d190e46c2bf0e15ee8bdc6a0b062d276ffcc7afdba7d137b7b1",
+        "97c537d8dc7e05eedec1d481bab3bbc98f7b17a8",
+        "27a8ae690ccd9808f54f5b047b9fc83d4e665cbd9efb6bff92f42a6965051ecb"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f000000000000001100000000000000001000000000000080000000f2000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Nonterminal not 8-byte aligned.",
+      "expected": "NEXT_OFFSET",
+      "id": "N04",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "cee779efa184005950c9385d29c31cd13b92478b5b2ae14beb195c2ce66cbcf8",
+        "d8d33098d7741030fa4c2aeb4cc05b3dbf6cdcc3",
+        "cd92e5dec44f0c72a26588e82cffcfd014f543e0337b471ee71b89391d142ace"
+      ],
+      "prefixHex": "630000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Points before whole counted name.",
+      "expected": "NEXT_OFFSET",
+      "id": "N05",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "bc9a9ff90a6257f877faf7e4678a4cf9f9f1859f054a97dd530ff13750c51102",
+        "fd70e57fc631492d675d7f8d0c0bfe4db4a90024",
+        "223e9cae001d63888d34a206411677e40d9e58348aea7c6214b56125c6dfa8f2"
+      ],
+      "prefixHex": "580000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "No next bounded header in supplied page.",
+      "expected": "NEXT_OFFSET",
+      "id": "N06",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "6efde397fca41ba4e98462189bfc5312c144134ee8130896d0eb6fe92e0ad121",
+        "790b7b6e8b64468eca52ad72e5afa2496ad6db7f",
+        "9cb5e34b950bb8f6b45e23c025e85668ffc93b2765241a9fba501a6284064747"
+      ],
+      "prefixHex": "000001000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Aligned but unexplained gap: deliberately stricter experimental canonical geometry, not universal Windows invalidity.",
+      "expected": "NEXT_OFFSET",
+      "id": "N07",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "b2e9e5fae63d1bd51f10acfc24ab262842b0df8f028d49efec09cd58077fb6de",
+        "93bfc868b8aaad89e55043c08c4a1709d2cf2b6e",
+        "e96b76b0cd30d65b2799fdfbd793cd04b2d60219df2ab3a01bbb45825a9691b8"
+      ],
+      "prefixHex": "700000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Structurally exact first offset followed by prezeroed impossible zero name; no guessed terminal.",
+      "expected": "NAME_LENGTH",
+      "id": "N08",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "abe5ee12e91f70372ebeac55244dd78c20fad0dac9f274d7191c9b4486e68c2c",
+        "3c2dcd9c9248296c9c4e2e4410eaea4af24be61b",
+        "58a0d6ea9aca3d349351f58bc08745d3861613920df60267b49d74c0e705a5bb"
+      ],
+      "prefixHex": "680000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Forward slash.",
+      "expected": "NAME_PATH",
+      "id": "N09",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "5d309dee292696ac3a722fc21ea28290ec0d1ce9cd4e27fb21c02d9c8a651ba3",
+        "451aaeebfd1d51c8e40bfa9e6c1256e5ffba8af5",
+        "586f5507275d4b1747a094d855237d0c390e8c8a7036700f17dedf72df1bf9ec"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a00000000000000000000000100000000000000000000000000000061002f0062002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Backslash.",
+      "expected": "NAME_PATH",
+      "id": "N10",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "aaa7ebb7b7d66fd8a5f0b891e3cd48343becf0f1d973d7f3c7c89cde2238bd60",
+        "fcabd7ecca1eb5e023f74f69a5017936fac30f9f",
+        "f7a797eb65055e61160a334d74e7d081eac8953b86cbe62db28f428cbf01401c"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a00000000000000000000000100000000000000000000000000000061005c0062002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "ADS colon.",
+      "expected": "NAME_PATH",
+      "id": "N11",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "53b8eeda6ef6dcf691f601ab16ef9978ef47deb3b9ecbc22c94fb90d9803dae5",
+        "660a4f0e1dd30346a943a0d6301aa07ef51c9e05",
+        "bd6c11e63c002fb8c822e6bfd4d218fae5024ec2024a329145f4c4901c9611b5"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a00000000000000000000000100000000000000000000000000000061003a0062002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Trailing dot.",
+      "expected": "NAME_PATH",
+      "id": "N12",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "f5732d03d20955c57ce4476438e260672eff3649aec195e9b0cbd3d4f9ef3b89",
+        "35bfbbd7a5427340c61f90b4392f8fd28517401a",
+        "3fc819ed8a881b5d7e3397632e3ae9774d2dd68eaa2bb38bb78eea9c8c35e316"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f000000000000001100000000000000001000000000000080000000080000000000000000000000010000000000000000000000000000006100620063002e",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Trailing space.",
+      "expected": "NAME_PATH",
+      "id": "N13",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "415b791126baf810ba67737d8ac1a04021d240c0af4f63a6d1fc462d8151a75d",
+        "a00b12a986763f0395b58ae51e47fc316e00a737",
+        "d38094f975affb09dc03873b583e500d60c0a34eff511cbbf7df6b719cbdf79c"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000800000000000000000000000100000000000000000000000000000061006200630020",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Reserved DOS device stem.",
+      "expected": "NAME_PATH",
+      "id": "N14",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "b05641f221c2f45b7f7ef2122d3ac7c17d36a4d4986a93b6e4276cd183d49d54",
+        "59e915a5d067a484fc5cdd70e9dbbaaf347419e1",
+        "7771580685eff207b57fbba53531170708a06c968f57105c132f7c07937cf501"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a00000000000000000000000100000000000000000000000000000043004f004e002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Leading space.",
+      "expected": "NAME_PATH",
+      "id": "N15",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "ec89e4496fd327bea7247770f2ea349ee9d2663d75e71463846d84485e8813bc",
+        "5983f9a24c4a144c2d125bd95b84da1e93f7ddcc",
+        "066c7e48b886364aac40edfc37f8cd7829237e4d6d062a78eb5b655d99bc08bd"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000800000000000000000000000100000000000000000000000000000020006100620063",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Non-ASCII fixture admission.",
+      "expected": "NAME_PATH",
+      "id": "N16",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "b9dd57e465c8118b5998da28b9cc63610c540a4b576035ddb7d81c6b80f704ec",
+        "51e4061c47353ad0bad5b8c15da9e1ea3b3bf4a3",
+        "96f34007ec903a05ae32273e9be68ffe3a5aa244340dbeab5a82d1345467f590"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f00000000000000110000000000000000100000000000008000000006000000000000000000000001000000000000000000000000000000b1032e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Embedded NUL counted name.",
+      "expected": "NAME_PATH",
+      "id": "N17",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "0f04603b7e14353cb4c6137cca54370c0e33861bdbdcb3620841d42f985c3a79",
+        "95e1316dd64489043aa7f0875d955fc55f76b55e",
+        "18afea6a67e67a1ab6e6fb2491656fab368594b7510388f14f541a2168d16cac"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a0000000000000000000000010000000000000000000000000000006100000062002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Reparse attribute and tag.",
+      "expected": "ATTR_TAG",
+      "id": "N18",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "77c4c00cac6ae70b64db7e7aadd47e8e662169631cbadbb14da9a37db7ab7719",
+        "3da228d53da9074e77f76babfa54b34d3f7ff7b9",
+        "6b3aa72f28ceb2fcc2fce76f6ca1fc4820a6e5dafe1693a8af6b091117dd308d"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f00000000000000010000000000000000100000000000000004000008000000000000000c0000a0010000000000000000000000000000006c0069006e006b",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Nonzero tag under ordinary attribute.",
+      "expected": "ATTR_TAG",
+      "id": "N19",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "7a924e8dcc6ab0834fe681b06fa722f7a212681f967d8d35b9e0f00bd804659e",
+        "c264a0e740e8ed06ecd26826001aba767b8fe026",
+        "d8f1a9ed64f22d416e72a1b382bc4d966a43d53bc2528391b6027044cad9fd26"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f00000000000000010000000000000000100000000000008000000008000000000000000c0000a0010000000000000000000000000000006c0069006e006b",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Offline attribute.",
+      "expected": "ATTR_TAG",
+      "id": "N20",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "24d78e8f75e671d8368f89bc1f158c9360207090500ddd6381f7a8f175cae239",
+        "b7a37f1af26a35ba6f53be30ce2c7c006b6fb2d7",
+        "78031909162bc74633760142e6d7a92297b549c2ef44249d63e021bcd04480dc"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000001000000000000000010000000000000001000000e0000000000000000000000010000000000000000000000000000006f00660066006c0069006e0065",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Negative EOF signed.",
+      "expected": "EXTENT",
+      "id": "N21",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "e0e1423a6e2e3ba13dc06e8aab1196c25c38962e5b16f9d337db7fb3072b768a",
+        "44c0ceeeb4478c3c7360092492b4574312210a06",
+        "764ac6725500fbb387a91f45c864ecd39922c7fce5e3cc9928358733d50858d6"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f00000000000000ffffffffffffffff001000000000000020000000140000000000000000000000010000000000000000000000000000006e0065006700610074006900760065002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Negative allocated length signed.",
+      "expected": "EXTENT",
+      "id": "N22",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "0273c66cba6a6b02b25019f37e5c1da74b6e368149ce54404cd5df06c981d405",
+        "c25149d6dfb029142bc9cbd48a2eaba4ffb70277",
+        "9b7bfd95cb186e3f8b25f242cdc75981c2e263f257b8c31b1a5a3e5ec32827a2"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f000000000000000100000000000000ffffffffffffffff20000000140000000000000000000000010000000000000000000000000000006e0065006700610074006900760065002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Extended attributes nonzero, deliberately excluded.",
+      "expected": "ATTR_TAG",
+      "id": "N23",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "864e7e43964d1d65877eab2c2ff53b3595030b4cf00a92694516183f01bdbc1c",
+        "ca10634d40b813f890ac59e33b7c2cb31bc59f83",
+        "949f7ad239aa37415fb9e35209fc0667c9d93ed32656a4e3f108c119be82a3d5"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f00000000000000010000000000000000100000000000002000000008000000010000000000000001000000000000000000000000000000650061002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "All-zero file identifier for ordinary entry.",
+      "expected": "FILE_ID",
+      "id": "N24",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "281120ae33ffd882c616056a4f0ea8e22b8603db3d45429565d48cc00e451c84",
+        "8deb0af328a43817362c59d19762fcea0324fcdf",
+        "ab1cf3031dbc782e67b275e0aad65953805d6de71da26a55561e25d13b88c3ca"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f000000000000001100000000000000001000000000000080000000100000000000000000000000000000000000000000000000000000007a00650072006f00690064002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Casefold duplicate.",
+      "expected": "DUPLICATE_NAME",
+      "id": "N25",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "459f516b1779f9bb7a40edd4f106c9fc4c687112a382d52208ad166dd703378f",
+        "d06d5e3dddf884390403aeec0e452bca97425147",
+        "99162e48ca3eee3b51bcb002c82d2e6107c0dca054bce171b61a04f2c3d36701"
+      ],
+      "prefixHex": "600000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000600000000000000000000000100000000000000000000000000000061002e0068000000000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000600000000000000000000000200000000000000000000000000000041002e0048",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Exact same file ID with distinct candidate name.",
+      "expected": "DUPLICATE_ID",
+      "id": "N26",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "257b4922ace1aafbe70ff0fe3804fe5c503068efdf11d00be33da731db23b992",
+        "65a9ffb9fe5531fe515d7cb262b7ac2b5808b040",
+        "4afebfc1be386ed18b456f679ef2ebd0aefa05eb0a7abc53b81815a4c9869f9a"
+      ],
+      "prefixHex": "600000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000600000000000000000000000100000000000000000000000000000061002e0068000000000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000600000000000000000000000100000000000000000000000000000062002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Pseudo dot appears twice in one pass.",
+      "expected": "DOT_DUPLICATE",
+      "id": "N27",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "6052cc8f4d14f0160ad4da0b398eedecee5a21332303447c652d2dd22633900a",
+        "fe7c1b0b7214f839a88c61043f3f5033a1941d2e",
+        "cb44eb9ad84e12864103a083e38677a9270e741062b56eac390d1354c8a0c6dc"
+      ],
+      "prefixHex": "600000000000000009000000000000000b000000000000000d000000000000000f000000000000000000000000000000000000000000000010000000020000000000000000000000000000000000000000000000000000002e00000000000000000000000000000009000000000000000b000000000000000d000000000000000f000000000000000000000000000000000000000000000010000000020000000000000000000000000000000000000000000000000000002e",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Pseudo entry is not directory.",
+      "expected": "DOT_SHAPE",
+      "id": "N28",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "b15d500a90f04f7d12cb5b1bb344234c99df9b496d3dc338a422492879e3d1b8",
+        "eac4c320ec973448beae07ca8acf3207991265aa",
+        "4de92e286589d39746b7a9adfb0573ea7be77701c749e321612dd989392fcf39"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f000000000000000000000000000000000000000000000080000000020000000000000000000000000000000000000000000000000000002e",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Path241.",
+      "expected": "NAME_PATH",
+      "id": "N29",
+      "parent": "C:\\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+      "pin": [
+        65536,
+        "9de8de12fd38415a65127651b86571176006d246e1e3cf1a6341c8c4c9194e3c",
+        "347da705d0230746f2c6b0e91bc9c268932f81e6",
+        "d948f0c25fcc7a768e583a6d034f5e199c9388a7a108b798f6048662059a8f83"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f000000000000000100000000000000001000000000000020000000140000000000000000000000080000000000000000000000000000006100620063006400650066002e006800700070",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Component121.",
+      "expected": "NAME_LENGTH",
+      "id": "N30",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "23539625c4733c05a5fd6177a032335ebf7f100f90e8104ff8276141e069b397",
+        "0f88f0b368975f7a89afd9051c8fdf8a105ab778",
+        "3c37a6be895b64602c99ff68a1bfd2827206ab8efb179d5efc4275a4c86f0e2d"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f000000000000001100000000000000001000000000000080000000f200000000000000000000000100000000000000000000000000000076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076007600760076",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "Exact forbidden zero attribute shape.",
+      "expected": "ATTR_TAG",
+      "id": "N31",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "9336be35e1ff44fda31319359e32c7f9c83f17c0d9c88523f95c39fb781f3c76",
+        "f7089fcceefeb7079d7cda1616134628f68506a7",
+        "ef554fd540188e1fff1dda8068553e5375e39788eeb242a484f4e054453fa40f"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000001000000000000000010000000000000000000000c0000000000000000000000010000000000000000000000000000007a00650072006f002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "FILE_ATTRIBUTE_NORMAL combined with another attribute.",
+      "expected": "ATTR_TAG",
+      "id": "N32",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "1fe76d4f81173fa0981999316c96349f4634a75b1a79e68a548cbf10d7958b57",
+        "da60594c2fe8bd8b4cae4ba2af547a021443b96e",
+        "83508ce586c392353dbc117188f568d1c1e72cd4d5d33678ac61642dca30e229"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000001000000000000000010000000000000a0000000100000000000000000000000010000000000000000000000000000006e006f0072006d0061006c002e0068",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "End offset beyond canonical record boundary and next fixed header would exceed page.",
+      "expected": "NEXT_OFFSET",
+      "id": "N33",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65536,
+        "3a345d216f480096847b6906e5de6af9af094cf480dc9607bc75d3c829f6360d",
+        "361a61c4eb75a87480f92c69142481f8d0293d94",
+        "53ef8fa5221a834fc922c3b94e86563bfdbb35b643481e4f17c567384a2c9752"
+      ],
+      "prefixHex": "b0ff00000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65536
+    },
+    {
+      "description": "65535 instead of65536.",
+      "expected": "BUFFER_EXTENT",
+      "id": "N34",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65535,
+        "bfe0d36026c4dbe0b1ad71f232ca91b21c822441355fff4e6083ab565290e456",
+        "388276bfc1af829c6e0787bb8adb643f2c9b67eb",
+        "9bbcf6ef326b93d0c2119b029fa01b1a8db3c90e8e5623d0106a3f01e3621e7b"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65535
+    },
+    {
+      "description": "65537 instead of65536.",
+      "expected": "BUFFER_EXTENT",
+      "id": "N35",
+      "parent": "C:\\Fixture\\VC\\include",
+      "pin": [
+        65537,
+        "2fe33c65a41506e3593636be0c24365ec2ca84861a4a9cffa770e9e412ff015b",
+        "279dc1e38a14ca2bd9625e92f8a85e35b6adb045",
+        "add0047beebbbdf63195945b535f5c6cfdfd84e3635f96cb95231d6e9cc36153"
+      ],
+      "prefixHex": "000000000000000009000000000000000b000000000000000d000000000000000f0000000000000011000000000000000010000000000000800000000a000000000000000000000001000000000000000000000000000000610072007200610079",
+      "zeroPadTo": 65537
+    }
+  ],
+  "geometry": {
+    "capacity": 65536,
+    "directoryAttrsAllowedMask": "0x00000037 must contain0x10, no0x80",
+    "expectedPriority": "BUFFER_EXTENT, fixed header, NAME_LENGTH, NEXT_OFFSET, lexical NAME_PATH for non-dot after structural, ATTR_TAG, EXTENT, exact pseudo DOT_SHAPE/DOT_DUPLICATE, ordinary FILE_ID, then DUPLICATE_NAME then DUPLICATE_ID. Dot special before ordinary attr state; DOT_SHAPE when ordinary attr0x80 but dot name. Any unsafe attrs/tag before DOT shape. All malformed complete known-return page must publish no partial rows.",
+    "fields": {
+      "AllocationSize": [
+        48,
+        8
+      ],
+      "ChangeTime": [
+        32,
+        8
+      ],
+      "CreationTime": [
+        8,
+        8
+      ],
+      "EaSize": [
+        64,
+        4
+      ],
+      "EndOfFile": [
+        40,
+        8
+      ],
+      "FileAttributes": [
+        56,
+        4
+      ],
+      "FileId": [
+        72,
+        16
+      ],
+      "FileIndex": [
+        4,
+        4
+      ],
+      "FileName": [
+        88,
+        "counted bytes"
+      ],
+      "FileNameLength": [
+        60,
+        4
+      ],
+      "LastAccessTime": [
+        16,
+        8
+      ],
+      "LastWriteTime": [
+        24,
+        8
+      ],
+      "NextEntryOffset": [
+        0,
+        4
+      ],
+      "ReparsePointTag": [
+        68,
+        4
+      ]
+    },
+    "fileAttrsAllowedMask": "0x00000027 or exactly0x80",
+    "header": 88,
+    "maxFullPathCodeUnits": 240,
+    "maxNameCodeUnits": 120,
+    "maxRecordsPerPage": 682,
+    "offsetAlignment": 8
+  },
+  "scope": "Invented structural decoder controls only. All full byte buffers deterministically reconstructed from exact prefix plus zero pad or exact P09 generator. No candidate decoder, Windows API, stock role/body or compiler actual. No valid written-byte count claimed.",
+  "totals": {
+    "dotPositive": 2,
+    "fullRawBytes": 2883584,
+    "logicalPositive": 786,
+    "nonDotPositive": 691,
+    "positive": 9,
+    "refused": 35
+  }
+}
