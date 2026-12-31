@@ -9,6 +9,7 @@ from pathlib import Path
 
 from flitz_coverage_produce import (
     Hold,
+    child_diagnostic,
     classify,
     cmake_version,
     config_read,
@@ -330,6 +331,28 @@ class ProducerControls(unittest.TestCase):
             (overflow["lines"], overflow["classified_lines"], overflow["unclassified_tail_lines"]), (300, 256, 44)
         )
         self.assertEqual(overflow["categories"]["other-warning"], 256)
+
+    def test_child_diagnostic_finite_categories_no_body(self):
+        raw = (
+            b"CMake Error at /private/file:1\n"
+            b"ninja: build stopped: subcommand failed.\n"
+            b"/private/header: fatal error: missing file not found\n"
+            b"/private/file: fatal error: generic\n"
+            b"/private/link: undefined reference\n"
+            b"/private/file: error: generic\n"
+            b"Some tests failed\n"
+            b"arbitrary /private body\n"
+        )
+        result = child_diagnostic(raw)
+        self.assertEqual(result["lines"], 8)
+        self.assertEqual(result["sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(result["first_category"], "cmake-error")
+        self.assertEqual(set(result["categories"].values()), {1})
+        self.assertNotIn(b"/private", wire(result))
+        overflow = child_diagnostic(b"unknown\n" * 300)
+        self.assertEqual(
+            (overflow["lines"], overflow["classified_lines"], overflow["unclassified_tail_lines"]), (300, 256, 44)
+        )
 
 
 if __name__ == "__main__":

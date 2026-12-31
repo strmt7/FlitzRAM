@@ -323,7 +323,71 @@ def command_capture(argv, cwd, env, timeout=30, max_bytes=8 * MIB, input_bytes=N
     return result.stdout
 
 
-def command_file(argv, cwd, env, stdout, stderr, timeout, min_free):
+CHILD_PHASES = frozenset(
+    {
+        "configure",
+        "build",
+        "test",
+        "direct-compile",
+        "direct-link",
+        "direct-run",
+        "profdata",
+        "export-empty",
+        "export-measured",
+    }
+)
+
+
+def child_diagnostic(raw):
+    # Fixed categories only; no raw path, command, source excerpt, or diagnostic text.
+    require(type(raw) is bytes and len(raw) <= 32 * MIB, "capture-after-child")
+    names = (
+        "cmake-error",
+        "ninja-error",
+        "compiler-missing-include",
+        "compiler-fatal",
+        "link-error",
+        "compiler-error",
+        "test-failure",
+        "other",
+    )
+    counts = dict.fromkeys(names, 0)
+    total = raw.count(b"\n") + bool(raw and not raw.endswith(b"\n"))
+    rows = raw.split(b"\n", 256)[: min(total, 256)]
+    first = None
+    for line in rows:
+        kind = "other"
+        if 0 < len(line) <= 8192 and all(32 <= c < 127 or c == 9 for c in line):
+            if line.startswith((b"CMake Error:", b"CMake Error at ")):
+                kind = "cmake-error"
+            elif line.startswith((b"ninja: error:", b"ninja: build stopped:")):
+                kind = "ninja-error"
+            elif b"fatal error:" in line and b"file not found" in line:
+                kind = "compiler-missing-include"
+            elif b"fatal error:" in line:
+                kind = "compiler-fatal"
+            elif b"undefined reference" in line or b"linker command failed" in line:
+                kind = "link-error"
+            elif b"error:" in line:
+                kind = "compiler-error"
+            elif b"tests failed" in line or line.startswith(b"The following tests FAILED:"):
+                kind = "test-failure"
+        if first is None:
+            first = kind
+        counts[kind] += 1
+    return {
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "lines": total,
+        "classified_lines": len(rows),
+        "unclassified_tail_lines": total - len(rows),
+        "first_category": first,
+        "categories": counts,
+    }
+
+
+def command_file(argv, cwd, env, stdout, stderr, timeout, min_free, phase):
+    require(phase in CHILD_PHASES, "response-argument")
     # Dedicated disposable GitHub-hosted run, never an owner desktop. The job
     # timeout remains the outer bound; no successor on timeout or nonzero.
     require(shutil.disk_usage(stdout.parent).free >= min_free, "disk-before-child")
@@ -331,6 +395,15 @@ def command_file(argv, cwd, env, stdout, stderr, timeout, min_free):
         result = subprocess.run(
             argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err, timeout=timeout, check=False
         )
+    if result.returncode != 0:
+        details = {"phase": phase, "rc": result.returncode}
+        for role, path in (("stderr", stderr), ("stdout", stdout)):
+            try:
+                # A bounded failed child capture only, never raw diagnostic text.
+                details[role] = child_diagnostic(immutable_file(path, 32 * MIB))
+            except (Hold, OSError, ValueError):
+                details[role] = {"unavailable": True}
+        print("COVERAGE_CHILD_DIAGNOSTIC " + wire(details).decode("ascii").strip(), flush=True)
     require(result.returncode == 0, "child-nonzero")
     require(stdout.stat().st_size <= 128 * MIB and stderr.stat().st_size <= 32 * MIB, "capture-after-child")
     require(shutil.disk_usage(stdout.parent).free >= 2 * GIB, "disk-after-child")
@@ -927,7 +1000,9 @@ def native(root, work, cfg, lane, config_pin, env):
             "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
             *opt["definitions"],
         ]
-        command_file(configure, root, env, work / "configure.out", work / "configure.err", min(300, deadline), gate)
+        command_file(
+            configure, root, env, work / "configure.out", work / "configure.err", min(300, deadline), gate, "configure"
+        )
         command_file(
             [names["cmake"], "--build", str(build), "--config", "Release", "--parallel", "2"],
             root,
@@ -936,6 +1011,7 @@ def native(root, work, cfg, lane, config_pin, env):
             work / "build.err",
             deadline,
             gate,
+            "build",
         )
         compiled, objects = graph(build, inventory, root)
         roster = test_roster(names["ctest"], build, env, opt["expected_skip_patterns"])
@@ -966,6 +1042,7 @@ def native(root, work, cfg, lane, config_pin, env):
             work / "test.err",
             deadline,
             2 * GIB,
+            "test",
         )
         passed, skipped = junit_results(junit, roster)
     else:
@@ -1009,7 +1086,14 @@ def native(root, work, cfg, lane, config_pin, env):
                     str(out),
                 ]
                 command_file(
-                    cmd, root, env, td / f"compile{i}.out", td / f"compile{i}.err", min(deadline, 300), 2 * GIB
+                    cmd,
+                    root,
+                    env,
+                    td / f"compile{i}.out",
+                    td / f"compile{i}.err",
+                    min(deadline, 300),
+                    2 * GIB,
+                    "direct-compile",
                 )
                 compiled_set.update(direct_closure(dep, root, inventory))
                 require(unit["path"] in compiled_set, "direct-main-dep")
@@ -1023,6 +1107,7 @@ def native(root, work, cfg, lane, config_pin, env):
                 td / "link.err",
                 min(deadline, 300),
                 2 * GIB,
+                "direct-link",
             )
             path = exe.relative_to(build).as_posix()
             objects[path] = {"path": path, **file_digest(exe)}
@@ -1038,6 +1123,7 @@ def native(root, work, cfg, lane, config_pin, env):
                     td / f"case{i}.err",
                     min(deadline, 120),
                     2 * GIB,
+                    "direct-run",
                 )
                 passed.append(case)
         require(objects and compiled_set and passed, "direct-empty")
@@ -1071,6 +1157,7 @@ def native(root, work, cfg, lane, config_pin, env):
         work / "merge.err",
         180,
         2 * GIB,
+        "profdata",
     )
     require((work / "merge.err").stat().st_size == 0, "merge-diagnostic")
     require({p.name: file_digest(p, 64 * MIB) for p in raws} == profile_pins, "profile-post")
@@ -1113,7 +1200,16 @@ def native(root, work, cfg, lane, config_pin, env):
         else:
             launch = [common[0], *argv]
         rawfile = work / (label + ".absolute.lcov")
-        command_file(launch, root, env, rawfile, work / (label + ".err"), 180, 2 * GIB)
+        command_file(
+            launch,
+            root,
+            env,
+            rawfile,
+            work / (label + ".err"),
+            180,
+            2 * GIB,
+            "export-empty" if label == "empty" else "export-measured",
+        )
         diagnostic = immutable_file(work / (label + ".err"), 32 * MIB)
         if diagnostic:
             print(
