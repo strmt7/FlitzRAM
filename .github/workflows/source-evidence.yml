@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_head:
-        description: Reviewed public FlitzRAM main commit (64 lowercase hex characters)
+        description: Reviewed public FlitzRAM main commit (40 lowercase hex characters)
         required: true
         type: string
 
@@ -28,7 +28,7 @@ jobs:
              "$GITHUB_REPOSITORY" == strmt7/FlitzRAM &&
              "$GITHUB_REF" == refs/heads/main &&
              "$REPOSITORY_PRIVATE" == false &&
-             "$GITHUB_SHA" =~ ^[0-9a-f]{64}$ &&
+             "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ &&
              "$EXPECTED_HEAD" == "$GITHUB_SHA" &&
              "$GITHUB_WORKFLOW_SHA" == "$GITHUB_SHA" ]] || refuse
 
@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse --verify HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse --show-object-format)" = sha1
           git cat-file blob "${GITHUB_SHA}:tools/export_source_evidence.py" | python3 -I -
 
       - name: Upload source evidence (not a build or a release)

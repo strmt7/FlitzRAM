@@ -6,7 +6,10 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from export_source_evidence import ARCHIVE, verify_archive, write_archive
+from export_source_evidence import (
+    ARCHIVE, MAX_BLOB, MAX_ENTRIES, MAX_SOURCE, parse_tree, plain_blob,
+    verify_archive, write_archive,
+)
 
 
 BODY = {"docs/note.txt": b"source\r\n", "empty": b"", "tool": b"neutral\n"}
@@ -53,6 +56,55 @@ class ExclusiveSink:
         if self.open_calls != ["x+b"]:
             raise AssertionError("expected one exclusive descriptor")
         return nullcontext(self.stream)
+
+
+class NativeObjectIdentity(unittest.TestCase):
+    def test_native_sha1_tree_records_preserve_paths_modes_and_lengths(self):
+        tree = b"040000 tree " + b"a" * 40 + b"       -\tdocs\0"
+        blob = b"100644 blob " + b"b" * 40 + b"       6\tdocs/note.txt\0"
+        files, directories, size = parse_tree(tree + blob)
+        self.assertEqual(size, 6)
+        self.assertEqual(files, [{"path": "docs/note.txt", "mode": "100644",
+                                  "gitObject": "b" * 40, "bytes": 6}])
+        self.assertEqual(directories, [{"path": "docs", "mode": "040000",
+                                         "gitObject": "a" * 40}])
+
+    def test_native_id_width_and_path_remain_fail_closed(self):
+        for oid in (b"a" * 39, b"a" * 41, b"a" * 64, b"A" * 40):
+            with self.subTest(oid=oid), self.assertRaises(ValueError):
+                parse_tree(b"100644 blob " + oid + b"       0\tfile\0")
+        for path in (b"../escape", b"CON.txt", b"docs/child", b".git/config"):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                parse_tree(b"100644 blob " + b"a" * 40 + b"       0\t" + path + b"\0")
+
+    def test_blob_native_sha1_and_raw_sha256_distinct(self):
+        data = b"known source\n"
+        frame = f"blob {len(data)}".encode("ascii") + b"\0" + data
+        native = hashlib.sha1(frame, usedforsecurity=False).hexdigest()
+        row = {"path": "file", "mode": "100644", "gitObject": native,
+               "bytes": len(data)}
+        with patch("export_source_evidence.git", return_value=data):
+            self.assertEqual(plain_blob(row), data)
+            for wrong in (hashlib.sha256(frame).hexdigest(), "0" * 40):
+                with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                    plain_blob({**row, "gitObject": wrong})
+        with patch("export_source_evidence.git", return_value=b"x" * len(data)):
+            with self.assertRaises(ValueError):
+                plain_blob(row)
+
+    def test_bounded_current_scale_and_fail_closed_growth(self):
+        def listing(count, size):
+            return b"".join(
+                b"100644 blob " + b"a" * 40 + b" " + str(size).encode("ascii")
+                + b"\tfile" + str(index).encode("ascii") + b"\0"
+                for index in range(count)
+            )
+        files, _, size = parse_tree(listing(799, 20000))
+        self.assertEqual((len(files), size), (799, 15980000))
+        for count, item_size in ((MAX_ENTRIES + 1, 0), (1, MAX_BLOB + 1),
+                                 (MAX_SOURCE // MAX_BLOB + 1, MAX_BLOB)):
+            with self.subTest(count=count, item_size=item_size), self.assertRaises(ValueError):
+                parse_tree(listing(count, item_size))
 
 
 class ArchiveReadback(unittest.TestCase):

@@ -12,11 +12,11 @@ import zipfile
 REPOSITORY = "strmt7/FlitzRAM"
 WORKFLOW = ".github/workflows/source-evidence.yml"
 ARCHIVE = "flitzram-source.zip"
-HEX = rb"[0-9a-f]{64}"
-MAX_ENTRIES = 512
+HEX = rb"[0-9a-f]{40}"
+MAX_ENTRIES = 1024
 MAX_BLOB = 1_048_576
-MAX_SOURCE = 4_194_304
-MAX_LISTING = 131_072
+MAX_SOURCE = 33_554_432
+MAX_LISTING = 262_144
 FILE_ZIP_MODES = {"100644": 0o100644 << 16, "100755": 0o100755 << 16}
 COMPONENT = re.compile(r"[A-Za-z0-9_.-]{1,100}\Z")
 DEVICE = re.compile(r"(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])\Z", re.I)
@@ -97,7 +97,7 @@ def plain_blob(row):
     blob = git(size, "cat-file", "blob", row["gitObject"])
     require(len(blob) == size)
     prefix = f"blob {size}".encode("ascii") + b"\0"
-    require(hashlib.sha256(prefix + blob).hexdigest() == row["gitObject"])
+    require(hashlib.sha1(prefix + blob, usedforsecurity=False).hexdigest() == row["gitObject"])
     require(not blob.startswith(b"version https://git-lfs.github.com/spec/v1"))
     return blob
 
@@ -152,9 +152,9 @@ def main():
     require(os.environ["GITHUB_REPOSITORY"] == REPOSITORY)
     require(os.environ["GITHUB_WORKFLOW_SHA"] == commit)
     require(all(re.fullmatch(r"[1-9][0-9]{0,19}", part) for part in (run_id, attempt)))
-    require(git(65, "rev-parse", "--verify", "HEAD") == (commit + "\n").encode())
-    require(git(7, "rev-parse", "--show-object-format") == b"sha256\n")
-    root_tree = git(65, "rev-parse", "--verify", commit + "^{tree}")
+    require(git(41, "rev-parse", "--verify", "HEAD") == (commit + "\n").encode())
+    require(git(5, "rev-parse", "--show-object-format") == b"sha1\n")
+    root_tree = git(41, "rev-parse", "--verify", commit + "^{tree}")
     require(re.fullmatch(HEX + rb"\n", root_tree) is not None)
     listing = git(MAX_LISTING, "ls-tree", "-r", "-t", "-z", "-l", "--full-tree", commit)
     files, directories, source_bytes = parse_tree(listing)
@@ -170,7 +170,7 @@ def main():
         "ref": "refs/heads/main",
         "commit": commit,
         "tree": root_tree.decode("ascii").strip(),
-        "objectFormat": "sha256",
+        "objectFormat": "sha1",
         "runId": run_id,
         "runAttempt": int(attempt),
         "workflow": WORKFLOW,
