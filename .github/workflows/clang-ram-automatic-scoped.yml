@@ -213,7 +213,7 @@ jobs:
           def retain_sources():
               global source_unknown
               need(len(PINS) == len(slots) == 25
-                   and sum(pair[0] for pair in PINS.values()) == 1162941)
+                   and sum(pair[0] for pair in PINS.values()) == 1184765)
               for i, (name, pin) in enumerate(PINS.items()):
                   path = source / name
                   need(path.resolve(strict=True) == path)
@@ -324,7 +324,7 @@ jobs:
               value = strict_json(raw, 262144)
               need(type(value) is dict and value.get("source") == os.environ["EXPECTED_HEAD"]
                    and type(value.get("tree")) is str and re.fullmatch(r"[a-f0-9]{64}", value["tree"])
-                   and type(value.get("source_roles")) is list and len(value["source_roles"]) == 335
+                   and type(value.get("source_roles")) is list and len(value["source_roles"]) == 337
                    and type(value.get("direct_profile")) is list and len(value["direct_profile"]) == 7)
               route = fixed_aux(stage / "automatic-route.json", 16 * 1024 * 1024)
               receipt = strict_json(route, 16 * 1024 * 1024)
