@@ -1,0 +1,258 @@
+name: FlitzRAM hosted stock parent diagnostic
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/flitz-ram-hosted-stock-parent-diagnostic.yml
+
+permissions: {}
+
+concurrency:
+  group: flitz-ram-hosted-stock-parent-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  diagnostic:
+    if: >-
+      github.repository == 'strmt7/FlitzRAM' &&
+      toJSON(github.event.repository.private) == 'false' &&
+      github.actor == 'strmt7' &&
+      github.triggering_actor == 'strmt7' &&
+      github.run_attempt == 1 &&
+      github.event.before == 'ebf228e15e95c04b98d4b6fe21ca8ddf795e8e0c2bd566f5b63806c8cb0854fb' &&
+      github.event.after == github.sha &&
+      github.event.head_commit.id == github.sha &&
+      github.event.commits[0].id == github.sha &&
+      github.event.commits[1] == null &&
+      toJSON(github.event.created) == 'false' &&
+      toJSON(github.event.deleted) == 'false' &&
+      toJSON(github.event.forced) == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DIAG_PARENT: ${{ github.event.before }}
+      DIAG_AFTER: ${{ github.event.after }}
+      DIAG_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      DIAG_PRIVATE: ${{ toJSON(github.event.repository.private) }}
+      DIAG_CREATED: ${{ toJSON(github.event.created) }}
+      DIAG_DELETED: ${{ toJSON(github.event.deleted) }}
+      DIAG_FORCED: ${{ toJSON(github.event.forced) }}
+    steps:
+      - name: Fixed parent predicate metadata only
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3.14 -I -S -B - <<'PY'
+          import errno
+          import json
+          import os
+          import re
+          import stat
+          import sys
+
+          PARENT = "ebf228e15e95c04b98d4b6fe21ca8ddf795e8e0c2bd566f5b63806c8cb0854fb"
+          WORKFLOW = ".github/workflows/flitz-ram-hosted-stock-parent-diagnostic.yml"
+          IMAGES = ("20261214.36.1", "20261220.41.1")
+          # (name, parent ordinal); root is named absolutely, all others are one component.
+          ROLES = (
+              ("/", -1),
+              ("usr", 0), ("bin", 1), ("local", 1), ("bin", 3),
+              ("lib", 1), ("gcc", 5), ("x86_64-linux-gnu", 6), ("14", 7),
+              ("x86_64-linux-gnu", 5), ("share", 3), ("cmake-4.5", 10),
+          )
+          OPTIONAL = ("cmake", "ctest", "ninja")
+          MARKER = "FLITZ_RAM_HOSTED_STOCK_PARENT_DIAGNOSTIC_V1 "
+          FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+          FIELDS = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_uid", "st_gid", "st_size", "st_ctime_ns", "st_mtime_ns")
+
+          class Hold(RuntimeError):
+              pass
+
+          class Unknown(RuntimeError):
+              pass
+
+          def need(ok, reason):
+              if ok is not True:
+                  raise Hold(reason)
+
+          def certain(ok, reason):
+              if ok is not True:
+                  raise Unknown(reason)
+
+          def emit(v):
+              raw = json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+              certain(len(raw) < 12288, "EMIT_CAP")
+              print(MARKER + raw, flush=True)
+
+          def mark(s):
+              return tuple(getattr(s, k) for k in FIELDS)
+
+          def kind(m):
+              if stat.S_ISDIR(m[2]):
+                  return "DIRECTORY"
+              if stat.S_ISLNK(m[2]):
+                  return "SYMLINK"
+              if stat.S_ISREG(m[2]):
+                  return "REGULAR"
+              return "OTHER"
+
+          def parent_bits(m, writable):
+              certain(kind(m) == "DIRECTORY" and type(writable) is bool, "PREDICATE_TYPE")
+              root_uid = m[4] == 0
+              root_gid = m[5] == 0
+              special = bool(m[2] & 0o7000)
+              group_write = bool(m[2] & 0o020)
+              world_write = bool(m[2] & 0o002)
+              accepted = root_uid and root_gid and not special and not group_write and not world_write and not writable
+              return {"uidRoot": root_uid, "gidRoot": root_gid, "special": special,
+                      "groupWrite": group_write, "worldWrite": world_write,
+                      "effectiveWritable": writable, "oldParentPredicateAccepts": accepted}
+
+          def safe_entry():
+              e = os.environ
+              need(e.get("ImageVersion") in IMAGES and e.get("ImageOS") == "ubuntu26", "IMAGE_PROFILE")
+              need(sys.executable == "/usr/bin/python3.14" and tuple(sys.version_info[:3]) == (3, 14, 4)
+                   and sys.flags.isolated == sys.flags.no_site == sys.flags.dont_write_bytecode == 1
+                   and sys.flags.optimize == 0, "PYTHON")
+              need(os.getuid() == os.geteuid() > 0 and os.getgid() == os.getegid() > 0
+                   and not any(k.startswith("LD_") or k in ("GH_TOKEN", "GITHUB_TOKEN") for k in e), "ENV")
+              expected = {"GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
+                          "RUNNER_OS": "Linux", "RUNNER_ARCH": "X64", "GITHUB_REPOSITORY": "strmt7/FlitzRAM",
+                          "GITHUB_REF": "refs/heads/main", "GITHUB_EVENT_NAME": "push",
+                          "GITHUB_RUN_ATTEMPT": "1", "GITHUB_ACTOR": "strmt7", "GITHUB_TRIGGERING_ACTOR": "strmt7",
+                          "GITHUB_WORKFLOW_REF": "strmt7/FlitzRAM/" + WORKFLOW + "@refs/heads/main",
+                          "GITHUB_JOB": "diagnostic", "DIAG_PARENT": PARENT, "DIAG_PRIVATE": "false"}
+              need(all(e.get(k) == v for k, v in expected.items()), "EVENT")
+              head = e.get("GITHUB_SHA", "")
+              need(re.fullmatch(r"[0-9a-f]{64}", head) is not None and head != PARENT
+                   and e.get("GITHUB_WORKFLOW_SHA") == e.get("DIAG_AFTER") == e.get("DIAG_HEAD_COMMIT") == head, "HEAD")
+              need(e.get("DIAG_CREATED") == e.get("DIAG_DELETED") == e.get("DIAG_FORCED") == "false", "EVENT_SHAPE")
+              need(os.stat in os.supports_dir_fd and os.stat in os.supports_follow_symlinks
+                   and os.open in os.supports_dir_fd and os.access in os.supports_dir_fd
+                   and os.access in os.supports_effective_ids and os.access in os.supports_follow_symlinks, "DIRFD_SUPPORT")
+              return head, e["ImageVersion"]
+
+          def named(name, parent_fd):
+              return mark(os.stat(name, dir_fd=parent_fd, follow_symlinks=False))
+
+          def known_name(name, parent_fd):
+              # A missing or denied *first observation* permits only repeat classification.
+              # A changed or other result is uncertainty, not a second candidate.
+              def once():
+                  try:
+                      return ("FOUND", named(name, parent_fd))
+                  except OSError as ex:
+                      if ex.errno == errno.ENOENT:
+                          return ("MISSING", None)
+                      if ex.errno in (errno.EACCES, errno.EPERM):
+                          return ("INACCESSIBLE", None)
+                      raise Unknown("NAME")
+              a = once()
+              certain(once() == a, "NAME_REPEAT")
+              return a
+
+          def adjacent(i, held):
+              name, p = ROLES[i]
+              fd, m = held[i]
+              if p >= 0:
+                  certain(p in held, "PARENT_CHANGED")
+                  adjacent(p, held)
+              parent_fd = None if p < 0 else held[p][0]
+              certain(mark(os.fstat(fd)) == named(name, parent_fd) == m, "DIRECTORY_CHANGED")
+
+          def admit_directory(i, m, held):
+              name, p = ROLES[i]
+              parent_fd = None if p < 0 else held[p][0]
+              fd = os.open(name, FLAGS, dir_fd=parent_fd)
+              certain(type(fd) is int and fd >= 3 and not os.get_inheritable(fd) and os.get_blocking(fd) is False and fd not in [x[0] for x in held.values()], "FD")
+              certain(all(m[:2] != old[1][:2] for old in held.values()), "DIR_IDENTITY")
+              held[i] = (fd, m)
+              adjacent(i, held)
+              writable = os.access(name, os.W_OK, dir_fd=parent_fd, effective_ids=True, follow_symlinks=False)
+              adjacent(i, held)
+              certain(os.access(name, os.W_OK, dir_fd=parent_fd, effective_ids=True, follow_symlinks=False) is writable, "ACCESS_REPEAT")
+              adjacent(i, held)
+              return parent_bits(m, writable)
+
+          def observe():
+              held, rows, states, optional_states = {}, [], {}, {}
+              for i, (name, p) in enumerate(ROLES):
+                  if p >= 0 and p not in held:
+                      rows.append({"ordinal": i, "state": "NOT_VISITED_PARENT", "bits": None})
+                      continue
+                  if p >= 0:
+                      adjacent(p, held)
+                  parent_fd = None if p < 0 else held[p][0]
+                  state, m = known_name(name, parent_fd)
+                  states[i] = (state, m)
+                  if state != "FOUND":
+                      rows.append({"ordinal": i, "state": state, "bits": None})
+                  elif kind(m) != "DIRECTORY":
+                      rows.append({"ordinal": i, "state": kind(m), "bits": None})
+                  else:
+                      rows.append({"ordinal": i, "state": "DIRECTORY", "bits": admit_directory(i, m, held)})
+                  if p >= 0:
+                      adjacent(p, held)
+              # Optional exact alternate conventional names: no body/open, no symlink resolution, no admission.
+              alternatives = []
+              for i, name in enumerate(OPTIONAL):
+                  if 2 not in held:
+                      alternatives.append({"ordinal": i, "state": "NOT_VISITED_PARENT", "anyExecuteBit": None})
+                      continue
+                  adjacent(2, held)
+                  state, m = known_name(name, held[2][0])
+                  optional_states[i] = (state, m)
+                  k = kind(m) if state == "FOUND" else state
+                  alternatives.append({"ordinal": i, "state": k, "anyExecuteBit": bool(m[2] & 0o111) if k == "REGULAR" else None})
+                  adjacent(2, held)
+              for i in sorted(held):
+                  adjacent(i, held)
+              # Final repeat even for missing/other rows and optional leaves; no skipped child's observation.
+              for i, state in states.items():
+                  name, p = ROLES[i]
+                  certain(known_name(name, None if p < 0 else held[p][0]) == state, "FINAL_NAME_CHANGED")
+              for i, state in optional_states.items():
+                  certain(known_name(OPTIONAL[i], held[2][0]) == state, "OPTIONAL_CHANGED")
+              count = len(held)
+              # Reverse only after complete qualified observation. A contradiction terminates without explicit cleanup.
+              for i in reversed(tuple(held)):
+                  adjacent(i, held)
+                  name, p = ROLES[i]
+                  fd, m = held[i]
+                  parent_fd = None if p < 0 else held[p][0]
+                  os.close(fd)
+                  try:
+                      os.fstat(fd)
+                  except OSError as ex:
+                      certain(ex.errno == errno.EBADF, "CLOSE")
+                  else:
+                      raise Unknown("CLOSE")
+                  certain(named(name, parent_fd) == m, "POST_CLOSE_NAME")
+                  del held[i]
+              certain(not held and len(rows) == len(ROLES) == 12 and len(alternatives) == 3, "ROSTER")
+              return rows, alternatives, count
+
+          def main():
+              head, image = safe_entry()
+              rows, alternatives, count = observe()
+              emit({"state": "OBSERVATION_COMPLETE", "head": head, "image": image,
+                    "parentRows": rows, "optionalAlternateNameRows": alternatives, "knownDirectoryCloses": count,
+                    "oldFailureCauseProved": False, "stockAdmitted": False, "stockFileBodyOpened": False,
+                    "stockRoleExecuted": False, "cmakeConfigured": False, "successor": False})
+
+          if __name__ == "__main__":
+              try:
+                  main()
+              except Hold as exc:
+                  # Only fixed safe entry refusal labels can appear.
+                  reason = exc.args[0]
+                  if reason not in ("IMAGE_PROFILE", "PYTHON", "ENV", "EVENT", "HEAD", "EVENT_SHAPE", "DIRFD_SUPPORT"):
+                      os._exit(79)
+                  emit({"state": "HOLD", "reason": reason, "successor": False})
+                  os._exit(78)
+              except BaseException:
+                  # No path, UID/GID, mode, syscall error text, or raw exception disclosure.
+                  os._exit(79)
+          PY
