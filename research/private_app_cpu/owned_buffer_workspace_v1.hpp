@@ -392,12 +392,13 @@ template<class Sampler> class OwnedBufferWorkspaceV1 final {
         const auto discard=[&]() noexcept {
             scratch_.fill(Byte{});scratch_used_=0U;
         };
+        Command read{};read.op=ws::Op::read;read.generation=generation_;
+        read.index=intent.slot;
         for(std::size_t offset=0U;offset<selected.logical;){
             if(stopped(stop)){discard();return finish(Status::cancelled);}
             const auto chunk=(std::min)(export_chunk,selected.logical-offset);
             const auto before=cursor_;
-            Command read{};read.op=ws::Op::read;read.generation=generation_;
-            read.index=intent.slot;read.offset=offset;read.size=chunk;
+            read.offset=offset;read.size=chunk;
             ++out.chunk_attempts;
             if(!call(read))return finish(Status::held);
             const auto& raw=latest();

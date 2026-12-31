@@ -328,8 +328,8 @@ owned_buffer_require_exact_role(
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_buffer_workspace_v1.hpp"
-  25206
-  "5b163f90a603ad43d707ed73f0b9c1c9746145986794bb6af17d2e0f6cfbd87e"
+  25211
+  "646f3b25832b6d2b31dbba2b39054714392c98c890d79454e84a8130d70f308e"
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_buffer_workspace_v1_tests.cpp"
