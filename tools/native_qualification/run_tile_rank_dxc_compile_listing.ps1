@@ -1641,7 +1641,7 @@ try{
     $source=[IO.Path]::Combine($repo,'research\tile_rank')
     $publicSourceNames=@('tile_rank_shader.hlsl')
     $specs=@(
-        @('research\tile_rank\tile_rank_shader.hlsl',16628,'54cff934f27854e41280f410a03df72f8eb6c986c5492c0c76e62c0f212c6b99'),
+        @('research\tile_rank\tile_rank_shader.hlsl',18118,'f09333f0bd5f29d0a7d1798ac991ca3cc6ffc88971b7d9b27c3004cf5c5c4d86'),
         @('research\tile_rank\tile_dxil_shape.hpp',9586,'a0625bf57a8837594749e00499dc0b14997e4e399567a247af1a25519c63fc38'),
         @('research\tile_rank\tile_dispatch_ledger.hpp',11433,'734f9ed05146621f1cbffc482e6425c4959ba97a4dfc7489b539768fbe4fe842'),
         @('tools\native_qualification\warp_stock_role_pins.json',129701,'0b04c0733048e87afe3f824c9bef458e4e9779dac4b1ba1dc4ab8f12e00ccf2e')

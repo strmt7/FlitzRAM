@@ -91,8 +91,8 @@ require_exact_role("research/tile_rank/hardware_r7c/tile_r7c_fixture_tests.cpp"
 require_exact_role(
   "research/private_app_cpu/owned_clean_phrase/owned_v2_sha256.hpp" 4031
     "a8674defbd19a3b5844d5347af5ad4194b38a0c205cea64d3280956e4277553d")
-require_exact_role("research/tile_rank/tile_rank_shader.hlsl" 16628
-    "54cff934f27854e41280f410a03df72f8eb6c986c5492c0c76e62c0f212c6b99")
+require_exact_role("research/tile_rank/tile_rank_shader.hlsl" 18118
+    "f09333f0bd5f29d0a7d1798ac991ca3cc6ffc88971b7d9b27c3004cf5c5c4d86")
 require_exact_role("research/tile_rank/hardware_r7c/tile_r7c_native_input.hpp"
   5474
     "d24081139bdc95bb8f2fe823e0aae87baecfb78faa54dbb00a442c7f9c72e08b")

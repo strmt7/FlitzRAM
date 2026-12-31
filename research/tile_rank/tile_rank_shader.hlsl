@@ -41,14 +41,15 @@ groupshared uint bad_words[FLITZ_TILE_LANES];
 groupshared uint scan_total;
 
 bool valid_control() {
-    if (ordinal_count == 0u || ordinal_count > kMaxOrdinals ||
-        lane_count != FLITZ_TILE_LANES || key_offset >= ordinal_count ||
-        digit_shift > 16u || (digit_shift & 3u) != 0u || reserved0 != 0u || reserved1 != 0u) {
-        return false;
-    }
-    const uint requested = (ordinal_count + FLITZ_TILE_LANES - 1u) / FLITZ_TILE_LANES;
-    return tile_count == requested && tile_count <= FLITZ_SCAN_PAD &&
-           table_count == tile_count * kBins;
+    // All values are initialized; refusal is a predicate, never a partial return.
+    const uint bounded_count = min(ordinal_count, kMaxOrdinals);
+    const uint requested = (bounded_count + FLITZ_TILE_LANES - 1u) / FLITZ_TILE_LANES;
+    const uint bounded_tiles = min(tile_count, (uint)FLITZ_SCAN_PAD);
+    return ordinal_count != 0u && ordinal_count <= kMaxOrdinals &&
+           lane_count == FLITZ_TILE_LANES && key_offset < ordinal_count &&
+           digit_shift <= 16u && (digit_shift & 3u) == 0u && reserved0 == 0u && reserved1 == 0u &&
+           tile_count == requested && tile_count <= FLITZ_SCAN_PAD &&
+           table_count == bounded_tiles * kBins;
 }
 uint active_lanes(uint tile) {
     // Only called for an admitted tile in [0,tile_count).
@@ -61,7 +62,7 @@ bool dimension_match(uint count, uint stride, uint extent) {
     return count == extent && stride == 4u;
 }
 
-// All lanes of an admitted group call these helpers together. Barriers are
+// Every lane calls these helpers together, even for refused work. Barriers are
 // outside the strided work loops and the lane-divergent branches.
 bool group_bad(uint lane, bool local_bad) {
     bad_words[lane] = local_bad ? 1u : 0u;
@@ -77,30 +78,37 @@ bool group_bad(uint lane, bool local_bad) {
     return answer;
 }
 
-// Caller initializes all length words, with zeros for inactive lanes.
-// Length is 16, FLITZ_TILE_LANES or FLITZ_SCAN_PAD: a power of two.
-// One lane owns each active tree node at each level.
-void exclusive_scan(uint lane, uint length) {
-    for (uint stride = 1u; stride < length; stride *= 2u) {
-        const uint nodes = length / (2u * stride);
-        for (uint node = lane; node < nodes; node += FLITZ_TILE_LANES) {
-            const uint right = (node + 1u) * 2u * stride - 1u;
-            scan_words[right] += scan_words[right - stride];
+// The stage and width are compile-time constants. Every lane of every group,
+// including refused groups, reaches the same tree levels and synchronization.
+// Caller initializes every word used by this stage (zero for inactive work).
+#if FLITZ_TILE_STAGE == 1 || FLITZ_TILE_STAGE == 4
+static const uint kScanLength = FLITZ_TILE_LANES;
+#elif FLITZ_TILE_STAGE == 2
+static const uint kScanLength = FLITZ_SCAN_PAD;
+#else
+static const uint kScanLength = kBins;
+#endif
+void exclusive_scan(uint lane) {
+    for (uint up_stride = 1u; up_stride < kScanLength; up_stride *= 2u) {
+        const uint up_nodes = kScanLength / (2u * up_stride);
+        for (uint up_node = lane; up_node < up_nodes; up_node += FLITZ_TILE_LANES) {
+            const uint up_right = (up_node + 1u) * 2u * up_stride - 1u;
+            scan_words[up_right] += scan_words[up_right - up_stride];
         }
         GroupMemoryBarrierWithGroupSync();
     }
     if (lane == 0u) {
-        scan_total = scan_words[length - 1u];
-        scan_words[length - 1u] = 0u;
+        scan_total = scan_words[kScanLength - 1u];
+        scan_words[kScanLength - 1u] = 0u;
     }
     GroupMemoryBarrierWithGroupSync();
-    for (uint stride = length / 2u; stride != 0u; stride /= 2u) {
-        const uint nodes = length / (2u * stride);
-        for (uint node = lane; node < nodes; node += FLITZ_TILE_LANES) {
-            const uint right = (node + 1u) * 2u * stride - 1u;
-            const uint left_value = scan_words[right - stride];
-            scan_words[right - stride] = scan_words[right];
-            scan_words[right] += left_value;
+    for (uint down_stride = kScanLength / 2u; down_stride != 0u; down_stride /= 2u) {
+        const uint down_nodes = kScanLength / (2u * down_stride);
+        for (uint down_node = lane; down_node < down_nodes; down_node += FLITZ_TILE_LANES) {
+            const uint down_right = (down_node + 1u) * 2u * down_stride - 1u;
+            const uint left_value = scan_words[down_right - down_stride];
+            scan_words[down_right - down_stride] = scan_words[down_right];
+            scan_words[down_right] += left_value;
         }
         GroupMemoryBarrierWithGroupSync();
     }
@@ -120,25 +128,21 @@ RWStructuredBuffer<uint> tile_status : register(u3);
 
 [numthreads(FLITZ_TILE_LANES, 1, 1)]
 void main(uint3 group_id : SV_GroupID, uint lane : SV_GroupIndex) {
-    uint sc, ss;
+    uint sc = 0u, ss = 0u;
     tile_status.GetDimensions(sc, ss);
     const bool owns_status = valid_control() && valid_group(group_id, tile_count) &&
                              dimension_match(sc, ss, tile_count);
     bool valid = owns_status;
-    uint dc, ds;
+    uint dc = 0u, ds = 0u;
     FLITZ_DIM(input_order, ordinal_count);
     FLITZ_DIM(rank_values, ordinal_count);
     FLITZ_DIM(lane_digit, ordinal_count);
     FLITZ_DIM(lane_before, ordinal_count);
     FLITZ_DIM(tile_histogram, table_count);
-    if (!valid) {
-        if (lane == 0u && owns_status) tile_status[group_id.x] = kBadControl;
-        return;
-    }
 
-    const uint tile = group_id.x;
+    const uint tile = valid ? group_id.x : 0u;
     const uint pos = tile * FLITZ_TILE_LANES + lane;
-    const bool active = lane < active_lanes(tile);
+    const bool active = valid && lane < active_lanes(tile);
     uint digit = 0u;
     bool bad = false;
     if (active) {
@@ -156,26 +160,26 @@ void main(uint3 group_id : SV_GroupID, uint lane : SV_GroupIndex) {
             }
         }
     }
-    if (group_bad(lane, bad)) {
-        if (lane == 0u) tile_status[tile] = kBadInput;
-        return;
-    }
+    const bool any_bad = group_bad(lane, bad);
+    const bool publish = valid && !any_bad;
 
     uint prefix = 0u;
     for (uint bin = 0u; bin < kBins; ++bin) {
-        scan_words[lane] = (active && digit == bin) ? 1u : 0u;
+        scan_words[lane] = (publish && active && digit == bin) ? 1u : 0u;
         GroupMemoryBarrierWithGroupSync();
-        exclusive_scan(lane, FLITZ_TILE_LANES);
-        if (lane == 0u) tile_histogram[tile * kBins + bin] = scan_total;
-        if (active && digit == bin) prefix = scan_words[lane];
+        exclusive_scan(lane);
+        if (publish && lane == 0u) tile_histogram[tile * kBins + bin] = scan_total;
+        if (publish && active && digit == bin) prefix = scan_words[lane];
         GroupMemoryBarrierWithGroupSync();
     }
-    if (active) {
+    if (publish && active) {
         lane_digit[pos] = digit;
         lane_before[pos] = prefix;
     }
     DeviceMemoryBarrierWithGroupSync();
-    if (lane == 0u) tile_status[tile] = kOk;
+    if (lane == 0u && owns_status) {
+        tile_status[group_id.x] = !valid ? kBadControl : (any_bad ? kBadInput : kOk);
+    }
 }
 
 #elif FLITZ_TILE_STAGE == 2
@@ -189,31 +193,27 @@ RWStructuredBuffer<uint> bin_status : register(u2);
 
 [numthreads(FLITZ_TILE_LANES, 1, 1)]
 void main(uint3 group_id : SV_GroupID, uint lane : SV_GroupIndex) {
-    uint sc, ss;
+    uint sc = 0u, ss = 0u;
     bin_status.GetDimensions(sc, ss);
     const bool owns_status = valid_control() && valid_group(group_id, kBins) && dimension_match(sc, ss, kBins);
     bool valid = owns_status;
-    uint dc, ds;
+    uint dc = 0u, ds = 0u;
     FLITZ_DIM(tile_histogram, table_count);
     FLITZ_DIM(tile_status, tile_count);
     FLITZ_DIM(tile_before, table_count);
     FLITZ_DIM(bin_total, kBins);
-    if (!valid) {
-        if (lane == 0u && owns_status) bin_status[group_id.x] = kBadControl;
-        return;
-    }
 
-    const uint bin = group_id.x;
+    const uint bin = valid ? group_id.x : 0u;
     bool bad = false;
-    for (uint tile = lane; tile < FLITZ_SCAN_PAD; tile += FLITZ_TILE_LANES) {
+    for (uint input_tile = lane; input_tile < FLITZ_SCAN_PAD; input_tile += FLITZ_TILE_LANES) {
         uint value = 0u;
-        if (tile < tile_count) {
-            const uint active = active_lanes(tile);
+        if (valid && input_tile < tile_count) {
+            const uint active = active_lanes(input_tile);
             uint sum = 0u;
-            bool tile_bad = tile_status[tile] != kOk;
+            bool tile_bad = tile_status[input_tile] != kOk;
             // Each bin group checks complete tile occupancy before a scan.
             for (uint b = 0u; b < kBins; ++b) {
-                const uint count = tile_histogram[tile * kBins + b];
+                const uint count = tile_histogram[input_tile * kBins + b];
                 if (count > active) {
                     tile_bad = true;
                 } else {
@@ -226,26 +226,24 @@ void main(uint3 group_id : SV_GroupID, uint lane : SV_GroupIndex) {
                 bad = true;
             }
         }
-        scan_words[tile] = value;
+        scan_words[input_tile] = value;
     }
-    if (group_bad(lane, bad)) {
-        if (lane == 0u) bin_status[bin] = kBadUpstream;
-        return;
-    }
-
+    const bool any_bad = group_bad(lane, bad);
     // group_bad's barriers publish the padded scan input.
-    exclusive_scan(lane, FLITZ_SCAN_PAD);
+    exclusive_scan(lane);
     const uint total = scan_total;
-    if (total > ordinal_count) {
-        if (lane == 0u) bin_status[bin] = kBadPrefix;
-        return;
+    const bool publish = valid && !any_bad && total <= ordinal_count;
+    if (publish) {
+        for (uint output_tile = lane; output_tile < tile_count; output_tile += FLITZ_TILE_LANES) {
+            tile_before[output_tile * kBins + bin] = scan_words[output_tile];
+        }
+        if (lane == 0u) bin_total[bin] = total;
     }
-    for (uint tile = lane; tile < tile_count; tile += FLITZ_TILE_LANES) {
-        tile_before[tile * kBins + bin] = scan_words[tile];
-    }
-    if (lane == 0u) bin_total[bin] = total;
     DeviceMemoryBarrierWithGroupSync();
-    if (lane == 0u) bin_status[bin] = kOk;
+    if (lane == 0u && owns_status) {
+        bin_status[group_id.x] = !valid ? kBadControl :
+            (any_bad ? kBadUpstream : (total > ordinal_count ? kBadPrefix : kOk));
+    }
 }
 
 #elif FLITZ_TILE_STAGE == 3
@@ -258,37 +256,35 @@ RWStructuredBuffer<uint> base_status : register(u1);
 
 [numthreads(FLITZ_TILE_LANES, 1, 1)]
 void main(uint3 group_id : SV_GroupID, uint lane : SV_GroupIndex) {
-    uint sc, ss;
+    uint sc = 0u, ss = 0u;
     base_status.GetDimensions(sc, ss);
     const bool owns_status = valid_control() && valid_group(group_id, 1u) && dimension_match(sc, ss, 1u);
     bool valid = owns_status;
-    uint dc, ds;
+    uint dc = 0u, ds = 0u;
     FLITZ_DIM(bin_total, kBins);
     FLITZ_DIM(bin_status, kBins);
     FLITZ_DIM(bin_base, kBins);
-    if (!valid) {
-        if (lane == 0u && owns_status) base_status[0] = kBadControl;
-        return;
-    }
 
     bool bad = false;
     if (lane < kBins) {
-        const uint value = bin_total[lane];
-        bad = bin_status[lane] != kOk || value > ordinal_count;
-        scan_words[lane] = bad ? 0u : value;
+        uint scan_value = 0u;
+        if (valid) {
+            const uint value = bin_total[lane];
+            bad = bin_status[lane] != kOk || value > ordinal_count;
+            scan_value = bad ? 0u : value;
+        }
+        scan_words[lane] = scan_value;
     }
-    if (group_bad(lane, bad)) {
-        if (lane == 0u) base_status[0] = kBadUpstream;
-        return;
-    }
-    exclusive_scan(lane, kBins);
-    if (scan_total != ordinal_count) {
-        if (lane == 0u) base_status[0] = kBadPrefix;
-        return;
-    }
-    if (lane < kBins) bin_base[lane] = scan_words[lane];
+    const bool any_bad = group_bad(lane, bad);
+    exclusive_scan(lane);
+    const bool correct_total = scan_total == ordinal_count;
+    const bool publish = valid && !any_bad && correct_total;
+    if (publish && lane < kBins) bin_base[lane] = scan_words[lane];
     DeviceMemoryBarrierWithGroupSync();
-    if (lane == 0u) base_status[0] = kOk;
+    if (lane == 0u && owns_status) {
+        base_status[0] = !valid ? kBadControl :
+            (any_bad ? kBadUpstream : (!correct_total ? kBadPrefix : kOk));
+    }
 }
 
 #elif FLITZ_TILE_STAGE == 4
@@ -316,12 +312,12 @@ groupshared uint verified_base[16];
 
 [numthreads(FLITZ_TILE_LANES, 1, 1)]
 void main(uint3 group_id : SV_GroupID, uint lane : SV_GroupIndex) {
-    uint sc, ss;
+    uint sc = 0u, ss = 0u;
     scatter_status.GetDimensions(sc, ss);
     const bool owns_status = valid_control() && valid_group(group_id, tile_count) &&
                              dimension_match(sc, ss, tile_count);
     bool valid = owns_status;
-    uint dc, ds;
+    uint dc = 0u, ds = 0u;
     FLITZ_DIM(input_order, ordinal_count);
     FLITZ_DIM(rank_values, ordinal_count);
     FLITZ_DIM(lane_digit, ordinal_count);
@@ -335,73 +331,74 @@ void main(uint3 group_id : SV_GroupID, uint lane : SV_GroupIndex) {
     FLITZ_DIM(base_status, 1u);
     FLITZ_DIM(output_order, ordinal_count);
     FLITZ_DIM(destination_by_input, ordinal_count);
-    if (!valid) {
-        if (lane == 0u && owns_status) scatter_status[group_id.x] = kBadControl;
-        return;
-    }
 
-    const uint tile = group_id.x;
+    const uint tile = valid ? group_id.x : 0u;
     const uint pos = tile * FLITZ_TILE_LANES + lane;
-    const bool active = lane < active_lanes(tile);
+    const bool active = valid && lane < active_lanes(tile);
 
     // Check occupancy and statuses for every tile independently of the
     // producing dispatch. This is a bounded reference check, not a future
     // efficiency or adversarial concurrent GPU memory claim.
-    bool bad = base_status[0] != kOk;
-    for (uint t = lane; t < tile_count; t += FLITZ_TILE_LANES) {
-        const uint count_limit = active_lanes(t);
-        uint sum = 0u;
-        if (tile_status[t] != kOk) bad = true;
-        for (uint bin = 0u; bin < kBins; ++bin) {
-            const uint count = tile_histogram[t * kBins + bin];
-            if (count > count_limit) {
-                bad = true;
-            } else {
-                sum += count;
+    bool bad = false;
+    if (valid) {
+        bad = base_status[0] != kOk;
+        for (uint occupancy_tile = lane; occupancy_tile < tile_count; occupancy_tile += FLITZ_TILE_LANES) {
+            const uint count_limit = active_lanes(occupancy_tile);
+            uint sum = 0u;
+            if (tile_status[occupancy_tile] != kOk) bad = true;
+            for (uint occupancy_bin = 0u; occupancy_bin < kBins; ++occupancy_bin) {
+                const uint occupancy_count = tile_histogram[occupancy_tile * kBins + occupancy_bin];
+                if (occupancy_count > count_limit) {
+                    bad = true;
+                } else {
+                    sum += occupancy_count;
+                }
             }
+            if (sum != count_limit) bad = true;
         }
-        if (sum != count_limit) bad = true;
     }
     if (lane < kBins) {
         uint total = 0u;
         uint before = 0u;
-        for (uint t = 0u; t < tile_count; ++t) {
-            const uint count = tile_histogram[t * kBins + lane];
-            if (count > active_lanes(t)) {
+        if (valid) {
+            for (uint total_tile = 0u; total_tile < tile_count; ++total_tile) {
+                const uint bin_count = tile_histogram[total_tile * kBins + lane];
+                if (bin_count > active_lanes(total_tile)) {
+                    bad = true;
+                } else {
+                    total += bin_count;
+                    if (total_tile < tile) before += bin_count;
+                }
+            }
+            if (total != bin_total[lane] || before != tile_before[tile * kBins + lane] ||
+                bin_status[lane] != kOk) {
                 bad = true;
-            } else {
-                total += count;
-                if (t < tile) before += count;
             }
         }
         verified_total[lane] = total;
         verified_before[lane] = before;
-        if (total != bin_total[lane] || before != tile_before[tile * kBins + lane] ||
-            bin_status[lane] != kOk) {
-            bad = true;
-        }
     }
     GroupMemoryBarrierWithGroupSync();
     if (lane < kBins) {
         uint base = 0u;
         uint full = 0u;
-        for (uint bin = 0u; bin < kBins; ++bin) {
-            full += verified_total[bin];
-            if (bin < lane) base += verified_total[bin];
+        if (valid) {
+            for (uint base_bin = 0u; base_bin < kBins; ++base_bin) {
+                full += verified_total[base_bin];
+                if (base_bin < lane) base += verified_total[base_bin];
+            }
+            if (full != ordinal_count || base != bin_base[lane]) bad = true;
         }
         verified_base[lane] = base;
-        if (full != ordinal_count || base != bin_base[lane]) bad = true;
     }
-    if (group_bad(lane, bad)) {
-        if (lane == 0u) scatter_status[tile] = kBadUpstream;
-        return;
-    }
+    const bool upstream_bad = group_bad(lane, bad);
+    const bool upstream_ok = valid && !upstream_bad;
 
     uint ordinal = 0u;
     uint digit = 0u;
     uint prefix = 0u;
     bad = false;
-    if (active) {
+    if (upstream_ok && active) {
         ordinal = input_order[pos];
         if (ordinal >= ordinal_count) {
             bad = true;
@@ -420,41 +417,43 @@ void main(uint3 group_id : SV_GroupID, uint lane : SV_GroupIndex) {
             }
         }
     }
-    if (group_bad(lane, bad)) {
-        if (lane == 0u) scatter_status[tile] = kBadInput;
-        return;
-    }
+    const bool input_bad = group_bad(lane, bad);
+    const bool input_ok = upstream_ok && !input_bad;
+    bad = false;
 
     // Recompute exact local exclusive ranks, not merely their ranges.
-    for (uint bin = 0u; bin < kBins; ++bin) {
-        scan_words[lane] = (active && digit == bin) ? 1u : 0u;
+    for (uint rank_bin = 0u; rank_bin < kBins; ++rank_bin) {
+        scan_words[lane] = (input_ok && active && digit == rank_bin) ? 1u : 0u;
         GroupMemoryBarrierWithGroupSync();
-        exclusive_scan(lane, FLITZ_TILE_LANES);
-        if (lane == 0u && scan_total != tile_histogram[tile * kBins + bin]) bad = true;
-        if (active && digit == bin && scan_words[lane] != prefix) bad = true;
+        exclusive_scan(lane);
+        if (input_ok) {
+            if (lane == 0u && scan_total != tile_histogram[tile * kBins + rank_bin]) bad = true;
+            if (active && digit == rank_bin && scan_words[lane] != prefix) bad = true;
+        }
         GroupMemoryBarrierWithGroupSync();
     }
 
     uint destination = 0u;
-    if (active) {
-        const uint before = verified_before[digit] + prefix;
-        destination = verified_base[digit] + before;
-        if (before >= verified_total[digit] || destination >= ordinal_count) bad = true;
+    if (input_ok && active) {
+        const uint destination_before = verified_before[digit] + prefix;
+        destination = verified_base[digit] + destination_before;
+        if (destination_before >= verified_total[digit] || destination >= ordinal_count) bad = true;
     }
-    if (group_bad(lane, bad)) {
-        if (lane == 0u) scatter_status[tile] = kBadPrefix;
-        return;
-    }
+    const bool prefix_bad = group_bad(lane, bad);
+    const bool publish = input_ok && !prefix_bad;
 
     // Exact immutable tile/bin interval proof makes all writing groups
     // disjoint. No cross-group synchronization or atomic reservation.
     // Diagnostic status is not a queue fence.
-    if (active) {
+    if (publish && active) {
         output_order[destination] = ordinal;
         destination_by_input[pos] = destination;
     }
     DeviceMemoryBarrierWithGroupSync();
-    if (lane == 0u) scatter_status[tile] = kOk;
+    if (lane == 0u && owns_status) {
+        scatter_status[group_id.x] = !valid ? kBadControl :
+            (upstream_bad ? kBadUpstream : (input_bad ? kBadInput : (prefix_bad ? kBadPrefix : kOk)));
+    }
 }
 
 #endif
