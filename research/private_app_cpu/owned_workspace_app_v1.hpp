@@ -226,9 +226,13 @@ template<class Sampler> class ConsoleSession final {
             std::size_t size=0U;
             bool pending_cr=false;
             for(;;){
+                // Stop between synchronous reads; an already-blocked read is not interruptible here.
+                if(w::detail::stopped(stop))return hold(Reason::stop_requested);
                 const auto input=io.read();
                 if(input.kind==ReadKind::eof&&input.value==0U)return hold(Reason::input_eof);
                 if(input.kind!=ReadKind::byte)return hold(Reason::input_error);
+                // A successfully returned byte is not permission to consume a stopped command.
+                if(w::detail::stopped(stop))return hold(Reason::stop_requested);
                 if(input.value==static_cast<unsigned char>('\n'))break;
                 if(pending_cr)return hold(Reason::input_error);
                 if(input.value==static_cast<unsigned char>('\r')){pending_cr=true;continue;}

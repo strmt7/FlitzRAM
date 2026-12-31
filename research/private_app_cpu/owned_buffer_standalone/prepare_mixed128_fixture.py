@@ -1008,6 +1008,22 @@ def retire_exact(held):
 def source_bytes(root):
     roles = AUTHORITY["roles"]
     need(type(roles) is dict and len(roles) == 43)
+    # Restore the exact historical app inputs from the two fixed current stop-control roles.
+    # This is not a fallback or a new fixture denominator: both current and old full pins must match.
+    app_stop_inverse = {
+        'research/private_app_cpu/owned_workspace_app_v1.hpp': (
+            [15128, '72a7dc81591ccf04c3b8fa9e6a8ac971ea5bc54e54b209d260da405efc99a3c7', '8f719aeeef47b0525c8c5ead74ca872251c47412', 'd87de8ea75386e7e64a9c71dff27e09f22bbee65d4755c68c48269fb894a0406'], [
+                [12427, 599, 'd961dfcb3fee24677a294b36ac6cea259dc30a449da3b3646a1c6c005ca36aea', '202020202020202020202020666f72283b3b297b0a20202020202020202020202020202020636f6e7374206175746f20696e7075743d696f2e7265616428293b0a20202020202020202020202020202020696628696e7075742e6b696e643d3d526561644b696e643a3a656f662626696e7075742e76616c75653d3d30552972657475726e20686f6c6428526561736f6e3a3a696e7075745f656f66293b0a20202020202020202020202020202020696628696e7075742e6b696e64213d526561644b696e643a3a627974652972657475726e20686f6c6428526561736f6e3a3a696e7075745f6572726f72293b0a'],
+            ]),
+        'research/private_app_cpu/owned_workspace_app_v1_tests.cpp': (
+            [23760, '61305e1e8bf9194b82cd7a8e99d5e98f402dc2346f24c290f1ebdb196cc17ad3', 'b6efd6eb45efc6dbf0de14b32070b5b46ca8a94c', '5c9f7372b1a9d531ec9b9a9c859524a8653fa5726775c3c28875b53354d85959'], [
+                [8879, 165, '493783c0763f021a85c54c121423489c564903c477b0b5cd641e9b93c3e03ca9', '202020207374643a3a73697a655f74206572726f725f61747b287374643a3a6e756d657269635f6c696d6974733c7374643a3a73697a655f743e3a3a6d61782928297d2c73686f72745f77726974657b7d2c6261645f666c7573687b7d3b0a'],
+                [9044, 174, 'e23ae88beb1b4499a687aa36db99a8469b050cf2b821ddd096721e2beea6080a', '202020205b5b6e6f646973636172645d5d206170703a3a526561644279746520726561642829206e6f657863657074207b0a20202020202020202b2b72656164733b0a'],
+                [20038, 3020, '49ebe39221149e5a0a3900ed378dbdf7fe55d3634f8f6c8ccfa05a9c52d94cf4', '7d202f2f206e616d6573706163650a696e74206d61696e2829207b'],
+                [23234, 126, 'b6139094679998fa7cf00bcded644fa771140da1f682ecf9a0b34caf866019fe', '202020207072696d61727928293b6d6178696d756d28293b6661756c747328293b7072696d6172795f63726c6628293b62696e6172795f6661756c747328293b0a'],
+                [23360, 398, '8e9962dac94f7755d125bc1ed1bdac2cde3933d03b4e1f4fc8a4e196d91726b0', '2020202028766f6964297374643a3a7072696e7466282252414d5f4150505f4f574e45445f574f524b53504143455f52302050415353207072696d617279436f6d6d616e64733d3130207072696d61727942797465733d323632206d6178436f6d6d616e64733d34206d617842797465733d3136333834206661756c74733d323020636865636b733d257a75206e61746976653d4e4f207265616c50726573737572653d4e4f2075736572446174613d4e4f2064656661756c743d554e4348414e4745445c6e222c636865636b73293b0a'],
+            ]),
+    }
     held = []
     result = {}
     seen = set()
@@ -1018,7 +1034,40 @@ def source_bytes(root):
              all(x not in ("", ".", "..") for x in rel.parts) and
              name not in seen and 0 < row["pin"][0] <= MAX_SOURCE)
         seen.add(name)
-        result[key] = exact_read(root.joinpath(*rel.parts), row["pin"], held)
+        if key in app_stop_inverse:
+            current_pin, spans = app_stop_inverse[key]
+            need(0 < current_pin[0] <= MAX_SOURCE)
+            raw = exact_read(root.joinpath(*rel.parts), current_pin, held)
+            for offset, extent, digest, old_hex in reversed(spans):
+                need(0 <= offset <= len(raw) and 0 <= extent <= len(raw) - offset and
+                     sha(raw[offset:offset + extent]).hex() == digest)
+                raw = raw[:offset] + bytes.fromhex(old_hex) + raw[offset + extent:]
+            need(pin(raw) == row["pin"])
+            result[key] = raw
+        elif key == 'research/private_app_cpu/volatile_sparse_volume_r0.hpp':
+            # Recover the exact pre-consolidation sparse text from the fixed current sibling.
+            raw = exact_read(root.joinpath(*rel.parts), [12571, 'ba8f6f3df12dc5cb43c2f8a60aec2857d0f1cc2b09d55a44a5a4debb5153c518', 'baad6a1df1350d506e0ec7e614e36871259c1ff5', 'd38616550ec4671baadf7a03c60ea234592aad4ad8cccd2e93e91b3aa818f255'], held)
+            helper_name = 'research/private_app_cpu/volatile_sparse_volume_common_helpers_r0.hpp'
+            need(helper_name not in seen and all(r["path"] != helper_name for r in roles.values()))
+            helper = exact_read(root.joinpath(*pathlib.PurePosixPath(helper_name).parts),
+                                [21854, '148096433c9b27e8ef6937c52f50c0ffd66343e9f8c12e28f87dcdfa5cfa364a', 'd2047e75ea657812c1d7e0b9ad09e6853a039c23', 'c138dfd17c2b796caa3396a78a54c7e783e287a134c16ff3ace1a9a27df104b7'], held)
+            need(0 < len(raw) <= MAX_SOURCE and 0 < len(helper) <= MAX_SOURCE)
+            for offset, extent, start, end, old_digest, new_digest, next_pin in (
+                (3498, 389, 874, 4963, '75c63cde26fc346df7cd63f8fb48e2c08b0be0b0b1d73b2bbfb005f7a1012897', 'd0ff940d4d0dac82600c4be56e9cc9b71b363781ae2fae7ab34a1a913f6e7b64', [16271, '26e2ef875569d48ba4fdea6915daa37c7ffea900426bcbf5e426371de49ecb40', 'baa330cfc42b8f0e24d26662a933e056e354fb5a', '1b0d0db3ee94ec0ca08f2bf135cb33b0021f30c8ffa0624ac583a19aa4ac207f']),
+                (13422, 385, 5015, 14114, 'f3cccbd8168171f0898e1aa8a952f73ca062601a986d54345b1f45c113c8d3b0', 'f924321d1abc96e6975663f4f5c75ce319e0a24f59462b7c6b8a295e78f05612', [24985, 'ff0b2cf7a70c09fea788e402d508107f173c8e754682f75581f572a90b104573', '63a9e92f573c1a39ffc77aa6ced20b414558e8c2', 'ffe73b99e12ca7f4d5475bbab370e08139bf8fff31514ae4ddce42c914dde870']),
+                (24337, 389, 14168, 21847, 'ee36148e930bb495b7687821663bdeefc80a9ec35115dae5a5a30a46cf2eae37', '10d11b396e1a9e9cf15de7f62e7dfe5ddfce445d57b55907492d7ce7829a5f9d', [32275, '83bfa2c27fc2a156b66cfe4779c8d703fb80b25b77e57ba742da271be835ac67', 'd6c094829bd107c7e56b94155bfd53dc56555a8c', 'cdc41854795a7989a5dc87b340954db6340709676e241064137cfe91143333cc']),
+            ):
+                need(0 <= offset <= len(raw) and 0 < extent <= len(raw) - offset and
+                     0 <= start < end <= len(helper) and
+                     sha(raw[offset:offset + extent]).hex() == old_digest and
+                     sha(helper[start:end]).hex() == new_digest)
+                raw = raw[:offset] + helper[start:end] + raw[offset + extent:]
+                need(pin(raw) == next_pin)
+            need(pin(raw) == row["pin"])
+            result[key] = raw
+        else:
+            result[key] = exact_read(root.joinpath(*rel.parts), row["pin"], held)
+    need(len(held) == 44 and len(seen) == len(result) == 43)
     need(sum(map(len, result.values())) == 770341)
     retire_exact(held)
     return result
@@ -1311,7 +1360,9 @@ def materialize(build, out, *, full, direct=False):
     need(dir_identity(os.lstat(build / output_name / "data")) == data_ident)
 
 def main():
-    need(sys.implementation.name == "cpython" and sys.version_info[:3] == (3, 12, 16))
+    need(sys.implementation.name == "cpython" and
+         (sys.version_info[:3] == (3, 12, 16) or
+          (sys.version_info[:3] == (3, 13, 5) and sys.executable == "/usr/bin/python3.13")))
     need(sys.flags.isolated == 1 and sys.flags.no_site == 1 and
          sys.flags.dont_write_bytecode == 1 and sys.flags.optimize == 0)
     need(os.name == "posix" and hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_CLOEXEC")

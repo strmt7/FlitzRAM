@@ -343,13 +343,13 @@ owned_buffer_require_exact_role(
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_workspace_app_v1.hpp"
-  14768
-  "f9aee2218cdaf07a8e3e0e820d1c8c177299dc96f868ecda5e1424e34e15e099"
+  15128
+  "72a7dc81591ccf04c3b8fa9e6a8ac971ea5bc54e54b209d260da405efc99a3c7"
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_workspace_app_v1_tests.cpp"
-  20340
-  "7b45d2c2589ae8fb0a61030055e0295021cdbb47fc00b5b0f34553ae78c132b9"
+  23760
+  "61305e1e8bf9194b82cd7a8e99d5e98f402dc2346f24c290f1ebdb196cc17ad3"
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_clean_phrase/owned_phrase_primitives.hpp"
@@ -434,7 +434,7 @@ endif()
 # No supplied interpreter discovery, installation or default runtime dependency.
 if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED128_DIRECT_DEV)
   set(FLITZ_RAM_MIXED128_PYTHON "" CACHE FILEPATH
-      "Explicit independently admitted exact CPython 3.12.16")
+      "Explicit independently admitted exact CPython 3.12.16 or system CPython 3.13.5 at /usr/bin/python3.13")
   if(NOT IS_ABSOLUTE "${FLITZ_RAM_MIXED128_PYTHON}")
     message(FATAL_ERROR "Explicit absolute admitted interpreter required.")
   endif()
@@ -448,7 +448,7 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED128_DIRECT_D
 endif()
 if(FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DIRECT_DEV)
   set(FLITZ_RAM_MIXED1024_PYTHON "" CACHE FILEPATH
-      "Explicit independently admitted exact CPython 3.12.16")
+      "Explicit independently admitted exact CPython 3.12.16 or system CPython 3.13.5 at /usr/bin/python3.13")
   if(NOT IS_ABSOLUTE "${FLITZ_RAM_MIXED1024_PYTHON}")
     message(FATAL_ERROR "Explicit absolute admitted interpreter required.")
   endif()
@@ -520,8 +520,8 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py"
-    51475
-    "396113afa70b2fb99188f8e3b5a95fa1973930b0151381bf9741cc4da2430612"
+    57765
+    "b6d7b33da85506fc95bb507ad94f536ca54ac4285bfe40168a6f065dfe876a6a"
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp"

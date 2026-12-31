@@ -125,8 +125,11 @@ struct MemoryIo {
     std::span<char> output;
     std::size_t input_used{},output_used{},reads{},writes{},flushes{};
     std::size_t error_at{(std::numeric_limits<std::size_t>::max)()},short_write{},bad_flush{};
+    std::atomic_bool* stop_on_read{};
+    std::size_t stop_at_read{};
     [[nodiscard]] app::ReadByte read() noexcept {
         ++reads;
+        if(stop_on_read!=nullptr&&reads==stop_at_read)stop_on_read->store(true,std::memory_order_seq_cst);
         if(input_used==error_at)return {app::ReadKind::error,0U};
         if(input_used==input.size())return {app::ReadKind::eof,0U};
         return {app::ReadKind::byte,static_cast<unsigned char>(input[input_used++])};
@@ -332,10 +335,56 @@ void binary_faults() {
         NEED(io.reads==5U&&io.input_used==5U);counts(o,0U,0U,0U,0U);
     }
 }
+void input_stop_faults() {
+    std::array<char,131072U> storage{};
+    const auto early=[&](Owner& o,std::string_view input,std::size_t cut,std::size_t consumed,
+                         app::Reason reason=app::Reason::stop_requested,std::size_t error_at=(std::numeric_limits<std::size_t>::max)()) {
+        MemoryIo io{input,storage};io.error_at=error_at;
+        if(cut==0U)o.stop.store(true,std::memory_order_seq_cst);
+        else{io.stop_on_read=&o.stop;io.stop_at_read=cut;}
+        const auto r=o.console.run(io,o.stop);
+        reply(r,io,app::Exit::hold,reason,0U,0U,2U,2U,false);
+        NEED(io.reads==cut&&io.input_used==consumed&&o.stop.load(std::memory_order_seq_cst));
+        std::string expected(app::banner);expected.append("RAM_APP_HOLD reason=");
+        expected.append(app::reason_name(reason));expected.append(" close=NOT_CONFIRMED volatile=YES\n");
+        NEED(io.view()==expected);counts(o,0U,0U,0U,0U);require_repeat(o,io);
+    };
+    {context="S01";static Owner o("");early(o,"NEW\nSTATUS\n",0U,0U);}
+    {context="S02";static Owner o("");early(o,"NEW\nSTATUS\n",1U,1U);}
+    {context="S03";static Owner o("");early(o,"NEW\nSTATUS\n",4U,4U);}
+    {context="S04";static Owner o("");early(o,"NEW\r\nSTATUS\n",4U,4U);}
+    {context="S05";static Owner o("");early(o,"NEW\r\nSTATUS\n",5U,5U);}
+    {context="S06";static Owner o("");const std::string input(app::ws::line_limit+1U,'X');
+     early(o,input,app::ws::line_limit,app::ws::line_limit);}
+    {context="S07";static Owner o("");const std::string input(app::ws::line_limit+1U,'X');
+     early(o,input,app::ws::line_limit+1U,app::ws::line_limit+1U);}
+    {context="S08";static Owner o("");early(o,"NE\rW\nSTATUS\n",4U,4U);}
+    {context="S09";static Owner o("");early(o,"NE",3U,2U,app::Reason::input_eof);}
+    {context="S10";static Owner o("");early(o,"NEW\n",3U,2U,app::Reason::input_error,2U);}
+    const auto retained=[&](Owner& o,std::string_view input,std::size_t cut) {
+        MemoryIo io{input,storage};io.stop_on_read=&o.stop;io.stop_at_read=cut;
+        const auto r=o.console.run(io,o.stop);
+        reply(r,io,app::Exit::hold,app::Reason::stop_requested,2U,2U,4U,4U,false);
+        NEED(io.reads==cut&&io.input_used==cut&&o.stop.load(std::memory_order_seq_cst));
+        constexpr std::string_view end="RAM_APP_END ordinal=2\n";
+        const auto at=primary_expected.find(end);NEED(at!=std::string_view::npos);
+        std::string expected(primary_expected.substr(0U,at+end.size()));
+        expected.append("RAM_APP_HOLD reason=stop_requested close=NOT_CONFIRMED volatile=YES\n");
+        NEED(io.view()==expected);counts(o,1U,2U,2U,0U);require_repeat(o,io);
+    };
+    {context="S11";static Owner o("CC");
+     retained(o,"NEW\nPUT 0 0 1f\nSTATUS\nCLOSE 1 CONFIRM_VOLATILE\n",16U);}
+    {context="S12";static Owner o("CC");
+     constexpr std::string_view prefix="NEW\nPUT 0 0 1f\nCLOSE 1 CONFIRM_VOLATILE\n";
+     retained(o,"NEW\nPUT 0 0 1f\nCLOSE 1 CONFIRM_VOLATILE\nSTATUS\n",prefix.size());}
+}
 } // namespace
 int main() {
     NEED(app::effective_reserve==1075576832ULL&&ob::plan_config(app::app_config).valid&&
          ob::plan_config(app::app_config).effective_reserve==app::effective_reserve);
     primary();maximum();faults();primary_crlf();binary_faults();
-    (void)std::printf("RAM_APP_OWNED_WORKSPACE_R0 PASS primaryCommands=10 primaryBytes=262 maxCommands=4 maxBytes=16384 faults=20 checks=%zu native=NO realPressure=NO userData=NO default=UNCHANGED\n",checks);
+    const auto prior_checks=checks;
+    input_stop_faults();
+    (void)std::printf("RAM_APP_OWNED_WORKSPACE_R0 PASS primaryCommands=10 primaryBytes=262 maxCommands=4 maxBytes=16384 faults=20 checks=%zu native=NO realPressure=NO userData=NO default=UNCHANGED\n",prior_checks);
+    (void)std::printf("RAM_APP_OWNED_WORKSPACE_INPUT_STOP_R1 PASS cases=12 checks=%zu cooperative=YES native=NO realPressure=NO userData=NO default=UNCHANGED\n",checks-prior_checks);
 }
