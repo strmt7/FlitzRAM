@@ -1674,6 +1674,12 @@
       "disposition": "UNASSESSED"
     },
     {
+      "path": "research/private_app_cpu/volatile_sparse_volume_common_helpers_r0.hpp",
+      "mode": "100644",
+      "kind": "CXX_HEADER",
+      "disposition": "UNASSESSED"
+    },
+    {
       "path": "research/private_app_cpu/volatile_sparse_volume_direct_read_r0.hpp",
       "mode": "100644",
       "kind": "CXX_HEADER",

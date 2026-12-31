@@ -415,8 +415,13 @@ if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/volatile_sparse_volume_r0.hpp"
-    32275
-    "83bfa2c27fc2a156b66cfe4779c8d703fb80b25b77e57ba742da271be835ac67"
+    12571
+    "ba8f6f3df12dc5cb43c2f8a60aec2857d0f1cc2b09d55a44a5a4debb5153c518"
+  )
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/volatile_sparse_volume_common_helpers_r0.hpp"
+    21854
+    "148096433c9b27e8ef6937c52f50c0ffd66343e9f8c12e28f87dcdfa5cfa364a"
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp"
@@ -595,8 +600,8 @@ endif()
 if(FLITZ_RAM_ENABLE_REAL_MIXED128_DIRECT_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DIRECT_DEV)
   owned_buffer_require_exact_role(
     "research/private_app_cpu/volatile_sparse_volume_direct_read_r0.hpp"
-    36283
-    "3435de8bbeb6cb0334be7c1a17e7ad9dcba762c253ce0be037ef4b4deec85da3"
+    16579
+    "bc4df8f20e70d2f1d25c0cc35c0870e85626dd29c37d615eec7690116be81163"
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/sparse_direct_read_r0_typed_controls.cpp"
