@@ -372,10 +372,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "243d5c5e28f2e95678596d21cfaf97e1ad1f3815f7e75ee7257f690869b1336a"
     ],
     "LICENSING.md": [
-      235719,
-      "8ccf465f8b522d6ae0df02786280b4c13a21b36da8c288bff8606d16d800a2c8",
-      "96bb66edb452b55492ac442b08869b30a37bcd92",
-      "6c9fa7caf3504d9fa2afbb1c2b28f04b1afe6996297d3193882a5fc09b8c31d8"
+      237993,
+      "4ccc3cc960f05435929c2bdc7b89231c4c5af403b820b560b10a881aece0b02c",
+      "9325e8a5d8a7e06c04f5a29cb1e1196268a40a15",
+      "9d553188875cfb92c21e16dae125546a04f9668ff7bcc6bdd0882f825d53bf32"
     ],
     "RELEASE-DEPENDENCIES.md": [
       9542,
