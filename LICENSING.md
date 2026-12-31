@@ -2632,3 +2632,43 @@ pressure or residency, persistence, a mounted drive, native GPU work, an
 official benchmark, production/default activation, exclusive title,
 separate proprietary shipping entitlement, signing, fees, Store approval,
 platform rights or commercial deployment.
+
+### Forward engineering-source provenance record (31 December 2026)
+
+Commit `d4fda54fe070d1401732e9949208cc4c83bf5debea992ab79be5832d8a60156b`
+introduced this separate shared first-party coverage engineering cohort:
+
+- `.github/workflows/flitz-coverage.yml`
+- `tools/ci/flitz_coverage_config.json`
+- `tools/ci/flitz_coverage_produce.py`
+- `tools/ci/flitz_coverage_validate.py`
+- `tools/ci/test_flitz_coverage_produce.py`
+- `tools/ci/test_flitz_coverage_validate.py`
+
+The subsequent corrective source revisions and independent per-target profile
+configuration preserve this development-only scope. Shared-source provenance
+and repository-specific configuration lineage remain separate from any external
+reporting service or uploader.
+
+Commit `ed6f31ccb4de63f0fd5f5ea19d64effc7dba5c9ae09747cf22f6cb6e83d85b6e`
+introduced `research/private_app_cpu/volatile_sparse_volume_common_helpers_r0.hpp`
+from existing sparse-volume helpers in `volatile_sparse_volume_r0.hpp` and
+`volatile_sparse_volume_direct_read_r0.hpp` with new selector and integration
+controls. Relocated, copied or adapted expressions retain the terms and notices
+that already apply to those expressions. Only separately newly authored original
+selector or integration expression may fall within the conditional designation
+below; this entry is not a new whole-file grant over relocated helper bodies.
+
+This appendix is a forward source-provenance record, not a title or relicensing
+assertion. The existing Flitz Noncommercial Source License 1.0 designation is
+limited to newly contributed copyrightable original expression, if and only to
+the extent the licensor owns and may grant those rights. It does not designate
+existing or derived expression under different terms, replace a license, or
+revoke, narrow or burden any independently applicable earlier grant. Prior
+copies, authorship, notices, rights and obligations remain unchanged.
+
+This record does not extend to standards, interface definitions, generated
+facts, comparison data, external actions, compilers, SDKs, runtimes, drivers,
+services, their licenses or notices, or separately licensed material. It
+establishes no third-party, combined-work, patent, binary redistribution,
+commercial-builder, Store certification, signing or release permission.
