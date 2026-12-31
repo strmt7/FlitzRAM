@@ -93,6 +93,43 @@ class ProducerControls(unittest.TestCase):
             p = self.write(Path(td), "config.json", wire(config()))
             self.assertEqual(config_read(p)[0], config())
 
+    def test_native_lane_cap_and_one_enabled_direct_binary(self):
+        c = config()
+        opt = c["native_lanes"]["linux-direct"]
+        c["native_lanes"] = {f"lane-{i:02}": copy.deepcopy(opt) for i in range(64)}
+        self.assertEqual(config_read(Path("invented"), wire(c))[0], c)
+        c["native_lanes"]["lane-64"] = copy.deepcopy(opt)
+        with self.assertRaisesRegex(Hold, "native-lanes"):
+            config_read(Path("invented"), wire(c))
+        c = config()
+        opt = c["native_lanes"]["linux-direct"]
+        opt["direct_targets"].append(dict(opt["direct_targets"][0], name="second"))
+        with self.assertRaisesRegex(Hold, "direct-enabled-single-target"):
+            config_read(Path("invented"), wire(c))
+        self.assertEqual(diagnostic_reason(Hold("direct-enabled-single-target")), "direct-enabled-single-target")
+        opt["enabled"] = False
+        self.assertEqual(config_read(Path("invented"), wire(c))[0], c)
+        # Existing CMake compatibility lane remains a separate explicit scope.
+        opt["kind"] = "cmake"
+        opt["direct_targets"] = []
+        opt["enabled"] = True
+        self.assertEqual(config_read(Path("invented"), wire(c))[0], c)
+
+    def test_enabled_flag_width_and_alias_roster(self):
+        c = config()
+        opt = c["native_lanes"]["linux-direct"]
+        c["native_lanes"] = {"a" * 35: copy.deepcopy(opt), "scope-line-only": copy.deepcopy(opt)}
+        self.assertEqual(config_read(Path("invented"), wire(c))[0], c)
+        c["native_lanes"]["scope"] = copy.deepcopy(opt)
+        with self.assertRaisesRegex(Hold, "coverage-flag-roster"):
+            config_read(Path("invented"), wire(c))
+        c["native_lanes"]["scope"]["enabled"] = False
+        self.assertEqual(config_read(Path("invented"), wire(c))[0], c)
+        c["native_lanes"]["b" * 36] = copy.deepcopy(opt)
+        with self.assertRaisesRegex(Hold, "coverage-flag-roster"):
+            config_read(Path("invented"), wire(c))
+        self.assertEqual(diagnostic_reason(Hold("coverage-flag-roster")), "coverage-flag-roster")
+
     def test_compiled_export_keeps_uncompiled_denominator(self):
         inv = {
             "src/used.cpp": {"class": "maintained", "language": "native"},
