@@ -1,0 +1,71 @@
+name: FlitzRAM hosted GNU 14.3 CMake research
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/flitz-ram-hosted-raw-owner-cmake-research.yml
+      - tools/ci/ram_hosted_raw_owner_research.py
+      - tools/ci/ram_hosted_raw_owner_research_authority.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flitz-ram-hosted-raw-owner-cmake-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    if: >-
+      github.repository == 'strmt7/FlitzRAM' &&
+      github.event.repository.private == false &&
+      github.actor == 'strmt7' &&
+      github.triggering_actor == 'strmt7' &&
+      github.run_attempt == 1 &&
+      github.event.before == '23013dea82685afcaee4e8a9d5e376d3243d0a569c4193e27e5fd82c10a089c5' &&
+      github.event.after == github.sha &&
+      github.event.head_commit.id == github.sha &&
+      github.event.commits[0].id == github.sha &&
+      github.event.commits[1] == null &&
+      github.event.created == false &&
+      github.event.deleted == false &&
+      github.event.forced == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RESEARCH_PARENT: ${{ github.event.before }}
+      RESEARCH_AFTER: ${{ github.event.after }}
+      RESEARCH_HEAD_COMMIT: ${{ github.event.head_commit.id }}
+      RESEARCH_PUBLIC: ${{ toJSON(github.event.repository.private == false) }}
+      RESEARCH_CREATED: ${{ toJSON(github.event.created) }}
+      RESEARCH_DELETED: ${{ toJSON(github.event.deleted) }}
+      RESEARCH_FORCED: ${{ toJSON(github.event.forced) }}
+    steps:
+      - name: Exact supported hosted image
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${ImageOS-}:${ImageVersion-}" in
+            ubuntu26:20261214.36.1|ubuntu26:20261220.41.1) ;;
+            *) printf '%s\n' 'FLITZ_RAM_HOSTED_CMAKE_RESEARCH_V1 {"phase":"ENTRY","reason":"IMAGE_PROFILE","state":"HOLD","successor":false}'; exit 78 ;;
+          esac
+          [[ "${RUNNER_ENVIRONMENT}" == github-hosted && "${RUNNER_OS}" == Linux && "${RUNNER_ARCH}" == X64 ]]
+      - name: Exact public research checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Same-job installed-only qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ ! -v GH_TOKEN && ! -v GITHUB_TOKEN ]]
+          [[ "$PWD" == "$GITHUB_WORKSPACE" ]]
+          printf '%s  %s\n' '0fd602ca822caac6782efa4ea05593519f865baf0dcd09bf9e0c603f33742088' 'tools/ci/ram_hosted_raw_owner_research.py' | /usr/bin/sha256sum --strict --check
+          printf '%s  %s\n' '9a2f308fb37a1ab42d99d5c10d6b6752e4d0bbb8090b8de18b9758bf9ad10553' 'tools/ci/ram_hosted_raw_owner_research_authority.json' | /usr/bin/sha256sum --strict --check
+          /usr/bin/python3.14 -I -S -B tools/ci/ram_hosted_raw_owner_research.py
