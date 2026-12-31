@@ -26,8 +26,8 @@ from flitz_coverage_produce import (
     graph,
     junit_results,
     ninja_default_inputs,
-    os_diagnostic,
     observed_version,
+    os_diagnostic,
     parse_attributes,
     safe_name,
     source_inventory,
@@ -430,7 +430,11 @@ class ProducerControls(unittest.TestCase):
         name = "src/codec.cpp"
         body = b"int x;\n"
         head = "1" * 40
-        native = hashlib.sha1(b"blob 7\x00" + body, usedforsecurity=False).hexdigest()
+        self.assertEqual(len(body), 7)
+        self.assertEqual(
+            hashlib.sha256(body).hexdigest(), "7c725f30854a46033dd94f728ac6b08caf10845993cd3ed48e40079cdb0a76a6"
+        )
+        native = "6d1a0d47b7f73eacb962f3711df06b21ed11f7ca"
         attrs = {name: {"text": "auto", "eol": "lf"}}
         role = f"100644 {native} 0\t{name}\x00".encode("ascii")
         module = "flitz_coverage_produce."
@@ -484,8 +488,11 @@ class ProducerControls(unittest.TestCase):
         root = Path("invented")
         name = "tools/ci/flitz_coverage_config.json"
         body = wire(config())
-        prefix = b"blob " + str(len(body)).encode("ascii") + b"\x00"
-        native = hashlib.sha1(prefix + body, usedforsecurity=False).hexdigest()
+        self.assertEqual(len(body), 1026)
+        self.assertEqual(
+            hashlib.sha256(body).hexdigest(), "a74d3fa138bcb8064afbe98addfb5a7a8d7555207adf90c1be57d8d40798c04c"
+        )
+        native = "c36622e1729a49555ff649c771e76f79d7d51955"
         role = f"100644 {native} 0\t{name}\x00".encode("ascii")
         attrs = {name: {"text": "auto", "eol": "lf"}}
         module = "flitz_coverage_produce."
