@@ -141,9 +141,10 @@ jobs:
           assert re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}",lane) and head==os.environ["GITHUB_SHA"]
           repo=os.environ["GITHUB_REPOSITORY"].split("/")[-1]
           assert repo in ("FlitzZip","FlitzFS","FlitzRAM")
-          assert re.fullmatch(r"[a-f0-9]{64}" if repo=="FlitzRAM" else r"[a-f0-9]{40}",head)
-          # The native 64-hex RAM identity remains exact. Its first genuine
-          # association is checked separately against the provider, never truncated.
+          assert re.fullmatch(r"[a-f0-9]{40}",head)
+          assert subprocess.check_output(["git","rev-parse","--show-object-format"],timeout=10).decode().strip()=="sha1"
+          # Current native identities are SHA-1 in all three repositories.
+          # Historical SHA-256 receipts are not relabeled or carried forward.
           root=Path(os.environ["RUNNER_TEMP"])/("flitz-coverage-upload-"+lane)
           names={"coverage.lcov","coverage.receipt.json","coverage-inventory.json","producer.json"}
           assert set(p.name for p in root.iterdir())==names
@@ -201,7 +202,7 @@ jobs:
           tracked={}
           for item in git[:-1].split(b"\0"):
               role,path=item.split(b"\t",1);mode,oid,stage=role.split(b" ")
-              assert stage==b"0" and path not in tracked
+              assert stage==b"0" and path not in tracked and re.fullmatch(rb"[a-f0-9]{40}",oid)
               tracked[path]=(mode,oid)
           def safe(value):
               assert re.fullmatch(rb"[A-Za-z0-9._ +/@-]+",value)
@@ -233,7 +234,7 @@ jobs:
               assert len(raw)==before.st_size and identity(before)==identity(after)==identity(p.lstat())
               def oid(value):
                   blob=b"blob "+str(len(value)).encode("ascii")+b"\0"+value
-                  return hashlib.new("sha256" if repo=="FlitzRAM" else "sha1",blob,usedforsecurity=False).hexdigest().encode("ascii")
+                  return hashlib.new("sha1",blob,usedforsecurity=False).hexdigest().encode("ascii")
               canonical=raw;normalization="raw"
               if oid(raw)!=tracked[path][1]:
                   assert attrs["text"] in ("set","auto") and attrs["eol"]=="crlf"
