@@ -372,7 +372,7 @@ jobs:
           print("COVERAGE_UPLOAD_READY",lane,len(seen),receipt["report_sha256"],"mode=line-only-unique-da","native_summary_discrepant_files="+str(len(discrepancies)))
           PY
       - name: Upload this exact validated coverage report with OIDC
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           use_oidc: true
           version: v11.3.1
