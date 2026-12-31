@@ -71,7 +71,7 @@ jobs:
           test "$(git rev-parse --verify HEAD)" = "$GITHUB_SHA"
           case "$GITHUB_REPOSITORY" in
             strmt7/FlitzZip|strmt7/FlitzFS) expected=sha1 ;;
-            strmt7/FlitzRAM) expected=sha256 ;;
+            strmt7/FlitzRAM) expected=sha1 ;;
             *) exit 78 ;;
           esac
           test "$(git rev-parse --show-object-format)" = "$expected"

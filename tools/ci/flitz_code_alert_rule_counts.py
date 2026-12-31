@@ -220,6 +220,7 @@ def job_authority(B, environ):
     B.need(
         environ.get("GITHUB_REPOSITORY") == REPO
         and environ.get("GITHUB_REPOSITORY_OWNER") == "strmt7"
+        and environ.get("GITHUB_REPOSITORY_ID") == str(B.REPOSITORIES[REPO][0])
         and environ.get("GITHUB_REF") == "refs/heads/main"
         and environ.get("GITHUB_REF_TYPE") == "branch"
         and environ.get("GITHUB_API_URL") == "https://" + B.API_HOST
@@ -246,8 +247,8 @@ def job_authority(B, environ):
     B.need(
         all(
             type(value) is str
-            and len(value) == 64
-            and value != "0" * 64
+            and len(value) == 40
+            and value != "0" * 40
             and all(char in "0123456789abcdef" for char in value)
             for value in (before, required, after, sha, workflow_sha)
         ),

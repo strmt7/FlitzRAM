@@ -21,6 +21,7 @@ def pack(rows):
 def authority():
     out = {
         "GITHUB_REPOSITORY": "strmt7/FlitzRAM",
+        "GITHUB_REPOSITORY_ID": "1519938174",
         "GITHUB_REPOSITORY_OWNER": "strmt7",
         "GITHUB_REF": "refs/heads/main",
         "GITHUB_REF_TYPE": "branch",
@@ -38,11 +39,11 @@ def authority():
         "FLITZ_ALERT_COUNT_CREATED": "false",
         "FLITZ_ALERT_COUNT_DELETED": "false",
         "FLITZ_ALERT_COUNT_FORCED": "false",
-        "FLITZ_ALERT_COUNT_BEFORE": "1" * 64,
-        "FLITZ_ALERT_COUNT_REQUIRED_PARENT": "1" * 64,
-        "FLITZ_ALERT_COUNT_AFTER": "2" * 64,
-        "GITHUB_SHA": "2" * 64,
-        "GITHUB_WORKFLOW_SHA": "2" * 64,
+        "FLITZ_ALERT_COUNT_BEFORE": "1" * 40,
+        "FLITZ_ALERT_COUNT_REQUIRED_PARENT": "1" * 40,
+        "FLITZ_ALERT_COUNT_AFTER": "2" * 40,
+        "GITHUB_SHA": "2" * 40,
+        "GITHUB_WORKFLOW_SHA": "2" * 40,
     }
     return out
 
@@ -116,8 +117,9 @@ def run(B, M):
     assert M.job_authority(B, authority()) == "strmt7/FlitzRAM"
     changed = authority()
     for key in ("FLITZ_ALERT_COUNT_BEFORE", "FLITZ_ALERT_COUNT_REQUIRED_PARENT"):
-        changed[key] = "0" * 64
-    for case in (changed, {**authority(), "FLITZ_ALERT_COUNT_BEFORE": "1" * 40}):
+        changed[key] = "0" * 40
+    for case in (changed, {**authority(), "FLITZ_ALERT_COUNT_BEFORE": "1" * 64},
+                 {**authority(), "GITHUB_REPOSITORY_ID": "1494726194"}):
         try:
             M.job_authority(B, case)
         except B.Hold as error:
@@ -127,7 +129,7 @@ def run(B, M):
         authority_refusals += 1
     same = authority()
     for key in ("FLITZ_ALERT_COUNT_AFTER", "GITHUB_SHA", "GITHUB_WORKFLOW_SHA"):
-        same[key] = "1" * 64
+        same[key] = "1" * 40
     try:
         M.job_authority(B, same)
     except B.Hold as error:
