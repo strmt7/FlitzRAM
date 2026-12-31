@@ -598,6 +598,29 @@ void foreign_thread_controls() {
                            Call::query, Call::poll, Call::close,
                            Call::query, Call::poll, Call::close, Call::unbind});
 }
+// A never-bound owner must retire without creating or closing a provider object.
+// This also exercises repeated retirement and attempted resurrection of a closed owner.
+void unbound_retirement_controls() {
+    Fixture f;
+    check(f.adapter.phase() == Phase::unbound);
+    check(f.adapter.safe_to_destroy());
+    check(f.adapter.shutdown(Site{}) == Result::refused);
+    check(f.adapter.phase() == Phase::unbound);
+    check(f.ops.count == 0U && !f.ops.bad);
+    check(f.adapter.shutdown(owner) == Result::closed);
+    check(f.adapter.phase() == Phase::closed);
+    check(f.adapter.safe_to_destroy());
+    check(f.adapter.retained_context() == 0U && f.adapter.retained_operation() == 0U);
+    f.locked();
+    check(f.adapter.bind(owner) == Result::refused);
+    check(f.adapter.begin_query(owner) == Result::refused);
+    check(f.adapter.observe(owner) == Result::refused);
+    check(!f.adapter.present_offer(owner, offered));
+    check(f.adapter.shutdown(owner) == Result::refused);
+    check(f.adapter.phase() == Phase::closed && f.adapter.safe_to_destroy());
+    check(f.ops.count == 0U && !f.ops.bad);
+}
+
 }  // namespace
 
 int main() {
@@ -622,12 +645,21 @@ int main() {
         if (checks - baseline_checks != 88U) {
             return EXIT_FAILURE;
         }
+        const std::size_t thread_checks = checks - baseline_checks;
+        const std::size_t retirement_baseline = checks;
+        unbound_retirement_controls();
+        if (checks - retirement_baseline != 20U) {
+            return EXIT_FAILURE;
+        }
         std::cout << "FLITZ_STORE_ENTITLEMENT_ADAPTER_R0_PURE groups=" << groups
                   << " checks=" << baseline_checks << " retained_fake=" << unknown_count
                   << " actualStore=NO native=NO payment=NO release=HOLD\n";
         std::cout << "FLITZ_STORE_ENTITLEMENT_ADAPTER_R0A_THREAD_SUPPLEMENT checks="
-                  << checks - baseline_checks
+                  << thread_checks
                   << " threads=3 wrongThread=13 lateEvent=1 actualStore=NO payment=NO\n";
+        std::cout << "FLITZ_STORE_ENTITLEMENT_ADAPTER_RETIREMENT_SUPPLEMENT checks="
+                  << checks - retirement_baseline
+                  << " unbound=1 noProvider=1 resurrection=refused actualStore=NO payment=NO\n";
         return EXIT_SUCCESS;
     } catch (const std::exception&) {
         return EXIT_FAILURE;
