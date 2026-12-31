@@ -213,7 +213,7 @@ jobs:
           def retain_sources():
               global source_unknown
               need(len(PINS) == len(slots) == 25
-                   and sum(pair[0] for pair in PINS.values()) == 1184765)
+                   and sum(pair[0] for pair in PINS.values()) == 1187039)
               for i, (name, pin) in enumerate(PINS.items()):
                   path = source / name
                   need(path.resolve(strict=True) == path)
