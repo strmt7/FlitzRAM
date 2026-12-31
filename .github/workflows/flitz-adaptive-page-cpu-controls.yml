@@ -50,7 +50,7 @@ jobs:
           test "$RUNNER_ENVIRONMENT" = github-hosted
           test "$RUNNER_OS" = Linux
           test "$RUNNER_ARCH" = X64
-          [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{64}$ &&
+          [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ &&
              "${GITHUB_WORKFLOW_SHA:-}" == "$GITHUB_SHA" ]]
 
       - name: Check out the exact requested commit
@@ -96,6 +96,13 @@ jobs:
                   "sha256": hashlib.sha256(body).hexdigest(),
                   "git": hashlib.sha256(b"blob " + str(len(body)).encode("ascii") + b"\x00" + body).hexdigest(),
               }
+          
+          # Stock and output identity retains its original SHA256 framing. Only source roles use native SHA1.
+          def source_identity(body):
+              old = identity(body)
+              frame = b"blob " + str(len(body)).encode("ascii") + b"\x00" + body
+              return {"bytes": old["bytes"], "sha256": old["sha256"],
+                      "git": hashlib.sha1(frame, usedforsecurity=False).hexdigest(), "git256": old["git"]}
           
           def held(path, cap):
               need(path.is_absolute() and path.resolve(strict=True) == path and not path.is_symlink(),
@@ -279,7 +286,7 @@ jobs:
                os.environ.get("RUNNER_ARCH") == "X64" and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
                "provider scope")
           sha = os.environ.get("GITHUB_SHA", "")
-          need(re.fullmatch(r"[0-9a-f]{64}", sha) is not None and int(sha, 16) != 0 and
+          need(re.fullmatch(r"[0-9a-f]{40}", sha) is not None and int(sha, 16) != 0 and
                os.environ.get("GITHUB_WORKFLOW_SHA") == sha, "workflow/commit identity")
           image = os.environ.get("ImageVersion", "")
           need(re.fullmatch(r"[0-9]{8}\.[0-9]{1,6}\.[0-9]{1,6}", image) is not None, "published image version shape")
@@ -305,12 +312,12 @@ jobs:
           gxx = "/usr/bin/g++-14"
           tools = {name: protected(Path(name)) for name in (git, gxx, sys.executable)}
           need(exact_arg("git-head", [git, "rev-parse", "--verify", "HEAD"], repo) == sha.encode() + b"\n", "checkout head")
-          need(exact_arg("git-format", [git, "rev-parse", "--show-object-format=storage"], repo) == b"sha256\n", "native SHA256")
+          need(exact_arg("git-format", [git, "rev-parse", "--show-object-format=storage"], repo) == b"sha1\n", "native SHA1")
           tree = exact_arg("git-tree", [git, "rev-parse", "--verify", "HEAD^{tree}"], repo).decode("ascii").strip()
-          need(re.fullmatch(r"[0-9a-f]{64}", tree) is not None and int(tree, 16) != 0, "tree identity")
+          need(re.fullmatch(r"[0-9a-f]{40}", tree) is not None and int(tree, 16) != 0, "tree identity")
           need(exact_arg("gcc-version", [gxx, "-dumpfullversion"], root) == b"14.2.0\n", "stock GCC14.2.0 available")
           need(exact_arg("gcc-target", [gxx, "-dumpmachine"], root) == b"x86_64-linux-gnu\n", "stock x64 target")
-          print(json.dumps({"source": sha, "tree": tree, "image": image, "compiler": "GCC14.2.0",
+          print(json.dumps({"source": sha, "tree": tree, "objectFormat": "sha1", "image": image, "compiler": "GCC14.2.0",
                             "runner": "ubuntu-24.04 x64", "runnerEnvironment": os.environ["RUNNER_ENVIRONMENT"],
                             "runnerOS": os.environ["RUNNER_OS"], "runnerArch": os.environ["RUNNER_ARCH"],
                             "tools": tools}, sort_keys=True))
@@ -324,13 +331,14 @@ jobs:
           for i, leaf in enumerate(leaves):
               role = "research/adaptive_page/" + leaf
               row = exact_arg("tree-role-" + str(i), [git, "ls-tree", sha, "--", role], repo)
-              match = re.fullmatch(rb"100644 blob ([0-9a-f]{64})\t" + re.escape(role.encode("ascii")) + rb"\n", row)
+              match = re.fullmatch(rb"100644 blob ([0-9a-f]{40})\t" + re.escape(role.encode("ascii")) + rb"\n", row)
               need(match is not None, "fixed regular tracked source role")
               oid = match.group(1).decode("ascii")
               body = exact_arg("blob-role-" + str(i), [git, "cat-file", "blob", oid], repo, 2 * 1024 * 1024)
-              need(identity(body)["git"] == oid and body, "exact native source body")
+              pin = source_identity(body)
+              need(pin["git"] == oid and body, "exact native source body")
               source[leaf] = body
-              print(json.dumps({"sourceRole": role, **identity(body)}, sort_keys=True))
+              print(json.dumps({"sourceRole": role, **pin}, sort_keys=True))
           expected = {
               "decoder": b"adaptive_page_contract cases=10 bytes=40960 holds=8\n",
               "owner": b"adaptive_page_owner cases=12 holds=6 writer_golden=2 restore_holds=2 base_only=2 base_holds=2 base_profile_hold=1 expanded_win=1 expanded_tie=1 expanded_no_rescue=1 expanded_plus=1 self_alias_holds=30 self_alias_adjacent_restore=4 self_alias_adjacent_put=4 surrogate_win=1 surrogate_tie=1 surrogate_no_rescue=1 surrogate_plus=1 surrogate_base_skip=2 surrogate_alias=1 surrogate_extent=1 compact_win=1 compact_tie=1 compact_no_rescue=1 compact_plus=1 compact_base_skip=2 compact_alias=1 compact_extent=1 compact_named=26624\n",

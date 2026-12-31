@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   merkle-source-parser:
-    if: ${{ github.actor == 'strmt7' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.run_attempt == 1 && github.event.after == github.sha && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
+    if: ${{ github.repository == 'strmt7/FlitzRAM' && github.actor == 'strmt7' && github.triggering_actor == 'strmt7' && github.ref == 'refs/heads/main' && toJSON(github.event.repository.private) == 'false' && github.run_attempt == '1' && github.event.after == github.sha && toJSON(github.event.created) == 'false' && toJSON(github.event.deleted) == 'false' && toJSON(github.event.forced) == 'false' && github.event.head_commit.id == github.sha && github.event.commits[0].id == github.sha && github.event.commits[1] == null }}
     permissions: { contents: read }
     runs-on: windows-2025
     timeout-minutes: 15
@@ -54,11 +54,11 @@ jobs:
           $watch=[Diagnostics.Stopwatch]::StartNew()
           $state=[pscustomobject]@{Unknown=$false;Predicate='NONE';Code=78;Known=0;Post=0;Passes=0;ReadBytes=[long]0;Marker=$null}
           $roles=[object[]]@(
-              [pscustomobject]@{Role='ram_msvc_p0_merkle_authority.ps1';Relative='tools\ci\ram_msvc_p0_merkle_authority.ps1';Kind='PS';Extent=15255;Strong='191861273f80243c159460fc7df1aa98716ede1945da6d9126d46e9ef08214c6';Native='7a0aacac8800563affbb7af43ee05eef43e95a1f49582228a1a17c41382c1cf4';Functions=[string[]]@('P0Merkle-RolePaths','P0Merkle-TreePaths','P0Merkle-Workflow','P0Merkle-Need','P0Merkle-IsInt','P0Merkle-IsString','P0Merkle-IsBytes','P0Merkle-Bound','P0Merkle-Keys','P0Merkle-Hex','P0Merkle-Sha','P0Merkle-Native','P0Merkle-NativeId','P0Merkle-Context','P0Merkle-Transport','P0Merkle-Slice','P0Merkle-Take','P0Merkle-LE','P0Merkle-Ascii','P0Merkle-Tree','P0Merkle-Member','P0Merkle-Commit','P0Merkle-RoleObservations','P0Merkle-VerifyPacketCore','P0Merkle-VerifyPacket','P0Merkle-VerifyBodies','P0Merkle-Receive');Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
-              [pscustomobject]@{Role='ram_msvc_p0_merkle_frozen_test.ps1';Relative='tools\ci\ram_msvc_p0_merkle_frozen_test.ps1';Kind='PS';Extent=12701;Strong='56ba74a76ca9bcc822f30e70e7971c0a7dc26650e0af6dd681c7afee60b8642a';Native='3d59d4e0a9ac2fb8fe28f7ae787558b48d3001fbd46144d703714159fb2feab0';Functions=[string[]]@('P0Test-Check','P0Test-EqualBytes','P0Test-IndependentPin','P0Test-MatchPin','P0Test-Canonical','P0Test-Part','P0Test-U','P0Test-Put','P0Test-Envelope','P0Test-Observations','P0Test-Bodies','P0Test-Refuse','P0Test-PacketMutation','P0Test-TransportMutation','P0Test-VerifyFrozen');Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
-              [pscustomobject]@{Role='ram_msvc_p0_merkle_authority.py';Relative='tools\ci\ram_msvc_p0_merkle_authority.py';Kind='PY';Extent=14591;Strong='df9489256d7df6dc3f05ad30fa8f2d638714fd7d0945f4d07ca145add7c8c895';Native='07ea5c60d92a26d11ec93836575c104a063bb0613571cce98b0ee9da8890c030';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
-              [pscustomobject]@{Role='test_ram_msvc_p0_merkle_authority.py';Relative='tools\ci\test_ram_msvc_p0_merkle_authority.py';Kind='PY';Extent=10918;Strong='1d12ffe77b59447570fa8e04aece33997b52dfcef36e446c855396094b0986b0';Native='cdf414b54ab1a58e1cb12ae3184c494511d6f79f1069a4f3fa8256d9361af2ae';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
-              [pscustomobject]@{Role='ram_msvc_p0_merkle_frozen.json';Relative='tools\ci\ram_msvc_p0_merkle_frozen.json';Kind='JSON';Extent=92907;Strong='587437aa3e0bbf06c94db845e2610dfcde7826e73b09e61cfa9c84b1f991a215';Native='19bd67362dd6aa07ff09823f30543213ae72ec6c762e94fb9d978871edd253e7';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_authority.ps1';Relative='tools\ci\ram_msvc_p0_merkle_authority.ps1';Kind='PS';Extent=15255;Strong='191861273f80243c159460fc7df1aa98716ede1945da6d9126d46e9ef08214c6';Native='cbda4516abe241e7ec86c10824965bd103845fdb';HistoricalNative256='7a0aacac8800563affbb7af43ee05eef43e95a1f49582228a1a17c41382c1cf4';Functions=[string[]]@('P0Merkle-RolePaths','P0Merkle-TreePaths','P0Merkle-Workflow','P0Merkle-Need','P0Merkle-IsInt','P0Merkle-IsString','P0Merkle-IsBytes','P0Merkle-Bound','P0Merkle-Keys','P0Merkle-Hex','P0Merkle-Sha','P0Merkle-Native','P0Merkle-NativeId','P0Merkle-Context','P0Merkle-Transport','P0Merkle-Slice','P0Merkle-Take','P0Merkle-LE','P0Merkle-Ascii','P0Merkle-Tree','P0Merkle-Member','P0Merkle-Commit','P0Merkle-RoleObservations','P0Merkle-VerifyPacketCore','P0Merkle-VerifyPacket','P0Merkle-VerifyBodies','P0Merkle-Receive');Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_frozen_test.ps1';Relative='tools\ci\ram_msvc_p0_merkle_frozen_test.ps1';Kind='PS';Extent=12701;Strong='56ba74a76ca9bcc822f30e70e7971c0a7dc26650e0af6dd681c7afee60b8642a';Native='5d1ae08db25954ae9059708d51f7799689d60097';HistoricalNative256='3d59d4e0a9ac2fb8fe28f7ae787558b48d3001fbd46144d703714159fb2feab0';Functions=[string[]]@('P0Test-Check','P0Test-EqualBytes','P0Test-IndependentPin','P0Test-MatchPin','P0Test-Canonical','P0Test-Part','P0Test-U','P0Test-Put','P0Test-Envelope','P0Test-Observations','P0Test-Bodies','P0Test-Refuse','P0Test-PacketMutation','P0Test-TransportMutation','P0Test-VerifyFrozen');Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_authority.py';Relative='tools\ci\ram_msvc_p0_merkle_authority.py';Kind='PY';Extent=14591;Strong='df9489256d7df6dc3f05ad30fa8f2d638714fd7d0945f4d07ca145add7c8c895';Native='ff00c27365646c04ac7441e8182999fb234b7bc5';HistoricalNative256='07ea5c60d92a26d11ec93836575c104a063bb0613571cce98b0ee9da8890c030';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='test_ram_msvc_p0_merkle_authority.py';Relative='tools\ci\test_ram_msvc_p0_merkle_authority.py';Kind='PY';Extent=10918;Strong='1d12ffe77b59447570fa8e04aece33997b52dfcef36e446c855396094b0986b0';Native='0d343a1b41d87ea8a8c38f36862ce17ae0398d3b';HistoricalNative256='cdf414b54ab1a58e1cb12ae3184c494511d6f79f1069a4f3fa8256d9361af2ae';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
+              [pscustomobject]@{Role='ram_msvc_p0_merkle_frozen.json';Relative='tools\ci\ram_msvc_p0_merkle_frozen.json';Kind='JSON';Extent=92907;Strong='587437aa3e0bbf06c94db845e2610dfcde7826e73b09e61cfa9c84b1f991a215';Native='32e0f3540b593a7ee73e814c9be93b0926b7b23b';HistoricalNative256='19bd67362dd6aa07ff09823f30543213ae72ec6c762e94fb9d978871edd253e7';Functions=[string[]]@();Path=$null;Mark=$null;Held=$null;Safe=$null;RawValue=[IntPtr]::Zero;Reserved=$false;Raw=$null;Repeat=$null;Pending=$null;Ast=$null}
           )
           function X-Need($state,[bool]$ok,[string]$point){
               if(!$ok){$state.Predicate=$point;throw [InvalidOperationException]::new('Merkle source transport')}
@@ -112,7 +112,8 @@ jobs:
               $frame=[byte[]]::new($prefix.Length+$raw.Length)
               [Array]::Copy($prefix,0,$frame,0,$prefix.Length)
               [Array]::Copy($raw,0,$frame,$prefix.Length,$raw.Length)
-              X-Need $state (X-Ordinal (X-Hash $frame) $role.Native) 'NATIVE_PIN'
+              X-Need $state (X-Ordinal ([Convert]::ToHexString([Security.Cryptography.SHA1]::HashData($frame)).ToLowerInvariant()) $role.Native) 'NATIVE_PIN'
+              X-Need $state (X-Ordinal (X-Hash $frame) $role.HistoricalNative256) 'HISTORICAL_NATIVE_PIN'
               $null=X-Text $state $raw
           }
           function X-Open($state,$role,[int]$index){
@@ -226,13 +227,13 @@ jobs:
                   (X-Ordinal $env:REPOSITORY_PRIVATE 'false') -and
                   (X-Ordinal $env:FLITZ_EXPECTED_PARENT $expectedParent) -and
                   (X-Ordinal $env:FLITZ_EVENT_BEFORE $expectedParent) -and
-                  $expectedParent-cmatch '\A[0-9a-f]{64}\z' -and $expectedParent-cne('0'*64) -and
+                  $expectedParent-cmatch '\A[0-9a-f]{40}\z' -and $expectedParent-cne('0'*40) -and
                   (X-Ordinal $env:FLITZ_EVENT_CREATED 'false') -and (X-Ordinal $env:FLITZ_EVENT_DELETED 'false') -and
                   (X-Ordinal $env:FLITZ_EVENT_FORCED 'false') -and
                   (X-Ordinal $env:FLITZ_EVENT_HEAD_COMMIT $env:GITHUB_SHA) -and
                   (X-Ordinal $env:FLITZ_EVENT_FIRST $env:GITHUB_SHA) -and
                   (X-Ordinal $env:FLITZ_EVENT_SECOND_NULL 'true') -and
-                  $env:GITHUB_SHA-cmatch '\A[0-9a-f]{64}\z' -and $env:GITHUB_SHA-cne('0'*64) -and
+                  $env:GITHUB_SHA-cmatch '\A[0-9a-f]{40}\z' -and $env:GITHUB_SHA-cne('0'*40) -and
                   !(X-Ordinal $env:GITHUB_SHA $expectedParent) -and
                   (X-Ordinal $env:FLITZ_EXPECTED_HEAD $env:GITHUB_SHA) -and
                   (X-Ordinal $env:GITHUB_WORKFLOW_SHA $env:GITHUB_SHA) -and
@@ -261,7 +262,8 @@ jobs:
               foreach($role in $roles){
                   X-Deadline $state
                   X-Need $state ($role.Extent-is[int] -and $role.Extent-gt0 -and $role.Extent-le131072 -and
-                      $role.Strong-cmatch '\A[0-9a-f]{64}\z' -and $role.Native-cmatch '\A[0-9a-f]{64}\z' -and
+                      $role.Strong-cmatch '\A[0-9a-f]{64}\z' -and $role.Native-cmatch '\A[0-9a-f]{40}\z' -and
+                      $role.HistoricalNative256-cmatch '\A[0-9a-f]{64}\z' -and
                       $paths.Add($role.Relative) -and $sourceNames.Add($role.Role) -and
                       $role.Relative-cmatch '\Atools\\ci\\[a-z0-9_.-]+\z') 'ROLE_SHAPE'
                   $charged+=[long]$role.Extent
