@@ -31,7 +31,7 @@ jobs:
             strmt7/FlitzFS|strmt7/FlitzRAM) ;;
             *) exit 78 ;;
           esac
-          if ! [[ "${GITHUB_SHA:-}" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ &&
+          if ! [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ &&
                   "${GITHUB_WORKFLOW_SHA:-}" == "${GITHUB_SHA:-}" ]]; then
             printf '%s\n' 'HOLD: workflow definition does not match the selected commit.' >&2
             exit 78
@@ -56,7 +56,7 @@ jobs:
           git_bin=/usr/bin/git
           case "$GITHUB_REPOSITORY" in
             strmt7/FlitzFS) format=sha1; width=40 ; profile=fs ;;
-            strmt7/FlitzRAM) format=sha256; width=64 ; profile=ram ;;
+            strmt7/FlitzRAM) format=sha1; width=40 ; profile=ram ;;
             *) exit 78 ;;
           esac
           oid_ok() { [[ "$1" =~ ^[0-9a-f]+$ && "${#1}" = "$width" && "$1" =~ [1-9a-f] ]]; }

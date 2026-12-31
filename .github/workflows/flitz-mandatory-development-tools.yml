@@ -104,7 +104,7 @@ jobs:
           umask 077
           case "${GITHUB_REPOSITORY:-}" in
             strmt7/FlitzZip|strmt7/FlitzFS) native='^[0-9a-f]{40}$' ;;
-            strmt7/FlitzRAM) native='^[0-9a-f]{64}$' ;;
+            strmt7/FlitzRAM) native='^[0-9a-f]{40}$' ;;
             *) exit 78 ;;
           esac
           if ! [[ "${GITHUB_REPOSITORY_OWNER:-}" == strmt7 &&
@@ -362,7 +362,7 @@ jobs:
               gitdir, _ = own(".git", parent, directory=True)
               headfd, hmark = own("HEAD", gitdir)
               event_head = os.environ.get("GITHUB_SHA", "")
-              need(re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", event_head) and any(ch != "0" for ch in event_head), "EVENT_HEAD")
+              need(re.fullmatch(r"[0-9a-f]{40}", event_head) and any(ch != "0" for ch in event_head), "EVENT_HEAD")
               need(hmark[6] == len(event_head) + 1, "HEAD_EXTENT")
               head_raw = stable(headfd, hmark, hmark[6])
               need(head_raw == (event_head + "\n").encode("ascii"), "CHECKOUT_HEAD")
@@ -457,7 +457,7 @@ jobs:
               label = "CLOSE_UNKNOWN"
           print("FLITZ_MANDATORY_DEVELOPMENT_TOOL_INTENT " + json.dumps({
               "state": state, "label": label, "tests": count, "known_close": known,
-              "event_head": event_head if re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", event_head) else "",
+              "event_head": event_head if re.fullmatch(r"[0-9a-f]{40}", event_head) else "",
               "profile_sha256": PINS[0][2], "profile_reads": profile_reads,
               "source_only": True, "tool_invoked": False,
               "actual_receipt_authenticated": False, "paid_api": False, "control_network": False,
