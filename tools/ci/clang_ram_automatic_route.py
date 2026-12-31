@@ -83,8 +83,26 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def oid(value):
-    return type(value) is str and re.fullmatch(r"[a-f0-9]{64}", value) is not None
+def width_for(object_format):
+    need(type(object_format) is str and object_format in ("sha256", "sha1"), "OBJECT_FORMAT")
+    return 40 if object_format == "sha1" else 64
+
+
+def oid(value, object_format="sha256"):
+    width = width_for(object_format)
+    return type(value) is str and re.fullmatch(r"[a-f0-9]{" + str(width) + r"}", value) is not None
+
+
+def result_schema(object_format):
+    width_for(object_format)
+    return ("FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_SHA1_R1" if object_format == "sha1"
+            else "FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_R0")
+
+
+def receipt_schema(object_format):
+    width_for(object_format)
+    return ("FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_SHA1_R1" if object_format == "sha1"
+            else "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_R0")
 
 
 def canonical(value):
@@ -114,7 +132,7 @@ def json_body(raw, maximum):
         raise RouteHold("JSON_SHAPE") from None
 
 
-def context(environment):
+def context(environment, *, object_format="sha256"):
     """An explicit current auto context, never a spoofed manual or old pulse."""
     need(type(environment) is dict and all(type(key) is str and type(value) is str
          for key, value in environment.items()), "CONTEXT")
@@ -135,8 +153,9 @@ def context(environment):
     head = environment.get("GITHUB_SHA")
     before = environment.get("FLITZ_AUTO_EXPECTED_BEFORE")
     run = environment.get("GITHUB_RUN_ID")
-    need(oid(head) and oid(before) and head != before
-         and head != "0" * 64 and before != "0" * 64
+    need(oid(head, object_format) and oid(before, object_format) and head != before
+         and head != "0" * width_for(object_format) and before != "0" * width_for(object_format)
+         and environment.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256") == object_format
          and environment.get("EXPECTED_HEAD") == head
          and environment.get("GITHUB_WORKFLOW_SHA") == head
          and type(run) is str and re.fullmatch(r"[1-9][0-9]{0,31}", run),
@@ -144,9 +163,9 @@ def context(environment):
     return {"head": head, "before": before, "run": run}
 
 
-def event_claim(raw, head, before):
-    need(oid(head) and oid(before) and head != before
-         and head != "0" * 64 and before != "0" * 64, "EVENT_IDENTITY")
+def event_claim(raw, head, before, *, object_format="sha256"):
+    need(oid(head, object_format) and oid(before, object_format) and head != before
+         and head != "0" * width_for(object_format) and before != "0" * width_for(object_format), "EVENT_IDENTITY")
     value = json_body(raw, MAX_EVENT)
     need(type(value) is dict, "EVENT_SHAPE")
     repo, sender = value.get("repository"), value.get("sender")
@@ -200,14 +219,14 @@ def policy(raw, material):
     return value
 
 
-def native_commit(raw, head, material):
-    tree = material.commit_tree(raw, head)
+def native_commit(raw, head, material, *, object_format="sha256"):
+    tree = material.commit_tree(raw, head, object_format)
     header = raw.partition(b"\n\n")[0].split(b"\n")
     parents = []
     for line in header[1:]:
         if not line.startswith(b"parent "):
             break
-        need(re.fullmatch(rb"parent [a-f0-9]{64}", line) is not None,
+        need(re.fullmatch(rb"parent [a-f0-9]{" + str(width_for(object_format)).encode("ascii") + rb"}", line) is not None,
              "COMMIT_PARENT")
         parents.append(line[7:].decode("ascii"))
     need([row for row in header[1:] if row.startswith(b"parent ")] ==
@@ -216,9 +235,9 @@ def native_commit(raw, head, material):
     return tree, parents
 
 
-def leaves(raw, tree, material):
-    rows = material.parse_rows(raw)
-    material.verify_tree(rows, tree)
+def leaves(raw, tree, material, *, object_format="sha256"):
+    rows = material.parse_rows(raw, object_format)
+    material.verify_tree(rows, tree, object_format)
     result = {name: (row["mode"], row["oid"]) for name, row in rows.items()
               if row["role"] == "blob"}
     need(0 < len(result) <= material.MAX_ROWS
@@ -229,27 +248,27 @@ def leaves(raw, tree, material):
 
 def classify(head, before, current_commit, previous_commit,
              current_tree_raw, previous_tree_raw, changed_raw, route_raw,
-             material_raw, conventional, material):
+             material_raw, conventional, material, *, object_format="sha256"):
     """Join both complete native trees, exact diff and closed current role policy.
 
     Production must pass the conventional roster from *validated* exact
     material.enrollment, not an arbitrary list supplied by the environment.
     The pure fixture supplies a separate bounded invented conventional roster.
     """
-    need(oid(head) and oid(before) and head != before
-         and head != "0" * 64 and before != "0" * 64, "COMMIT_IDENTITY")
-    tree, parents = native_commit(current_commit, head, material)
-    old_tree, _ = native_commit(previous_commit, before, material)
+    need(oid(head, object_format) and oid(before, object_format) and head != before
+         and head != "0" * width_for(object_format) and before != "0" * width_for(object_format), "COMMIT_IDENTITY")
+    tree, parents = native_commit(current_commit, head, material, object_format=object_format)
+    old_tree, _ = native_commit(previous_commit, before, material, object_format=object_format)
     need(parents == [before], "COMMIT_PARENT")
-    current, shape = leaves(current_tree_raw, tree, material)
-    previous, old_shape = leaves(previous_tree_raw, old_tree, material)
+    current, shape = leaves(current_tree_raw, tree, material, object_format=object_format)
+    previous, old_shape = leaves(previous_tree_raw, old_tree, material, object_format=object_format)
     route = policy(route_raw, material)
     need(shape == route["current_shape_sha256"], "CURRENT_SHAPE")
     need(set(SELECTED + GATE_INPUTS + DOC_ONLY) <= set(current),
          "CURRENT_SCOPE")
     need(type(material_raw) is bytes and 0 < len(material_raw) <= material.MAX_POLICY_BYTES
-         and current[POLICY] == ("100644", material.native("blob", route_raw))
-         and current[MATERIAL] == ("100644", material.native("blob", material_raw)),
+         and current[POLICY] == ("100644", material.native("blob", route_raw, object_format))
+         and current[MATERIAL] == ("100644", material.native("blob", material_raw, object_format)),
          "POLICY_IDENTITY")
     exact_paths(conventional, material)
     wanted = {name for name in current if material.kind_for(name) is not None}
@@ -295,7 +314,8 @@ def classify(head, before, current_commit, previous_commit,
     docs = sum(kind == "DOC_ONLY" for _, kind in typed)
     decision = "NOT_SELECTED" if not changed_shape and docs == len(typed) else "PILOT"
     return {
-        "schema": "FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_R0",
+        "schema": result_schema(object_format),
+        **({"git_object_format": "sha1"} if object_format == "sha1" else {}),
         "head": head, "before": before, "tree": tree, "before_tree": old_tree,
         "current_shape_sha256": shape, "before_shape_sha256": old_shape,
         "current_tree_rows_sha256": digest(current_tree_raw),

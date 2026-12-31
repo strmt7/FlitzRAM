@@ -144,13 +144,16 @@ def native(raw, width):
 
 
 def validate_context(context):
-    fields(
-        context,
-        {"repository", "profile", "head", "tree", "run", "material_sha256", "policy_sha256", "clang_version"},
-        "CONTEXT",
-    )
+    expected = {"repository", "profile", "head", "tree", "run", "material_sha256", "policy_sha256", "clang_version"}
+    current_sha1 = type(context) is dict and "git_object_format" in context
+    if current_sha1:
+        expected.add("git_object_format")
+    fields(context, expected, "CONTEXT")
     need(type(context["profile"]) is str and context["profile"] in PROFILES, "PROFILE")
     repository, width, count, prefixes, indices = PROFILES[context["profile"]]
+    if current_sha1:
+        need(context["profile"] == "ram-direct7-v1" and context["git_object_format"] == "sha1", "NATIVE")
+        width = 40
     need(
         type(context["repository"]) is str
         and context["repository"] == repository
@@ -401,5 +404,7 @@ def build(context, units, pins, routed_bodies):
             }
         ],
     }
+    if "git_object_format" in context:
+        doc["runs"][0]["properties"]["nativeObjectFormat"] = context["git_object_format"]
     need(len(canonical(doc)) <= MIB, "SARIF_EXTENT")
     return category, doc

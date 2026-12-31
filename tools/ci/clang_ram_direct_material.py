@@ -16,6 +16,7 @@ from pathlib import PurePosixPath
 
 SCHEMA = "FLITZ_RAM_CLANG_DIRECT_ENROLLMENT_R2"
 MANIFEST = "FLITZ_RAM_CLANG_DIRECT_MATERIAL_R2"
+MANIFEST_SHA1 = "FLITZ_RAM_CLANG_DIRECT_MATERIAL_SHA1_R3"
 BASIS = ("-std=c++20", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O2")
 MAX_TREE_BYTES = 512 * 1024
 MAX_COMMIT_BYTES = 1024 * 1024
@@ -52,8 +53,24 @@ def need(ok, reason):
         raise MaterialHold(reason)
 
 
-def is_oid(value):
-    return isinstance(value, str) and HEX.fullmatch(value) is not None
+def format_width(object_format):
+    need(type(object_format) is str and object_format in ("sha256", "sha1"), "native-object-format")
+    return 40 if object_format == "sha1" else 64
+
+
+def native_key(object_format):
+    format_width(object_format)
+    return "git_sha1" if object_format == "sha1" else "git_sha256"
+
+
+def manifest_schema(object_format):
+    format_width(object_format)
+    return MANIFEST_SHA1 if object_format == "sha1" else MANIFEST
+
+
+def is_oid(value, object_format="sha256"):
+    width = format_width(object_format)
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{" + str(width) + r"}", value) is not None
 
 
 def path(value):
@@ -75,13 +92,17 @@ def kind_for(name):
     return None
 
 
-def native(kind, raw):
+def native(kind, raw, object_format="sha256"):
     need(kind in ("commit", "tree", "blob") and type(raw) is bytes, "native-role")
-    return hashlib.sha256(kind.encode("ascii") + b" " + str(len(raw)).encode("ascii") + b"\x00" + raw).hexdigest()
+    width = format_width(object_format)
+    framed = kind.encode("ascii") + b" " + str(len(raw)).encode("ascii") + b"\x00" + raw
+    # Native Git identifier only; independent raw SHA256 remains the integrity pin.
+    return (hashlib.sha1(framed, usedforsecurity=False) if width == 40 else hashlib.sha256(framed)).hexdigest()
 
 
-def identity(kind, raw):
-    return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "git_sha256": native(kind, raw)}
+def identity(kind, raw, object_format="sha256"):
+    return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+            native_key(object_format): native(kind, raw, object_format)}
 
 
 def duplicate_free(pairs):
@@ -193,17 +214,18 @@ def enrollment(raw):
     return table
 
 
-def commit_tree(raw, expected_head):
+def commit_tree(raw, expected_head, object_format="sha256"):
     need(
         type(raw) is bytes
         and 0 < len(raw) <= MAX_COMMIT_BYTES
-        and is_oid(expected_head)
-        and native("commit", raw) == expected_head,
+        and is_oid(expected_head, object_format)
+        and native("commit", raw, object_format) == expected_head,
         "exact-native-commit",
     )
     need(b"\x00" not in raw and raw.startswith(b"tree "), "commit-header")
     line = raw.split(b"\n", 1)[0]
-    need(re.fullmatch(rb"tree [0-9a-f]{64}", line) is not None, "commit-tree-header")
+    need(re.fullmatch(rb"tree [0-9a-f]{" + str(format_width(object_format)).encode("ascii") + rb"}", line) is not None,
+         "commit-tree-header")
     head_end = raw.find(b"\n\n")
     need(
         head_end > 0 and sum(x.startswith(b"tree ") for x in raw[:head_end].split(b"\n")) == 1, "commit-tree-singleton"
@@ -211,14 +233,15 @@ def commit_tree(raw, expected_head):
     return line[5:].decode("ascii")
 
 
-def parse_rows(raw):
+def parse_rows(raw, object_format="sha256"):
     """Parse only NUL-terminated native git ls-tree -r -t -z --full-tree rows."""
     need(type(raw) is bytes and 0 < len(raw) <= MAX_TREE_BYTES and raw.endswith(b"\x00"), "tree-row-extent")
     entries = raw[:-1].split(b"\x00")
     need(0 < len(entries) <= MAX_NATIVE_ROWS, "tree-row-count")
     rows = {}
+    matcher = ITEM if format_width(object_format) == 64 else re.compile(rb"(040000 tree|100644 blob) ([0-9a-f]{40})\t([^\x00]+)")
     for item in entries:
-        match = ITEM.fullmatch(item)
+        match = matcher.fullmatch(item)
         need(match is not None, "tree-row-shape")
         try:
             name = path(match.group(3).decode("ascii", "strict"))
@@ -230,9 +253,9 @@ def parse_rows(raw):
     return rows
 
 
-def verify_tree(rows, expected_root):
-    """Reconstruct every canonical tree object with exactly 32 native OID bytes."""
-    need(type(rows) is dict and 0 < len(rows) <= MAX_NATIVE_ROWS and is_oid(expected_root), "tree-verify-shape")
+def verify_tree(rows, expected_root, object_format="sha256"):
+    """Reconstruct every canonical tree object with the explicitly selected native OID width."""
+    need(type(rows) is dict and 0 < len(rows) <= MAX_NATIVE_ROWS and is_oid(expected_root, object_format), "tree-verify-shape")
     children = defaultdict(list)
     directories = {""}
     for name, row in rows.items():
@@ -240,7 +263,7 @@ def verify_tree(rows, expected_root):
         need(
             type(row) is dict
             and set(row) == {"mode", "role", "oid"}
-            and is_oid(row["oid"])
+            and is_oid(row["oid"], object_format)
             and (row["mode"], row["role"]) in (("040000", "tree"), ("100644", "blob")),
             "tree-role",
         )
@@ -257,18 +280,18 @@ def verify_tree(rows, expected_root):
             mode = "40000" if row["role"] == "tree" else row["mode"]
             body.extend((mode + " " + leaf).encode("ascii") + b"\x00")
             body.extend(bytes.fromhex(row["oid"]))
-        calculated = native("tree", bytes(body))
+        calculated = native("tree", bytes(body), object_format)
         wanted = expected_root if not directory else rows[directory]["oid"]
         need(calculated == wanted, "native-tree-identity")
     return {"root": expected_root, "rows": len(rows), "directories": len(directories)}
 
 
-def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path):
+def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path, *, object_format="sha256"):
     """Observe exact current immutable material; bodies are caller-held bytes."""
     policy = enrollment(policy_raw)
-    root = commit_tree(commit_raw, head)
-    rows = parse_rows(tree_raw)
-    geometry = verify_tree(rows, root)
+    root = commit_tree(commit_raw, head, object_format)
+    rows = parse_rows(tree_raw, object_format)
+    geometry = verify_tree(rows, root, object_format)
     need(sum(row["role"] == "blob" for row in rows.values()) <= MAX_ROWS, "tree-leaf-count")
     conventional = {name: row for name, row in rows.items() if row["role"] == "blob" and kind_for(name) is not None}
     want = {row["path"]: row for row in policy["conventional"]}
@@ -288,8 +311,8 @@ def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path):
             raw.decode("utf-8", "strict")
         except UnicodeError as error:
             raise MaterialHold("source-utf8") from error
-        record = identity("blob", raw)
-        need(record["git_sha256"] == conventional[name]["oid"], "exact-native-source-blob")
+        record = identity("blob", raw, object_format)
+        need(record[native_key(object_format)] == conventional[name]["oid"], "exact-native-source-blob")
         total += len(raw)
         if want[name]["disposition"] == "SELECTED_DIRECT":
             selected_bytes += len(raw)
@@ -299,13 +322,13 @@ def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path):
         for role in policy["direct_roles"]
     ]
     return {
-        "schema": MANIFEST,
+        "schema": manifest_schema(object_format),
         "state": "OBSERVED_IMMUTABLE_MATERIAL_ONLY",
         "source": head,
         "tree": root,
-        "git_object_format": "sha256",
+        "git_object_format": object_format,
         "native_tree": geometry,
-        "commit": identity("commit", commit_raw),
+        "commit": identity("commit", commit_raw, object_format),
         "tree_rows_sha256": hashlib.sha256(tree_raw).hexdigest(),
         "enrollment_sha256": hashlib.sha256(policy_raw).hexdigest(),
         "source_roles": receipts,
@@ -335,7 +358,7 @@ def verify_reobservation(previous_raw, current):
     return hashlib.sha256(previous_raw).hexdigest()
 
 
-def selected_material(manifest, policy_raw, expected_head, expected_tree):
+def selected_material(manifest, policy_raw, expected_head, expected_tree, *, object_format="sha256"):
     """Extract the approved profile only after exact current reobservation.
 
     This pure shape check is not a substitute for verify_reobservation from
@@ -344,13 +367,13 @@ def selected_material(manifest, policy_raw, expected_head, expected_tree):
     policy = enrollment(policy_raw)
     need(
         type(manifest) is dict
-        and manifest.get("schema") == MANIFEST
+        and manifest.get("schema") == manifest_schema(object_format)
         and manifest.get("state") == "OBSERVED_IMMUTABLE_MATERIAL_ONLY"
         and manifest.get("source") == expected_head
-        and is_oid(expected_head)
+        and is_oid(expected_head, object_format)
         and manifest.get("tree") == expected_tree
-        and is_oid(expected_tree)
-        and manifest.get("git_object_format") == "sha256"
+        and is_oid(expected_tree, object_format)
+        and manifest.get("git_object_format") == object_format
         and manifest.get("enrollment_sha256") == hashlib.sha256(policy_raw).hexdigest()
         and manifest.get("selected_roles") == 12
         and manifest.get("unassessed_roles") == 325
@@ -367,9 +390,9 @@ def selected_material(manifest, policy_raw, expected_head, expected_tree):
     for row in rows:
         need(
             type(row) is dict
-            and set(row) == {"path", "mode", "kind", "disposition", "bytes", "sha256", "git_sha256"}
+            and set(row) == {"path", "mode", "kind", "disposition", "bytes", "sha256", native_key(object_format)}
             and row.get("disposition") in ("SELECTED_DIRECT", "UNASSESSED")
-            and is_oid(row.get("git_sha256"))
+            and is_oid(row.get(native_key(object_format)), object_format)
             and is_oid(row.get("sha256"))
             and type(row.get("bytes")) is int
             and 0 < row["bytes"] <= MAX_SOURCE_BYTES

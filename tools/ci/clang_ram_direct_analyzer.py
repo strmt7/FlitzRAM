@@ -41,8 +41,8 @@ GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
 POLICY = (62732, "1b34c1f6d863e30153d5af1e6ef520de584a5346f9ed8277ccc7d2b2e0925f49")
 MODULES = {
-    "clang_ram_direct_material": (15972, "36f859a436b32dd009d4da413d4a73f4ed002b81bb802f2541c73f16c6c166c2"),
-    "clang_known_calibration": (77391, "6861a9e800adbb4a9db0574ee869b1596220b2378cc921af4a5a65c71e4e9467"),
+    "clang_ram_direct_material": (17503, "500312afe37986594915189560c2aa0fbf6ccb1284dced932d4b4258c77e4429"),
+    "clang_known_calibration": (78232, "e1d12e3d1f3f58b7758667e146dd93d5cbc9e2185cd2f20848626c8332d97368"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -620,7 +620,8 @@ def pinned_module(module, source_dir, name):
         )
 
 
-def observe_current(source, head, env, policy_raw, material, *, reader=None):
+def observe_current(source, head, env, policy_raw, material, *, reader=None, object_format="sha256"):
+    material.format_width(object_format)
     deadline = time.monotonic() + 120
     material_checkpoint("material-stock-git")
     git_initial = fixed_host_tool(GIT)
@@ -635,17 +636,17 @@ def observe_current(source, head, env, policy_raw, material, *, reader=None):
     material_checkpoint("material-head")
     need(read(["rev-parse", "--verify", "HEAD"], 128) == (head + "\n").encode("ascii"))
     material_checkpoint("material-object-format")
-    need(read(["rev-parse", "--show-object-format=storage"], 32) == b"sha256\n")
+    need(read(["rev-parse", "--show-object-format=storage"], 32) == (object_format + "\n").encode("ascii"))
     material_checkpoint("material-commit-read")
     commit_raw = read(["cat-file", "commit", head], material.MAX_COMMIT_BYTES)
     material_checkpoint("material-commit-tree")
-    tree = material.commit_tree(commit_raw, head)
+    tree = material.commit_tree(commit_raw, head, object_format)
     material_checkpoint("material-tree-read")
     tree_raw = read(["ls-tree", "-r", "-t", "-z", "--full-tree", tree], material.MAX_TREE_BYTES)
     material_checkpoint("material-tree-parse")
-    native = material.parse_rows(tree_raw)
+    native = material.parse_rows(tree_raw, object_format)
     material_checkpoint("material-tree-verify")
-    material.verify_tree(native, tree)
+    material.verify_tree(native, tree, object_format)
     material_checkpoint("material-policy")
     policy = material.enrollment(policy_raw)
     material_checkpoint("material-roster")
@@ -679,7 +680,7 @@ def observe_current(source, head, env, policy_raw, material, *, reader=None):
         total += len(raw)
         bodies[name] = raw
     material_checkpoint("material-observe")
-    result = material.observe_material(policy_raw, head, commit_raw, tree_raw, bodies)
+    result = material.observe_material(policy_raw, head, commit_raw, tree_raw, bodies, object_format=object_format)
     material_checkpoint("material-repeat")
     need(
         read(["rev-parse", "--verify", "HEAD"], 128) == (head + "\n").encode("ascii")
@@ -1717,8 +1718,12 @@ def main():
     profile = selected_profile(env0.get("FLITZ_RAM_DIRECT_PROFILE", PROFILE_DIRECT))
     need(profile == PROFILE_DIRECT or not auto and env0["GITHUB_EVENT_NAME"] == "push")
     head, run_id = env0["GITHUB_SHA"], env0["GITHUB_RUN_ID"]
+    object_format = env0.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256")
+    need(object_format in ("sha256", "sha1"))
+    width = 40 if object_format == "sha1" else 64
+    need(object_format != "sha1" or profile == PROFILE_DIRECT and (auto or env0["GITHUB_EVENT_NAME"] == "workflow_dispatch"))
     need(
-        re.fullmatch(r"[a-f0-9]{64}", head)
+        re.fullmatch(r"[a-f0-9]{" + str(width) + r"}", head)
         and head == env0["EXPECTED_HEAD"] == env0["GITHUB_WORKFLOW_SHA"]
         and re.fullmatch(r"[0-9]{1,32}", run_id)
         and len(sys.argv) == 2
@@ -1808,9 +1813,9 @@ def main():
         def reader(args, cap, data):
             return automatic_material_read(native_phase, env, args, cap, data, calibration)
 
-    manifest, bodies = observe_current(source, head, env, policy_raw, material, reader=reader)
+    manifest, bodies = observe_current(source, head, env, policy_raw, material, reader=reader, object_format=object_format)
     material_checkpoint("material-select")
-    selected = material.selected_material(manifest, policy_raw, head, manifest["tree"])
+    selected = material.selected_material(manifest, policy_raw, head, manifest["tree"], object_format=object_format)
     if profile == PROFILE_FRONTIER0:
         selected = frontier0_selected(manifest)
     if profile == PROFILE_PLANNER1:
@@ -1842,7 +1847,7 @@ def main():
         print(
             "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=337 selected_roles=12 unassessed_roles=325 "
             f"selected_tu=7 bytes={manifest['source_bytes']} selected_bytes={manifest['selected_bytes']} "
-            "native_sha256=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
+            f"native_{object_format}=YES cmake=NO compile_database=NO analyzer=NO repository_coverage=UNASSESSED",
             flush=True,
         )
         if profile == PROFILE_FRONTIER0:
@@ -1923,7 +1928,7 @@ def main():
     if auto:
         analysis_phase.finish(15)
     PHASE = "final-custody"
-    again, second_bodies = observe_current(source, head, env, policy_raw, material, reader=reader)
+    again, second_bodies = observe_current(source, head, env, policy_raw, material, reader=reader, object_format=object_format)
     material.verify_reobservation(previous, again)
     need(again == manifest and second_bodies == bodies)
     if profile == PROFILE_FRONTIER0:
@@ -1954,11 +1959,11 @@ def main():
         common = auto_modules["flitz_automatic_scoped_sarif"]
         context = projector.context_from_authority(
             head, push_receipt["claim"]["before"], run_id, push_receipt, previous,
-            policy_raw, calibration_raw, common, strict_json)
+            policy_raw, calibration_raw, common, strict_json, object_format=object_format)
         current_selected = {name: second_bodies[name] for name in selected}
         staged_again = {name: read_role(stage / name, material.MAX_SOURCE_BYTES)[0] for name in selected}
         need(staged_again == staged_bodies == current_selected)
-        pins = {name: {"bytes": row["bytes"], "sha256": row["sha256"], "native": row["git_sha256"]}
+        pins = {name: {"bytes": row["bytes"], "sha256": row["sha256"], "native": row[material.native_key(object_format)]}
                 for name, row in selected.items()}
         llvm_pins = {name: row for name, row in llvm_files.items()
                      if set(row) == {"bytes", "sha256"} and row["bytes"] <= MAX_STREAM}

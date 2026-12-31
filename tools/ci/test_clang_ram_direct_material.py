@@ -1808,5 +1808,85 @@ class DirectMaterialTests(unittest.TestCase):
                 self.assertFalse(_guard_pairs_exact(raw, expected))
 
 
+def git_fixture_sha1(files):
+    """Independent finite native tree serializer for these tiny authored controls."""
+    members = defaultdict(list)
+    directories = {""}
+    rows = {}
+    for name, content in files.items():
+        parent, _, leaf = name.rpartition("/")
+        oid = hashlib.sha1(b"blob " + str(len(content)).encode() + b"\x00" + content, usedforsecurity=False).hexdigest()
+        rows[name] = ("100644", "blob", oid)
+        members[parent].append((leaf, "100644", oid))
+        while parent:
+            directories.add(parent)
+            parent = parent.rpartition("/")[0]
+    for directory in sorted(directories, key=lambda x: (x.count("/"), bool(x), x), reverse=True):
+        body = b"".join(
+            (mode + " " + leaf).encode() + b"\x00" + bytes.fromhex(oid)
+            for leaf, mode, oid in sorted(
+                members[directory], key=lambda r: (r[0] + ("/" if r[1] == "40000" else "")).encode()
+            )
+        )
+        oid = hashlib.sha1(b"tree " + str(len(body)).encode() + b"\x00" + body, usedforsecurity=False).hexdigest()
+        if directory:
+            rows[directory] = ("040000", "tree", oid)
+            parent, _, leaf = directory.rpartition("/")
+            members[parent].append((leaf, "40000", oid))
+        else:
+            root = oid
+    raw = b"".join(
+        (mode + " " + role + " " + oid + "\t" + name).encode() + b"\x00"
+        for name, (mode, role, oid) in sorted(rows.items())
+    )
+    commit = (
+        "tree " + root + "\nauthor Synthetic <synthetic@example.invalid> 0 +0000\n"
+        "committer Synthetic <synthetic@example.invalid> 0 +0000\n\npure fixture\n"
+    ).encode()
+    head = hashlib.sha1(b"commit " + str(len(commit)).encode() + b"\x00" + commit, usedforsecurity=False).hexdigest()
+    return head, root, commit, raw
+
+
+class NativeSha1MaterialTests(unittest.TestCase):
+    def setUp(self):
+        self.policy_raw = Path(__file__).with_name("clang_ram_direct_enrollment.json").read_bytes()
+        policy = gate.enrollment(self.policy_raw)
+        self.bodies = {row["path"]: ("// invented SHA1 " + row["path"] + "\n").encode()
+                       for row in policy["conventional"]}
+        self.files = {**self.bodies, "README.md": b"synthetic\n"}
+        self.head, self.root, self.commit, self.rows = git_fixture_sha1(self.files)
+
+    def test_explicit_sha1_native_tree_and_raw_sha256_separate(self):
+        m = gate.observe_material(self.policy_raw, self.head, self.commit, self.rows, self.bodies,
+                                  object_format="sha1")
+        self.assertEqual((m["schema"], m["source"], m["tree"], m["git_object_format"]),
+                         (gate.MANIFEST_SHA1, self.head, self.root, "sha1"))
+        self.assertEqual(m["commit"], {"bytes": len(self.commit), "sha256": hashlib.sha256(self.commit).hexdigest(),
+                                       "git_sha1": self.head})
+        self.assertEqual(len(gate.selected_material(m, self.policy_raw, self.head, self.root,
+                                                    object_format="sha1")), 12)
+        for row in m["source_roles"]:
+            body = self.bodies[row["path"]]
+            self.assertEqual(row["sha256"], hashlib.sha256(body).hexdigest())
+            self.assertEqual(row["git_sha1"], hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body,
+                                                          usedforsecurity=False).hexdigest())
+            self.assertNotIn("git_sha256", row)
+        self.assertEqual(gate.enrollment(self.policy_raw)["git_object_format"], "sha256")
+
+    def test_sha1_mixed_width_or_mislabeled_native_refuses(self):
+        with self.assertRaises(gate.MaterialHold):
+            gate.observe_material(self.policy_raw, self.head, self.commit, self.rows, self.bodies)
+        with self.assertRaises(gate.MaterialHold):
+            gate.parse_rows(self.rows, "sha256")
+        with self.assertRaises(gate.MaterialHold):
+            gate.native("blob", b"fixture", "sha512")
+        m = gate.observe_material(self.policy_raw, self.head, self.commit, self.rows, self.bodies,
+                                  object_format="sha1")
+        self.assertRaises(gate.MaterialHold, gate.selected_material, m, self.policy_raw, self.head, self.root)
+        m["source_roles"][0]["git_sha256"] = m["source_roles"][0].pop("git_sha1")
+        with self.assertRaises(gate.MaterialHold):
+            gate.selected_material(m, self.policy_raw, self.head, self.root, object_format="sha1")
+
+
 if __name__ == "__main__":
     unittest.main()

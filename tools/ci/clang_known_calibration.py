@@ -753,16 +753,16 @@ AUTO_GIT_PREFIX = (
     "/usr/bin/git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
     "-c", "protocol.allow=never", "--no-replace-objects", "--no-optional-locks",
 )
-AUTO_ROUTE_POLICY = (2229, "b0b1132476127d7e55ae44e86153039099922f4b69b71b1dedf9b9878fcf077e")
+AUTO_ROUTE_POLICY = (1958, "ac93bda71ea9c9b2cb28e410e045d023e5e90677fdf8d726af0c42be8917decd")
 AUTO_MATERIAL_POLICY = (62732, "1b34c1f6d863e30153d5af1e6ef520de584a5346f9ed8277ccc7d2b2e0925f49")
 AUTO_MODULES = {
-    "clang_ram_automatic_route": (13544, "a14587047e4adc46a870f730317cf59bba73ad748279e0c23693d378d5827602"),
+    "clang_ram_automatic_route": (14966, "95c3087e3971cdbb1099de200fa41f2bdd72818be6d3ca7d8552cb0f779de493"),
     "clang_ram_automatic_child": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
     "clang_ram_automatic_host": (28455, "fa0c1f77a89a426b1eaeab4454a8eb0d86769769e0a3552a6da86b6116c29bbf"),
     "flitz_unreaped_direct_child": (4186, "ff987c3019b1f5d5d15e553754bfe34636dbb4273f0629c582ba9acad3c649ff"),
-    "clang_ram_automatic_scoped_sarif": (28093, "5a393eda77d431178517f5b236769e68f0b60ddcb91299da6e02a9f87f6c5622"),
-    "flitz_automatic_scoped_sarif": (16973, "73f69e2abc9deb01da184114fecf86ae874de2404ef0215e9ad56211e6df0241"),
-    "clang_ram_direct_material": (15972, "36f859a436b32dd009d4da413d4a73f4ed002b81bb802f2541c73f16c6c166c2"),
+    "clang_ram_automatic_scoped_sarif": (28695, "c40197592ecdff1931361cdd909d4444c5af08f085d2efe2b19a3a960fbac7fe"),
+    "flitz_automatic_scoped_sarif": (17380, "541fe9ddcc438368031c6fd3409704bad3eda253d898cb4908cb6ad50ccd9e1f"),
+    "clang_ram_direct_material": (17503, "500312afe37986594915189560c2aa0fbf6ccb1284dced932d4b4258c77e4429"),
 }
 _AUTO_PHASES = []
 
@@ -809,15 +809,15 @@ def automatic_direct_receipt(row, argv, raw, err, cap):
 
 
 def automatic_route_join(environment, event_raw, route_raw, material_raw, git_sha,
-                         route, material, invoke):
+                         route, material, invoke, *, object_format="sha256"):
     """Seven exact injected direct Git observations, checking before successor.
 
     The actual caller independently pins/repeats the physical event, policy,
     Git executable and held actor. This join itself makes no OS call.
     """
-    context = route.context(environment)
+    context = route.context(environment, object_format=object_format)
     head, before, run = context["head"], context["before"], context["run"]
-    claim = route.event_claim(event_raw, head, before)
+    claim = route.event_claim(event_raw, head, before, object_format=object_format)
     need(route.oid(git_sha) and git_sha != "0" * 64, "source commit claim")
     enrolled = material.enrollment(material_raw)
     conventional = [row["path"] for row in enrolled["conventional"]]
@@ -832,32 +832,32 @@ def automatic_route_join(environment, event_raw, route_raw, material_raw, git_sh
 
     need(one("head", ("rev-parse", "--verify", "HEAD"), 128) == (head + "\n").encode("ascii"),
          "source commit claim")
-    need(one("format", ("rev-parse", "--show-object-format=storage"), 32) == b"sha256\n",
+    need(one("format", ("rev-parse", "--show-object-format=storage"), 32) == (object_format + "\n").encode("ascii"),
          "source commit claim")
     current_commit = one("current-commit", ("cat-file", "commit", head), material.MAX_COMMIT_BYTES)
-    tree, parents = route.native_commit(current_commit, head, material)
+    tree, parents = route.native_commit(current_commit, head, material, object_format=object_format)
     need(parents == [before], "source commit claim")
     previous_commit = one("previous-commit", ("cat-file", "commit", before), material.MAX_COMMIT_BYTES)
-    previous_tree, _ = route.native_commit(previous_commit, before, material)
+    previous_tree, _ = route.native_commit(previous_commit, before, material, object_format=object_format)
     current_raw = one("current-tree", ("ls-tree", "-r", "-t", "-z", "--full-tree", tree),
                       material.MAX_TREE_BYTES)
-    current, shape = route.leaves(current_raw, tree, material)
+    current, shape = route.leaves(current_raw, tree, material, object_format=object_format)
     need(shape == policy["current_shape_sha256"]
          and set(route.SELECTED + route.GATE_INPUTS + route.DOC_ONLY) <= set(current)
-         and current[route.POLICY] == ("100644", material.native("blob", route_raw))
-         and current[route.MATERIAL] == ("100644", material.native("blob", material_raw))
+         and current[route.POLICY] == ("100644", material.native("blob", route_raw, object_format))
+         and current[route.MATERIAL] == ("100644", material.native("blob", material_raw, object_format))
          and {name for name in current if material.kind_for(name) is not None} == set(conventional),
          "source commit claim")
     previous_raw = one("previous-tree", ("ls-tree", "-r", "-t", "-z", "--full-tree", previous_tree),
                        material.MAX_TREE_BYTES)
-    route.leaves(previous_raw, previous_tree, material)
+    route.leaves(previous_raw, previous_tree, material, object_format=object_format)
     changed_raw = one("changed", ("diff-tree", "--no-commit-id", "--name-only", "-z", "-r",
                                    "--no-renames", "--no-ext-diff", "--no-textconv", before, head),
                       route.MAX_DIFF)
     result = route.classify(head, before, current_commit, previous_commit, current_raw, previous_raw,
-                            changed_raw, route_raw, material_raw, conventional, material)
+                            changed_raw, route_raw, material_raw, conventional, material, object_format=object_format)
     need(len(commands) == 7, "source commit claim")
-    return {"schema": "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_R0", "run": run, "claim": claim,
+    return {"schema": route.receipt_schema(object_format), "run": run, "claim": claim,
             "result": result, "commands": commands,
             "event_sha256": automatic_identity(event_raw)["sha256"], "git_sha256": git_sha}
 
@@ -1024,7 +1024,8 @@ def automatic_route_visit(environment, workspace, temporary, phase, child_env, m
         return phase.execute(label, argv, child_env, None, cap, 45)
 
     result = automatic_route_join(dict(environment), event_raw, route_raw, material_raw,
-                                  git_pin[0], route, material, invoke)
+                                  git_pin[0], route, material, invoke,
+                                  object_format=environment.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256"))
     need(pulse_read(event, route.MAX_EVENT) == (event_raw, event_mark)
          and pulse_read(route_path, AUTO_ROUTE_POLICY[0]) == (route_raw, route_mark)
          and pulse_read(material_path, AUTO_MATERIAL_POLICY[0]) == (material_raw, material_mark)
@@ -1586,8 +1587,12 @@ def main(*, auto_token=None):
     )
     mark_phase("run-identity")
     head = field("GITHUB_SHA")
+    object_format = os.environ.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256")
+    need(object_format in ("sha256", "sha1"), "source commit claim")
+    width = 40 if object_format == "sha1" else 64
+    need(object_format != "sha1" or auto or field("GITHUB_EVENT_NAME") == "workflow_dispatch", "source commit claim")
     need(
-        re.fullmatch(r"[0-9a-f]{64}", head) and head == field("EXPECTED_HEAD") == field("GITHUB_WORKFLOW_SHA"),
+        re.fullmatch(r"[0-9a-f]{" + str(width) + r"}", head) and head == field("EXPECTED_HEAD") == field("GITHUB_WORKFLOW_SHA"),
         "source commit claim",
     )
     run_id = field("GITHUB_RUN_ID")
@@ -1658,7 +1663,8 @@ def main(*, auto_token=None):
     material_data = json.loads(material_raw)
     need(
         material_data["source"] == head
-        and material_data["git_object_format"] == "sha256"
+        and material_data["git_object_format"] == object_format
+        and (object_format != "sha1" or material_data["schema"] == "FLITZ_RAM_CLANG_DIRECT_MATERIAL_SHA1_R3")
         and material_data["state"] == "OBSERVED_IMMUTABLE_MATERIAL_ONLY"
         and material_data["selected_direct_units"] == 7
         and material_data["repository_coverage"] == "UNASSESSED",

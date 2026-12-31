@@ -433,3 +433,53 @@ class AutomaticProjectionTests(unittest.TestCase):
         args["calibration_raw"] = canonical(cal)
         with self.assertRaises(ValueError):
             candidate.context_from_authority(**args)
+
+
+class NativeSha1ProjectionTests(unittest.TestCase):
+    def test_explicit_sha1_same_scope_category_and_native_recheck(self):
+        args = fixture()
+        historical_category, _ = candidate.project(**args)
+        context = args["context"]
+        context.update(head="a"*40, tree="c"*40, git_object_format="sha1")
+        mat = json.loads(args["material_raw"])
+        mat.update(schema="FLITZ_RAM_CLANG_DIRECT_MATERIAL_SHA1_R3", source=context["head"],
+                   tree=context["tree"], git_object_format="sha1")
+        for row in mat["source_roles"]:
+            body = args["staged_bodies"][row["path"]]
+            n = hashlib.sha1(b"blob " + str(len(body)).encode() + b"\0" + body,
+                             usedforsecurity=False).hexdigest()
+            row.pop("git_sha256")
+            row["git_sha1"] = n
+            args["selected"][row["path"]]["native"] = n
+        args["material_raw"] = canonical(mat)
+        context["material_sha256"] = identity(args["material_raw"])["sha256"]
+        category, doc = candidate.project(**args)
+        self.assertEqual(category, historical_category)
+        self.assertEqual(doc["runs"][0]["properties"]["nativeObjectFormat"], "sha1")
+        self.assertEqual(doc["runs"][0]["properties"]["sourceCommit"], "a"*40)
+        first = next(iter(args["selected"]))
+        args["selected"][first]["native"] = "a"*64
+        with self.assertRaises(ValueError):
+            candidate.project(**args)
+
+    def test_sha1_current_authority_requires_explicit_schemas_and_native_width(self):
+        args = authority()
+        args.update(head="a"*40, before="b"*40, object_format="sha1")
+        rec = args["route_receipt"]
+        rec["schema"] = "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_SHA1_R1"
+        rec["claim"].update(head=args["head"], before=args["before"])
+        rec["result"].update(schema="FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_SHA1_R1", head=args["head"],
+                             before=args["before"], tree="c"*40, git_object_format="sha1")
+        mat = json.loads(args["material_raw"])
+        mat.update(schema="FLITZ_RAM_CLANG_DIRECT_MATERIAL_SHA1_R3", source=args["head"],
+                   tree="c"*40, git_object_format="sha1")
+        args["material_raw"] = canonical(mat)
+        cal = json.loads(args["calibration_raw"])
+        cal.update(head=args["head"], push_admission=rec, direct_material=identity(args["material_raw"]))
+        args["calibration_raw"] = canonical(cal)
+        context = candidate.context_from_authority(**args)
+        self.assertEqual(context["git_object_format"], "sha1")
+        self.assertEqual(common.validate_context(context)[0], 40)
+        args.pop("object_format")
+        with self.assertRaises(ValueError):
+            candidate.context_from_authority(**args)

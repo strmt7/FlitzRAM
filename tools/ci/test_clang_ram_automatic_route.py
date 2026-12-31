@@ -3467,3 +3467,161 @@ class AutomaticPreReadTests(unittest.TestCase):
              mock.patch.object(calibration, "pulse_git_pin", return_value=exact) as stock:
             self.assertEqual(calibration.automatic_git_preflight(git), exact)
             stock.assert_called_once_with(git)
+
+
+def sha1_blob(kind, raw):
+    return hashlib.sha1(kind + b" " + str(len(raw)).encode() + b"\0" + raw,
+                        usedforsecurity=False).hexdigest()
+
+
+def invented_tree_sha1(bodies):
+    # Independent literal raw native tree assembly, not the candidate parser.
+    entries = {}
+    dirs = {""}
+    for path, data in bodies.items():
+        parent, _, name = path.rpartition("/")
+        oid = sha1_blob(b"blob", data)
+        entries[path] = ("100644", "blob", oid)
+        while parent:
+            dirs.add(parent)
+            parent = parent.rpartition("/")[0]
+    for directory in sorted(dirs, key=lambda x: (x.count("/"), bool(x), x), reverse=True):
+        direct = []
+        for path, (mode, kind, oid) in entries.items():
+            parent, _, name = path.rpartition("/")
+            if parent == directory:
+                key = name + ("/" if kind == "tree" else "")
+                prefix = "40000" if kind == "tree" else mode
+                direct.append((key, prefix.encode() + b" " + name.encode()
+                               + b"\0" + bytes.fromhex(oid)))
+        raw = b"".join(row for _, row in sorted(direct))
+        digest = sha1_blob(b"tree", raw)
+        if directory:
+            entries[directory] = ("040000", "tree", digest)
+        else:
+            root = digest
+    rows = b"".join(
+        (mode + " " + kind + " " + oid + "\t" + path).encode() + b"\0"
+        for path, (mode, kind, oid) in sorted(entries.items())
+    )
+    return root, rows
+
+
+def fixture_sha1(edits, *, transition=False, omit_policy_change=False, mutate_policy=None):
+    names = set(route.SELECTED + route.GATE_INPUTS + route.DOC_ONLY)
+    names.update(("research/outside.cpp", "private-invented.txt"))
+    previous = {name: ("original:" + name + "\n").encode() for name in names}
+    previous[route.MATERIAL] = b"invented material binder input\n"
+    previous[route.POLICY] = canonical(policy_for(previous))
+    current = dict(previous)
+    for name, body in edits.items():
+        if body is None:
+            current.pop(name)
+        else:
+            current[name] = body
+    if transition or mutate_policy is not None:
+        proposed = policy_for(current, previous if transition else None)
+        if mutate_policy is not None:
+            mutate_policy(proposed)
+        current[route.POLICY] = canonical(proposed)
+    if omit_policy_change:
+        previous[route.POLICY] = current[route.POLICY]
+    prior_tree, prior_rows = invented_tree_sha1(previous)
+    prior_commit = commit(prior_tree)
+    before = sha1_blob(b"commit", prior_commit)
+    tree, rows = invented_tree_sha1(current)
+    now = commit(tree, [before], marker="b")
+    head = sha1_blob(b"commit", now)
+    changed = sorted(name for name in set(previous) | set(current)
+                     if previous.get(name) != current.get(name))
+    conventional = sorted(name for name in current if name.endswith((".cpp", ".hpp")))
+    return {
+        "head": head, "before": before, "current_commit": now, "previous_commit": prior_commit,
+        "current_tree_raw": rows, "previous_tree_raw": prior_rows,
+        "changed_raw": ("\0".join(changed) + "\0").encode() if changed else b"",
+        "route_raw": current[route.POLICY], "material_raw": current[route.MATERIAL],
+        "conventional": conventional, "material": material,
+    }
+
+
+class NativeSha1RouteTests(unittest.TestCase):
+    def test_current_sha1_route_keeps_raw_policy_sha256_and_exact_diff(self):
+        name = route.SELECTED[0]
+        f = fixture_sha1({name: b"current invented SHA1\n"})
+        actual = route.classify(**f, object_format="sha1")
+        self.assertEqual(actual["schema"], "FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_SHA1_R1")
+        self.assertEqual(actual["git_object_format"], "sha1")
+        self.assertEqual(actual["roster"], [[name, "SELECTED_DIRECT"]])
+        self.assertEqual(actual["route_policy_sha256"], hashlib.sha256(f["route_raw"]).hexdigest())
+        self.assertEqual(actual["material_policy_sha256"], hashlib.sha256(f["material_raw"]).hexdigest())
+        self.assertEqual(actual["decision"], "PILOT")
+        with self.assertRaises((route.RouteHold, material.MaterialHold)):
+            route.classify(**f)
+        f["changed_raw"] += b"extra.txt\0"
+        with self.assertRaises(route.RouteHold):
+            route.classify(**f, object_format="sha1")
+
+    def test_sha1_event_context_explicit_nonzero_and_same_format(self):
+        f = fixture_sha1({route.SELECTED[0]: b"current\n"})
+        env = environment()
+        env.update(GITHUB_SHA=f["head"], GITHUB_WORKFLOW_SHA=f["head"], EXPECTED_HEAD=f["head"],
+                   FLITZ_AUTO_EXPECTED_BEFORE=f["before"], FLITZ_RAM_NATIVE_OBJECT_FORMAT="sha1")
+        self.assertEqual(route.context(env, object_format="sha1")["head"], f["head"])
+        ev = event()
+        ev.update(before=f["before"], after=f["head"],
+                  commits=[{"id": f["head"], "distinct": True}],
+                  head_commit={"id": f["head"], "distinct": True})
+        self.assertEqual(route.event_claim(canonical(ev), f["head"], f["before"], object_format="sha1")["commits"], 1)
+        for bad in ("0"*40, "a"*64, f["head"]):
+            env["FLITZ_AUTO_EXPECTED_BEFORE"] = bad
+            with self.assertRaises(route.RouteHold):
+                route.context(env, object_format="sha1")
+        env["FLITZ_AUTO_EXPECTED_BEFORE"] = f["before"]
+        env.pop("FLITZ_RAM_NATIVE_OBJECT_FORMAT")
+        with self.assertRaises(route.RouteHold):
+            route.context(env, object_format="sha1")
+
+    def test_sha1_injected_seven_command_route_join_no_supplier(self):
+        from tools.ci import clang_known_calibration as calibration
+        from pathlib import Path
+        policy_raw = Path(__file__).with_name("clang_ram_direct_enrollment.json").read_bytes()
+        names = {row["path"] for row in material.enrollment(policy_raw)["conventional"]}
+        roster = names | set(route.SELECTED + route.GATE_INPUTS + route.DOC_ONLY)
+        previous = {name: ("invented " + name + "\n").encode() for name in roster}
+        previous[route.MATERIAL] = policy_raw
+        previous[route.POLICY] = canonical(policy_for(previous))
+        current = dict(previous)
+        changed = route.SELECTED[0]
+        current[changed] = b"current invented\n"
+        bt, br = invented_tree_sha1(previous)
+        bc = commit(bt)
+        before = sha1_blob(b"commit", bc)
+        rt, rr = invented_tree_sha1(current)
+        rc = commit(rt, [before], marker="b")
+        head = sha1_blob(b"commit", rc)
+        env = environment()
+        env.update(GITHUB_SHA=head, GITHUB_WORKFLOW_SHA=head, EXPECTED_HEAD=head,
+                   FLITZ_AUTO_EXPECTED_BEFORE=before, FLITZ_RAM_NATIVE_OBJECT_FORMAT="sha1")
+        ev = event()
+        ev.update(before=before, after=head, commits=[{"id": head, "distinct": True}],
+                  head_commit={"id": head, "distinct": True})
+        outputs = [(head+"\n").encode(), b"sha1\n", rc, bc, rr, br, (changed+"\0").encode()]
+        calls = []
+        def invoke(label, argv, cap):
+            raw = outputs[len(calls)]
+            self.assertLessEqual(len(raw), cap)
+            calls.append(label)
+            return actor_row(argv, raw), raw, b""
+        receipt = calibration.automatic_route_join(env, canonical(ev), current[route.POLICY], policy_raw,
+                                                    "e"*64, route, material, invoke, object_format="sha1")
+        self.assertEqual(len(calls), 7)
+        self.assertEqual(receipt["schema"], "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_SHA1_R1")
+        self.assertEqual(receipt["git_sha256"], "e"*64)
+        self.assertEqual(receipt["result"]["git_object_format"], "sha1")
+        self.assertEqual(receipt["result"]["roster"], [[changed, "SELECTED_DIRECT"]])
+        calls.clear()
+        outputs[1] = b"sha256\n"
+        with self.assertRaises(ValueError):
+            calibration.automatic_route_join(env, canonical(ev), current[route.POLICY], policy_raw,
+                                             "e"*64, route, material, invoke, object_format="sha1")
+        self.assertEqual(len(calls), 2)

@@ -144,26 +144,28 @@ def natural_owner(row):
 
 
 def context_from_authority(head, before, run, route_receipt, material_raw, policy_raw,
-                           calibration_raw, common, strict_json):
+                           calibration_raw, common, strict_json, *, object_format="sha256"):
     """Same-job exact receipt relation; the caller must freshly verify all
     source and physical custody. This function confers no stock authority.
     """
-    need(type(head) is str and re.fullmatch(r"[a-f0-9]{64}", head) is not None
-         and type(before) is str and re.fullmatch(r"[a-f0-9]{64}", before) is not None
-         and head != before and head != "0" * 64 and before != "0" * 64
+    need(object_format in ("sha256", "sha1"), "AUTHORITY_CONTEXT")
+    width = 40 if object_format == "sha1" else 64
+    need(common.hex_string(head, width) and common.hex_string(before, width)
+         and head != before and head != "0" * width and before != "0" * width
          and type(run) is str and re.fullmatch(r"[1-9][0-9]{0,31}", run) is not None,
          "AUTHORITY_CONTEXT")
     need(type(route_receipt) is dict and set(route_receipt) == {
         "schema", "run", "claim", "result", "commands", "event_sha256", "git_sha256",
     } and route_receipt.get("schema") ==
-         "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_R0"
+         ("FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_SHA1_R1" if width == 40 else "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_R0")
          and all(type(route_receipt[key]) is str and re.fullmatch(r"[a-f0-9]{64}", route_receipt[key])
                  for key in ("event_sha256", "git_sha256"))
          and route_receipt.get("run") == run
          and route_receipt.get("claim") == {"head": head, "before": before, "commits": 1},
          "ROUTE_CONTEXT")
     result = route_receipt.get("result")
-    need(type(result) is dict and result.get("schema") == "FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_R0"
+    need(type(result) is dict and result.get("schema") == ("FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_SHA1_R1" if width == 40 else "FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_R0")
+         and (width != 40 or result.get("git_object_format") == "sha1")
          and result.get("head") == head and result.get("before") == before
          and result.get("decision") == "PILOT" and result.get("profile") == PROFILE
          and result.get("selected_roles") == 12 and result.get("selected_tu") == 7
@@ -180,10 +182,10 @@ def context_from_authority(head, before, run, route_receipt, material_raw, polic
     material = strict_json(material_raw)
     calibration = strict_json(calibration_raw)
     policy_sha = identity(policy_raw)["sha256"]
-    need(type(material) is dict and material.get("schema") == "FLITZ_RAM_CLANG_DIRECT_MATERIAL_R2"
+    need(type(material) is dict and material.get("schema") == ("FLITZ_RAM_CLANG_DIRECT_MATERIAL_SHA1_R3" if width == 40 else "FLITZ_RAM_CLANG_DIRECT_MATERIAL_R2")
          and material.get("state") == "OBSERVED_IMMUTABLE_MATERIAL_ONLY"
          and material.get("source") == head and material.get("tree") == result.get("tree")
-         and material.get("git_object_format") == "sha256"
+         and material.get("git_object_format") == object_format
          and material.get("enrollment_sha256") == policy_sha == result.get("material_policy_sha256")
          and material.get("selected_roles") == 12 and material.get("selected_direct_units") == 7
          and type(material.get("source_roles")) is list
@@ -230,6 +232,8 @@ def context_from_authority(head, before, run, route_receipt, material_raw, polic
         "material_sha256": identity(material_raw)["sha256"],
         "policy_sha256": policy_sha, "clang_version": "23.1.8",
     }
+    if width == 40:
+        context["git_object_format"] = "sha1"
     common.validate_context(context)
     return context
 
@@ -291,7 +295,9 @@ def project(context, material_raw, direct_profile, selected, staged_bodies, curr
     need(type(context) is dict and context.get("profile") == PROFILE
          and type(context.get("repository")) is str
          and context["repository"] == "strmt7/FlitzRAM", "CONTEXT")
-    common.validate_context(context)
+    width, _, _, _ = common.validate_context(context)
+    object_format = "sha1" if width == 40 else "sha256"
+    native_key = "git_sha1" if width == 40 else "git_sha256"
     compiler, stage, reports, llvm = (absolute(x) for x in (compiler, stage, reports, llvm))
     need(compiler == llvm + "/bin/clang++"
          and len({stage, reports, llvm}) == 3
@@ -318,10 +324,10 @@ def project(context, material_raw, direct_profile, selected, staged_bodies, curr
          and identity(material_raw)["sha256"] == context["material_sha256"],
          "MATERIAL_RECEIPT")
     receipt = strict_json(material_raw)
-    need(type(receipt) is dict and receipt.get("schema") == "FLITZ_RAM_CLANG_DIRECT_MATERIAL_R2"
+    need(type(receipt) is dict and receipt.get("schema") == ("FLITZ_RAM_CLANG_DIRECT_MATERIAL_SHA1_R3" if width == 40 else "FLITZ_RAM_CLANG_DIRECT_MATERIAL_R2")
          and receipt.get("state") == "OBSERVED_IMMUTABLE_MATERIAL_ONLY"
          and receipt.get("source") == context["head"] and receipt.get("tree") == context["tree"]
-         and receipt.get("git_object_format") == "sha256"
+         and receipt.get("git_object_format") == object_format
          and receipt.get("enrollment_sha256") == context["policy_sha256"]
          and receipt.get("selected_roles") == 12 and receipt.get("selected_direct_units") == 7
          and receipt.get("repository_coverage") == "UNASSESSED"
@@ -333,13 +339,13 @@ def project(context, material_raw, direct_profile, selected, staged_bodies, curr
     selected_receipt, names = {}, []
     for row in roster:
         need(type(row) is dict and set(row) == {
-            "path", "mode", "kind", "disposition", "bytes", "sha256", "git_sha256",
+            "path", "mode", "kind", "disposition", "bytes", "sha256", native_key,
         }, "MATERIAL_ROLE")
         name = common.relative(row["path"])
         need(row["mode"] == "100644" and row["kind"] in ("CXX_TU", "C_TU", "CXX_HEADER", "HLSL")
              and row["disposition"] in ("SELECTED_DIRECT", "UNASSESSED")
              and type(row["bytes"]) is int and 0 < row["bytes"] <= 2 * MIB
-             and common.hex_string(row["sha256"], 64) and common.hex_string(row["git_sha256"], 64),
+             and common.hex_string(row["sha256"], 64) and common.hex_string(row[native_key], width),
              "MATERIAL_ROLE")
         names.append(name)
         if row["disposition"] == "SELECTED_DIRECT":
@@ -347,7 +353,7 @@ def project(context, material_raw, direct_profile, selected, staged_bodies, curr
                  ("CXX_TU" if name in expected_names else "CXX_HEADER"),
                  "MATERIAL_SELECTED_ROLE")
             selected_receipt[name] = {
-                "bytes": row["bytes"], "sha256": row["sha256"], "native": row["git_sha256"],
+                "bytes": row["bytes"], "sha256": row["sha256"], "native": row[native_key],
             }
     need(names == sorted(set(names)) and selected_receipt == selected, "MATERIAL_ROSTER")
     need(type(llvm_pins) is dict and 0 < len(llvm_pins) <= 200000, "LLVM_ROSTER")
@@ -361,7 +367,7 @@ def project(context, material_raw, direct_profile, selected, staged_bodies, curr
         need(type(raw) is bytes and 0 < len(raw) <= 2 * MIB
              and type(current_raw) is bytes and raw == current_raw and identity(raw) ==
              {"bytes": value["bytes"], "sha256": value["sha256"]}
-             and common.native(raw, 64) == value["native"], "SOURCE_IDENTITY")
+             and common.native(raw, width) == value["native"], "SOURCE_IDENTITY")
         total_source += len(raw)
         need(total_source <= 6 * MIB, "SOURCE_EXTENT")
         pins[name] = dict(value)
