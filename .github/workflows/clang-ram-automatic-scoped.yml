@@ -64,6 +64,7 @@ jobs:
           github.event.after == github.sha && github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
           github.repository == 'strmt7/FlitzRAM' && github.ref == 'refs/heads/main' &&
+          github.repository_id == '1519938174' && github.event.repository.id == 1519938174 &&
           github.run_attempt == '1' && github.event.repository.visibility == 'public' &&
           toJSON(github.event.repository.private) == 'false' }}
     runs-on: ubuntu-24.04
