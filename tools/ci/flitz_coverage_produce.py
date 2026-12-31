@@ -824,6 +824,54 @@ def junit_results(path, roster):
     return sorted(passed), sorted(skipped)
 
 
+def export_diagnostic(raw, phase):
+    # LLVM 22.1.2 CodeCoverage.cpp known scalar warning forms only.
+    # Never emit diagnostic text or path, even if it matches these forms.
+    require(type(raw) is bytes and len(raw) <= 32 * MIB, "capture-after-child")
+    require(phase in ("empty", "coverage.raw"), "response-argument")
+    categories = {
+        "mismatched-functions": 0,
+        "profile-stale": 0,
+        "source-missing": 0,
+        "other-warning": 0,
+        "other-error": 0,
+        "unclassified": 0,
+    }
+    total = raw.count(b"\n") + bool(raw and not raw.endswith(b"\n"))
+    rows = raw.split(b"\n", 256)[: min(total, 256)]
+    first = None
+    mismatched_functions = 0
+    for line in rows:
+        kind = "unclassified"
+        if 0 < len(line) <= 4096 and all(32 <= c < 127 for c in line):
+            match = re.fullmatch(rb"warning: ([1-9][0-9]{0,9}) functions have mismatched data", line)
+            if match and int(match[1]) <= 0xFFFFFFFF:
+                kind = "mismatched-functions"
+                mismatched_functions += int(match[1])
+            elif re.fullmatch(rb"warning: .+: profile data may be out of date - object is newer", line):
+                kind = "profile-stale"
+            elif re.fullmatch(rb"warning: .+: Source file doesn't exist, proceeded by ignoring it\.", line):
+                kind = "source-missing"
+            elif line.startswith(b"warning: "):
+                kind = "other-warning"
+            elif line.startswith(b"error: "):
+                kind = "other-error"
+        if first is None:
+            first = kind
+        categories[kind] += 1
+    return {
+        "phase": "empty" if phase == "empty" else "measured",
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "lines": total,
+        "classified_lines": len(rows),
+        "unclassified_tail_lines": total - len(rows),
+        "first_category": first,
+        "categories": categories,
+        "mismatched_functions_in_classified_rows": mismatched_functions,
+    }
+
+
 def native(root, work, cfg, lane, config_pin, env):
     require(lane in cfg["native_lanes"], "lane-missing")
     opt = cfg["native_lanes"][lane]
@@ -1066,7 +1114,13 @@ def native(root, work, cfg, lane, config_pin, env):
             launch = [common[0], *argv]
         rawfile = work / (label + ".absolute.lcov")
         command_file(launch, root, env, rawfile, work / (label + ".err"), 180, 2 * GIB)
-        require((work / (label + ".err")).stat().st_size == 0, "export-diagnostic")
+        diagnostic = immutable_file(work / (label + ".err"), 32 * MIB)
+        if diagnostic:
+            print(
+                "COVERAGE_EXPORT_DIAGNOSTIC " + wire(export_diagnostic(diagnostic, label)).decode("ascii").strip(),
+                flush=True,
+            )
+        require(not diagnostic, "export-diagnostic")
         raw = immutable_file(rawfile, 128 * MIB)
         names = {}
         for path in compiled:
