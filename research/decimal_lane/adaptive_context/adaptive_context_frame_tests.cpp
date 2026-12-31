@@ -10,8 +10,8 @@
 
 namespace f=flitz::research::adaptive_frame;
 namespace a=flitz::research::adaptive_context;
-namespace sp=flitzzip::research::self_phrase;
-namespace atom=flitzzip::research::direct_atom;
+namespace sp=flitz::research::selected_phrase_dependencies::phrase;
+namespace atom=flitz::research::selected_phrase_dependencies::wire;
 using f::Bytes;
 void check(bool good) {
   if(!good) throw std::runtime_error("private adaptive frame fixture");
@@ -42,6 +42,15 @@ template<class F> void refuse(F operation,a::Fault first) {
   catch(const a::Hold& error){caught=true;check(error.why()==first);}
   check(caught);
 }
+#if defined(FLITZ_RAM_CLEAN_PHRASE_PROFILE)
+template<class F> void prior_refuse(F operation,sp::Fault first) {
+  bool caught=false;
+  try {operation();}
+  catch(const a::Hold&){throw;}
+  catch(const sp::Refusal& error){caught=true;check(first==error.why());}
+  check(caught);
+}
+#else
 template<class F> void prior_refuse(F operation,std::string_view message) {
   bool caught=false;
   try {operation();}
@@ -49,6 +58,7 @@ template<class F> void prior_refuse(F operation,std::string_view message) {
   catch(const std::runtime_error& error){caught=true;check(message==error.what());}
   check(caught);
 }
+#endif
 int main() {
   check(f::kNamedLogicalBound==1016830U&&f::kDirectFixed==44U&&f::kPhraseFixed==92U);
   const f::Admission admitted{f::kNamedLogicalBound,a::kMaxLogical,a::kMaxLogical};
@@ -108,12 +118,21 @@ int main() {
   rejected([&]{static_cast<void>(f::encode_direct({},1U,admitted));},a::Fault::extent);
   rejected([&]{static_cast<void>(f::encode_direct(zero,0U,admitted));},a::Fault::extent);
   rejected([&]{static_cast<void>(f::encode_direct(zero,zero.size()+1U,admitted));},a::Fault::extent);
+#if defined(FLITZ_RAM_CLEAN_PHRASE_PROFILE)
+  prior_refuse([&]{auto x=phrase_expected;x[90U]=std::byte{1U};repair(x);static_cast<void>(f::decode(x,admitted.named_bytes));},
+               sp::Fault::lane_match);++old;
+  prior_refuse([&]{const auto bad=f::Admission{f::kNamedLogicalBound,a::kMaxLogical,126U};
+                   static_cast<void>(f::encode_phrase(repeat,phrase,repeat.size(),bad));},sp::Fault::lane_budget);++old;
+  prior_refuse([&]{auto source=repeat;source.back()=std::byte{'B'};
+                   static_cast<void>(f::encode_phrase(source,phrase,source.size(),admitted));},sp::Fault::lane_source);++old;
+#else
   prior_refuse([&]{auto x=phrase_expected;x[90U]=std::byte{1U};repair(x);static_cast<void>(f::decode(x,admitted.named_bytes));},
                "invalid same-window match extent");++old;
   prior_refuse([&]{const auto bad=f::Admission{f::kNamedLogicalBound,a::kMaxLogical,126U};
                    static_cast<void>(f::encode_phrase(repeat,phrase,repeat.size(),bad));},"complete original lane admission");++old;
   prior_refuse([&]{auto source=repeat;source.back()=std::byte{'B'};
                    static_cast<void>(f::encode_phrase(source,phrase,source.size(),admitted));},"exact phrase source byte");++old;
+#endif
   check(positive==6U&&offers==4U&&directed==21U&&old==3U);
   std::cout<<"FLITZ_T21_A_FRAME_R1 positive=6 strict_refused=4 directed=21 prior_guard=3 "
               "fixed=44/92 named=1016830 canonical_rows=YES cold=YES corpus=NO device=NO\n";

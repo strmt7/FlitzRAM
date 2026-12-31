@@ -18,7 +18,7 @@
 namespace flitz::research::adaptive_frame_oracle {
 namespace f=flitz::research::adaptive_frame;
 namespace o=flitz::research::adaptive_oracle;
-namespace sp=flitzzip::research::self_phrase;
+namespace sp=flitz::research::selected_phrase_dependencies::phrase;
 using f::Bytes;
 using f::View;
 using o::ensure;

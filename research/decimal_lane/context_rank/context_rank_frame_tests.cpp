@@ -25,7 +25,7 @@ namespace pf = flitz::research::distance_tail_stripe_frame;
 namespace pfo = flitz::research::distance_tail_stripe_frame_oracle;
 namespace qf = flitz::research::tail_significance_frame;
 namespace qfo = flitz::research::tail_significance_frame_oracle;
-namespace sp = flitzzip::research::self_phrase;
+namespace sp = flitz::research::selected_phrase_dependencies::phrase;
 namespace {
 using f::Bytes;
 using f::View;
@@ -59,6 +59,19 @@ struct Fixture {
     }
     return out;
 }
+#if defined(FLITZ_RAM_CLEAN_PHRASE_PROFILE)
+[[nodiscard]] constexpr std::size_t fixture_uleb128_width(std::size_t value) noexcept {
+    std::size_t width = 1U;
+    while (value >= 128U) {
+        value >>= 7U;
+        ++width;
+    }
+    return width;
+}
+static_assert(fixture_uleb128_width(0U) == 1U && fixture_uleb128_width(127U) == 1U &&
+              fixture_uleb128_width(128U) == 2U && fixture_uleb128_width(16383U) == 2U &&
+              fixture_uleb128_width(16384U) == 3U && fixture_uleb128_width(65536U) == 3U);
+#endif
 [[nodiscard]] Fixture fixture(std::size_t n, const std::vector<Step>& steps, Bytes literal, std::size_t tail) {
     Fixture out{};
     out.literal = std::move(literal);
@@ -66,7 +79,11 @@ struct Fixture {
     std::size_t lit = 0U;
     auto emit = [&](std::size_t count) {
         check(lit <= out.literal.size() && count <= out.literal.size() - lit && count <= n - out.source.size());
+#if defined(FLITZ_RAM_CLEAN_PHRASE_PROFILE)
+        out.plan.raw_lane_price += fixture_uleb128_width(count) + count;
+#else
         out.plan.raw_lane_price += sp::varint_size(count) + count;
+#endif
         for (std::size_t k = 0U; k < count; ++k)
             out.source.push_back(out.literal[lit++]);
     };
