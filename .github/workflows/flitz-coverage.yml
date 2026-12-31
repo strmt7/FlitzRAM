@@ -7,7 +7,7 @@ permissions:
 jobs:
   plan:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
@@ -103,7 +103,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -185,7 +185,20 @@ jobs:
               assert all(x not in (b"",b".",b"..") and not x.endswith((b" ",b".")) for x in value.split(b"/"))
               return value
           checkout=Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True)
-          def current_bytes(path,cap):
+          def cached_attrs(paths):
+              paths=sorted(paths);assert paths and len(paths)==len(set(paths))<=12001
+              for path in paths:safe(path)
+              raw=subprocess.check_output(["git","check-attr","--cached","-z","--stdin","text","eol"],input=b"".join(p+b"\0" for p in paths),timeout=30)
+              assert 0<len(raw)<=16*1024*1024 and raw.endswith(b"\0")
+              fields=raw[:-1].split(b"\0");assert len(fields)==6*len(paths)
+              result={}
+              for i,path in enumerate(paths):
+                  p,t,v,p2,e,w=fields[6*i:6*i+6]
+                  assert p==p2==path and t==b"text" and e==b"eol"
+                  assert v in (b"set",b"unset",b"auto",b"unspecified") and w in (b"lf",b"crlf",b"unset",b"unspecified")
+                  result[path]={"text":v.decode("ascii"),"eol":w.decode("ascii")}
+              return result
+          def current_bytes(path,cap,attrs):
               safe(path);p=checkout.joinpath(*path.decode("ascii").split("/"))
               assert p.resolve(strict=True)==p and p.is_relative_to(checkout) and p.is_file()
               before=p.lstat()
@@ -195,11 +208,20 @@ jobs:
               def identity(s):
                   return (s.st_dev,s.st_ino,s.st_mode,s.st_nlink,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
               assert len(raw)==before.st_size and identity(before)==identity(after)==identity(p.lstat())
-              blob=b"blob "+str(len(raw)).encode("ascii")+b"\0"+raw
-              assert hashlib.new("sha256" if repo=="FlitzRAM" else "sha1",blob,usedforsecurity=False).hexdigest().encode("ascii")==tracked[path][1]
-              return raw
+              def oid(value):
+                  blob=b"blob "+str(len(value)).encode("ascii")+b"\0"+value
+                  return hashlib.new("sha256" if repo=="FlitzRAM" else "sha1",blob,usedforsecurity=False).hexdigest().encode("ascii")
+              canonical=raw;normalization="raw"
+              if oid(raw)!=tracked[path][1]:
+                  assert attrs["text"] in ("set","auto") and attrs["eol"]=="crlf"
+                  canonical=raw.replace(b"\r\n",b"\n")
+                  assert canonical!=raw and b"\r" not in canonical and b"\0" not in raw
+                  assert canonical.replace(b"\n",b"\r\n")==raw and oid(canonical)==tracked[path][1]
+                  normalization="explicit-crlf"
+              return raw,canonical,{"git_attributes":attrs,"normalization":normalization,
+                  "native_bytes":len(canonical),"native_sha256":hashlib.sha256(canonical).hexdigest()}
           config_path=b"tools/ci/flitz_coverage_config.json"
-          config_raw=current_bytes(config_path,1024*1024)
+          _,config_raw,_=current_bytes(config_path,1024*1024,cached_attrs([config_path])[config_path])
           assert hashlib.sha256(config_raw).hexdigest()==producer["config_sha256"]
           config=json.loads(config_raw.decode("ascii"),object_pairs_hook=unique)
           assert json.dumps(config,ensure_ascii=True,sort_keys=True,separators=(",",":"),allow_nan=False).encode("ascii")+b"\n"==config_raw
@@ -221,12 +243,13 @@ jobs:
               assert matches
               if classes[max(matches,key=len)]=="maintained":
                   roster.add(path)
-          allowed={}
+          allowed={};attributes=cached_attrs(roster)
           for row in inventory["files"]:
               if row["class"]=="maintained" and row["language"]=="native":
                   path=safe(row["path"].encode("ascii"))
                   assert path in roster and path not in allowed and tracked[path][1]==row["git"].encode("ascii")
-                  source=current_bytes(path,16*1024*1024)
+                  source,_,native_evidence=current_bytes(path,16*1024*1024,attributes[path])
+                  assert all(row[k]==v for k,v in native_evidence.items())
                   lines=source.count(b"\n")+bool(source and not source.endswith(b"\n"))
                   assert row["bytes"]==len(source) and row["sha256"]==hashlib.sha256(source).hexdigest() and row["lines"]==lines
                   assert b"LCOV_EXCL_" not in source

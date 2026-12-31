@@ -57,6 +57,158 @@ class Hold(ValueError):
     """Known precondition or metadata refusal; not a coverage claim."""
 
 
+SAFE_HOLD_REASONS = frozenset(
+    {
+        "artifact-roster",
+        "capture-after-child",
+        "child-nonzero",
+        "class",
+        "classes",
+        "cmake-image",
+        "cmake-version",
+        "commit-bind",
+        "compiler",
+        "config-canonical",
+        "config-git-role",
+        "config-post",
+        "config-role",
+        "config-schema",
+        "configuration",
+        "coverage-exclusion-marker",
+        "ctest-count",
+        "ctest-roster",
+        "ctest-schema",
+        "deadline",
+        "definition",
+        "direct-arguments",
+        "direct-case-duplicate",
+        "direct-dep-empty",
+        "direct-dep-role",
+        "direct-dep-root",
+        "direct-dep-spelling",
+        "direct-duplicate-target",
+        "direct-empty",
+        "direct-flags",
+        "direct-link",
+        "direct-macro",
+        "direct-main-dep",
+        "direct-name",
+        "direct-platform",
+        "direct-source-role",
+        "direct-sources",
+        "direct-targets",
+        "disabled-registered-test",
+        "disk-after-child",
+        "disk-before-child",
+        "disk-gate",
+        "duplicate-class",
+        "duplicate-key",
+        "duplicate-object",
+        "duplicate-target",
+        "enabled-lanes-empty",
+        "export-diagnostic",
+        "file-api-index",
+        "file-changed",
+        "file-shape",
+        "fresh-disk",
+        "fresh-output",
+        "git-attrs-eol",
+        "git-attrs-roster",
+        "git-attrs-text",
+        "git-attrs-wire",
+        "git-crlf-shape",
+        "git-format",
+        "git-index-stage",
+        "git-roster",
+        "hosted-required",
+        "instrumented-empty",
+        "junit-fail",
+        "junit-incomplete",
+        "junit-roster",
+        "junit-status",
+        "junit-unexpected-skip",
+        "junit-unsafe",
+        "lane",
+        "lane-missing",
+        "lane-not-admitted",
+        "lane-platform",
+        "lcov-alias-collision",
+        "lcov-lines",
+        "lcov-unbound-source",
+        "maintained-compiled-empty",
+        "matrix-options",
+        "merge-diagnostic",
+        "metadata-command",
+        "missing-instrumentation",
+        "model-root",
+        "native-SDK-env",
+        "native-lanes",
+        "native-options",
+        "ninja-deps-count",
+        "ninja-deps-header",
+        "ninja-deps-row",
+        "ninja-version",
+        "object-changed",
+        "object-post",
+        "object-profile-byte-cap",
+        "object-shape",
+        "object-short-read",
+        "path-components",
+        "path-identity",
+        "path-syntax",
+        "profile-byte-cap",
+        "profile-count",
+        "profile-name",
+        "profile-post",
+        "profile-runtime",
+        "python-lane",
+        "response-argument",
+        "run-bind",
+        "schema-fields",
+        "source-dir",
+        "source-empty",
+        "source-mode",
+        "source-post",
+        "source-roster-cap",
+        "stock-preflight",
+        "stock-tool-missing",
+        "stock-tool-shape",
+        "stock-version",
+        "string-list",
+        "target-kind",
+        "target-type",
+        "tool",
+        "tool-name",
+        "tracked-source-byte-mismatch",
+        "unclassified-code",
+        "version",
+        "write-readback",
+    }
+)
+
+
+def diagnostic_reason(error):
+    if isinstance(error, Hold):
+        if len(error.args) == 1 and type(error.args[0]) is str and error.args[0] in SAFE_HOLD_REASONS:
+            return error.args[0]
+        return "hold-unclassified"
+    if isinstance(error, subprocess.TimeoutExpired):
+        return "stdlib-timeout"
+    if isinstance(error, OSError):
+        return "stdlib-os"
+    if isinstance(error, ET.ParseError):
+        return "stdlib-xml"
+    if isinstance(error, ValueError):
+        return "stdlib-value"
+    if isinstance(error, TypeError):
+        return "stdlib-type"
+    if isinstance(error, KeyError):
+        return "stdlib-key"
+    if isinstance(error, IndexError):
+        return "stdlib-index"
+    return "stdlib-unclassified"
+
+
 def require(ok, reason):
     if not ok:
         raise Hold(reason)
@@ -154,13 +306,13 @@ def string_list(obj, cap=512):
     return obj
 
 
-def command_capture(argv, cwd, env, timeout=30, max_bytes=8 * MIB):
+def command_capture(argv, cwd, env, timeout=30, max_bytes=8 * MIB, input_bytes=None):
     # Only small metadata/catalog/version commands use memory capture.
     result = subprocess.run(
         argv,
         cwd=cwd,
         env=env,
-        stdin=subprocess.DEVNULL,
+        **({"stdin": subprocess.DEVNULL} if input_bytes is None else {"input": input_bytes}),
         capture_output=True,
         timeout=timeout,
         check=False,
@@ -194,20 +346,62 @@ def tool(name):
     return str(p)
 
 
-def exact_version(program, expected, cwd, env):
-    raw = command_capture([program, "--version"], cwd, env, max_bytes=64 * 1024)
-    banner = raw.decode("utf-8", "strict")
-    versions = re.findall(r"(?<![A-Za-z0-9.])(?:version\s+)(\d+\.\d+\.\d+)(?![.\d])", banner, re.I)
-    require(versions and all(v == expected for v in versions), "stock-version")
-    return {
-        "version": expected,
-        "banner_sha256": hashlib.sha256(raw).hexdigest(),
-        "binary": file_digest(Path(program).resolve(strict=True)),
-    }
+def observed_version(raw, ninja=False):
+    if ninja:
+        values = [raw.decode("utf-8", "strict").strip()]
+    else:
+        banner = raw.decode("utf-8", "strict")
+        values = re.findall(r"(?<![A-Za-z0-9.])(?:version\s+)(\d+\.\d+\.\d+)(?![.\d])", banner, re.I)
+    if values and len(set(values)) == 1 and re.fullmatch(r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}", values[0]):
+        return values[0]
+    return None
 
 
-def config_read(path):
-    raw = immutable_file(path, MIB)
+def stock_preflight(opt, root, env):
+    # Stock roles are fixed by the validated schema. Never echo executable paths or banners.
+    roles = ("cc", "cxx", "cov", "profdata", "clang")
+    expected = dict.fromkeys(roles, opt["llvm_version"])
+    if opt["kind"] == "cmake":
+        roles += ("cmake", "ctest", "ninja")
+        expected["ninja"] = opt["ninja_version"]
+        try:
+            expected["cmake"] = expected["ctest"] = cmake_version(opt, env)
+        except Hold:
+            print("COVERAGE_STOCK role=cmake-image state=HOLD reason=cmake-image", flush=True)
+    names = {}
+    versions = {}
+    for role in roles:
+        actual = None
+        try:
+            names[role] = tool(opt["tools"][role])
+            if role not in expected:
+                raise Hold("cmake-image")
+            raw = command_capture([names[role], "--version"], root, env, max_bytes=64 * 1024)
+            actual = observed_version(raw, ninja=role == "ninja")
+            if role == "ninja":
+                require(actual == expected[role], "ninja-version")
+            else:
+                require(actual == expected[role], "stock-version")
+            versions[role] = {
+                "version": actual,
+                "binary": file_digest(Path(names[role]).resolve(strict=True)),
+            }
+            if role != "ninja":
+                versions[role]["banner_sha256"] = hashlib.sha256(raw).hexdigest()
+        except (Hold, OSError, ValueError, TypeError, KeyError, IndexError, subprocess.TimeoutExpired) as error:
+            print(
+                f"COVERAGE_STOCK role={role} state=HOLD reason={diagnostic_reason(error)}"
+                f" observed={actual or 'unassessed'}",
+                flush=True,
+            )
+        else:
+            print(f"COVERAGE_STOCK role={role} state=PASS observed={actual}", flush=True)
+    require(set(versions) == set(roles), "stock-preflight")
+    return names, versions
+
+
+def config_read(path, admitted_raw=None):
+    raw = immutable_file(path, MIB) if admitted_raw is None else admitted_raw
     cfg = decode(raw)
     require(wire(cfg) == raw, "config-canonical")
     keyset(cfg, "schema repo classes native_lanes python_lane")
@@ -350,6 +544,76 @@ def classify(name, config):
     return language, role
 
 
+def parse_attributes(raw, paths):
+    require(type(raw) is bytes and raw.endswith(b"\x00"), "git-attrs-wire")
+    fields = raw[:-1].split(b"\x00")
+    require(len(fields) == 6 * len(paths), "git-attrs-roster")
+    result = {}
+    for i, path in enumerate(paths):
+        name = path.encode("ascii")
+        got = fields[6 * i : 6 * i + 6]
+        require(got[0] == got[3] == name and got[1] == b"text" and got[4] == b"eol", "git-attrs-roster")
+        text, eol = got[2].decode("ascii"), got[5].decode("ascii")
+        require(text in ("set", "unset", "auto", "unspecified"), "git-attrs-text")
+        require(eol in ("lf", "crlf", "unset", "unspecified"), "git-attrs-eol")
+        result[path] = {"text": text, "eol": eol}
+    return result
+
+
+def git_attributes(git, root, env, paths):
+    require(paths and len(paths) == len(set(paths)) and len(paths) <= MAX_FILES, "git-attrs-roster")
+    for path in paths:
+        safe_name(path)
+    raw = command_capture(
+        [git, "check-attr", "--cached", "-z", "--stdin", "text", "eol"],
+        root,
+        env,
+        max_bytes=16 * MIB,
+        input_bytes=b"".join(path.encode("ascii") + b"\x00" for path in paths),
+    )
+    return parse_attributes(raw, paths)
+
+
+def tracked_body(body, native, fmt, attrs):
+    def oid(data):
+        prefix = b"blob " + str(len(data)).encode("ascii") + b"\x00"
+        return hashlib.new(fmt, prefix + data, usedforsecurity=False).hexdigest()
+
+    canonical = body
+    normalization = "raw"
+    if oid(body) != native:
+        require(attrs["text"] in ("set", "auto") and attrs["eol"] == "crlf", "tracked-source-byte-mismatch")
+        canonical = body.replace(b"\r\n", b"\n")
+        require(canonical != body and b"\r" not in canonical and b"\x00" not in body, "git-crlf-shape")
+        require(canonical.replace(b"\n", b"\r\n") == body, "git-crlf-shape")
+        require(oid(canonical) == native, "tracked-source-byte-mismatch")
+        normalization = "explicit-crlf"
+    return canonical, {
+        "git_attributes": attrs,
+        "normalization": normalization,
+        "native_bytes": len(canonical),
+        "native_sha256": hashlib.sha256(canonical).hexdigest(),
+    }
+
+
+def tracked_config(root, name, env):
+    require(name == "tools/ci/flitz_coverage_config.json", "config-role")
+    git = tool("git")
+    fmt = command_capture([git, "rev-parse", "--show-object-format"], root, env).decode().strip()
+    require(fmt in ("sha1", "sha256"), "git-format")
+    raw = command_capture([git, "ls-files", "--stage", "-z", "--", name], root, env)
+    require(raw.count(b"\x00") == 1 and raw.endswith(name.encode("ascii") + b"\x00"), "config-git-role")
+    info, path = raw[:-1].split(b"\t", 1)
+    mode, digest, stage = info.decode("ascii").split(" ")
+    require(
+        path == name.encode("ascii") and mode == "100644" and stage == "0",
+        "config-git-role",
+    )
+    attrs = git_attributes(git, root, env, [name])[name]
+    body = immutable_file(inside(root, name), MIB)
+    return tracked_body(body, digest, fmt, attrs)[0]
+
+
 def source_inventory(root, cfg, env):
     git = tool("git")
     fmt = command_capture([git, "rev-parse", "--show-object-format"], root, env).decode().strip()
@@ -362,7 +626,7 @@ def source_inventory(root, cfg, env):
     )
     raw = command_capture([git, "ls-files", "--stage", "-z"], root, env, max_bytes=16 * MIB)
     require(raw.endswith(b"\x00"), "git-roster")
-    source = {}
+    roles = {}
     names = set()
     for item in raw[:-1].split(b"\x00"):
         info, name_raw = item.split(b"\t", 1)
@@ -373,9 +637,14 @@ def source_inventory(root, cfg, env):
         role = classify(name, cfg)
         if role is None:
             continue
-        language, classification = role
         safe_name(name)
-        require(len(source) < MAX_FILES, "source-roster-cap")
+        require(len(roles) < MAX_FILES, "source-roster-cap")
+        roles[name] = (mode, digest, *role)
+    require(roles, "source-empty")
+    attributes = git_attributes(git, root, env, sorted(roles))
+    source = {}
+    for name, (mode, digest, language, classification) in roles.items():
+        attrs = attributes[name]
         if classification in ("vendor", "generated"):
             # Native object ID and explicit class only; do not read vendor/generated body.
             source[name] = {
@@ -386,14 +655,15 @@ def source_inventory(root, cfg, env):
                 "sha256": None,
                 "bytes": None,
                 "lines": None,
+                "git_attributes": attrs,
+                "normalization": None,
+                "native_sha256": None,
+                "native_bytes": None,
             }
             continue
         require(mode in ("100644", "100755"), "source-mode")
-        p = inside(root, name)
-        body = immutable_file(p)
-        prefix = b"blob " + str(len(body)).encode("ascii") + b"\x00"
-        native = hashlib.new(fmt, prefix + body, usedforsecurity=False).hexdigest()
-        require(native == digest, "tracked-source-byte-mismatch")
+        body = immutable_file(inside(root, name))
+        _, native_evidence = tracked_body(body, digest, fmt, attrs)
         if language == "native" and classification == "maintained":
             require(b"LCOV_EXCL_" not in body, "coverage-exclusion-marker")
         source[name] = {
@@ -404,8 +674,8 @@ def source_inventory(root, cfg, env):
             "sha256": hashlib.sha256(body).hexdigest(),
             "bytes": len(body),
             "lines": body.count(b"\n") + bool(body and not body.endswith(b"\n")),
+            **native_evidence,
         }
-    require(source, "source-empty")
     return head, source
 
 
@@ -560,19 +830,7 @@ def native(root, work, cfg, lane, config_pin, env):
     require(opt["enabled"] and sys.platform == opt["platform"], "lane-not-admitted")
     gate = opt["min_free_gib"] * GIB
     require(shutil.disk_usage(work).free >= gate, "fresh-disk")
-    names = {
-        k: tool(v) for k, v in opt["tools"].items() if opt["kind"] == "cmake" or k not in ("cmake", "ctest", "ninja")
-    }
-    versions = {
-        k: exact_version(names[k], opt["llvm_version"], root, env) for k in ("cc", "cxx", "cov", "profdata", "clang")
-    }
-    if opt["kind"] == "cmake":
-        selected_cmake = cmake_version(opt, env)
-        versions["cmake"] = exact_version(names["cmake"], selected_cmake, root, env)
-        versions["ctest"] = exact_version(names["ctest"], selected_cmake, root, env)
-        ninja_version = command_capture([names["ninja"], "--version"], root, env, max_bytes=4096).decode().strip()
-        require(ninja_version == opt["ninja_version"], "ninja-version")
-        versions["ninja"] = {"version": ninja_version, "binary": file_digest(Path(names["ninja"]).resolve(strict=True))}
+    names, versions = stock_preflight(opt, root, env)
     head, inventory = source_inventory(root, cfg, env)
     build = work / "build"
     build.mkdir()
@@ -830,6 +1088,10 @@ def native(root, work, cfg, lane, config_pin, env):
     export("coverage.raw", ["-instr-profile=" + str(merged), "-check-binary-ids"])
     after_head, after_source = source_inventory(root, cfg, env)
     require(after_head == head and after_source == inventory, "source-post")
+    require(
+        hashlib.sha256(tracked_config(root, "tools/ci/flitz_coverage_config.json", env)).hexdigest() == config_pin,
+        "config-post",
+    )
     for name, pin in objects.items():
         require(file_digest(inside(build, name)) == {k: v for k, v in pin.items() if k != "path"}, "object-post")
     run = {
@@ -925,7 +1187,8 @@ def main():
             "hosted-required",
         )
         root = Path(os.environ["GITHUB_WORKSPACE"]).resolve(strict=True)
-        cfg, config_pin = config_read(inside(root, args.config))
+        raw_config = tracked_config(root, args.config, dict(os.environ))
+        cfg, config_pin = config_read(inside(root, args.config), raw_config)
         if args.matrix:
             require(args.lane is None and args.output is None, "matrix-options")
             rows = [
@@ -970,9 +1233,18 @@ def main():
         env["DEBUGINFOD_URLS"] = ""
         native(root, work, cfg, args.lane, config_pin, env)
         return 0
-    except (Hold, OSError, ValueError, TypeError, KeyError, IndexError, ET.ParseError, subprocess.TimeoutExpired):
-        # No arbitrary body, paths, subprocess output, or error trace in public log.
-        print("COVERAGE_PRODUCER HOLD", flush=True)
+    except (
+        Hold,
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        IndexError,
+        ET.ParseError,
+        subprocess.TimeoutExpired,
+    ) as error:
+        # Only the finite source-authored label or typed category is public.
+        print("COVERAGE_PRODUCER HOLD reason=" + diagnostic_reason(error), flush=True)
         return 78
 
 

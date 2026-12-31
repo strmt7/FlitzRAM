@@ -1,6 +1,8 @@
 """Pure invented controls for the shared coverage producer (no tools or compiler launched)."""
 
 import copy
+import hashlib
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,10 +15,14 @@ from flitz_coverage_produce import (
     coverage_source_lists,
     decode,
     dependency_closure,
+    diagnostic_reason,
     direct_closure,
     exclusive,
     junit_results,
+    observed_version,
+    parse_attributes,
     safe_name,
+    tracked_body,
     wire,
 )
 
@@ -214,6 +220,77 @@ class ProducerControls(unittest.TestCase):
             v["enabled"] = True
             with self.assertRaises(Hold):
                 config_read(self.write(Path(td), "bad.json", wire(c)))
+
+    def test_exact_finite_diagnostics(self):
+        for error, expected in (
+            (Hold("stock-tool-missing"), "stock-tool-missing"),
+            (Hold("git-crlf-shape"), "git-crlf-shape"),
+            (Hold("DO_NOT_DISCLOSE invented path"), "hold-unclassified"),
+            (Hold("secret-safe-looking"), "hold-unclassified"),
+            (OSError("invented secret"), "stdlib-os"),
+            (ValueError("invented secret"), "stdlib-value"),
+            (subprocess.TimeoutExpired("invented command", 1), "stdlib-timeout"),
+        ):
+            self.assertEqual(diagnostic_reason(error), expected)
+
+    def test_stock_semver_no_banner_output(self):
+        self.assertEqual(observed_version(b"Ubuntu clang version 22.1.2\nOther text"), "22.1.2")
+        self.assertEqual(observed_version(b"LLVM version 22.1.2\nLLVM version 22.1.2"), "22.1.2")
+        self.assertIsNone(observed_version(b"clang version 22.1.2\nother version 22.1.1"))
+        self.assertIsNone(observed_version(b"clang version 9999.1.2"))
+        self.assertEqual(observed_version(b"1.13.2\n", ninja=True), "1.13.2")
+        self.assertIsNone(observed_version(b"1.13.2 secret", ninja=True))
+
+    def test_cached_git_attribute_exact_roster(self):
+        names = ["src/one.cpp", "src/two.hpp"]
+        raw = (
+            b"src/one.cpp\x00text\x00auto\x00src/one.cpp\x00eol\x00crlf\x00"
+            b"src/two.hpp\x00text\x00set\x00src/two.hpp\x00eol\x00lf\x00"
+        )
+        self.assertEqual(
+            parse_attributes(raw, names),
+            {"src/one.cpp": {"text": "auto", "eol": "crlf"}, "src/two.hpp": {"text": "set", "eol": "lf"}},
+        )
+        for bad in (
+            raw[:-1],
+            raw + raw,
+            raw.replace(b"src/one.cpp", b"src/bad.cpp", 1),
+            raw.replace(b"text", b"filter", 1),
+            raw.replace(b"auto", b"foreign", 1),
+            raw.replace(b"crlf", b"foreign", 1),
+        ):
+            with self.assertRaises(Hold):
+                parse_attributes(bad, names)
+
+    def test_explicit_crlf_native_and_physical_evidence(self):
+        canonical = b"line 1\nline 2\n"
+        physical = canonical.replace(b"\n", b"\r\n")
+        attrs = {"text": "auto", "eol": "crlf"}
+        for fmt in ("sha1", "sha256"):
+            native = hashlib.new(fmt, b"blob 14\x00" + canonical, usedforsecurity=False).hexdigest()
+            value, evidence = tracked_body(physical, native, fmt, attrs)
+            self.assertEqual(value, canonical)
+            self.assertEqual(
+                evidence,
+                {
+                    "git_attributes": attrs,
+                    "normalization": "explicit-crlf",
+                    "native_bytes": len(canonical),
+                    "native_sha256": hashlib.sha256(canonical).hexdigest(),
+                },
+            )
+            self.assertEqual(tracked_body(canonical, native, fmt, attrs)[1]["normalization"], "raw")
+            for body, attributes in (
+                (physical, {"text": "unspecified", "eol": "crlf"}),
+                (physical, {"text": "unset", "eol": "crlf"}),
+                (physical, {"text": "auto", "eol": "lf"}),
+                (b"line 1\r\nline 2\n", attrs),
+                (b"line 1\r\nline 2\r", attrs),
+                (b"line 1\r\nline 2\x00\r\n", attrs),
+                (physical + b"changed", attrs),
+            ):
+                with self.assertRaises(Hold):
+                    tracked_body(body, native, fmt, attributes)
 
 
 if __name__ == "__main__":
