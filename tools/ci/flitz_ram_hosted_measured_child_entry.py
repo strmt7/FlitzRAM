@@ -30,7 +30,7 @@ INPUTS = (
 )
 MAX = 16 * 1024 * 1024
 MUTATED = False
-PROGRESS_SEQUENCES={"NEUTRAL":"ABCDEFGHIJKLM","ROUTE":"ABCDEFGKNOPQRSLM"}
+PROGRESS_SEQUENCES={"NEUTRAL":"ABCDEFGHIJKLM","ROUTE":"ABCDEFGKNTUVOPQRSLM"}
 
 
 def need(ok):
@@ -46,7 +46,7 @@ def unknown():
 
 
 class Progress:
-    """One inherited nonblocking pipe; at most 16 enum bytes (13 neutral), never payload."""
+    """One inherited nonblocking pipe; at most 19 enum bytes (13 neutral), never payload."""
     def __init__(self,fd,mode):
         need(type(fd) is int and fd>=3 and mode in PROGRESS_SEQUENCES and
              stat.S_ISFIFO(os.fstat(fd).st_mode) and not os.get_blocking(fd))

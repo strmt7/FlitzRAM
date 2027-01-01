@@ -30,7 +30,7 @@ import types
 import urllib.request
 import zipfile
 
-ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34538,"1364a666657bc24d2277971598a16123069cb4469fbb784cf2b9ee272dc3b0ef","0a9bbd33a40a47d84057c515705617911818de2c","6aa68257ec628165fc35dceef9253ed3b06d7b23d08a39f9491be2bd433c58d7"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[17286,"b6f29a4509bccfdff77aedc144a2119e4852257e26362b65904a749f2155f548","0a738fe56c547e1c2b6aefe6f7d53be9e7c826dc","950ef3020581eb869446860a1971d6b9091f2c3c2f2d96898a11c04631fec291"],"flitz_ram_hosted_measured_child_entry.py":[19334,"437777efd6258481c2e98bcc6c0f1aeea55228b6c9c58a3a09a6a5fea37bbe0f","ec338076bd98a88b6d376fa0cd4df3d63de8d4ec","755a16a5226aefa7e3acd1e2ba51b5fd7b26ca26669d743a311cc315f690e68f"],"flitz_ram_hosted_measured_runtime.py":[9112,"8c7fd88b9bb8fe7714da19821af68a22aa0fa948ea02a83552ca9a613ee2eca8","3bec86bd28e4436f79d8093e349b0303f9da8f0c","876d8fdff97404b0c08b14b97831124a994ff40fccfd0eca9323d81bb068fb59"]}
+ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34538,"1364a666657bc24d2277971598a16123069cb4469fbb784cf2b9ee272dc3b0ef","0a9bbd33a40a47d84057c515705617911818de2c","6aa68257ec628165fc35dceef9253ed3b06d7b23d08a39f9491be2bd433c58d7"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[17286,"b6f29a4509bccfdff77aedc144a2119e4852257e26362b65904a749f2155f548","0a738fe56c547e1c2b6aefe6f7d53be9e7c826dc","950ef3020581eb869446860a1971d6b9091f2c3c2f2d96898a11c04631fec291"],"flitz_ram_hosted_measured_child_entry.py":[19337,"f6d3c14dcbe4839502eaf58afa780c4d34227e2ecc267a25fe04018f18e1d088","854cf646a76b2d32c202ec5a225462e91c173b8a","7a8014ab01bccc9926c813ab0d5e926c55e5fc936bac4f72ab92e539f7c0fb93"],"flitz_ram_hosted_measured_runtime.py":[9218,"e3fa747970c6c58bf81731ffcd95f99bccd0b6ed527aa4a5f7b3a7997cc5a3d5","30b25f10da55a39b346efffcf02bca2f8249cf4e","f295dd7b7da732072d730567612ab01754e4d1838493ac1d43e518b165180f8f"]}
 STATIC_HELPERS={
     "flitz_python_static_coverage.py":[38890,"bb3b4c927746a733d3604e9f191339700900a4b135be81123be32b7bb1496424","7195dc129667c8da45e86523d6c38e83d1c7fd49","12f1cda21fd34ae1967a4fd30a8bbe2d17c76f8558ed62ff5a29e538587d7539"],
     "flitz_python_static_wheel.py":[20823,"fc5de66d87ff973c68b7f4889f894c90c76879ff933bbad389ae779060d8655d","34203f66c7bce1f4c9ba39b9353f95f56d466908","7baf86528d2606cf0057b24632b5b08a8fda3740df87ed66376e2c545d959f37"],
@@ -48,8 +48,9 @@ PROGRESS_LABELS={"A":"CONTEXT","B":"ACTORS","C":"EFFECT_AND_WHEEL","D":"MEMORY_R
                  "F":"STATIC_RETIRED","G":"TRACE_ENTRY","H":"SCRIPT_RUNNING","I":"TRACE_RETIRED","J":"REPORTER",
                  "K":"MEMORY_RETIRED","L":"RESULT_READY","M":"RESULT_PUBLISHED",
                  "N":"POST_MEMORY_SOURCE_BEGIN","O":"POST_MEMORY_SOURCE_CLOSED","P":"RUNTIME_RESULT_SELECTED",
-                 "Q":"CHILD_RESULT_SERIALIZED","R":"CHILD_EFFECTS_CLOSED","S":"CHILD_INPUTS_REJOINED"}
-PROGRESS_SEQUENCES={"neutral":"ABCDEFGHIJKLM","route":"ABCDEFGKNOPQRSLM"}
+                 "Q":"CHILD_RESULT_SERIALIZED","R":"CHILD_EFFECTS_CLOSED","S":"CHILD_INPUTS_REJOINED",
+                 "T":"POST_MEMORY_SOURCE_SCAN_RETURNED","U":"POST_MEMORY_SOURCE_IDENTITY_EQUAL","V":"POST_MEMORY_TRACE_HOOKS_CLOSED"}
+PROGRESS_SEQUENCES={"neutral":"ABCDEFGHIJKLM","route":"ABCDEFGKNTUVOPQRSLM"}
 
 
 def need(ok):
@@ -290,9 +291,10 @@ def progress_terminal_controls():
     neutral=PROGRESS_SEQUENCES["neutral"];route=PROGRESS_SEQUENCES["route"]
     good=((neutral,neutral,0),(route,route,0),(neutral,"",78),(route,"",78),(route,route[:-2],78))
     adverse=((route,route[:-1],0),(route,"ABCDEFGK",78),(neutral,neutral[:-2],78),
-             (route,"ABCDEFGKO",78),(route,route,79),(route,route,True),(route,route+"M",0),("invented", "",78))
+             (route,"ABCDEFGKO",78),(route,route,79),(route,route,True),(route,route+"M",0),("invented", "",78),
+             (route,"ABCDEFGKNT",78),(route,"ABCDEFGKNTU",0),(route,"ABCDEFGKNTUV",78))
     need(all(progress_terminal_shape(*x) for x in good) and all(not progress_terminal_shape(*x) for x in adverse))
-    return 13
+    return 16
 
 
 def progress_controls():
@@ -300,14 +302,16 @@ def progress_controls():
     need(progress_extension(neutral,"",neutral.encode())==neutral and
          progress_extension(route,"ABC",route[3:].encode())==route and
          progress_extension(route,"",b"")=="" and
-         progress_extension(route,"ABCDEFGK",b"NOPQRSLM")==route and
-         progress_extension(route,"ABCDEFGKNOP",b"QRS")==route[:-2])
-    n=5
+         progress_extension(route,"ABCDEFGK",b"NTUVOPQRSLM")==route and
+         progress_extension(route,"ABCDEFGKNTUVOP",b"QRS")==route[:-2] and
+         progress_extension(route,"ABCDEFGKN",b"TUV")==route[:12])
+    n=6
     for args in ((neutral,"A",b"A"),(route,"",bytearray(b"A")),
                  (neutral,"",b"X"),(neutral,neutral,b"A"),
                  (route,"ABCDEFG",b"H"),(neutral,"X",b"A"),
                  (neutral,"",b"\xff"),("ABC","",b"A"),
-                 (route,"ABCDEFGK",b"O"),(route,"ABCDEFGKNOP",b"RS"),(route,route[:-1],b"MM")):
+                 (route,"ABCDEFGK",b"O"),(route,"ABCDEFGKNTUVOP",b"RS"),(route,route[:-1],b"MM"),
+                 (route,"ABCDEFGKN",b"U"),(route,"ABCDEFGKNT",b"V"),(route,"ABCDEFGKNTU",b"O")):
         try:progress_extension(*args)
         except (ValueError,TypeError):n+=1
         else:raise ValueError("progress-negative-unrefused")
@@ -686,7 +690,7 @@ def parent_proof_controls(normal):
 def main():
     global MUTATED,PHASE,DIAG_GATE
     identity,workspace,temp,parent,event_raw,event_ref=identity_env()
-    need(progress_controls()==16 and progress_terminal_controls()==13 and ledger_auxiliary_controls()==15 and bootstrap_import_controls()==5)
+    need(progress_controls()==20 and progress_terminal_controls()==16 and ledger_auxiliary_controls()==15 and bootstrap_import_controls()==5)
     PHASE="BOOTSTRAP"
     prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
     PHASE="BOOTSTRAP_PARENT_PROOF_CONTROLS"
@@ -799,7 +803,7 @@ def main():
             "neutral_process":neutral_process,"route_processes":processes,"parent_proofs":parent_proofs,
             "record_pins":approved,"artifact_pins":{n:pin(b) for n,b in documents.items()},
             "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
-            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":16,"progress_terminal_controls":13,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"whole_project_coverage":False,"disk_profile":False,"provider":False}
+            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"whole_project_coverage":False,"disk_profile":False,"provider":False}
     documents["measured.receipt.json"]=wire(actual)
     need(sum(map(len,documents.values()))<=32*1024*1024 and all(0<len(b)<=MAX for b in documents.values()))
     output.mkdir(mode=0o700)
