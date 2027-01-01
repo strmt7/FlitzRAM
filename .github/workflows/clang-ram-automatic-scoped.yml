@@ -124,7 +124,7 @@ jobs:
               "tools/ci/clang_ram_automatic_child.py": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
               "tools/ci/clang_ram_automatic_host.py": (28455, "fa0c1f77a89a426b1eaeab4454a8eb0d86769769e0a3552a6da86b6116c29bbf"),
               "tools/ci/clang_ram_automatic_route.py": (15620, "2f1d82ba7d81f55d293eacd4d9e7fcc52c37d4dd387a15e22a281654859fec71"),
-              "tools/ci/clang_ram_automatic_route_policy.json": (2212, "1522bdd5cb6bbc841c1c36c0d9b0133be5b48cd3c4bc24508fb946905a012e95"),
+              "tools/ci/clang_ram_automatic_route_policy.json": (2222, "6fcbcf0cc6676b0d333e422a371ffcfde1780ff593610e017567475087b977fd"),
               "tools/ci/clang_ram_automatic_scoped_sarif.py": (28695, "c40197592ecdff1931361cdd909d4444c5af08f085d2efe2b19a3a960fbac7fe"),
               "tools/ci/clang_ram_direct_analyzer.py": (91935, "ce6f82fe2020e3751a8bd20c6b269e2dacaebbdc820a4e943f6968449346fb94"),
               "tools/ci/clang_ram_direct_enrollment.json": (62732, "1b34c1f6d863e30153d5af1e6ef520de584a5346f9ed8277ccc7d2b2e0925f49"),
@@ -215,7 +215,7 @@ jobs:
           def retain_sources():
               global source_unknown
               need(len(PINS) == len(slots) == 25
-                   and sum(pair[0] for pair in PINS.values()) == 1235752)
+                   and sum(pair[0] for pair in PINS.values()) == 1235762)
               for i, (name, pin) in enumerate(PINS.items()):
                   path = source / name
                   need(path.resolve(strict=True) == path)
