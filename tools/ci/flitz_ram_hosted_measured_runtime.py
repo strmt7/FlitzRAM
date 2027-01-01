@@ -6,7 +6,9 @@ never acquires or installs suppliers, emits SQLite/profile files, contacts
 providers, or authorizes arbitrary source execution. One fresh process per
 neutral or ordinary whole script; no successor on ambiguous trace/memory.
 """
+import math
 import os
+import resource
 import sys
 import threading
 from pathlib import Path
@@ -131,12 +133,79 @@ def runtime_neutral(normal,core,adapter,analyser,ledger,package,source,wheel,out
     return guarded(core,run,memory,trace)
 
 
+def cpu_bucket(user,system):
+    # Finite, coarse diagnostic only; no resource-cap change or result evidence.
+    need(type(user) in (float,int) and type(system) in (float,int) and
+         math.isfinite(user) and math.isfinite(system) and user>=0 and system>=0)
+    total=user+system;need(math.isfinite(total))
+    return str(sum(total>=v for v in (90.0,120.0,140.0,160.0,170.0,175.0,178.0,180.0)))
+
+
+def cpu_bucket_controls():
+    good=((0,0,"0"),(89.999,0,"0"),(80,10,"1"),(120,0,"2"),(140,0,"3"),(160,0,"4"),
+          (170,0,"5"),(175,0,"6"),(178,0,"7"),(180,0,"8"),(179.9,0.2,"8"))
+    need(all(cpu_bucket(a,b)==c for a,b,c in good))
+    bad=((True,0),(0,False),(-1,0),(0,-1),(float("nan"),0),(0,float("inf")),(1e308,1e308))
+    for a,b in bad:
+        try:cpu_bucket(a,b)
+        except (ValueError,TypeError,OverflowError):pass
+        else:raise ValueError("cpu-bucket-control")
+    return len(good)+len(bad)
+
+
+def validator_source_check(analyser,inventory,progress):
+    need(type(inventory) is dict and len(inventory)==161 and list(inventory)==sorted(inventory))
+    rootmark = analyser.directory(analyser.ROOT, True)
+    progress("W")
+    expected_dirs = {analyser.ROOT}
+    for path in inventory:
+        q = analyser.ROOT / path
+        expected_dirs.update(x for x in q.parents if x.is_relative_to(analyser.ROOT))
+    found_files = set()
+    found_dirs = {analyser.ROOT}
+    todo = [analyser.ROOT]
+    while todo:
+        current = todo.pop()
+        analyser.directory(current, True)
+        for q in current.iterdir():
+            analyser.need(len(found_files) + len(found_dirs) <= analyser.MAX_NATIVE_ROWS and q.is_relative_to(analyser.ROOT))
+            st = q.lstat()
+            if analyser.stat.S_ISDIR(st.st_mode):
+                analyser.need(q in expected_dirs and q not in found_dirs)
+                found_dirs.add(q)
+                todo.append(q)
+            else:
+                analyser.need(analyser.stat.S_ISREG(st.st_mode) and st.st_nlink == 1)
+                role = q.relative_to(analyser.ROOT).as_posix()
+                analyser.need(role in inventory and role not in found_files)
+                found_files.add(role)
+    analyser.need(found_files == set(inventory) and found_dirs == expected_dirs and analyser.directory(analyser.ROOT, True) == rootmark)
+    progress("X")
+    marks = {}
+    for path, row in inventory.items():
+        progress("a")
+        h, raw, stamp = analyser.held(analyser.ROOT / path, row["bytes"], row["sha256"], keep=True, limit=16 * 1024 * 1024)
+        progress("b")
+        analyser.need(analyser.blob_pin(raw) == row["pin4"] and h == row["sha256"])
+        normal = raw.replace(b"\r\n", b"\n")
+        analyser.need(
+            b"\r" not in normal
+            and normal.count(b"\n") + int(bool(normal) and not normal.endswith(b"\n")) == row["physical_lines"]
+        )
+        marks[path] = stamp
+        progress("c")
+    progress("Y")
+    return rootmark, marks
+
+
 def measured_route(normal,core,analyser,ledger,package,source,wheel,output,admission,slot,progress):
     """One exact admitted current whole script; no parent proof or compact union here."""
     need(type(admission) is dict and slot in admission["contracts"])
     plan=admission["plan"];reviewed=admission["reviewed"];contract=admission["contracts"][slot]
     route=core.direct_contract(normal,plan,reviewed,contract,normal.pin4(contract))
     need(route["slot_id"]==slot)
+    diagnostic=slot=="ordinary-coverage-validator"
+    if diagnostic:need(cpu_bucket_controls()==18)
     inv={r["path"]:{**r,"bytes":r["pin4"][0],"sha256":r["pin4"][1]} for r in plan["inventory"]}
     memory=prepare(core,analyser,package,source,wheel,output);trace=[None]
     progress("D")
@@ -152,7 +221,12 @@ def measured_route(normal,core,analyser,ledger,package,source,wheel,output,admis
         memory.complete(2)
         progress("K")
         progress("N")
-        after=analyser.source_check(inv)
+        if diagnostic:
+            usage=resource.getrusage(resource.RUSAGE_SELF)
+            progress(cpu_bucket(usage.ru_utime,usage.ru_stime))
+            after=validator_source_check(analyser,inv,progress)
+        else:
+            after=analyser.source_check(inv)
         progress("T")
         need(after==before)
         progress("U")

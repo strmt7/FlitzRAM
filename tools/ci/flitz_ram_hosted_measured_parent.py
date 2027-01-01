@@ -31,7 +31,7 @@ import types
 import urllib.request
 import zipfile
 
-ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[19433,"b2720c7205da6542e77315a5502ad76f659dda0263a301e70f73a61ed294f07e","592d9602b59d2ab3605bdd886228117319983cca","180b3596aa030352ddaaf4e200a3195edfeeacabae2a22d2b52525a212106d0f"],"flitz_ram_hosted_measured_child_entry.py":[19337,"f6d3c14dcbe4839502eaf58afa780c4d34227e2ecc267a25fe04018f18e1d088","854cf646a76b2d32c202ec5a225462e91c173b8a","7a8014ab01bccc9926c813ab0d5e926c55e5fc936bac4f72ab92e539f7c0fb93"],"flitz_ram_hosted_measured_runtime.py":[9218,"e3fa747970c6c58bf81731ffcd95f99bccd0b6ed527aa4a5f7b3a7997cc5a3d5","30b25f10da55a39b346efffcf02bca2f8249cf4e","f295dd7b7da732072d730567612ab01754e4d1838493ac1d43e518b165180f8f"]}
+ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[19433,"b2720c7205da6542e77315a5502ad76f659dda0263a301e70f73a61ed294f07e","592d9602b59d2ab3605bdd886228117319983cca","180b3596aa030352ddaaf4e200a3195edfeeacabae2a22d2b52525a212106d0f"],"flitz_ram_hosted_measured_child_entry.py":[19635,"3adffc67fcbac32332df36e1419f21e4cc1e47055ec8c82fa52e5e771a465e81","68a804d3a020498f7bae8884d9ab86e0b72b54c9","6440b94b05aa33e0708a06b02598bb271db8080c8a7b36855a1f633c579685a3"],"flitz_ram_hosted_measured_runtime.py":[12516,"2a2a56bc01a8c6fb1e66fcf68f9534348d20510136b9c204c2cc565e06807a86","7451743fdc676d4fa2524e979f3ccb6da64b69de","ee02749c103ab5d457989e831b5fe6b24d163144756c5fbdbe295cf1bec1e691"]}
 STATIC_HELPERS={
     "flitz_python_static_coverage.py":[38890,"bb3b4c927746a733d3604e9f191339700900a4b135be81123be32b7bb1496424","7195dc129667c8da45e86523d6c38e83d1c7fd49","12f1cda21fd34ae1967a4fd30a8bbe2d17c76f8558ed62ff5a29e538587d7539"],
     "flitz_python_static_wheel.py":[20823,"fc5de66d87ff973c68b7f4889f894c90c76879ff933bbad389ae779060d8655d","34203f66c7bce1f4c9ba39b9353f95f56d466908","7baf86528d2606cf0057b24632b5b08a8fda3740df87ed66376e2c545d959f37"],
@@ -50,8 +50,15 @@ PROGRESS_LABELS={"A":"CONTEXT","B":"ACTORS","C":"EFFECT_AND_WHEEL","D":"MEMORY_R
                  "K":"MEMORY_RETIRED","L":"RESULT_READY","M":"RESULT_PUBLISHED",
                  "N":"POST_MEMORY_SOURCE_BEGIN","O":"POST_MEMORY_SOURCE_CLOSED","P":"RUNTIME_RESULT_SELECTED",
                  "Q":"CHILD_RESULT_SERIALIZED","R":"CHILD_EFFECTS_CLOSED","S":"CHILD_INPUTS_REJOINED",
-                 "T":"POST_MEMORY_SOURCE_SCAN_RETURNED","U":"POST_MEMORY_SOURCE_IDENTITY_EQUAL","V":"POST_MEMORY_TRACE_HOOKS_CLOSED"}
-PROGRESS_SEQUENCES={"neutral":"ABCDEFGHIJKLM","route":"ABCDEFGKNTUVOPQRSLM"}
+                 "T":"POST_MEMORY_SOURCE_SCAN_RETURNED","U":"POST_MEMORY_SOURCE_IDENTITY_EQUAL","V":"POST_MEMORY_TRACE_HOOKS_CLOSED",
+                 "W":"POST_MEMORY_SOURCE_ROOT_ADMITTED","X":"POST_MEMORY_SOURCE_TREE_ADMITTED","Y":"POST_MEMORY_SOURCE_ALL_ROLES_ADMITTED",
+                 "a":"POST_MEMORY_SOURCE_ROLE_BEGIN","b":"POST_MEMORY_SOURCE_ROLE_HELD","c":"POST_MEMORY_SOURCE_ROLE_CLOSED",
+                 "0":"POST_MEMORY_CPU_LT90","1":"POST_MEMORY_CPU_90_LT120","2":"POST_MEMORY_CPU_120_LT140",
+                 "3":"POST_MEMORY_CPU_140_LT160","4":"POST_MEMORY_CPU_160_LT170","5":"POST_MEMORY_CPU_170_LT175",
+                 "6":"POST_MEMORY_CPU_175_LT178","7":"POST_MEMORY_CPU_178_LT180","8":"POST_MEMORY_CPU_GE180"}
+CPU_BUCKETS="012345678"
+PROGRESS_SEQUENCES={"neutral":"ABCDEFGHIJKLM","route":"ABCDEFGKNTUVOPQRSLM",
+                    "validator":"ABCDEFGKN?WX"+"abc"*161+"YTUVOPQRSLM"}
 
 
 def need(ok):
@@ -562,23 +569,59 @@ def hard_unknown():
     finally:os._exit(79)
 
 
+def progress_prefix(expected,seen):
+    return (type(expected) is str and expected in PROGRESS_SEQUENCES.values() and type(seen) is str and
+            len(seen)<=len(expected) and all(ch==want if want!="?" else ch in CPU_BUCKETS for want,ch in zip(expected,seen)))
+
+
 def progress_extension(expected,seen,incoming):
-    need(type(expected) is str and expected in PROGRESS_SEQUENCES.values() and type(seen) is str and
-         expected.startswith(seen) and type(incoming) is bytes and len(incoming)<=len(expected)-len(seen))
+    need(progress_prefix(expected,seen) and type(incoming) is bytes and len(incoming)<=len(expected)-len(seen))
     more=incoming.decode("ascii","strict")
-    need(expected.startswith(seen+more))
+    need(progress_prefix(expected,seen+more))
     return seen+more
 
 
 def progress_terminal_shape(expected,seen,rc):
-    if (type(expected) is not str or expected not in PROGRESS_SEQUENCES.values() or
-            type(seen) is not str or not expected.startswith(seen) or type(rc) is not int):
-        return False
-    if rc==0:return seen==expected
-    # Known refusal before progress birth, or the exact route-only nonzero
-    # branch after S but before L/M; no result/profile acceptance from this.
-    if rc==78:return seen=="" or (expected==PROGRESS_SEQUENCES["route"] and seen==expected[:-2])
+    if not progress_prefix(expected,seen) or type(rc) is not int:return False
+    if rc==0:return len(seen)==len(expected)
+    # Known refusal before progress birth or the exact route-only nonzero
+    # branch after S and before L/M. No result/profile acceptance from this.
+    if rc==78:return seen=="" or (expected in (PROGRESS_SEQUENCES["route"],PROGRESS_SEQUENCES["validator"]) and len(seen)==len(expected)-2)
     return False
+
+
+def validator_role_ordinal(expected,position,code):
+    need(expected==PROGRESS_SEQUENCES["validator"] and type(position) is int and 13<=position<=495 and
+         type(code) is str and code=="abc"[(position-13)%3])
+    return (position-13)//3+1
+
+
+def validator_progress_controls():
+    expected=PROGRESS_SEQUENCES["validator"];actual=expected.replace("?","7")
+    need(len(expected)==506 and len(actual)==506)
+    good=(progress_extension(expected,"",actual.encode())==actual,
+          progress_extension(expected,actual[:9],b"7WX")==actual[:12],
+          progress_extension(expected,actual[:12],b"abc")==actual[:15],
+          progress_terminal_shape(expected,actual,0),progress_terminal_shape(expected,actual[:-2],78),
+          progress_terminal_shape(expected,"",78),
+          validator_role_ordinal(expected,13,"a")==1,validator_role_ordinal(expected,14,"b")==1,
+          validator_role_ordinal(expected,493,"a")==161,validator_role_ordinal(expected,495,"c")==161)
+    need(all(good));n=len(good)
+    extension_bad=((expected,actual[:9],b"9"),(expected,actual[:9],b"?"),(expected,actual[:10],b"XW"),
+                   (expected,actual[:12],b"acb"),(expected,actual[:12],b"aa"),(expected,actual,b"M"),
+                   (expected,actual[:9],b"\xff"),(PROGRESS_SEQUENCES["route"],"ABCDEFGKN",b"7"))
+    for args in extension_bad:
+        try:progress_extension(*args)
+        except (ValueError,TypeError):n+=1
+        else:raise ValueError("validator-progress-negative-unrefused")
+    terminal_bad=((expected,actual[:-1],0),(expected,actual[:15],78),(expected,actual,79),
+                  (expected,actual,True),(expected,actual.replace("7","?"),0))
+    need(all(not progress_terminal_shape(*args) for args in terminal_bad));n+=len(terminal_bad)
+    for args in ((expected,12,"a"),(expected,496,"a"),(expected,13,"b"),(PROGRESS_SEQUENCES["route"],13,"a")):
+        try:validator_role_ordinal(*args)
+        except (ValueError,TypeError):n+=1
+        else:raise ValueError("validator-role-ordinal-negative-unrefused")
+    return n
 
 
 def progress_terminal_controls():
@@ -657,8 +700,8 @@ def child_run(stage,wheel,context,work,label,rejoin):
     # One direct original child; no profile/capture/result touch while live or unknown.
     # A separate inherited pipe carries only a bounded enum prefix, never data,
     # errors, source text, profile information, or acceptance evidence.
-    expected=PROGRESS_SEQUENCES["neutral" if label=="neutral" else "route"]
     need(label in ("neutral","ordinary-coverage-producer","ordinary-coverage-validator","ordinary-coverage-summary"))
+    expected=PROGRESS_SEQUENCES["neutral" if label=="neutral" else "validator" if label=="ordinary-coverage-validator" else "route"]
     caps=[];proc=None;rc=None;closed=False;read_fd=None;write_fd=None;stop_attempted=False
     seen="";progress_eof=False
     DIAG_GATE="PRE_CHILD_REJOIN"
@@ -672,8 +715,9 @@ def child_run(stage,wheel,context,work,label,rejoin):
             progress_eof=True;return
         before=len(seen);seen=progress_extension(expected,seen,b)
         for i,ch in enumerate(seen[before:],before+1):
+            suffix=(" source_role_ordinal="+str(validator_role_ordinal(expected,i,ch))) if ch in "abc" else ""
             print("FLITZ_HOSTED_RAM_MEASURED_PROGRESS route="+label+" stage="+PROGRESS_LABELS[ch]+
-                  " ordinal="+str(i),flush=True)
+                  " ordinal="+str(i)+suffix,flush=True)
     def stop_original():
         nonlocal stop_attempted
         if stop_attempted:return
@@ -984,7 +1028,7 @@ def parent_proof_controls(normal):
 def main():
     global MUTATED,PHASE,DIAG_GATE
     identity,workspace,temp,parent,event_raw,event_ref,image=identity_env()
-    need(progress_controls()==20 and progress_terminal_controls()==16 and ledger_auxiliary_controls()==15 and bootstrap_import_controls()==5)
+    need(progress_controls()==20 and progress_terminal_controls()==16 and validator_progress_controls()==27 and ledger_auxiliary_controls()==15 and bootstrap_import_controls()==5)
     PHASE="BOOTSTRAP"
     prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
     PHASE="BOOTSTRAP_PARENT_PROOF_CONTROLS"
@@ -1122,7 +1166,7 @@ def main():
             "neutral_process":neutral_process,"route_processes":processes,"parent_proofs":parent_proofs,
             "record_pins":approved,"artifact_pins":{n:pin(b) for n,b in documents.items()},
             "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
-            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"profile36_tls_controls":26,"intake_capacity_controls":29,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
+            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"validator_scan_progress_controls":27,"validator_cpu_bucket_controls":18,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"profile36_tls_controls":26,"intake_capacity_controls":29,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
     documents["measured.receipt.json"]=wire(actual)
     need(sum(map(len,documents.values()))<=32*1024*1024 and all(0<len(b)<=MAX for b in documents.values()))
     output.mkdir(mode=0o700)

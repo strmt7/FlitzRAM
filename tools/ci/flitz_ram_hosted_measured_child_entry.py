@@ -30,7 +30,9 @@ INPUTS = (
 )
 MAX = 16 * 1024 * 1024
 MUTATED = False
-PROGRESS_SEQUENCES={"NEUTRAL":"ABCDEFGHIJKLM","ROUTE":"ABCDEFGKNTUVOPQRSLM"}
+CPU_BUCKETS="012345678"
+PROGRESS_SEQUENCES={"NEUTRAL":"ABCDEFGHIJKLM","ROUTE":"ABCDEFGKNTUVOPQRSLM",
+                    "VALIDATOR":"ABCDEFGKN?WX"+"abc"*161+"YTUVOPQRSLM"}
 
 
 def need(ok):
@@ -46,7 +48,7 @@ def unknown():
 
 
 class Progress:
-    """One inherited nonblocking pipe; at most 19 enum bytes (13 neutral), never payload."""
+    """One inherited nonblocking pipe; 13 neutral, 19 ordinary, 506 validator enum bytes; never payload."""
     def __init__(self,fd,mode):
         need(type(fd) is int and fd>=3 and mode in PROGRESS_SEQUENCES and
              stat.S_ISFIFO(os.fstat(fd).st_mode) and not os.get_blocking(fd))
@@ -55,7 +57,8 @@ class Progress:
 
     def emit(self,code):
         if not (self.fd is not None and type(code) is str and len(code)==1 and
-                self.index<len(self.sequence) and code==self.sequence[self.index]):
+                self.index<len(self.sequence) and (code==self.sequence[self.index] or
+                 self.sequence[self.index]=="?" and code in CPU_BUCKETS)):
             unknown()
         try:
             if os.write(self.fd,code.encode("ascii"))!=1:unknown()
@@ -320,7 +323,8 @@ def main():
          context["schema"]=="flitz-hosted-CP3144-measured-child-context-v1" and context["mode"] in ("NEUTRAL","ROUTE") and
          sorted(context["actors"])==list(ACTORS))
     MUTATED=True
-    progress=Progress(int(fdsp),context["mode"]);progress.emit("A")
+    mode="VALIDATOR" if context["mode"]=="ROUTE" and context["slot"]=="ordinary-coverage-validator" else context["mode"]
+    progress=Progress(int(fdsp),mode);progress.emit("A")
     expected_inputs=[] if context["mode"]=="NEUTRAL" else list(INPUTS)
     need(sorted(context["inputs"])==expected_inputs and
          sorted(p.name for p in inputs.iterdir())==sorted(["context.json",*expected_inputs]) and
