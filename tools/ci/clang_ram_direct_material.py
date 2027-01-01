@@ -25,14 +25,20 @@ MAX_SOURCE_BYTES = 2 * 1024 * 1024
 MAX_SOURCE_TOTAL = 6 * 1024 * 1024
 # Native text row: mode/role prefix 12, OID64, tab1, path <=512, NUL1.
 # 832 * (12 + 64 + 1 + 512 + 1) = 490880 < MAX_TREE_BYTES (512 KiB).
-# Native metadata row geometry is separate from the unchanged leaf/list cap.
+# Historical SHA256 caps and the bounded smaller path/diff lists stay unchanged.
 MAX_ROWS = 768
 MAX_NATIVE_ROWS = 832
+# Current SHA1-only structural headroom: 896*(12+40+1+512+1)=507136.
+# This fits the unchanged 512-KiB wire ceiling with 17152 bytes of margin.
+MAX_ROWS_SHA1 = 832
+MAX_NATIVE_ROWS_SHA1 = 896
 MAX_POLICY_BYTES = 64 * 1024
 # Canonical retained role/profile objects fit the admitted 64-KiB policy.
 # At most 192 extra identity bytes for each of MAX_ROWS (768) source rows,
 # 128 repeated basis bytes for each of seven direct roles and 4096 outer bytes:
 # 65536 + 768*192 + 7*128 + 4096 = 217984 < 256 KiB.
+# Conservative SHA1 bound: 65536 + 832*192 + 7*128 + 4096 = 230272.
+# Neither structural count changes the exact 337 conventional source roles.
 # The native row hard cap and exact enrolled census are separate predicates.
 MAX_MATERIAL_RECEIPT_BYTES = 256 * 1024
 MAX_PATH = 512
@@ -56,6 +62,13 @@ def need(ok, reason):
 def format_width(object_format):
     need(type(object_format) is str and object_format in ("sha256", "sha1"), "native-object-format")
     return 40 if object_format == "sha1" else 64
+
+
+def metadata_caps(object_format):
+    """Return the leaf and recursive native row caps for an explicit object format."""
+    if format_width(object_format) == 64:
+        return MAX_ROWS, MAX_NATIVE_ROWS
+    return MAX_ROWS_SHA1, MAX_NATIVE_ROWS_SHA1
 
 
 def native_key(object_format):
@@ -101,8 +114,11 @@ def native(kind, raw, object_format="sha256"):
 
 
 def identity(kind, raw, object_format="sha256"):
-    return {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
-            native_key(object_format): native(kind, raw, object_format)}
+    return {
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        native_key(object_format): native(kind, raw, object_format),
+    }
 
 
 def duplicate_free(pairs):
@@ -224,8 +240,10 @@ def commit_tree(raw, expected_head, object_format="sha256"):
     )
     need(b"\x00" not in raw and raw.startswith(b"tree "), "commit-header")
     line = raw.split(b"\n", 1)[0]
-    need(re.fullmatch(rb"tree [0-9a-f]{" + str(format_width(object_format)).encode("ascii") + rb"}", line) is not None,
-         "commit-tree-header")
+    need(
+        re.fullmatch(rb"tree [0-9a-f]{" + str(format_width(object_format)).encode("ascii") + rb"}", line) is not None,
+        "commit-tree-header",
+    )
     head_end = raw.find(b"\n\n")
     need(
         head_end > 0 and sum(x.startswith(b"tree ") for x in raw[:head_end].split(b"\n")) == 1, "commit-tree-singleton"
@@ -236,10 +254,16 @@ def commit_tree(raw, expected_head, object_format="sha256"):
 def parse_rows(raw, object_format="sha256"):
     """Parse only NUL-terminated native git ls-tree -r -t -z --full-tree rows."""
     need(type(raw) is bytes and 0 < len(raw) <= MAX_TREE_BYTES and raw.endswith(b"\x00"), "tree-row-extent")
+    # Refuse the bounded number of wire rows before allocating a split list.
+    _, native_cap = metadata_caps(object_format)
+    need(0 < raw.count(b"\x00") <= native_cap, "tree-row-count")
     entries = raw[:-1].split(b"\x00")
-    need(0 < len(entries) <= MAX_NATIVE_ROWS, "tree-row-count")
     rows = {}
-    matcher = ITEM if format_width(object_format) == 64 else re.compile(rb"(040000 tree|100644 blob) ([0-9a-f]{40})\t([^\x00]+)")
+    matcher = (
+        ITEM
+        if format_width(object_format) == 64
+        else re.compile(rb"(040000 tree|100644 blob) ([0-9a-f]{40})\t([^\x00]+)")
+    )
     for item in entries:
         match = matcher.fullmatch(item)
         need(match is not None, "tree-row-shape")
@@ -255,7 +279,10 @@ def parse_rows(raw, object_format="sha256"):
 
 def verify_tree(rows, expected_root, object_format="sha256"):
     """Reconstruct every canonical tree object with the explicitly selected native OID width."""
-    need(type(rows) is dict and 0 < len(rows) <= MAX_NATIVE_ROWS and is_oid(expected_root, object_format), "tree-verify-shape")
+    _, native_cap = metadata_caps(object_format)
+    need(
+        type(rows) is dict and 0 < len(rows) <= native_cap and is_oid(expected_root, object_format), "tree-verify-shape"
+    )
     children = defaultdict(list)
     directories = {""}
     for name, row in rows.items():
@@ -292,7 +319,8 @@ def observe_material(policy_raw, head, commit_raw, tree_raw, body_by_path, *, ob
     root = commit_tree(commit_raw, head, object_format)
     rows = parse_rows(tree_raw, object_format)
     geometry = verify_tree(rows, root, object_format)
-    need(sum(row["role"] == "blob" for row in rows.values()) <= MAX_ROWS, "tree-leaf-count")
+    leaf_cap, _ = metadata_caps(object_format)
+    need(sum(row["role"] == "blob" for row in rows.values()) <= leaf_cap, "tree-leaf-count")
     conventional = {name: row for name, row in rows.items() if row["role"] == "blob" and kind_for(name) is not None}
     want = {row["path"]: row for row in policy["conventional"]}
     need(set(conventional) == set(want), "current-conventional-roster-changed")

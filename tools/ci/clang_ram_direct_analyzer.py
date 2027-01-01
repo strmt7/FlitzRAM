@@ -41,8 +41,8 @@ GCC_ROOTS = (Path("/usr/include"), Path("/usr/lib/gcc/x86_64-linux-gnu"))
 ATTRS = ("text", "eol", "filter", "working-tree-encoding", "ident")
 POLICY = (62732, "1b34c1f6d863e30153d5af1e6ef520de584a5346f9ed8277ccc7d2b2e0925f49")
 MODULES = {
-    "clang_ram_direct_material": (17503, "500312afe37986594915189560c2aa0fbf6ccb1284dced932d4b4258c77e4429"),
-    "clang_known_calibration": (78232, "e1d12e3d1f3f58b7758667e146dd93d5cbc9e2185cd2f20848626c8332d97368"),
+    "clang_ram_direct_material": (18392, "9dcd6a09d74283afe72e1ab50230e92bce6f5aafe41f2557ee76f53c1b28b7c1"),
+    "clang_known_calibration": (79343, "51125333e40f3c34c2e573a74474f0508b1e696e2136685cfd74a582a83ed3a8"),
     "clang_l0_dependency_report": (15773, "f8f8dbe7c028e17a797bfe94dddd46711f3413f295df543ea3faaa36490afdf7"),
     "clang_sarif_observation": (10511, "b2bd89cd7dda5cb2294a7b821b4ec428dbb076ce86161e970a321c4fded742d6"),
 }
@@ -354,17 +354,22 @@ def automatic_material_read(phase, env, args, expected_cap, data, calibration):
 
 def append_automatic_capture(capture, used, unit, projector, dep):
     """Charge the full raw unit before retaining it; no partial append."""
-    need(type(capture) is list and len(capture) < 7 and type(unit) is dict
-         and type(unit.get("plan")) is dict and type(unit["plan"].get("ordinal")) is int
-         and unit["plan"]["ordinal"] == len(capture)
-         and unit.get("dependency") == unit.get("reobserved_dependency")
-         and type(unit.get("occurrences")) is list
-         and unit["occurrences"] == unit.get("reobserved_occurrences")
-         and unit.get("textminimal") == unit.get("reobserved_textminimal")
-         and type(unit.get("report_raw")) is bytes
-         and unit.get("report_identity") == identity(unit["report_raw"])
-         and type(unit.get("joined")) is dict
-         and unit["joined"].get("state") == "OBSERVED_PRODUCER_LOCATION_JOIN")
+    need(
+        type(capture) is list
+        and len(capture) < 7
+        and type(unit) is dict
+        and type(unit.get("plan")) is dict
+        and type(unit["plan"].get("ordinal")) is int
+        and unit["plan"]["ordinal"] == len(capture)
+        and unit.get("dependency") == unit.get("reobserved_dependency")
+        and type(unit.get("occurrences")) is list
+        and unit["occurrences"] == unit.get("reobserved_occurrences")
+        and unit.get("textminimal") == unit.get("reobserved_textminimal")
+        and type(unit.get("report_raw")) is bytes
+        and unit.get("report_identity") == identity(unit["report_raw"])
+        and type(unit.get("joined")) is dict
+        and unit["joined"].get("state") == "OBSERVED_PRODUCER_LOCATION_JOIN"
+    )
     charged = projector.charge_unit(used, unit, dep)
     capture.append(unit)
     return charged
@@ -393,15 +398,22 @@ def attributes(raw, names):
 
 def automatic_dependency_roots(roots, project, llvm, dep):
     """Exact disjoint lexical/canonical role authorities, before any body read."""
-    need(type(roots) is dict and set(roots) == {"project", "llvm"}
-         and type(project) is dict and 0 < len(project) <= 200000
-         and type(llvm) is dict and 0 < len(llvm) <= 200000)
+    need(
+        type(roots) is dict
+        and set(roots) == {"project", "llvm"}
+        and type(project) is dict
+        and 0 < len(project) <= 200000
+        and type(llvm) is dict
+        and 0 < len(llvm) <= 200000
+    )
     root_names = (roots["project"], roots["llvm"], *(str(item) for item in GCC_ROOTS))
     for value in root_names:
         dep.path(value, absolute=True, canonical=True)
-    need(len(set(root_names)) == len(root_names)
-         and not any(dep.under(left, right) for left in root_names for right in root_names if left != right)
-         and all(Path(name).resolve(strict=True) == Path(name) for name in root_names[:2]))
+    need(
+        len(set(root_names)) == len(root_names)
+        and not any(dep.under(left, right) for left in root_names for right in root_names if left != right)
+        and all(Path(name).resolve(strict=True) == Path(name) for name in root_names[:2])
+    )
     need(tuple(str(item) for item in GCC_ROOTS) == tuple(dep.SYSTEM_ROOTS))
     return root_names
 
@@ -413,14 +425,14 @@ def automatic_dependency_preflight(path, root_names, project, llvm, dep, ordinal
     if dep.under(canonical, root_names[0]):
         kind = "project"
         analysis_checkpoint("dependency-project-pin", ordinal, item)
-        relative = canonical[len(root_names[0]) + 1:]
+        relative = canonical[len(root_names[0]) + 1 :]
         dep.path(relative, absolute=False, canonical=True)
         need(relative in project)
         expected = project[relative]
     elif dep.under(canonical, root_names[1]):
         kind = "llvm"
         analysis_checkpoint("dependency-llvm-pin", ordinal, item)
-        relative = canonical[len(root_names[1]) + 1:]
+        relative = canonical[len(root_names[1]) + 1 :]
         dep.path(relative, absolute=False, canonical=True)
         need(relative in llvm)
         expected = llvm[relative]
@@ -495,8 +507,12 @@ def automatic_compiler_dependency(raw, label, unit, roots, project, llvm, dep):
         else:
             analysis_checkpoint("dependency-system-guard", ordinal, item_index)
             current = path.lstat()
-            need(stamp(current) == before and current.st_uid == 0 and not current.st_mode & 0o7022
-                 and not os.access(path, os.W_OK))
+            need(
+                stamp(current) == before
+                and current.st_uid == 0
+                and not current.st_mode & 0o7022
+                and not os.access(path, os.W_OK)
+            )
         analysis_checkpoint("dependency-cumulative-budget", ordinal, item_index)
         need(observed_total + len(data) <= total <= 128 * MIB)
         observed_total += len(data)
@@ -628,8 +644,7 @@ def observe_current(source, head, env, policy_raw, material, *, reader=None, obj
 
     def read(args, cap, data=None):
         need(time.monotonic() < deadline)
-        result = (git_read(source, env, args, cap, data=data)
-                  if reader is None else reader(args, cap, data))
+        result = git_read(source, env, args, cap, data=data) if reader is None else reader(args, cap, data)
         need(time.monotonic() < deadline)
         return result
 
@@ -1142,10 +1157,7 @@ def planner1_selected(manifest):
         need(type(row) is dict and all(type(key) is str for key in row) and set(row) == set(fields))
         need(all(type(row[name]) is str for name in fields if name != "bytes") and type(row["bytes"]) is int)
         path = row["path"]
-        need(
-            path not in seen and "\\" not in path
-            and all(part not in ("", ".", "..") for part in path.split("/"))
-        )
+        need(path not in seen and "\\" not in path and all(part not in ("", ".", "..") for part in path.split("/")))
         need(path.casefold() not in folded or path in expect)
         seen.add(path)
         if path in expect:
@@ -1312,7 +1324,9 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports, *, profile=
                 "target": (
                     "ram-lane-lag-planner1"
                     if profile == PROFILE_PLANNER1
-                    else "ram-direct-cpu-selected" if profile == PROFILE_DIRECT else "ram-direct-cpu-frontier0"
+                    else "ram-direct-cpu-selected"
+                    if profile == PROFILE_DIRECT
+                    else "ram-direct-cpu-frontier0"
                 ),
                 "object": str(work / "never-built.o"),
                 "report": str(report),
@@ -1339,10 +1353,7 @@ def direct_plan(manifest, selected, basis, compiler, stage, reports, *, profile=
         and len({row["report"] for row in out}) == (1 if profile == PROFILE_PLANNER1 else 7)
     )
     if profile == PROFILE_PLANNER1:
-        need(
-            len(out) == 1 and out[0]["relative"] == PLANNER1_SOURCE
-            and out[0]["local"] == list(PLANNER1_LOCAL)
-        )
+        need(len(out) == 1 and out[0]["relative"] == PLANNER1_SOURCE and out[0]["local"] == list(PLANNER1_LOCAL))
     return out
 
 
@@ -1401,8 +1412,8 @@ def calibration_receipt(temporary, run_id, head, material_raw, calibration, push
     raw, _ = read_role(directory / "private-receipt.json", 16 * MIB)
     receipt = strict_json(raw)
     need(
-        receipt["schema"] == ("flitz-clang-calibration-private-auto/1"
-                              if automatic else "flitz-clang-calibration-private/2")
+        receipt["schema"]
+        == ("flitz-clang-calibration-private-auto/1" if automatic else "flitz-clang-calibration-private/2")
         and receipt["head"] == head
         and receipt["run"] == run_id
         and receipt["attempt"] == 1
@@ -1451,8 +1462,11 @@ def analyze_selected(
     need((runner is None) == (capture_state is None))
     run_direct = direct if runner is None else runner
     if capture_state is not None:
-        need(profile == PROFILE_DIRECT and type(capture_state) is dict
-             and set(capture_state) == {"units", "used", "projector"})
+        need(
+            profile == PROFILE_DIRECT
+            and type(capture_state) is dict
+            and set(capture_state) == {"units", "used", "projector"}
+        )
     if profile == PROFILE_FRONTIER0:
         need(frontier0_exact_selected(selected))
     if profile == PROFILE_PLANNER1:
@@ -1485,8 +1499,9 @@ def analyze_selected(
         remaining = deadline - time.monotonic()
         need(remaining > 0)
         analysis_checkpoint("dependency-direct", ordinal)
-        process, out, err = run_direct(unit["dependency_argv"], stage, env, directory / "dependency",
-                                       min(90, remaining))
+        process, out, err = run_direct(
+            unit["dependency_argv"], stage, env, directory / "dependency", min(90, remaining)
+        )
         dependency_process = process
         analysis_checkpoint("dependency-post-budget", ordinal)
         analysis_budget(reports, 0, temporary)
@@ -1504,11 +1519,13 @@ def analyze_selected(
         raw = read_role(depfile, 4 * MIB)[0]
         analysis_checkpoint("dependency-admit", ordinal)
         if capture_state is None:
-            dependency, dep_bodies = compiler_dependency(raw, unit["dependency_target"], unit,
-                                                        roots, project, llvm, dep)
+            dependency, dep_bodies = compiler_dependency(
+                raw, unit["dependency_target"], unit, roots, project, llvm, dep
+            )
         else:
             dependency, dep_bodies, occurrences = compiler_dependency(
-                raw, unit["dependency_target"], unit, roots, project, llvm, dep, capture=True)
+                raw, unit["dependency_target"], unit, roots, project, llvm, dep, capture=True
+            )
         analysis_checkpoint("dependency-local-closure", ordinal)
         local = exact_local_dependencies(dependency, unit, stage)
         analysis_checkpoint("dependency-held-repeat", ordinal)
@@ -1521,8 +1538,7 @@ def analyze_selected(
         remaining = deadline - time.monotonic()
         need(remaining > 0)
         analysis_checkpoint("analyzer-direct", ordinal)
-        process, out, err = run_direct(unit["analysis_argv"], stage, env, directory / "analyze",
-                                       min(240, remaining))
+        process, out, err = run_direct(unit["analysis_argv"], stage, env, directory / "analyze", min(240, remaining))
         analysis_checkpoint("analyzer-post-budget", ordinal)
         analysis_budget(reports, 0, temporary)
         analysis_checkpoint("analyzer-exit", ordinal)
@@ -1564,30 +1580,46 @@ def analyze_selected(
         need(reread == raw)
         if capture_state is not None:
             dependency_again, bodies_again, occurrences_again = compiler_dependency(
-                reread, unit["dependency_target"], unit, roots, project, llvm, dep, capture=True)
-            need(dependency_again == dependency and bodies_again == dep_bodies
-                 and occurrences_again == occurrences)
+                reread, unit["dependency_target"], unit, roots, project, llvm, dep, capture=True
+            )
+            need(dependency_again == dependency and bodies_again == dep_bodies and occurrences_again == occurrences)
             report_again = read_role(Path(unit["report"]), MAX_STREAM)[0]
             need(report_again == report)
             artifacts_again = {name: bodies_again[name] for name in artifact_paths}
-            need(artifacts_again == artifact_bodies
-                 and dep.report_join(report_again, banner, dependency_again, artifacts_again, sarif.report)
-                 == joined)
+            need(
+                artifacts_again == artifact_bodies
+                and dep.report_join(report_again, banner, dependency_again, artifacts_again, sarif.report) == joined
+            )
             context_again = calibration.include_context(
-                unit["source"], {name: body for name, body in bodies_again.items()
-                                  if Path(name).is_relative_to(stage)}, set(bodies_again), [str(stage)])
+                unit["source"],
+                {name: body for name, body in bodies_again.items() if Path(name).is_relative_to(stage)},
+                set(bodies_again),
+                [str(stage)],
+            )
             textual_again = calibration.textminimal_join(
-                report_again, sarif, banner, out, err, {name: name for name in bodies_again}, context_again)
+                report_again, sarif, banner, out, err, {name: name for name in bodies_again}, context_again
+            )
             need(textual_again == textual)
-            captured = {"plan": unit, "dependency_raw": raw, "dependency": dependency,
-                        "reobserved_dependency": dependency_again, "occurrences": occurrences,
-                        "reobserved_occurrences": occurrences_again,
-                        "dependency_process": dependency_process, "analysis_process": process,
-                        "report_raw": report, "report_identity": identity(report), "joined": joined,
-                        "artifact_bodies": artifact_bodies, "diagnostic": err,
-                        "textminimal": textual, "reobserved_textminimal": textual_again}
+            captured = {
+                "plan": unit,
+                "dependency_raw": raw,
+                "dependency": dependency,
+                "reobserved_dependency": dependency_again,
+                "occurrences": occurrences,
+                "reobserved_occurrences": occurrences_again,
+                "dependency_process": dependency_process,
+                "analysis_process": process,
+                "report_raw": report,
+                "report_identity": identity(report),
+                "joined": joined,
+                "artifact_bodies": artifact_bodies,
+                "diagnostic": err,
+                "textminimal": textual,
+                "reobserved_textminimal": textual_again,
+            }
             capture_state["used"] = append_automatic_capture(
-                capture_state["units"], capture_state["used"], captured, capture_state["projector"], dep)
+                capture_state["units"], capture_state["used"], captured, capture_state["projector"], dep
+            )
         analysis_checkpoint("unexpected-object", ordinal)
         need(not os.path.lexists(unit["object"]))
         analysis_checkpoint("unit-receipt-fields", ordinal)
@@ -1710,8 +1742,11 @@ def main():
         and env0.get("GITHUB_TRIGGERING_ACTOR") == "strmt7"
         and env0.get("FLITZ_CALIBRATION_PUBLIC") == "public:false"
         and env0.get("GITHUB_WORKFLOW_REF")
-        == ("strmt7/FlitzRAM/.github/workflows/clang-ram-automatic-scoped.yml@refs/heads/main"
-            if auto else "strmt7/FlitzRAM/.github/workflows/clang-ram-direct-command.yml@refs/heads/main")
+        == (
+            "strmt7/FlitzRAM/.github/workflows/clang-ram-automatic-scoped.yml@refs/heads/main"
+            if auto
+            else "strmt7/FlitzRAM/.github/workflows/clang-ram-direct-command.yml@refs/heads/main"
+        )
         and "GH_TOKEN" not in env0
         and "GITHUB_TOKEN" not in env0
     )
@@ -1721,7 +1756,11 @@ def main():
     object_format = env0.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256")
     need(object_format in ("sha256", "sha1"))
     width = 40 if object_format == "sha1" else 64
-    need(object_format != "sha1" or profile == PROFILE_DIRECT and (auto or env0["GITHUB_EVENT_NAME"] == "workflow_dispatch"))
+    need(
+        object_format != "sha1"
+        or profile == PROFILE_DIRECT
+        and (auto or env0["GITHUB_EVENT_NAME"] == "workflow_dispatch")
+    )
     need(
         re.fullmatch(r"[a-f0-9]{" + str(width) + r"}", head)
         and head == env0["EXPECTED_HEAD"] == env0["GITHUB_WORKFLOW_SHA"]
@@ -1752,19 +1791,21 @@ def main():
     if auto:
         need(not calibration._AUTO_PHASES)
         auto_modules = calibration.automatic_imports(source_dir, {"clang_ram_direct_material": material})
-        route_phase, route_env = calibration.automatic_route_phase(
-            auto_modules, source, temporary, run_id, sys.argv[1])
-        push_receipt = calibration.automatic_route_visit(env0, source, temporary, route_phase,
-                                                         route_env, auto_modules)
+        route_phase, route_env = calibration.automatic_route_phase(auto_modules, source, temporary, run_id, sys.argv[1])
+        push_receipt = calibration.automatic_route_visit(env0, source, temporary, route_phase, route_env, auto_modules)
         decision = push_receipt["result"]["decision"]
         if decision == "NOT_SELECTED":
-            need(sys.argv[1] == "material"
-                 and calibration.automatic_route_visit(env0, source, temporary, route_phase,
-                                                        route_env, auto_modules) == push_receipt)
+            need(
+                sys.argv[1] == "material"
+                and calibration.automatic_route_visit(env0, source, temporary, route_phase, route_env, auto_modules)
+                == push_receipt
+            )
             route_phase.finish(14)
             calibration.automatic_output(temporary, "selection", "skip")
-            print("FLITZ_RAM_AUTO_ROUTE decision=NOT_SELECTED scanner=NO upload=NO repository_coverage=UNASSESSED",
-                  flush=True)
+            print(
+                "FLITZ_RAM_AUTO_ROUTE decision=NOT_SELECTED scanner=NO upload=NO repository_coverage=UNASSESSED",
+                flush=True,
+            )
             return 0
         need(decision == "PILOT")
     else:
@@ -1807,13 +1848,16 @@ def main():
     reader = None
     if auto:
         native_phase = calibration.AutomaticPhase(
-            auto_modules, "material", temporary / ("flitz-ram-auto-native-" + run_id + "-" + sys.argv[1]), source)
+            auto_modules, "material", temporary / ("flitz-ram-auto-native-" + run_id + "-" + sys.argv[1]), source
+        )
         native_phase.start()
 
         def reader(args, cap, data):
             return automatic_material_read(native_phase, env, args, cap, data, calibration)
 
-    manifest, bodies = observe_current(source, head, env, policy_raw, material, reader=reader, object_format=object_format)
+    manifest, bodies = observe_current(
+        source, head, env, policy_raw, material, reader=reader, object_format=object_format
+    )
     material_checkpoint("material-select")
     selected = material.selected_material(manifest, policy_raw, head, manifest["tree"], object_format=object_format)
     if profile == PROFILE_FRONTIER0:
@@ -1834,15 +1878,19 @@ def main():
         need(read_role(policy_path, POLICY[0])[0] == policy_raw)
         if auto:
             native_phase.finish(len(manifest["source_roles"]) + 7)
-            need(calibration.automatic_route_visit(env0, source, temporary, route_phase,
-                                                    route_env, auto_modules) == push_receipt)
+            need(
+                calibration.automatic_route_visit(env0, source, temporary, route_phase, route_env, auto_modules)
+                == push_receipt
+            )
             route_phase.finish(14)
             route_body = auto_modules["clang_ram_automatic_route"].canonical(push_receipt)
             write(work / "automatic-route.json", route_body)
             need(read_role(work / "automatic-route.json", MAX_STREAM)[0] == route_body)
             calibration.automatic_output(temporary, "selection", "continue")
-            print("FLITZ_RAM_AUTO_ROUTE decision=PILOT selected=7 scanner=NO upload=NO repository_coverage=UNASSESSED",
-                  flush=True)
+            print(
+                "FLITZ_RAM_AUTO_ROUTE decision=PILOT selected=7 scanner=NO upload=NO repository_coverage=UNASSESSED",
+                flush=True,
+            )
             return 0
         print(
             "CLANG_RAM_DIRECT_MATERIAL state=OBSERVED roles=337 selected_roles=12 unassessed_roles=325 "
@@ -1880,7 +1928,8 @@ def main():
         stage = work / "source"
         stage_material(stage, selected, bodies, profile=profile)
         analysis_phase = calibration.AutomaticPhase(
-            auto_modules, "analysis", work / "reports" / "command-streams", stage)
+            auto_modules, "analysis", work / "reports" / "command-streams", stage
+        )
         analysis_phase.start()
 
         def runner(argv, cwd, command_env, location, timeout, *, stdin=None, cap=MAX_STREAM):
@@ -1903,8 +1952,11 @@ def main():
         staged_bodies = {name: read_role(stage / name, material.MAX_SOURCE_BYTES)[0] for name in selected}
         current_selected = {name: bodies[name] for name in selected}
         need(staged_bodies == current_selected)
-        capture_state = {"units": [], "used": projector.charge_sources(previous, staged_bodies, current_selected),
-                         "projector": projector}
+        capture_state = {
+            "units": [],
+            "used": projector.charge_sources(previous, staged_bodies, current_selected),
+            "projector": projector,
+        }
     plan = direct_plan(manifest, selected, material.BASIS, clang, stage, work / "reports", profile=profile)
     save(work / "private-plan.json", plan)
     PHASE = "analysis"
@@ -1928,7 +1980,9 @@ def main():
     if auto:
         analysis_phase.finish(15)
     PHASE = "final-custody"
-    again, second_bodies = observe_current(source, head, env, policy_raw, material, reader=reader, object_format=object_format)
+    again, second_bodies = observe_current(
+        source, head, env, policy_raw, material, reader=reader, object_format=object_format
+    )
     material.verify_reobservation(previous, again)
     need(again == manifest and second_bodies == bodies)
     if profile == PROFILE_FRONTIER0:
@@ -1946,8 +2000,10 @@ def main():
     )
     if auto:
         native_phase.finish(2 * (len(manifest["source_roles"]) + 7))
-        need(calibration.automatic_route_visit(env0, source, temporary, route_phase,
-                                                route_env, auto_modules) == push_receipt)
+        need(
+            calibration.automatic_route_visit(env0, source, temporary, route_phase, route_env, auto_modules)
+            == push_receipt
+        )
         route_phase.finish(14)
         need(read_role(work / "automatic-route.json", MAX_STREAM)[0] == route_body)
     else:
@@ -1958,28 +2014,60 @@ def main():
         need(held == 0 and len(capture_state["units"]) == 7)
         common = auto_modules["flitz_automatic_scoped_sarif"]
         context = projector.context_from_authority(
-            head, push_receipt["claim"]["before"], run_id, push_receipt, previous,
-            policy_raw, calibration_raw, common, strict_json, object_format=object_format)
+            head,
+            push_receipt["claim"]["before"],
+            run_id,
+            push_receipt,
+            previous,
+            policy_raw,
+            calibration_raw,
+            common,
+            strict_json,
+            object_format=object_format,
+        )
         current_selected = {name: second_bodies[name] for name in selected}
         staged_again = {name: read_role(stage / name, material.MAX_SOURCE_BYTES)[0] for name in selected}
         need(staged_again == staged_bodies == current_selected)
-        pins = {name: {"bytes": row["bytes"], "sha256": row["sha256"], "native": row[material.native_key(object_format)]}
-                for name, row in selected.items()}
-        llvm_pins = {name: row for name, row in llvm_files.items()
-                     if set(row) == {"bytes", "sha256"} and row["bytes"] <= MAX_STREAM}
+        pins = {
+            name: {"bytes": row["bytes"], "sha256": row["sha256"], "native": row[material.native_key(object_format)]}
+            for name, row in selected.items()
+        }
+        llvm_pins = {
+            name: row
+            for name, row in llvm_files.items()
+            if set(row) == {"bytes", "sha256"} and row["bytes"] <= MAX_STREAM
+        }
         exact_charge = projector.charge_sources(previous, staged_again, current_selected)
         for unit in capture_state["units"]:
             exact_charge = projector.charge_unit(exact_charge, unit, dep)
         need(exact_charge == capture_state["used"])
         category, document = projector.project(
-            context, previous, manifest["direct_profile"], pins, staged_again, current_selected,
-            str(clang), str(stage), str(work / "reports"), str(llvm_root), llvm_pins, banner,
-            capture_state["units"], common, dep, sarif, strict_json)
+            context,
+            previous,
+            manifest["direct_profile"],
+            pins,
+            staged_again,
+            current_selected,
+            str(clang),
+            str(stage),
+            str(work / "reports"),
+            str(llvm_root),
+            llvm_pins,
+            banner,
+            capture_state["units"],
+            common,
+            dep,
+            sarif,
+            strict_json,
+        )
         props = document["runs"][0]["properties"]
-        need(props["selectedUnitCount"] == 7 and props["publicDependencyRoles"] == 12
-             and props["producerFindings"] == findings
-             and props["firstPartyResults"] + props["outsideSelectedFirstPartyScope"] == findings
-             and props["repositoryCoverage"] == "UNASSESSED")
+        need(
+            props["selectedUnitCount"] == 7
+            and props["publicDependencyRoles"] == 12
+            and props["producerFindings"] == findings
+            and props["firstPartyResults"] + props["outsideSelectedFirstPartyScope"] == findings
+            and props["repositoryCoverage"] == "UNASSESSED"
+        )
         raw = common.canonical(document)
         need(0 < len(raw) <= MIB)
         output = work / "automatic-selected-first-party.sarif"
@@ -1989,18 +2077,31 @@ def main():
         calibration.automatic_repeat_imports(source_dir, auto_modules)
         for name, module in modules.items():
             pinned_module(module, source_dir, name)
-        need(read_role(policy_path, POLICY[0])[0] == policy_raw
-             and read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0] == previous
-             and read_role(output, MIB) == frozen)
+        need(
+            read_role(policy_path, POLICY[0])[0] == policy_raw
+            and read_role(work / "material.json", material.MAX_MATERIAL_RECEIPT_BYTES)[0] == previous
+            and read_role(output, MIB) == frozen
+        )
         calibration.automatic_output(temporary, "category", category)
         need(read_role(output, MIB) == frozen)
-        print("FLITZ_RAM_AUTOMATIC_SCOPED_SARIF_READY category=" + category
-              + " selected=7 results=" + str(props["firstPartyResults"])
-              + " outside_scope=" + str(props["outsideSelectedFirstPartyScope"])
-              + " bytes=" + str(len(raw)) + " sha256=" + identity(raw)["sha256"]
-              + " material_manifest_sha256=" + props["materialManifestSHA256"]
-              + " scope_sha256=" + props["scopeSHA256"]
-              + " repository_coverage=UNASSESSED", flush=True)
+        print(
+            "FLITZ_RAM_AUTOMATIC_SCOPED_SARIF_READY category="
+            + category
+            + " selected=7 results="
+            + str(props["firstPartyResults"])
+            + " outside_scope="
+            + str(props["outsideSelectedFirstPartyScope"])
+            + " bytes="
+            + str(len(raw))
+            + " sha256="
+            + identity(raw)["sha256"]
+            + " material_manifest_sha256="
+            + props["materialManifestSHA256"]
+            + " scope_sha256="
+            + props["scopeSHA256"]
+            + " repository_coverage=UNASSESSED",
+            flush=True,
+        )
         return 0
     save(
         work / "private-summary.json",
@@ -2012,7 +2113,11 @@ def main():
                 if profile == PROFILE_DIRECT
                 else "FLITZ_RAM_CLANG_DIRECT_FRONTIER_REPORT_R1"
             ),
-            **({"profile": profile, "containment": "UNASSESSED"} if profile in (PROFILE_FRONTIER0, PROFILE_PLANNER1) else {}),
+            **(
+                {"profile": profile, "containment": "UNASSESSED"}
+                if profile in (PROFILE_FRONTIER0, PROFILE_PLANNER1)
+                else {}
+            ),
             "source": head,
             "tree": manifest["tree"],
             "material": identity(previous),

@@ -95,21 +95,24 @@ def oid(value, object_format="sha256"):
 
 def result_schema(object_format):
     width_for(object_format)
-    return ("FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_SHA1_R1" if object_format == "sha1"
-            else "FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_R0")
+    return (
+        "FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_SHA1_R1" if object_format == "sha1" else "FLITZ_RAM_AUTOMATIC_NATIVE_ROUTE_R0"
+    )
 
 
 def receipt_schema(object_format):
     width_for(object_format)
-    return ("FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_SHA1_R1" if object_format == "sha1"
-            else "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_R0")
+    return (
+        "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_SHA1_R1"
+        if object_format == "sha1"
+        else "FLITZ_RAM_AUTOMATIC_ROUTE_RECEIPT_R0"
+    )
 
 
 def canonical(value):
-    return (
-        json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=False,
-                   separators=(",", ":")) + "\n"
-    ).encode("ascii")
+    return (json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=False, separators=(",", ":")) + "\n").encode(
+        "ascii"
+    )
 
 
 def json_body(raw, maximum):
@@ -126,68 +129,101 @@ def json_body(raw, maximum):
         raise RouteHold("JSON_CONSTANT")
 
     try:
-        return json.loads(raw.decode("utf-8", "strict"), object_pairs_hook=pairs,
-                          parse_constant=refuse)
+        return json.loads(raw.decode("utf-8", "strict"), object_pairs_hook=pairs, parse_constant=refuse)
     except (UnicodeError, RecursionError, TypeError, ValueError):
         raise RouteHold("JSON_SHAPE") from None
 
 
 def context(environment, *, object_format="sha256"):
     """An explicit current auto context, never a spoofed manual or old pulse."""
-    need(type(environment) is dict and all(type(key) is str and type(value) is str
-         for key, value in environment.items()), "CONTEXT")
+    need(
+        type(environment) is dict
+        and all(type(key) is str and type(value) is str for key, value in environment.items()),
+        "CONTEXT",
+    )
     expected = {
-        "GITHUB_ACTIONS": "true", "RUNNER_ENVIRONMENT": "github-hosted",
-        "RUNNER_OS": "Linux", "RUNNER_ARCH": "X64",
-        "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_REF": "refs/heads/main",
-        "GITHUB_ACTOR": "strmt7", "GITHUB_TRIGGERING_ACTOR": "strmt7",
-        "GITHUB_EVENT_NAME": "push", "GITHUB_JOB": JOB,
-        "GITHUB_RUN_ATTEMPT": "1", "FLITZ_CALIBRATION_PUBLIC": "public:false",
+        "GITHUB_ACTIONS": "true",
+        "RUNNER_ENVIRONMENT": "github-hosted",
+        "RUNNER_OS": "Linux",
+        "RUNNER_ARCH": "X64",
+        "GITHUB_REPOSITORY": REPOSITORY,
+        "GITHUB_REF": "refs/heads/main",
+        "GITHUB_ACTOR": "strmt7",
+        "GITHUB_TRIGGERING_ACTOR": "strmt7",
+        "GITHUB_EVENT_NAME": "push",
+        "GITHUB_JOB": JOB,
+        "GITHUB_RUN_ATTEMPT": "1",
+        "FLITZ_CALIBRATION_PUBLIC": "public:false",
         "GITHUB_WORKFLOW_REF": REPOSITORY + "/" + WORKFLOW + "@refs/heads/main",
         "FLITZ_RAM_AUTOMATIC_SCOPE": SCOPE,
     }
-    need(all(environment.get(key) == value for key, value in expected.items())
-         and not {"GH_TOKEN", "GITHUB_TOKEN"}.intersection(environment)
-         and all(type(key) is str and not key.startswith("CODEQL_")
-                 for key in environment), "CONTEXT")
+    need(
+        all(environment.get(key) == value for key, value in expected.items())
+        and not {"GH_TOKEN", "GITHUB_TOKEN"}.intersection(environment)
+        and all(type(key) is str and not key.startswith("CODEQL_") for key in environment),
+        "CONTEXT",
+    )
     head = environment.get("GITHUB_SHA")
     before = environment.get("FLITZ_AUTO_EXPECTED_BEFORE")
     run = environment.get("GITHUB_RUN_ID")
-    need(oid(head, object_format) and oid(before, object_format) and head != before
-         and head != "0" * width_for(object_format) and before != "0" * width_for(object_format)
-         and environment.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256") == object_format
-         and environment.get("EXPECTED_HEAD") == head
-         and environment.get("GITHUB_WORKFLOW_SHA") == head
-         and type(run) is str and re.fullmatch(r"[1-9][0-9]{0,31}", run),
-         "CONTEXT_IDENTITY")
+    need(
+        oid(head, object_format)
+        and oid(before, object_format)
+        and head != before
+        and head != "0" * width_for(object_format)
+        and before != "0" * width_for(object_format)
+        and environment.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256") == object_format
+        and environment.get("EXPECTED_HEAD") == head
+        and environment.get("GITHUB_WORKFLOW_SHA") == head
+        and type(run) is str
+        and re.fullmatch(r"[1-9][0-9]{0,31}", run),
+        "CONTEXT_IDENTITY",
+    )
     return {"head": head, "before": before, "run": run}
 
 
 def event_claim(raw, head, before, *, object_format="sha256"):
-    need(oid(head, object_format) and oid(before, object_format) and head != before
-         and head != "0" * width_for(object_format) and before != "0" * width_for(object_format), "EVENT_IDENTITY")
+    need(
+        oid(head, object_format)
+        and oid(before, object_format)
+        and head != before
+        and head != "0" * width_for(object_format)
+        and before != "0" * width_for(object_format),
+        "EVENT_IDENTITY",
+    )
     value = json_body(raw, MAX_EVENT)
     need(type(value) is dict, "EVENT_SHAPE")
     repo, sender = value.get("repository"), value.get("sender")
-    need(type(repo) is dict and repo.get("full_name") == REPOSITORY
-         and repo.get("visibility") == "public" and repo.get("private") is False
-         and type(sender) is dict and sender.get("login") == "strmt7"
-         and value.get("ref") == "refs/heads/main"
-         and value.get("before") == before and value.get("after") == head
-         and all(value.get(key) is False for key in ("created", "deleted", "forced")),
-         "EVENT_SHAPE")
+    need(
+        type(repo) is dict
+        and repo.get("full_name") == REPOSITORY
+        and repo.get("visibility") == "public"
+        and repo.get("private") is False
+        and type(sender) is dict
+        and sender.get("login") == "strmt7"
+        and value.get("ref") == "refs/heads/main"
+        and value.get("before") == before
+        and value.get("after") == head
+        and all(value.get(key) is False for key in ("created", "deleted", "forced")),
+        "EVENT_SHAPE",
+    )
     commits, last = value.get("commits"), value.get("head_commit")
-    need(type(commits) is list and len(commits) == 1
-         and type(commits[0]) is dict and commits[0].get("id") == head
-         and commits[0].get("distinct") is True
-         and type(last) is dict and last.get("id") == head
-         and last.get("distinct") is True, "EVENT_SINGLETON")
+    need(
+        type(commits) is list
+        and len(commits) == 1
+        and type(commits[0]) is dict
+        and commits[0].get("id") == head
+        and commits[0].get("distinct") is True
+        and type(last) is dict
+        and last.get("id") == head
+        and last.get("distinct") is True,
+        "EVENT_SINGLETON",
+    )
     return {"head": head, "before": before, "commits": 1}
 
 
 def exact_paths(value, material):
-    need(type(value) is list and len(value) <= material.MAX_ROWS,
-         "PATH_ROSTER")
+    need(type(value) is list and len(value) <= material.MAX_ROWS, "PATH_ROSTER")
     need(all(type(path) is str for path in value), "PATH_ROSTER")
     need(value == sorted(set(value)), "PATH_ROSTER")
     need(all(material.path(path) == path for path in value), "PATH_ROSTER")
@@ -196,26 +232,46 @@ def exact_paths(value, material):
 
 def policy(raw, material):
     value = json_body(raw, MAX_POLICY)
-    need(type(value) is dict and set(value) == {
-        "schema", "current_shape_sha256", "selected_roles", "gate_inputs",
-        "doc_only", "transition",
-    } and value["schema"] == SCHEMA and canonical(value) == raw, "POLICY")
-    need(oid(value["current_shape_sha256"])
-         and exact_paths(value["selected_roles"], material) == list(SELECTED)
-         and exact_paths(value["gate_inputs"], material) == list(GATE_INPUTS)
-         and exact_paths(value["doc_only"], material) == list(DOC_ONLY),
-         "POLICY_SCOPE")
+    need(
+        type(value) is dict
+        and set(value)
+        == {
+            "schema",
+            "current_shape_sha256",
+            "selected_roles",
+            "gate_inputs",
+            "doc_only",
+            "transition",
+        }
+        and value["schema"] == SCHEMA
+        and canonical(value) == raw,
+        "POLICY",
+    )
+    need(
+        oid(value["current_shape_sha256"])
+        and exact_paths(value["selected_roles"], material) == list(SELECTED)
+        and exact_paths(value["gate_inputs"], material) == list(GATE_INPUTS)
+        and exact_paths(value["doc_only"], material) == list(DOC_ONLY),
+        "POLICY_SCOPE",
+    )
     transition = value["transition"]
     if transition is not None:
-        need(type(transition) is dict and set(transition) == {
-            "before_shape_sha256", "current_shape_sha256", "added", "removed",
-        } and oid(transition["before_shape_sha256"])
-             and transition["current_shape_sha256"] == value["current_shape_sha256"],
-             "POLICY_TRANSITION")
+        need(
+            type(transition) is dict
+            and set(transition)
+            == {
+                "before_shape_sha256",
+                "current_shape_sha256",
+                "added",
+                "removed",
+            }
+            and oid(transition["before_shape_sha256"])
+            and transition["current_shape_sha256"] == value["current_shape_sha256"],
+            "POLICY_TRANSITION",
+        )
         added = exact_paths(transition["added"], material)
         removed = exact_paths(transition["removed"], material)
-        need(bool(added or removed) and not set(added).intersection(removed),
-             "POLICY_TRANSITION")
+        need(bool(added or removed) and not set(added).intersection(removed), "POLICY_TRANSITION")
     return value
 
 
@@ -226,37 +282,59 @@ def native_commit(raw, head, material, *, object_format="sha256"):
     for line in header[1:]:
         if not line.startswith(b"parent "):
             break
-        need(re.fullmatch(rb"parent [a-f0-9]{" + str(width_for(object_format)).encode("ascii") + rb"}", line) is not None,
-             "COMMIT_PARENT")
+        need(
+            re.fullmatch(rb"parent [a-f0-9]{" + str(width_for(object_format)).encode("ascii") + rb"}", line)
+            is not None,
+            "COMMIT_PARENT",
+        )
         parents.append(line[7:].decode("ascii"))
-    need([row for row in header[1:] if row.startswith(b"parent ")] ==
-         [("parent " + parent).encode("ascii") for parent in parents],
-         "COMMIT_PARENT")
+    need(
+        [row for row in header[1:] if row.startswith(b"parent ")]
+        == [("parent " + parent).encode("ascii") for parent in parents],
+        "COMMIT_PARENT",
+    )
     return tree, parents
 
 
 def leaves(raw, tree, material, *, object_format="sha256"):
     rows = material.parse_rows(raw, object_format)
     material.verify_tree(rows, tree, object_format)
-    result = {name: (row["mode"], row["oid"]) for name, row in rows.items()
-              if row["role"] == "blob"}
-    need(0 < len(result) <= material.MAX_ROWS
-         and all(mode == "100644" for mode, _ in result.values()), "LEAF_SHAPE")
+    result = {name: (row["mode"], row["oid"]) for name, row in rows.items() if row["role"] == "blob"}
+    leaf_cap, _ = material.metadata_caps(object_format)
+    need(0 < len(result) <= leaf_cap and all(mode == "100644" for mode, _ in result.values()), "LEAF_SHAPE")
     shape = [[name, mode] for name, (mode, _) in sorted(result.items())]
     return result, digest(canonical(shape))
 
 
-def classify(head, before, current_commit, previous_commit,
-             current_tree_raw, previous_tree_raw, changed_raw, route_raw,
-             material_raw, conventional, material, *, object_format="sha256"):
+def classify(
+    head,
+    before,
+    current_commit,
+    previous_commit,
+    current_tree_raw,
+    previous_tree_raw,
+    changed_raw,
+    route_raw,
+    material_raw,
+    conventional,
+    material,
+    *,
+    object_format="sha256",
+):
     """Join both complete native trees, exact diff and closed current role policy.
 
     Production must pass the conventional roster from *validated* exact
     material.enrollment, not an arbitrary list supplied by the environment.
     The pure fixture supplies a separate bounded invented conventional roster.
     """
-    need(oid(head, object_format) and oid(before, object_format) and head != before
-         and head != "0" * width_for(object_format) and before != "0" * width_for(object_format), "COMMIT_IDENTITY")
+    need(
+        oid(head, object_format)
+        and oid(before, object_format)
+        and head != before
+        and head != "0" * width_for(object_format)
+        and before != "0" * width_for(object_format),
+        "COMMIT_IDENTITY",
+    )
     tree, parents = native_commit(current_commit, head, material, object_format=object_format)
     old_tree, _ = native_commit(previous_commit, before, material, object_format=object_format)
     need(parents == [before], "COMMIT_PARENT")
@@ -264,32 +342,31 @@ def classify(head, before, current_commit, previous_commit,
     previous, old_shape = leaves(previous_tree_raw, old_tree, material, object_format=object_format)
     route = policy(route_raw, material)
     need(shape == route["current_shape_sha256"], "CURRENT_SHAPE")
-    need(set(SELECTED + GATE_INPUTS + DOC_ONLY) <= set(current),
-         "CURRENT_SCOPE")
-    need(type(material_raw) is bytes and 0 < len(material_raw) <= material.MAX_POLICY_BYTES
-         and current[POLICY] == ("100644", material.native("blob", route_raw, object_format))
-         and current[MATERIAL] == ("100644", material.native("blob", material_raw, object_format)),
-         "POLICY_IDENTITY")
+    need(set(SELECTED + GATE_INPUTS + DOC_ONLY) <= set(current), "CURRENT_SCOPE")
+    need(
+        type(material_raw) is bytes
+        and 0 < len(material_raw) <= material.MAX_POLICY_BYTES
+        and current[POLICY] == ("100644", material.native("blob", route_raw, object_format))
+        and current[MATERIAL] == ("100644", material.native("blob", material_raw, object_format)),
+        "POLICY_IDENTITY",
+    )
     exact_paths(conventional, material)
     wanted = {name for name in current if material.kind_for(name) is not None}
-    need(set(conventional) == wanted and set(SELECTED) <= wanted,
-         "CONVENTIONAL_ROSTER")
-    need(type(changed_raw) is bytes and 0 < len(changed_raw) <= MAX_DIFF
-         and changed_raw.endswith(b"\0"), "DIFF_FORMAT")
+    need(set(conventional) == wanted and set(SELECTED) <= wanted, "CONVENTIONAL_ROSTER")
+    need(type(changed_raw) is bytes and 0 < len(changed_raw) <= MAX_DIFF and changed_raw.endswith(b"\0"), "DIFF_FORMAT")
     try:
         names = [name.decode("ascii", "strict") for name in changed_raw[:-1].split(b"\0")]
     except UnicodeError:
         raise RouteHold("DIFF_FORMAT") from None
-    need(len(names) <= material.MAX_ROWS and len(names) == len(set(names)),
-         "DIFF_FORMAT")
+    need(len(names) <= material.MAX_ROWS and len(names) == len(set(names)), "DIFF_FORMAT")
     names = exact_paths(sorted(names), material)
-    delta = {name for name in set(current) | set(previous)
-             if current.get(name) != previous.get(name)}
+    delta = {name for name in set(current) | set(previous) if current.get(name) != previous.get(name)}
     need(bool(delta) and delta == set(names), "DIFF_EXACT")
     changed_shape = shape != old_shape
     if changed_shape:
         actual = {
-            "before_shape_sha256": old_shape, "current_shape_sha256": shape,
+            "before_shape_sha256": old_shape,
+            "current_shape_sha256": shape,
             "added": sorted(set(current) - set(previous)),
             "removed": sorted(set(previous) - set(current)),
         }
@@ -316,16 +393,27 @@ def classify(head, before, current_commit, previous_commit,
     return {
         "schema": result_schema(object_format),
         **({"git_object_format": "sha1"} if object_format == "sha1" else {}),
-        "head": head, "before": before, "tree": tree, "before_tree": old_tree,
-        "current_shape_sha256": shape, "before_shape_sha256": old_shape,
+        "head": head,
+        "before": before,
+        "tree": tree,
+        "before_tree": old_tree,
+        "current_shape_sha256": shape,
+        "before_shape_sha256": old_shape,
         "current_tree_rows_sha256": digest(current_tree_raw),
         "before_tree_rows_sha256": digest(previous_tree_raw),
-        "changed": len(typed), "roster": typed, "docs": docs,
-        "shape_changed": changed_shape, "decision": decision,
-        "selected_roles": 12, "selected_tu": 7,
-        "conventional": len(conventional), "outside_selected": len(conventional) - 12,
+        "changed": len(typed),
+        "roster": typed,
+        "docs": docs,
+        "shape_changed": changed_shape,
+        "decision": decision,
+        "selected_roles": 12,
+        "selected_tu": 7,
+        "conventional": len(conventional),
+        "outside_selected": len(conventional) - 12,
         "route_policy_sha256": digest(route_raw),
         "material_policy_sha256": digest(material_raw),
-        "profile": PROFILE, "scanner": "NO", "upload": "NO",
+        "profile": PROFILE,
+        "scanner": "NO",
+        "upload": "NO",
         "repository_coverage": "UNASSESSED",
     }

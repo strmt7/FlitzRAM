@@ -480,6 +480,7 @@ PULSE_PATHS = (
 )
 PULSE_CAP = 4 * MIB
 
+
 def pulse_context(environment, head):
     if environment.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         return False
@@ -576,8 +577,9 @@ def pulse_native_commit(raw):
 def pulse_header(raw):
     header, separator, _message = raw.partition(b"\n\n")
     rows = header.split(b"\n")
-    need(separator == b"\n\n" and len(rows) >= 2 and re.fullmatch(rb"tree [a-f0-9]{64}", rows[0]),
-         "pulse commit header")
+    need(
+        separator == b"\n\n" and len(rows) >= 2 and re.fullmatch(rb"tree [a-f0-9]{64}", rows[0]), "pulse commit header"
+    )
     parents = []
     for row in rows[1:]:
         if not row.startswith(b"parent "):
@@ -611,8 +613,14 @@ def pulse_join(current, previous, head, before, previous_tree, changed):
 
 def pulse_stamp(info):
     return (
-        info.st_dev, info.st_ino, info.st_size, info.st_mode, info.st_uid, info.st_nlink,
-        info.st_mtime_ns, info.st_ctime_ns,
+        info.st_dev,
+        info.st_ino,
+        info.st_size,
+        info.st_mode,
+        info.st_uid,
+        info.st_nlink,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
     )
 
 
@@ -653,8 +661,14 @@ def pulse_limits():
 
 def pulse_git(git, args, workspace, home, work, label):
     argv = [
-        str(git), "-c", "core.hooksPath=/dev/null", "-c", "protocol.allow=never",
-        "--no-replace-objects", "--no-optional-locks", *args,
+        str(git),
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "protocol.allow=never",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        *args,
     ]
     env = {
         "PATH": "/usr/bin:/bin",
@@ -674,8 +688,15 @@ def pulse_git(git, args, workspace, home, work, label):
     natural = True
     with out.open("xb") as stdout, err.open("xb") as stderr:
         proc = subprocess.Popen(
-            argv, cwd=workspace, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
-            close_fds=True, start_new_session=True, preexec_fn=pulse_limits,
+            argv,
+            cwd=workspace,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=stdout,
+            stderr=stderr,
+            close_fds=True,
+            start_new_session=True,
+            preexec_fn=pulse_limits,
         )
         try:
             rc = proc.wait(timeout=45)
@@ -690,8 +711,13 @@ def pulse_git(git, args, workspace, home, work, label):
     raw, _stdout_stamp = pulse_read(out, PULSE_CAP)
     errors, _stderr_stamp = pulse_read(err, PULSE_CAP)
     need(not errors, "pulse process")
-    return raw, {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "rc": 0, "stderr_bytes": 0,
-                 "retired": True}
+    return raw, {
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "rc": 0,
+        "stderr_bytes": 0,
+        "retired": True,
+    }
 
 
 def pulse_admission(environment, workspace, temporary, head):
@@ -726,13 +752,28 @@ def pulse_admission(environment, workspace, temporary, head):
     need(one("head", ["rev-parse", "--verify", "HEAD"]) == (head + "\n").encode("ascii"), "pulse commit identity")
     current = one("current", ["cat-file", "commit", head])
     previous = one("previous", ["cat-file", "commit", PULSE_BEFORE])
-    changed = one("changed", [
-        "diff-tree", "--no-commit-id", "--name-only", "-z", "-r", "--no-renames", "--no-ext-diff",
-        "--no-textconv", PULSE_BEFORE, head,
-    ])
+    changed = one(
+        "changed",
+        [
+            "diff-tree",
+            "--no-commit-id",
+            "--name-only",
+            "-z",
+            "-r",
+            "--no-renames",
+            "--no-ext-diff",
+            "--no-textconv",
+            PULSE_BEFORE,
+            head,
+        ],
+    )
     result = pulse_join(current, previous, head, PULSE_BEFORE, PULSE_BEFORE_TREE, changed)
-    need(pulse_read(event, PULSE_CAP) == (event_raw, event_stamp) and pulse_git_pin(git) == git_pin
-         and len(receipts) == 4, "pulse file custody")
+    need(
+        pulse_read(event, PULSE_CAP) == (event_raw, event_stamp)
+        and pulse_git_pin(git) == git_pin
+        and len(receipts) == 4,
+        "pulse file custody",
+    )
     return {
         "schema": "flitz-ram-clang-direct-pulse/1",
         "claim": claim,
@@ -750,19 +791,26 @@ def pulse_admission(environment, workspace, temporary, head):
 AUTO_SCOPE = "RAM_DIRECT7_V1"
 AUTO_WORKFLOW = "strmt7/FlitzRAM/.github/workflows/clang-ram-automatic-scoped.yml@refs/heads/main"
 AUTO_GIT_PREFIX = (
-    "/usr/bin/git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
-    "-c", "protocol.allow=never", "--no-replace-objects", "--no-optional-locks",
+    "/usr/bin/git",
+    "-c",
+    "core.fsmonitor=false",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "protocol.allow=never",
+    "--no-replace-objects",
+    "--no-optional-locks",
 )
 AUTO_ROUTE_POLICY = (1958, "ac93bda71ea9c9b2cb28e410e045d023e5e90677fdf8d726af0c42be8917decd")
 AUTO_MATERIAL_POLICY = (62732, "1b34c1f6d863e30153d5af1e6ef520de584a5346f9ed8277ccc7d2b2e0925f49")
 AUTO_MODULES = {
-    "clang_ram_automatic_route": (14966, "95c3087e3971cdbb1099de200fa41f2bdd72818be6d3ca7d8552cb0f779de493"),
+    "clang_ram_automatic_route": (15620, "2f1d82ba7d81f55d293eacd4d9e7fcc52c37d4dd387a15e22a281654859fec71"),
     "clang_ram_automatic_child": (11099, "85c2cccc9782005961028024b65dfd425e7c4e6903a86e59e845f6002f0e2c8a"),
     "clang_ram_automatic_host": (28455, "fa0c1f77a89a426b1eaeab4454a8eb0d86769769e0a3552a6da86b6116c29bbf"),
     "flitz_unreaped_direct_child": (4186, "ff987c3019b1f5d5d15e553754bfe34636dbb4273f0629c582ba9acad3c649ff"),
     "clang_ram_automatic_scoped_sarif": (28695, "c40197592ecdff1931361cdd909d4444c5af08f085d2efe2b19a3a960fbac7fe"),
     "flitz_automatic_scoped_sarif": (17380, "541fe9ddcc438368031c6fd3409704bad3eda253d898cb4908cb6ad50ccd9e1f"),
-    "clang_ram_direct_material": (17503, "500312afe37986594915189560c2aa0fbf6ccb1284dced932d4b4258c77e4429"),
+    "clang_ram_direct_material": (18392, "9dcd6a09d74283afe72e1ab50230e92bce6f5aafe41f2557ee76f53c1b28b7c1"),
 }
 _AUTO_PHASES = []
 
@@ -773,43 +821,72 @@ def automatic_identity(raw):
 
 
 def automatic_git_argv(args):
-    need(type(args) in (list, tuple) and args and all(type(arg) is str for arg in args),
-         "source commit claim")
+    need(type(args) in (list, tuple) and args and all(type(arg) is str for arg in args), "source commit claim")
     return (*AUTO_GIT_PREFIX, *args)
 
 
 def automatic_direct_receipt(row, argv, raw, err, cap):
     """Exact known-direct receipt to the same actual returned streams."""
-    need(type(raw) is bytes and type(err) is bytes and not err
-         and type(cap) is int and 0 < cap <= FILE_CAP and len(raw) <= cap
-         and type(row) is dict and all(type(key) is str for key in row)
-         and set(row) == {"schema", "argv", "rc", "reason", "retired",
-                          "direct_owner", "stdout", "stderr"}
-         and type(row["schema"]) is str and row["schema"] == "FLITZ_RAM_AUTOMATIC_KNOWN_DIRECT_R0"
-         and type(row["argv"]) is list and all(type(arg) is str for arg in row["argv"])
-         and row["argv"] == list(argv) and type(row["rc"]) is int and row["rc"] == 0
-         and type(row["reason"]) is str and row["reason"] == "natural" and row["retired"] is True,
-         "source commit claim")
+    need(
+        type(raw) is bytes
+        and type(err) is bytes
+        and not err
+        and type(cap) is int
+        and 0 < cap <= FILE_CAP
+        and len(raw) <= cap
+        and type(row) is dict
+        and all(type(key) is str for key in row)
+        and set(row) == {"schema", "argv", "rc", "reason", "retired", "direct_owner", "stdout", "stderr"}
+        and type(row["schema"]) is str
+        and row["schema"] == "FLITZ_RAM_AUTOMATIC_KNOWN_DIRECT_R0"
+        and type(row["argv"]) is list
+        and all(type(arg) is str for arg in row["argv"])
+        and row["argv"] == list(argv)
+        and type(row["rc"]) is int
+        and row["rc"] == 0
+        and type(row["reason"]) is str
+        and row["reason"] == "natural"
+        and row["retired"] is True,
+        "source commit claim",
+    )
     owner = row["direct_owner"]
-    need(type(owner) is dict and all(type(key) is str for key in owner)
-         and set(owner) == {"pidfdObservation", "knownDirectClose", "descendants"}
-         and owner["pidfdObservation"] is True and owner["knownDirectClose"] is True
-         and type(owner["descendants"]) is str and owner["descendants"] == "UNASSESSED",
-         "source commit claim")
+    need(
+        type(owner) is dict
+        and all(type(key) is str for key in owner)
+        and set(owner) == {"pidfdObservation", "knownDirectClose", "descendants"}
+        and owner["pidfdObservation"] is True
+        and owner["knownDirectClose"] is True
+        and type(owner["descendants"]) is str
+        and owner["descendants"] == "UNASSESSED",
+        "source commit claim",
+    )
     for key, body in (("stdout", raw), ("stderr", err)):
         value = row[key]
-        need(type(value) is dict and all(type(k) is str for k in value)
-             and set(value) == {"bytes", "sha256"} and type(value["bytes"]) is int
-             and type(value["sha256"]) is str and value == automatic_identity(body),
-             "source commit claim")
+        need(
+            type(value) is dict
+            and all(type(k) is str for k in value)
+            and set(value) == {"bytes", "sha256"}
+            and type(value["bytes"]) is int
+            and type(value["sha256"]) is str
+            and value == automatic_identity(body),
+            "source commit claim",
+        )
     # Closed typed metadata is copied before invoking any successor.
-    return {"schema": row["schema"], "argv": list(row["argv"]), "rc": row["rc"],
-            "reason": row["reason"], "retired": row["retired"], "direct_owner": dict(owner),
-            "stdout": dict(row["stdout"]), "stderr": dict(row["stderr"])}
+    return {
+        "schema": row["schema"],
+        "argv": list(row["argv"]),
+        "rc": row["rc"],
+        "reason": row["reason"],
+        "retired": row["retired"],
+        "direct_owner": dict(owner),
+        "stdout": dict(row["stdout"]),
+        "stderr": dict(row["stderr"]),
+    }
 
 
-def automatic_route_join(environment, event_raw, route_raw, material_raw, git_sha,
-                         route, material, invoke, *, object_format="sha256"):
+def automatic_route_join(
+    environment, event_raw, route_raw, material_raw, git_sha, route, material, invoke, *, object_format="sha256"
+):
     """Seven exact injected direct Git observations, checking before successor.
 
     The actual caller independently pins/repeats the physical event, policy,
@@ -830,56 +907,99 @@ def automatic_route_join(environment, event_raw, route_raw, material_raw, git_sh
         commands.append(automatic_direct_receipt(row, argv, raw, err, cap))
         return raw
 
-    need(one("head", ("rev-parse", "--verify", "HEAD"), 128) == (head + "\n").encode("ascii"),
-         "source commit claim")
-    need(one("format", ("rev-parse", "--show-object-format=storage"), 32) == (object_format + "\n").encode("ascii"),
-         "source commit claim")
+    need(one("head", ("rev-parse", "--verify", "HEAD"), 128) == (head + "\n").encode("ascii"), "source commit claim")
+    need(
+        one("format", ("rev-parse", "--show-object-format=storage"), 32) == (object_format + "\n").encode("ascii"),
+        "source commit claim",
+    )
     current_commit = one("current-commit", ("cat-file", "commit", head), material.MAX_COMMIT_BYTES)
     tree, parents = route.native_commit(current_commit, head, material, object_format=object_format)
     need(parents == [before], "source commit claim")
     previous_commit = one("previous-commit", ("cat-file", "commit", before), material.MAX_COMMIT_BYTES)
     previous_tree, _ = route.native_commit(previous_commit, before, material, object_format=object_format)
-    current_raw = one("current-tree", ("ls-tree", "-r", "-t", "-z", "--full-tree", tree),
-                      material.MAX_TREE_BYTES)
+    current_raw = one("current-tree", ("ls-tree", "-r", "-t", "-z", "--full-tree", tree), material.MAX_TREE_BYTES)
     current, shape = route.leaves(current_raw, tree, material, object_format=object_format)
-    need(shape == policy["current_shape_sha256"]
-         and set(route.SELECTED + route.GATE_INPUTS + route.DOC_ONLY) <= set(current)
-         and current[route.POLICY] == ("100644", material.native("blob", route_raw, object_format))
-         and current[route.MATERIAL] == ("100644", material.native("blob", material_raw, object_format))
-         and {name for name in current if material.kind_for(name) is not None} == set(conventional),
-         "source commit claim")
-    previous_raw = one("previous-tree", ("ls-tree", "-r", "-t", "-z", "--full-tree", previous_tree),
-                       material.MAX_TREE_BYTES)
+    need(
+        shape == policy["current_shape_sha256"]
+        and set(route.SELECTED + route.GATE_INPUTS + route.DOC_ONLY) <= set(current)
+        and current[route.POLICY] == ("100644", material.native("blob", route_raw, object_format))
+        and current[route.MATERIAL] == ("100644", material.native("blob", material_raw, object_format))
+        and {name for name in current if material.kind_for(name) is not None} == set(conventional),
+        "source commit claim",
+    )
+    previous_raw = one(
+        "previous-tree", ("ls-tree", "-r", "-t", "-z", "--full-tree", previous_tree), material.MAX_TREE_BYTES
+    )
     route.leaves(previous_raw, previous_tree, material, object_format=object_format)
-    changed_raw = one("changed", ("diff-tree", "--no-commit-id", "--name-only", "-z", "-r",
-                                   "--no-renames", "--no-ext-diff", "--no-textconv", before, head),
-                      route.MAX_DIFF)
-    result = route.classify(head, before, current_commit, previous_commit, current_raw, previous_raw,
-                            changed_raw, route_raw, material_raw, conventional, material, object_format=object_format)
+    changed_raw = one(
+        "changed",
+        (
+            "diff-tree",
+            "--no-commit-id",
+            "--name-only",
+            "-z",
+            "-r",
+            "--no-renames",
+            "--no-ext-diff",
+            "--no-textconv",
+            before,
+            head,
+        ),
+        route.MAX_DIFF,
+    )
+    result = route.classify(
+        head,
+        before,
+        current_commit,
+        previous_commit,
+        current_raw,
+        previous_raw,
+        changed_raw,
+        route_raw,
+        material_raw,
+        conventional,
+        material,
+        object_format=object_format,
+    )
     need(len(commands) == 7, "source commit claim")
-    return {"schema": route.receipt_schema(object_format), "run": run, "claim": claim,
-            "result": result, "commands": commands,
-            "event_sha256": automatic_identity(event_raw)["sha256"], "git_sha256": git_sha}
+    return {
+        "schema": route.receipt_schema(object_format),
+        "run": run,
+        "claim": claim,
+        "result": result,
+        "commands": commands,
+        "event_sha256": automatic_identity(event_raw)["sha256"],
+        "git_sha256": git_sha,
+    }
 
 
 def automatic_output_payload(name, value):
-    need(type(name) is str and type(value) is str
-         and ((name == "selection" and value in ("continue", "skip"))
-              or (name == "category" and re.fullmatch(r"flitz-clang-auto-v1-[a-z2-7]{52}", value))),
-         "source commit claim")
+    need(
+        type(name) is str
+        and type(value) is str
+        and (
+            (name == "selection" and value in ("continue", "skip"))
+            or (name == "category" and re.fullmatch(r"flitz-clang-auto-v1-[a-z2-7]{52}", value))
+        ),
+        "source commit claim",
+    )
     raw = (name + "=" + value + "\n").encode("ascii")
     need(len(raw) <= 128, "source commit claim")
     return raw
 
 
 def automatic_token_admission(environment, token):
-    need(type(environment) is dict and all(type(key) is str and type(value) is str
-                                           for key, value in environment.items())
-         and environment.get("FLITZ_RAM_AUTOMATIC_SCOPE") == AUTO_SCOPE
-         and not {"GH_TOKEN", "GITHUB_TOKEN"}.intersection(environment)
-         and type(token) is str and 0 < len(token) <= 4096 and token.isascii()
-         and all(32 <= ord(ch) <= 126 for ch in token),
-         "source commit claim")
+    need(
+        type(environment) is dict
+        and all(type(key) is str and type(value) is str for key, value in environment.items())
+        and environment.get("FLITZ_RAM_AUTOMATIC_SCOPE") == AUTO_SCOPE
+        and not {"GH_TOKEN", "GITHUB_TOKEN"}.intersection(environment)
+        and type(token) is str
+        and 0 < len(token) <= 4096
+        and token.isascii()
+        and all(32 <= ord(ch) <= 126 for ch in token),
+        "source commit claim",
+    )
     return token
 
 
@@ -896,16 +1016,17 @@ def automatic_retained():
 
 def automatic_owned_dir(path, *, create=False):
     if create:
-        need(path.parent.resolve(strict=True) == path.parent and not os.path.lexists(path),
-             "ordinary owned root")
+        need(path.parent.resolve(strict=True) == path.parent and not os.path.lexists(path), "ordinary owned root")
         path.mkdir(mode=0o700)
     info = path.lstat()
-    need(root_path(str(path)) == path and info.st_uid == os.geteuid()
-         and not info.st_mode & 0o022, "ordinary owned root")
+    need(
+        root_path(str(path)) == path and info.st_uid == os.geteuid() and not info.st_mode & 0o022, "ordinary owned root"
+    )
 
 
 class AutomaticPhase:
     """Retained exact one-gate phase; never cleanup or continue on unknown."""
+
     def __init__(self, modules, lane, root, cwd, publisher=None):
         self.modules, self.lane, self.root, self.cwd = modules, lane, root, cwd
         self.publisher = publisher
@@ -921,35 +1042,46 @@ class AutomaticPhase:
         host = self.modules["clang_ram_automatic_host"]
         child = self.modules["clang_ram_automatic_child"]
         direct = self.modules["flitz_unreaped_direct_child"]
-        self.ops = host.HostOps(host.LinuxBackend(direct), child, self.lane,
-                                str(self.root), str(self.cwd), os.geteuid())
+        self.ops = host.HostOps(
+            host.LinuxBackend(direct), child, self.lane, str(self.root), str(self.cwd), os.geteuid()
+        )
         self.gate = child.OwnerGate(self.ops, publisher=self.publisher)
         self.ops.bind(self.gate)
 
     def execute(self, label, argv, env, data, cap, timeout):
-        need(self.start_attempted and not self.finished and self.gate is not None,
-             "source commit claim")
+        need(self.start_attempted and not self.finished and self.gate is not None, "source commit claim")
         result = self.gate.execute(label, argv, env, data, cap, timeout)
         self.ops.accept(self.gate)
         return result
 
     def finish(self, expected):
-        need(not self.finished and type(expected) is int and expected > 0
-             and self.ops.commands == self.ops.accepted == expected,
-             "source commit claim")
+        need(
+            not self.finished
+            and type(expected) is int
+            and expected > 0
+            and self.ops.commands == self.ops.accepted == expected,
+            "source commit claim",
+        )
         result = self.ops.finish(self.gate)
-        need(result["commands"] == expected and result["known_root_close"] is True
-             and result["descendants"] == "UNASSESSED", "source commit claim")
+        need(
+            result["commands"] == expected
+            and result["known_root_close"] is True
+            and result["descendants"] == "UNASSESSED",
+            "source commit claim",
+        )
         self.finished = True
         return result
 
 
 def automatic_imports(source_dir, existing=None):
     existing = {} if existing is None else existing
-    need(type(existing) is dict and set(existing) <= {"clang_ram_direct_material"}
-         and {name for name in AUTO_MODULES if name in sys.modules} == set(existing)
-         and not os.path.lexists(source_dir / "__pycache__"),
-         "first-party module pin")
+    need(
+        type(existing) is dict
+        and set(existing) <= {"clang_ram_direct_material"}
+        and {name for name in AUTO_MODULES if name in sys.modules} == set(existing)
+        and not os.path.lexists(source_dir / "__pycache__"),
+        "first-party module pin",
+    )
     for name, pin in AUTO_MODULES.items():
         source_pin(source_dir / (name + ".py"), pin)
     if not sys.path or sys.path[0] != str(source_dir):
@@ -978,11 +1110,20 @@ def automatic_route_phase(modules, workspace, temporary, run, actor):
     automatic_owned_dir(scratch, create=True)
     phase = AutomaticPhase(modules, "route", base / "streams", workspace)
     phase.start()
-    env = {"HOME": str(home), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin",
-           "LC_ALL": "C", "LANG": "C", "RUNNER_TRACKING_ID": field("RUNNER_TRACKING_ID"),
-           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
-           "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0",
-           "GIT_NO_REPLACE_OBJECTS": "1", "GIT_OPTIONAL_LOCKS": "0"}
+    env = {
+        "HOME": str(home),
+        "TMPDIR": str(scratch),
+        "PATH": "/usr/bin:/bin",
+        "LC_ALL": "C",
+        "LANG": "C",
+        "RUNNER_TRACKING_ID": field("RUNNER_TRACKING_ID"),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_GLOBAL": "/dev/null",
+        "GIT_NO_LAZY_FETCH": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_OPTIONAL_LOCKS": "0",
+    }
     return phase, env
 
 
@@ -1000,11 +1141,16 @@ def automatic_route_visit(environment, workspace, temporary, phase, child_env, m
     material = modules["clang_ram_direct_material"]
     source_dir = workspace / "tools/ci"
     git_dir = workspace / ".git"
-    need(workspace == root_path(environment["GITHUB_WORKSPACE"])
-         and temporary == root_path(environment["RUNNER_TEMP"])
-         and not workspace.is_relative_to(temporary) and not temporary.is_relative_to(workspace)
-         and git_dir.is_dir() and not git_dir.is_symlink() and git_dir.resolve(strict=True) == git_dir,
-         "pulse environment")
+    need(
+        workspace == root_path(environment["GITHUB_WORKSPACE"])
+        and temporary == root_path(environment["RUNNER_TEMP"])
+        and not workspace.is_relative_to(temporary)
+        and not temporary.is_relative_to(workspace)
+        and git_dir.is_dir()
+        and not git_dir.is_symlink()
+        and git_dir.resolve(strict=True) == git_dir,
+        "pulse environment",
+    )
     event = Path(environment["GITHUB_EVENT_PATH"])
     need(event.is_absolute() and event.is_relative_to(temporary), "pulse event")
     event_raw, event_mark = pulse_read(event, route.MAX_EVENT)
@@ -1013,9 +1159,11 @@ def automatic_route_visit(environment, workspace, temporary, phase, child_env, m
     material_path = workspace / route.MATERIAL
     route_raw, route_mark = pulse_read(route_path, AUTO_ROUTE_POLICY[0])
     material_raw, material_mark = pulse_read(material_path, AUTO_MATERIAL_POLICY[0])
-    need((len(route_raw), automatic_identity(route_raw)["sha256"]) == AUTO_ROUTE_POLICY
-         and (len(material_raw), automatic_identity(material_raw)["sha256"]) == AUTO_MATERIAL_POLICY,
-         "source commit claim")
+    need(
+        (len(route_raw), automatic_identity(route_raw)["sha256"]) == AUTO_ROUTE_POLICY
+        and (len(material_raw), automatic_identity(material_raw)["sha256"]) == AUTO_MATERIAL_POLICY,
+        "source commit claim",
+    )
     git = Path(AUTO_GIT_PREFIX[0])
     need(all(not os.access(parent, os.W_OK) for parent in git.parents), "pulse stock git")
     git_pin = automatic_git_preflight(git)
@@ -1023,15 +1171,25 @@ def automatic_route_visit(environment, workspace, temporary, phase, child_env, m
     def invoke(label, argv, cap):
         return phase.execute(label, argv, child_env, None, cap, 45)
 
-    result = automatic_route_join(dict(environment), event_raw, route_raw, material_raw,
-                                  git_pin[0], route, material, invoke,
-                                  object_format=environment.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256"))
-    need(pulse_read(event, route.MAX_EVENT) == (event_raw, event_mark)
-         and pulse_read(route_path, AUTO_ROUTE_POLICY[0]) == (route_raw, route_mark)
-         and pulse_read(material_path, AUTO_MATERIAL_POLICY[0]) == (material_raw, material_mark)
-         and automatic_git_preflight(git) == git_pin
-         and all(not os.access(parent, os.W_OK) for parent in git.parents),
-         "pulse file custody")
+    result = automatic_route_join(
+        dict(environment),
+        event_raw,
+        route_raw,
+        material_raw,
+        git_pin[0],
+        route,
+        material,
+        invoke,
+        object_format=environment.get("FLITZ_RAM_NATIVE_OBJECT_FORMAT", "sha256"),
+    )
+    need(
+        pulse_read(event, route.MAX_EVENT) == (event_raw, event_mark)
+        and pulse_read(route_path, AUTO_ROUTE_POLICY[0]) == (route_raw, route_mark)
+        and pulse_read(material_path, AUTO_MATERIAL_POLICY[0]) == (material_raw, material_mark)
+        and automatic_git_preflight(git) == git_pin
+        and all(not os.access(parent, os.W_OK) for parent in git.parents),
+        "pulse file custody",
+    )
     automatic_repeat_imports(source_dir, modules)
     return result
 
@@ -1039,20 +1197,32 @@ def automatic_route_visit(environment, workspace, temporary, phase, child_env, m
 def automatic_output(temporary, name, value):
     raw = automatic_output_payload(name, value)
     path = Path(field("GITHUB_OUTPUT"))
-    need(path.is_absolute() and path.is_relative_to(temporary)
-         and path.resolve(strict=True) == path, "source commit claim")
+    need(
+        path.is_absolute() and path.is_relative_to(temporary) and path.resolve(strict=True) == path,
+        "source commit claim",
+    )
     before = path.lstat()
-    need(stat.S_ISREG(before.st_mode) and before.st_uid == os.geteuid()
-         and before.st_nlink == 1 and not before.st_mode & 0o022 and before.st_size == 0,
-         "source commit claim")
+    need(
+        stat.S_ISREG(before.st_mode)
+        and before.st_uid == os.geteuid()
+        and before.st_nlink == 1
+        and not before.st_mode & 0o022
+        and before.st_size == 0,
+        "source commit claim",
+    )
     with os.fdopen(os.open(path, os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW), "wb") as stream:
         need(pulse_stamp(os.fstat(stream.fileno())) == pulse_stamp(before), "source commit claim")
         need(stream.write(raw) == len(raw), "source commit claim")
         stream.flush()
         after = os.fstat(stream.fileno())
         old, new = pulse_stamp(before), pulse_stamp(after)
-        need(old[:2] == new[:2] and old[3:6] == new[3:6] and after.st_size == len(raw)
-             and pulse_stamp(path.lstat()) == new, "source commit claim")
+        need(
+            old[:2] == new[:2]
+            and old[3:6] == new[3:6]
+            and after.st_size == len(raw)
+            and pulse_stamp(path.lstat()) == new,
+            "source commit claim",
+        )
     need(pulse_read(path, 128) == (raw, pulse_stamp(after)), "source commit claim")
 
 
@@ -1592,7 +1762,8 @@ def main(*, auto_token=None):
     width = 40 if object_format == "sha1" else 64
     need(object_format != "sha1" or auto or field("GITHUB_EVENT_NAME") == "workflow_dispatch", "source commit claim")
     need(
-        re.fullmatch(r"[0-9a-f]{" + str(width) + r"}", head) and head == field("EXPECTED_HEAD") == field("GITHUB_WORKFLOW_SHA"),
+        re.fullmatch(r"[0-9a-f]{" + str(width) + r"}", head)
+        and head == field("EXPECTED_HEAD") == field("GITHUB_WORKFLOW_SHA"),
         "source commit claim",
     )
     run_id = field("GITHUB_RUN_ID")
@@ -1687,8 +1858,9 @@ def main(*, auto_token=None):
     gh, gh_roles = extract_gh(stock, gh_archive, work)
     runner = command
     if auto:
-        calibration_phase = AutomaticPhase(auto_modules, "calibration", work / "command-streams", work,
-                                           publisher=(str(gh), str(archive), str(bundle)))
+        calibration_phase = AutomaticPhase(
+            auto_modules, "calibration", work / "command-streams", work, publisher=(str(gh), str(archive), str(bundle))
+        )
         calibration_phase.start()
 
         def runner(args, cwd, command_env, label, limit):
@@ -1724,8 +1896,9 @@ def main(*, auto_token=None):
     )
     # Token retained only for the two exact GitHub verification child calls; never for Clang.
     if auto:
-        receipt["commands"].extend(attest(gh, archive, bundle, {**env, "GH_TOKEN": token},
-                                           work, deadline, run_command=runner))
+        receipt["commands"].extend(
+            attest(gh, archive, bundle, {**env, "GH_TOKEN": token}, work, deadline, run_command=runner)
+        )
     else:
         receipt["commands"].extend(attest(gh, archive, bundle, {**env, "GH_TOKEN": token}, work, deadline))
     del token
@@ -1857,13 +2030,14 @@ def main(*, auto_token=None):
     if auto:
         need(len(receipt["commands"]) == 11, "source commit claim")
         calibration_phase.finish(11)
-        need(automatic_route_visit(os.environ, src, temporary, route_phase, route_env, auto_modules)
-             == push_receipt and exact(previous_route, FILE_CAP, True)[1] == route_body,
-             "verified tool/source stability")
+        need(
+            automatic_route_visit(os.environ, src, temporary, route_phase, route_env, auto_modules) == push_receipt
+            and exact(previous_route, FILE_CAP, True)[1] == route_body,
+            "verified tool/source stability",
+        )
         route_phase.finish(14)
     else:
-        need(pulse_admission(os.environ, src, temporary, head) == push_receipt,
-             "verified tool/source stability")
+        need(pulse_admission(os.environ, src, temporary, head) == push_receipt, "verified tool/source stability")
     imported_source(stock, stock_path, STOCK)
     imported_source(gate, gate_path, REPORT)
     mark_phase("final-material-repeat")
