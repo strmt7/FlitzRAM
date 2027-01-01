@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ctypes
 import errno
+import fcntl
 import hashlib
 import json
 import os
@@ -431,11 +432,98 @@ class Beneath(ctypes.Structure):
     _fields_ = [("allowed_access", ctypes.c_uint64), ("parent_fd", ctypes.c_int32)]
 
 
-def verify_inherited_fd_roster():
+def persistent_fd_label(value):
+    # Finite categorical metadata only: no pathname, inode number, capture
+    # text, flags value or hash. i is inode identity mask, o is exact OFD
+    # identity mask or unavailable; neither authorizes closure or progress.
+    if type(value) is not str or len(value) > 96:
+        return False
+    fields = value.split("-")
+    if len(fields) != 10 or fields[:3] != ["inherited", "fd", "persistent"]:
+        return False
+    phase, number, kind, access, cloexec, inode, ofd = fields[3:]
+    digits = number[1:]
+    return (
+        phase in ("prelib", "postlib")
+        and number.startswith("n")
+        and 1 <= len(digits) <= 10
+        and digits.isascii()
+        and digits.isdecimal()
+        and digits[0] != "0"
+        and 3 <= int(digits) <= 2147483647
+        and kind in ("reg", "dir", "chr", "blk", "fifo", "sock", "link", "other")
+        and access in ("r", "w", "rw", "path", "u")
+        and cloexec in ("ce", "ie", "u")
+        and inode in {"i" + str(n) for n in range(8)} | {"iu"}
+        and ofd in {"o" + str(n) for n in range(8)} | {"ou"}
+    )
+
+
+def persistent_fd_metadata(fd, observed, phase):
+    # The caller already proved this self FD is live using fstat, after its
+    # own proc listing closed. Only F_GETFD/F_GETFL and, when the exact Linux
+    # F_DUPFD_QUERY constant is exposed, query from known std0–2 to this fd.
+    # Never close/read/resolve/readlink an unknown descriptor. Always HOLD.
+    mode = stat.S_IFMT(observed.st_mode)
+    kinds = {
+        stat.S_IFREG: "reg",
+        stat.S_IFDIR: "dir",
+        stat.S_IFCHR: "chr",
+        stat.S_IFBLK: "blk",
+        stat.S_IFIFO: "fifo",
+        stat.S_IFSOCK: "sock",
+        stat.S_IFLNK: "link",
+    }
+    kind = kinds.get(mode, "other")
+    cloexec = "u"
+    access = "u"
+    inode = "u"
+    ofd = "u"
+    try:
+        flags = fcntl.fcntl(fd, fcntl.F_GETFD)
+        if type(flags) is int and flags in (0, fcntl.FD_CLOEXEC):
+            cloexec = "ce" if flags == fcntl.FD_CLOEXEC else "ie"
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+        flags = fcntl.fcntl(fd, fcntl.F_GETFL)
+        if type(flags) is int and flags >= 0:
+            if flags & os.O_PATH:
+                access = "path"
+            else:
+                access = {os.O_RDONLY: "r", os.O_WRONLY: "w", os.O_RDWR: "rw"}.get(flags & os.O_ACCMODE, "u")
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+
+        def identity(row):
+            return row.st_dev, row.st_ino, stat.S_IFMT(row.st_mode), row.st_rdev
+
+        wanted = identity(observed)
+        inode = str(sum((1 << index) for index in (0, 1, 2) if identity(os.fstat(index)) == wanted))
+    except (OSError, ValueError, TypeError):
+        pass
+    # CPython3.14 exposes F_DUPFD_QUERY conditionally; Linux UAPI is base1024+3.
+    # Kernel compares actual struct file identity, not merely inode. Never
+    # substitute a same-inode inference when the query is unavailable.
+    query = getattr(fcntl, "F_DUPFD_QUERY", None)
+    if type(query) is int and query == 1027:
+        try:
+            results = tuple(fcntl.fcntl(index, query, fd) for index in (0, 1, 2))
+            if all(type(result) is int and result in (0, 1) for result in results):
+                ofd = str(sum(result << index for index, result in enumerate(results)))
+        except (OSError, ValueError, TypeError):
+            pass
+    label = f"inherited-fd-persistent-{phase}-n{fd}-{kind}-{access}-{cloexec}-i{inode}-o{ofd}"
+    return label if persistent_fd_label(label) else "inherited-fd-persistent"
+
+
+def verify_inherited_fd_roster(phase):
     # os.listdir may report transient descriptors used by its own proc-fd
     # enumeration. Its call has returned and closed those descriptors before
     # we inspect anything. Never close, read, resolve or readlink any unknown
     # descriptor. Admit an observed extra only if fstat proves EBADF now.
+    need(phase in ("prelib", "postlib"), "inherited-fd-roster")
     names = os.listdir("/proc/self/fd")
     need(
         type(names) is list
@@ -457,11 +545,11 @@ def verify_inherited_fd_roster():
     )
     for fd in descriptors[3:]:
         try:
-            os.fstat(fd)
+            observed = os.fstat(fd)
         except OSError as exc:
             need(exc.errno == errno.EBADF, "inherited-fd-probe")
         else:
-            raise Hold("inherited-fd-persistent")
+            raise Hold(persistent_fd_metadata(fd, observed, phase))
     for fd in (0, 1, 2):
         mode = os.fstat(fd).st_mode
         need(stat.S_ISREG(mode) or stat.S_ISCHR(mode) or stat.S_ISFIFO(mode), "inherited-capture-fd")
@@ -477,7 +565,7 @@ def apply_kernel(root, read_dirs, read_files, write, expected_stock):
         "linux-amd64-user",
     )
     need(len(tuple(Path("/proc/self/task").iterdir())) == 1, "single-thread-before-restrict")
-    verify_inherited_fd_roster()
+    verify_inherited_fd_roster("prelib")
     roles = validate_roles(root, read_dirs, read_files, write)
     observed = stock_path(SECCOMP)
     observed_libc = stock_path(LIBC)
@@ -499,7 +587,7 @@ def apply_kernel(root, read_dirs, read_files, write, expected_stock):
     # Exact same self-only metadata gate after loading the two qualified
     # libraries, before opening any ruleset/path FD or restricting /proc.
     need(len(tuple(Path("/proc/self/task").iterdir())) == 1, "single-thread-before-restrict")
-    verify_inherited_fd_roster()
+    verify_inherited_fd_roster("postlib")
     abi = int(libc.syscall(ctypes.c_long(444), ctypes.c_void_p(), ctypes.c_size_t(0), ctypes.c_uint32(1)))
     need(6 <= abi <= 8, "landlock-abi")
     need(ctypes.sizeof(Ruleset) == 24 and ctypes.sizeof(Beneath) == 12, "landlock-uapi")
@@ -804,6 +892,7 @@ def known_kernel_label(value):
         value in fixed
         or value in {"seccomp-allow-" + name for name in ALLOW}
         or value in {"seccomp-deny-alias-" + name for name in DENY}
+        or persistent_fd_label(value)
     )
 
 
@@ -948,6 +1037,7 @@ def probe(work, python=PYTHON):
                 stderr=stderr,
                 start_new_session=True,
                 close_fds=True,
+                pass_fds=(),
                 preexec_fn=limits,
             )
         except (OSError, subprocess.SubprocessError):

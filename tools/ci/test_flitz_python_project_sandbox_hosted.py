@@ -22,7 +22,7 @@ from unittest.mock import patch
 
 import flitz_python_project_sandbox_hosted as subject
 
-SANDBOX_PIN = (40557, "d22df51ecdbb8d0f47830b435bd0933114d67171657dff3f6e0e7612a8a7af55")
+SANDBOX_PIN = (44330, "fbe3ed78767aa7f5dc4e7b54a201c0995853bc4933d576e4472cb7f330a9a478")
 
 
 def wire(value):
@@ -313,6 +313,7 @@ class PreflightTests(unittest.TestCase):
             "probe_failure_label",
             "safe_kernel_unknown_label",
             "probe_terminal_diagnostic",
+            "persistent_fd_label",
         }
         selected = [
             node
@@ -324,7 +325,7 @@ class PreflightTests(unittest.TestCase):
             or isinstance(node, ast.FunctionDef)
             and node.name in functions
         ]
-        self.assertEqual(len(selected), 7)
+        self.assertEqual(len(selected), 8)
         ns = {}
         exec(compile(ast.Module(body=selected, type_ignores=[]), "<exact-kernel-failure-parser>", "exec"), ns)
         parser = ns["probe_failure_label"]
@@ -413,7 +414,12 @@ class PreflightTests(unittest.TestCase):
             if isinstance(node, ast.FunctionDef) and node.name in {"need", "verify_inherited_fd_roster"}
         ]
         self.assertEqual(len(selected), 2)
-        ns = {"Hold": FakeKernelHold, "errno": errno, "stat": stat}
+        ns = {
+            "Hold": FakeKernelHold,
+            "errno": errno,
+            "stat": stat,
+            "persistent_fd_metadata": lambda fd, observed, phase: "inherited-fd-persistent",
+        }
         exec(compile(ast.Module(body=selected, type_ignores=[]), "<exact-invented-self-fd-gate>", "exec"), ns)
         gate = ns["verify_inherited_fd_roster"]
 
@@ -443,7 +449,7 @@ class PreflightTests(unittest.TestCase):
             (["7", "2", "3", "0", "1"], (3, 7)),
         ):
             calls = run_case(names)
-            gate()
+            gate("prelib")
             self.assertEqual(calls, ["list", *extras, 0, 1, 2])
         for names, live, expected_calls in (
             (["0", "1", "2", "3"], (3,), ["list", 3]),
@@ -451,12 +457,12 @@ class PreflightTests(unittest.TestCase):
         ):
             calls = run_case(names, live=live)
             with self.assertRaisesRegex(FakeKernelHold, "inherited-fd-persistent"):
-                gate()
+                gate("prelib")
             self.assertEqual(calls, expected_calls)
         for error in (errno.EIO, errno.EACCES):
             calls = run_case(["0", "1", "2", "3"], bad=error)
             with self.assertRaisesRegex(FakeKernelHold, "inherited-fd-probe"):
-                gate()
+                gate("prelib")
             self.assertEqual(calls, ["list", 3])
         for names in (
             ("0", "1", "2"),
@@ -472,12 +478,94 @@ class PreflightTests(unittest.TestCase):
         ):
             calls = run_case(names)
             with self.assertRaisesRegex(FakeKernelHold, "inherited-fd-roster"):
-                gate()
+                gate("prelib")
             self.assertEqual(calls, ["list"])
         calls = run_case(["0", "1", "2"], wrong_std=1)
         with self.assertRaisesRegex(FakeKernelHold, "inherited-capture-fd"):
-            gate()
+            gate("prelib")
         self.assertEqual(calls, ["list", 0, 1])
+
+    def test_persistent_fd_metadata_type_flags_inode_and_ofd(self):
+        role = Path(__file__).with_name("flitz_python_project_sandbox.py")
+        raw, _ = subject.read_held(role, SANDBOX_PIN[0], SANDBOX_PIN)
+        original = ast.parse(raw)
+        selected = [
+            node
+            for node in original.body
+            if isinstance(node, ast.FunctionDef) and node.name in {"persistent_fd_label", "persistent_fd_metadata"}
+        ]
+        self.assertEqual(len(selected), 2)
+        ns = {"stat": stat, "os": SimpleNamespace(O_PATH=0x200000, O_RDONLY=0, O_WRONLY=1, O_RDWR=2, O_ACCMODE=3)}
+        exec(compile(ast.Module(body=selected, type_ignores=[]), "<exact-invented-fd-metadata>", "exec"), ns)
+
+        def row(kind, inode):
+            return SimpleNamespace(st_mode=kind, st_dev=1, st_ino=inode, st_rdev=0)
+
+        calls = []
+        stdio = {0: row(stat.S_IFCHR, 1), 1: row(stat.S_IFREG, 2), 2: row(stat.S_IFREG, 3)}
+
+        def fake_stat(index):
+            calls.append(("stat", index))
+            return stdio[index]
+
+        ns["os"].fstat = fake_stat
+
+        def fcntl_mock(fd, cmd, arg=0):
+            calls.append(("fcntl", fd, cmd, arg))
+            if cmd == 1:
+                return 1
+            if cmd == 3:
+                return 2
+            if cmd == 1027:
+                return int(fd == 1 and arg == 3)
+            raise AssertionError("non-metadata operation")
+
+        ns["fcntl"] = SimpleNamespace(fcntl=fcntl_mock, F_GETFD=1, F_GETFL=3, FD_CLOEXEC=1, F_DUPFD_QUERY=1027)
+        detail = ns["persistent_fd_metadata"]
+        label = ns["persistent_fd_label"]
+        self.assertEqual(detail(3, row(stat.S_IFREG, 2), "prelib"), "inherited-fd-persistent-prelib-n3-reg-rw-ce-i2-o2")
+        self.assertEqual(
+            calls,
+            [
+                ("fcntl", 3, 1, 0),
+                ("fcntl", 3, 3, 0),
+                ("stat", 0),
+                ("stat", 1),
+                ("stat", 2),
+                ("fcntl", 0, 1027, 3),
+                ("fcntl", 1, 1027, 3),
+                ("fcntl", 2, 1027, 3),
+            ],
+        )
+        calls.clear()
+        ns["fcntl"].F_DUPFD_QUERY = 1028
+        self.assertEqual(
+            detail(10, row(stat.S_IFSOCK, 99), "postlib"), "inherited-fd-persistent-postlib-n10-sock-rw-ce-i0-ou"
+        )
+        self.assertFalse(any(call[0] == "fcntl" and call[2] == 1028 for call in calls))
+        calls.clear()
+
+        def unavailable(fd, cmd, arg=0):
+            calls.append(("fcntl", fd, cmd, arg))
+            raise OSError(errno.EINVAL, "invented metadata unavailable")
+
+        ns["fcntl"].fcntl = unavailable
+        ns["fcntl"].F_DUPFD_QUERY = 1027
+        self.assertEqual(detail(4, row(stat.S_IFDIR, 99), "prelib"), "inherited-fd-persistent-prelib-n4-dir-u-u-i0-ou")
+        for valid in (
+            "inherited-fd-persistent-prelib-n3-reg-rw-ce-i2-o2",
+            "inherited-fd-persistent-postlib-n2147483647-dir-path-u-iu-ou",
+        ):
+            self.assertTrue(label(valid))
+        for invalid in (
+            "inherited-fd-persistent-prelib-n03-reg-rw-ce-i2-o2",
+            "inherited-fd-persistent-prelib-n2147483648-reg-rw-ce-i2-o2",
+            "inherited-fd-persistent-prelib-n3-reg-rw-ce-i8-o2",
+            "inherited-fd-persistent-prelib-n3-reg-rw-ce-i2-o8",
+            "inherited-fd-persistent-prelib-n3-reg-rw-ce-i2-o2-secret",
+            "inherited-fd-persistent-unknown-n3-reg-rw-ce-i2-o2",
+        ):
+            self.assertFalse(label(invalid))
 
     def test_wrapper_safe_failure_does_not_expose_unknown_text(self):
         self.assertEqual(subject.safe_failure(subject.Hold("preflight-pin")), "preflight-pin")
