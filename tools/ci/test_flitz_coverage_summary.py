@@ -58,8 +58,7 @@ def zipped(files):
 
 def bundle(lane, report):
     inv = {
-        p: {"path": p, "class": "maintained", "language": "native", "lines": row["lines"]}
-        for p, row in ALLOWED.items()
+        p: {"path": p, "class": "maintained", "language": "native", "lines": row["lines"]} for p, row in ALLOWED.items()
     }
     run = {"id": str(CTX["run"]), "attempt": CTX["attempt"], "job": "build"}
     identity = {"repo": "FlitzRAM", "head": CTX["head"], "lane": lane}
@@ -250,6 +249,161 @@ class SummaryControls(unittest.TestCase):
             changed[file] = wire(obj)
             with self.assertRaises(cs.Refusal):
                 cs.verify_bundle(CTX, "d" * 64, "one", inv, inv, changed)
+
+    def grouped_bundle(self, pairs=None):
+        from test_flitz_coverage_validate import grouped_fixture, grouped_validated
+
+        source = grouped_fixture() if pairs is None else grouped_fixture(pairs)
+        scope, inventory, producer, payload, _, _ = source
+        identity = {
+            "repo": "FlitzRAM",
+            "head": CTX["head"],
+            "lane": "one",
+            "run": {"id": str(CTX["run"]), "attempt": CTX["attempt"], "job": "build"},
+        }
+        for row in (scope, inventory, producer):
+            row.update(identity)
+        universe = inventory["tracked_source_universe"]
+        universe["head"] = CTX["head"]
+        producer["scope_sha256"] = cs.digest(wire(scope))
+        producer["inventory_sha256"] = cs.digest(wire(inventory))
+        producer["config_sha256"] = "d" * 64
+        report, receipt = grouped_validated(scope, inventory, producer, payload)
+        inv = {row["path"]: row for row in inventory["files"]}
+        maintained = {p: row for p, row in inv.items() if row["class"] == "maintained"}
+        artifact = {
+            "coverage.lcov": report,
+            "coverage.receipt.json": receipt,
+            "coverage-inventory.json": wire(inventory),
+            "producer.json": wire(producer),
+        }
+        return inv, maintained, artifact, universe
+
+    def test_grouped_validated_pair_and_direct_mixing(self):
+        from test_flitz_coverage_validate import BASE
+        from test_flitz_coverage_validate import FIRST as GROUP_FIRST
+
+        branch_only = b"SF:src/b.hpp\nBRDA:1,0,0,-\nBRDA:1,0,1,-\nBRF:2\nBRH:0\nLF:0\nLH:0\nend_of_record\n"
+        zero_mapped = b"SF:src/b.hpp\nBRF:0\nBRH:0\nLF:0\nLH:0\nend_of_record\n"
+        for pairs in (
+            None,
+            ((BASE, GROUP_FIRST), (b"", b"")),
+            ((BASE, GROUP_FIRST), (branch_only, branch_only)),
+            ((BASE, GROUP_FIRST), (zero_mapped, zero_mapped)),
+        ):
+            with self.subTest(pairs=pairs is not None, branch_only=pairs and bool(pairs[1][0])):
+                inv, maintained, artifact, universe = self.grouped_bundle(pairs)
+                grouped = cs.verify_bundle(CTX, "d" * 64, "one", inv, maintained, artifact, universe)
+                receipt = cs.decode(artifact["coverage.receipt.json"], canonical=True)
+                self.assertEqual(grouped["groups"], 2)
+                self.assertEqual(cs.fraction(grouped["data"]), (receipt["totals"]["lines_hit"], 2))
+                self.assertEqual(
+                    grouped["mapped"], {"src/a.cpp", "src/b.hpp"} if pairs and pairs[1][0] else {"src/a.cpp"}
+                )
+                if pairs and pairs[1][0]:
+                    self.assertEqual(receipt["mapped_without_uploaded_lines"], ["src/b.hpp"])
+                    self.assertEqual(receipt["compiled_without_mapping"], [])
+                    self.assertNotIn("src/b.hpp", grouped["data"])
+                _, direct = bundle("two", SECOND)
+                direct_inventory = cs.decode(direct["coverage-inventory.json"], canonical=True)
+                direct_receipt = cs.decode(direct["coverage.receipt.json"], canonical=True)
+                direct_inventory["files"] = [inv[p] for p in sorted(inv)]
+                direct_inventory["uncompiled_maintained_native"] = ["src/b.hpp", "src/c.cpp"]
+                direct_receipt["uncompiled_sources"] = ["src/b.hpp", "src/c.cpp"]
+                direct_receipt["source_inventory_count"] = len(maintained)
+                direct["coverage-inventory.json"] = wire(direct_inventory)
+                direct["coverage.receipt.json"] = wire(direct_receipt)
+                direct_result = cs.verify_bundle(CTX, "d" * 64, "two", inv, maintained, direct)
+                summary = cs.render(
+                    CTX, ["one", "two"], [], maintained, {"one": grouped, "two": direct_result}
+                ).decode()
+                self.assertIn("VALIDATED (2 binary groups)", summary)
+                self.assertIn("Deduplicated measured lines: **2/2 (100.00%)", summary)
+                self.assertNotIn("4/4", summary)
+                self.assertIn("Provider upload and processing are not asserted", summary)
+
+    def test_grouped_refusals(self):
+        inv, maintained, artifact, universe = self.grouped_bundle()
+        with self.assertRaises(cs.Refusal):
+            cs.verify_bundle(CTX, "d" * 64, "one", inv, maintained, artifact)
+        with self.assertRaises(cs.Refusal):
+            cs.verify_bundle(CTX, "d" * 64, "one", inv, maintained, artifact, universe | {"tree": "a" * 40})
+        for mutate in (
+            lambda r: r.update(group_roster_sha256="b" * 64),
+            lambda r: r.update(counts_scoped_to_one_profile=True),
+            lambda r: r.update(test_attribution="PER_TEST"),
+            lambda r: r.update(branches_uploaded=True),
+            lambda r: r["totals"].update(branches=2),
+            lambda r: r["groups"][0].update(build_id="a" * 40),
+            lambda r: r["groups"][0].update(empty_records=True),
+            lambda r: r["groups"][0]["native_and_detail_files"][0].update(summary_discrepancy=True),
+            lambda r: r["groups"][0]["native_and_detail_files"][0]["empty_unique"].update(LH=1),
+            lambda r: r["groups"][1]["native_and_detail_files"][0]["measured_unique"].update(LH=0),
+            lambda r: r.update(compiled_without_mapping=[]),
+            lambda r: r["files"][0].update(function_rows=2),
+        ):
+            changed = copy.deepcopy(artifact)
+            obj = cs.decode(changed["coverage.receipt.json"], canonical=True)
+            mutate(obj)
+            changed["coverage.receipt.json"] = wire(obj)
+            with self.assertRaises(cs.Refusal):
+                cs.verify_bundle(CTX, "d" * 64, "one", inv, maintained, changed, universe)
+        # Exact producer/inventory/report pins alone are not sufficient: they
+        # must also join the independently retained groups and current source.
+        for key, mutate in (
+            ("producer.json", lambda o: o["groups"][0].update(source_whitelist=[])),
+            ("coverage-inventory.json", lambda o: o["files"][0].update(lines=9)),
+        ):
+            changed = copy.deepcopy(artifact)
+            obj = cs.decode(changed[key], canonical=True)
+            mutate(obj)
+            changed[key] = wire(obj)
+            receipt = cs.decode(changed["coverage.receipt.json"], canonical=True)
+            if key == "producer.json":
+                receipt["producer_sha256"] = cs.digest(changed[key])
+            else:
+                producer = cs.decode(changed["producer.json"], canonical=True)
+                producer["inventory_sha256"] = cs.digest(changed[key])
+                changed["producer.json"] = wire(producer)
+                receipt["producer_sha256"] = cs.digest(changed["producer.json"])
+                receipt["inventory_sha256"] = cs.digest(changed[key])
+            changed["coverage.receipt.json"] = wire(receipt)
+            with self.assertRaises(cs.Refusal):
+                cs.verify_bundle(CTX, "d" * 64, "one", inv, maintained, changed, universe)
+
+    def test_grouped_native_pair_role_and_lcov_join_refusals(self):
+        inv, maintained, artifact, universe = self.grouped_bundle()
+
+        def rewrite_both(change):
+            changed = copy.deepcopy(artifact)
+            producer = cs.decode(changed["producer.json"], canonical=True)
+            receipt = cs.decode(changed["coverage.receipt.json"], canonical=True)
+            change(producer["groups"][0])
+            change(receipt["groups"][0])
+            changed["producer.json"] = wire(producer)
+            receipt["producer_sha256"] = cs.digest(changed["producer.json"])
+            changed["coverage.receipt.json"] = wire(receipt)
+            return changed
+
+        def maintained_row(group):
+            return next(row for row in group["native_source_partition"] if row["class"] == "maintained")
+
+        for mutation in (
+            lambda g: g.pop("native_summary_empty"),
+            lambda g: g["native_summary_empty"].update(path=g["native_summary_measured"]["path"]),
+            lambda g: g["native_summary_empty"]["pin4"].__setitem__(0, 0),
+            lambda g: g["native_source_partition"].append(copy.deepcopy(g["native_source_partition"][0])),
+            lambda g: maintained_row(g).update(git="f" * 40),
+            lambda g: maintained_row(g).update(language="python"),
+            lambda g: maintained_row(g).update({"class": "test"}),
+            lambda g: maintained_row(g)["empty"]["functions"].__setitem__(1, 1),
+            lambda g: maintained_row(g)["measured"]["regions"].__setitem__(0, True),
+            lambda g: maintained_row(g)["measured"]["lines"].__setitem__(1, 0),
+            lambda g: g.update(mapped_maintained_sources=[]),
+            lambda g: g.update(no_maintained_mapping=True),
+        ):
+            with self.assertRaises((cs.Refusal, cs.ValidatorRefusal)):
+                cs.verify_bundle(CTX, "d" * 64, "one", inv, maintained, rewrite_both(mutation), universe)
 
 
 if __name__ == "__main__":
