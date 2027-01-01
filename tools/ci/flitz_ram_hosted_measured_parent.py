@@ -468,10 +468,56 @@ def exact_baseline(normal,plan,reviewed,static):
     return b
 
 
-def typed_capacity(work):
+def capacity_checks(free,disk,load):
+    return (type(free) is int and free>=6*1024*1024,
+            type(disk) is int and disk>=2*1024*1024*1024,
+            type(load) is float and 0<=load<=2.0)
+
+
+def intake_capacity_phase(stage,part):
+    need(type(stage) is str and stage in ("PREBIRTH","POSTBIRTH") and type(part) is str and
+         part in ("MEMINFO","STATVFS","LOAD","BOUND_MEMORY","BOUND_DISK","BOUND_LOAD"))
+    return "BOOTSTRAP_INTAKE_"+stage+"_"+part
+
+
+def capacity_controls():
+    # Entirely invented typed numeric boundaries and fixed enum labels.
+    mem=6*1024*1024;disk=2*1024*1024*1024
+    need(capacity_checks(mem,disk,2.0)==(True,True,True))
+    need(capacity_checks(mem+1,disk+1,0.0)==(True,True,True))
+    cases=((mem-1,disk,2.0,(False,True,True)),(mem,disk-1,2.0,(True,False,True)),
+           (mem,disk,2.00001,(True,True,False)),(mem,disk,-0.01,(True,True,False)),
+           (True,disk,2.0,(False,True,True)),(mem,True,2.0,(True,False,True)),
+           (mem,disk,True,(True,True,False)),(mem,disk,2,(True,True,False)),
+           (mem,disk,float("nan"),(True,True,False)),(float(mem),disk,2.0,(False,True,True)))
+    need(all(capacity_checks(f,d,l)==expected for f,d,l,expected in cases))
+    stages=("PREBIRTH","POSTBIRTH");parts=("MEMINFO","STATVFS","LOAD","BOUND_MEMORY","BOUND_DISK","BOUND_LOAD")
+    need({intake_capacity_phase(s,p) for s in stages for p in parts}==
+         {"BOOTSTRAP_INTAKE_"+s+"_"+p for s in stages for p in parts})
+    faults=((None,"LOAD"),("OTHER","LOAD"),("PREBIRTH",None),("POSTBIRTH","FOREIGN"),("PREBIRTH",True))
+    for stage,part in faults:
+        try:intake_capacity_phase(stage,part)
+        except ValueError:pass
+        else:need(False)
+    return 2+len(cases)+len(stages)*len(parts)+len(faults)
+
+
+def typed_capacity(work,intake=None):
+    global PHASE
+    if intake is not None:PHASE=intake_capacity_phase(intake,"MEMINFO")
     s=next(x for x in Path("/proc/meminfo").read_text().splitlines() if x.startswith("MemAvailable:"))
-    free=int(s.split()[1]);st=os.statvfs(work);disk=st.f_bavail*st.f_frsize;load=os.getloadavg()[0]
-    need(free>=6*1024*1024 and disk>=2*1024*1024*1024 and 0<=load<=2.0)
+    free=int(s.split()[1])
+    if intake is not None:PHASE=intake_capacity_phase(intake,"STATVFS")
+    st=os.statvfs(work);disk=st.f_bavail*st.f_frsize
+    if intake is not None:PHASE=intake_capacity_phase(intake,"LOAD")
+    load=os.getloadavg()[0]
+    checks=capacity_checks(free,disk,load)
+    if intake is None:
+        need(all(checks))
+    else:
+        for part,ok in zip(("BOUND_MEMORY","BOUND_DISK","BOUND_LOAD"),checks,strict=True):
+            PHASE=intake_capacity_phase(intake,part)
+            need(ok)
     return {"memAvailableKiB":free,"freeDiskBytes":disk,"load1":load}
 
 
@@ -942,20 +988,31 @@ def main():
     PHASE="BOOTSTRAP"
     prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
     PHASE="BOOTSTRAP_PARENT_PROOF_CONTROLS"
-    need(postchild_gate_controls()==6 and parent_proof_controls(normal)==12 and child_stdout_controls()==18 and tls36_controls()==26)
+    need(postchild_gate_controls()==6 and parent_proof_controls(normal)==12 and child_stdout_controls()==18 and tls36_controls()==26 and capacity_controls()==29)
     PHASE="BOOTSTRAP_STOCK_PARENT";DIAG_GATE="NONE"
     stock_authority=adapter.runtime_stock(image);stock_paths=tuple(stock_authority);prod.stock_parent(stock_paths)
     PHASE="BOOTSTRAP_STOCK_BODY"
     stock={p:prod.tool.stock_observation(Path(p)) for p in stock_paths}
     observed_stock={p:{"bytes":v[0][5],"sha256":v[1]} for p,v in stock.items()}
     need(normal.wire(observed_stock)==normal.wire(stock_authority))
-    PHASE="BOOTSTRAP_INTAKE"
+    PHASE="BOOTSTRAP_INTAKE_PATHS"
     work=temp/("flitz-python-measured-"+identity["run_id"]+"-1")
     intake=temp/("flitz-python-measured-static-"+identity["run_id"]+"-1")
     output=temp/("flitz-python-measured-output-"+identity["run_id"]+"-1")
-    need(not work.exists() and not work.is_symlink() and not output.exists() and not output.is_symlink() and
-         intake.is_dir() and intake.resolve(strict=True)==intake and sorted(p.name for p in intake.iterdir())==list(STATIC_FILES))
-    MUTATED=True;work.mkdir(mode=0o700);typed_capacity(work)
+    PHASE="BOOTSTRAP_INTAKE_WORK_ABSENT"
+    need(not work.exists() and not work.is_symlink())
+    PHASE="BOOTSTRAP_INTAKE_OUTPUT_ABSENT"
+    need(not output.exists() and not output.is_symlink())
+    PHASE="BOOTSTRAP_INTAKE_ARTIFACT_ROOT"
+    need(intake.is_dir() and intake.resolve(strict=True)==intake)
+    PHASE="BOOTSTRAP_INTAKE_ARTIFACT_ROSTER"
+    need(sorted(p.name for p in intake.iterdir())==list(STATIC_FILES))
+    # A fresh read-only capacity check before mutation, followed by the
+    # original same-work fresh gate after birth. No threshold is relaxed.
+    typed_capacity(temp,"PREBIRTH")
+    PHASE="BOOTSTRAP_INTAKE_WORK_BIRTH"
+    MUTATED=True;work.mkdir(mode=0o700)
+    typed_capacity(work,"POSTBIRTH")
     PHASE="CURRENT_NATIVE"
     tree,native=prod.current(workspace,work,"measured-current",identity["head"]);event=dict(identity,tree=tree)
     parent_row=prod.git(workspace,work,"measured-parent",["rev-list","--parents","-n","1","HEAD"])
@@ -1065,7 +1122,7 @@ def main():
             "neutral_process":neutral_process,"route_processes":processes,"parent_proofs":parent_proofs,
             "record_pins":approved,"artifact_pins":{n:pin(b) for n,b in documents.items()},
             "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
-            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"profile36_tls_controls":26,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
+            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"profile36_tls_controls":26,"intake_capacity_controls":29,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
     documents["measured.receipt.json"]=wire(actual)
     need(sum(map(len,documents.values()))<=32*1024*1024 and all(0<len(b)<=MAX for b in documents.values()))
     output.mkdir(mode=0o700)
