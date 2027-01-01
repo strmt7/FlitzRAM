@@ -30,7 +30,7 @@ INPUTS = (
 )
 MAX = 16 * 1024 * 1024
 MUTATED = False
-PROGRESS_SEQUENCES={"NEUTRAL":"ABCDEFGHIJKLM","ROUTE":"ABCDEFGKLM"}
+PROGRESS_SEQUENCES={"NEUTRAL":"ABCDEFGHIJKLM","ROUTE":"ABCDEFGKNOPQRSLM"}
 
 
 def need(ok):
@@ -46,7 +46,7 @@ def unknown():
 
 
 class Progress:
-    """One inherited nonblocking pipe; at most 13 enum bytes, never payload."""
+    """One inherited nonblocking pipe; at most 16 enum bytes (13 neutral), never payload."""
     def __init__(self,fd,mode):
         need(type(fd) is int and fd>=3 and mode in PROGRESS_SEQUENCES and
              stat.S_ISFIFO(os.fstat(fd).st_mode) and not os.get_blocking(fd))
@@ -364,10 +364,13 @@ def main():
         result=runtime.measured_route(normal,core,analyser,ledger,package,source,wheel,out,admission,context["slot"],progress.emit)
         code=result["natural_rc"];need(type(code) is int and 0<=code<=255 and code!=79)
         raw=normal.wire(result)
+        progress.emit("Q")
     need(not effects.denied and runtime.no_trace() and Path.cwd()==source)
+    if context["mode"]=="ROUTE":progress.emit("R")
     need(all(held(actor/n,context["actors"][n])==v for n,v in ars.items()) and
          all(held(inputs/n,context["inputs"][n])==v for n,v in irs.items()) and
          held(cpath)==(cr,cm) and held(wheel,context["wheel_pin4"],cap=1024*1024)==wr)
+    if context["mode"]=="ROUTE":progress.emit("S")
     if code:
         # Known closed tested script failure cannot mint a compact profile.
         need(not any(out.iterdir()) and not any(tmp.iterdir()))

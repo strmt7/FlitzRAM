@@ -151,12 +151,16 @@ def measured_route(normal,core,analyser,ledger,package,source,wheel,output,admis
                  contract,normal.pin4(contract),admission["static_baseline_raw"],admission["static_baseline_pin4"],memory)
         memory.complete(2)
         progress("K")
+        progress("N")
         need(analyser.source_check(inv)==before and no_trace() and not any(output.iterdir()))
+        progress("O")
         if result["natural_rc"]:
             need(result["observation"] is None)
+            progress("P")
             return {"natural_rc":result["natural_rc"],"ledger":result["ledger"],"observation":None,
                     "memory_guard":memory_scalar(memory)}
         need(memory.opens==memory.handles==memory.retired==2 and result["observation"] is not None)
+        progress("P")
         return {"natural_rc":0,"ledger":result["ledger"],"observation":result["observation"],
                 "normalized_baseline":baseline,"memory_guard":memory_scalar(memory),
                 "final_source_import_snapshot":result["final_source_import_snapshot"]}
