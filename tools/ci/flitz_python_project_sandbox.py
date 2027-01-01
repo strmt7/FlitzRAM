@@ -431,6 +431,42 @@ class Beneath(ctypes.Structure):
     _fields_ = [("allowed_access", ctypes.c_uint64), ("parent_fd", ctypes.c_int32)]
 
 
+def verify_inherited_fd_roster():
+    # os.listdir may report transient descriptors used by its own proc-fd
+    # enumeration. Its call has returned and closed those descriptors before
+    # we inspect anything. Never close, read, resolve or readlink any unknown
+    # descriptor. Admit an observed extra only if fstat proves EBADF now.
+    names = os.listdir("/proc/self/fd")
+    need(
+        type(names) is list
+        and 3 <= len(names) <= 32
+        and all(
+            type(name) is str
+            and 1 <= len(name) <= 10
+            and name.isascii()
+            and name.isdecimal()
+            and (name == "0" or name[0] != "0")
+            for name in names
+        ),
+        "inherited-fd-roster",
+    )
+    descriptors = tuple(sorted(int(name) for name in names))
+    need(
+        len(descriptors) == len(set(descriptors)) and descriptors[:3] == (0, 1, 2) and descriptors[-1] <= 2147483647,
+        "inherited-fd-roster",
+    )
+    for fd in descriptors[3:]:
+        try:
+            os.fstat(fd)
+        except OSError as exc:
+            need(exc.errno == errno.EBADF, "inherited-fd-probe")
+        else:
+            raise Hold("inherited-fd-persistent")
+    for fd in (0, 1, 2):
+        mode = os.fstat(fd).st_mode
+        need(stat.S_ISREG(mode) or stat.S_ISCHR(mode) or stat.S_ISFIFO(mode), "inherited-capture-fd")
+
+
 def apply_kernel(root, read_dirs, read_files, write, expected_stock):
     need(
         os.uname().sysname == "Linux"
@@ -441,14 +477,7 @@ def apply_kernel(root, read_dirs, read_files, write, expected_stock):
         "linux-amd64-user",
     )
     need(len(tuple(Path("/proc/self/task").iterdir())) == 1, "single-thread-before-restrict")
-    need(set(os.listdir("/proc/self/fd")) <= {"0", "1", "2", "3"}, "inherited-fd-roster")
-    for fd in (0, 1, 2):
-        need(
-            stat.S_ISREG(os.fstat(fd).st_mode)
-            or stat.S_ISCHR(os.fstat(fd).st_mode)
-            or stat.S_ISFIFO(os.fstat(fd).st_mode),
-            "inherited-capture-fd",
-        )
+    verify_inherited_fd_roster()
     roles = validate_roles(root, read_dirs, read_files, write)
     observed = stock_path(SECCOMP)
     observed_libc = stock_path(LIBC)
@@ -467,6 +496,10 @@ def apply_kernel(root, read_dirs, read_files, write, expected_stock):
     lib.seccomp_load.restype = ctypes.c_int
     lib.seccomp_release.argtypes = [ctypes.c_void_p]
     need(stock_path(SECCOMP) == observed and stock_path(LIBC) == observed_libc, "seccomp-stock-loaded")
+    # Exact same self-only metadata gate after loading the two qualified
+    # libraries, before opening any ruleset/path FD or restricting /proc.
+    need(len(tuple(Path("/proc/self/task").iterdir())) == 1, "single-thread-before-restrict")
+    verify_inherited_fd_roster()
     abi = int(libc.syscall(ctypes.c_long(444), ctypes.c_void_p(), ctypes.c_size_t(0), ctypes.c_uint32(1)))
     need(6 <= abi <= 8, "landlock-abi")
     need(ctypes.sizeof(Ruleset) == 24 and ctypes.sizeof(Beneath) == 12, "landlock-uapi")
@@ -702,6 +735,8 @@ def known_kernel_label(value):
             "file-short",
             "inherited-capture-fd",
             "inherited-fd-roster",
+            "inherited-fd-probe",
+            "inherited-fd-persistent",
             "landlock-abi",
             "landlock-add",
             "landlock-create",

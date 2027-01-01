@@ -49,7 +49,7 @@ jobs:
           import hashlib, json, os, re, resource, signal, stat, subprocess, sys
           from pathlib import Path
 
-          ROLES = {'flitz_python_project_sandbox_hosted.py': (17958, 'ec09ddfd91bfe02df0c8191233f8fac1f20b27175d0418dbc8a389be4474e5b2'), 'test_flitz_python_project_sandbox_hosted.py': (24971, '6bdc6bd247fc4a679518dc1b36c75a44a380dad61a79743d8dcbf678ce038c71'), 'flitz_python_project_sandbox.py': (39158, 'aa22655b7c5fea00845e90d6f2d72f3cdc1b0195996f4f4a894fe3237026833e'), 'flitz_python_project_qualify.py': (23241, '1490f2a92db59a296f9b0ce45376a66583a177eab9a1b58162e6a9d9c9a4845b')}
+          ROLES = {'flitz_python_project_sandbox_hosted.py': (17958, 'a45d9b889dcda24177616191598ba161638cb7599bf96119000ff382a84949b3'), 'test_flitz_python_project_sandbox_hosted.py': (28350, '348404f75bee146cefc5bf3fb56f225d18aafb098412db152c53da9fd09f7592'), 'flitz_python_project_sandbox.py': (40557, 'd22df51ecdbb8d0f47830b435bd0933114d67171657dff3f6e0e7612a8a7af55'), 'flitz_python_project_qualify.py': (23241, '1490f2a92db59a296f9b0ce45376a66583a177eab9a1b58162e6a9d9c9a4845b')}
           RUNNER = b"import sys,unittest\nhits=[]\ndef guard(event,args):\n    if event in ('subprocess.Popen','os.system','os.exec','os.posix_spawn','os.fork','os.forkpty','os.kill','os.killpg','ctypes.dlopen') or event.startswith('socket.'):\n        hits.append(event)\n        raise RuntimeError('forbidden test action')\nsys.addaudithook(guard)\nsys.path.insert(0,sys.argv[1])\nsuite=unittest.defaultTestLoader.loadTestsFromName(sys.argv[2])\nr=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('tests',r.testsRun,'success',r.wasSuccessful(),'denied',len(hits),flush=True)\nsys.exit(0 if r.testsRun==int(sys.argv[3]) and r.wasSuccessful() and not hits else 78)\n"
           REPOS = {"strmt7/FlitzZip":"1269047288","strmt7/FlitzFS":"1449269445","strmt7/FlitzRAM":"1519938174"}
           ENV_NAMES = ("GITHUB_ACTIONS","RUNNER_ENVIRONMENT","GITHUB_EVENT_NAME","GITHUB_REF","GITHUB_REPOSITORY",
@@ -147,7 +147,7 @@ jobs:
               need(image!="20261220.41.1" or h==CP41,"stock-pin")
               return len(raw),h,m
           def run(label,argv,work,env,deadline):
-              need(label in ("invented18","kernel-neutral22"),"child-label")
+              need(label in ("invented19","kernel-neutral22"),"child-label")
               own(work)
               out=work/(label+".stdout");err=work/(label+".stderr")
               safe_ancestors(out);safe_ancestors(err)
@@ -211,11 +211,11 @@ jobs:
                            held(stage/name,p[0],p)[1]==staged[name],"source-rejoin")
                   need(held(stage/"run.py",len(RUNNER),(len(RUNNER),sha(RUNNER)))[0]==RUNNER,"runner-rejoin")
               minimal={"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C","HOME":str(work),"TMPDIR":str(tmp)}
-              rc,out,err=run("invented18",[str(CP),"-I","-S","-B",str(stage/"run.py"),str(stage),
-                                          "test_flitz_python_project_sandbox_hosted","18"],work,minimal,60)
+              rc,out,err=run("invented19",[str(CP),"-I","-S","-B",str(stage/"run.py"),str(stage),
+                                          "test_flitz_python_project_sandbox_hosted","19"],work,minimal,60)
               rejoin()
-              need(rc==0 and out==b"tests 18 success True denied 0\n" and b"Ran 18 tests" in err and err.endswith(b"\nOK\n"),"invented18")
-              print("FLITZ_KERNEL_CARRIER_INVENTED18 PASS denied=0 supplier=NO project=NO",flush=True)
+              need(rc==0 and out==b"tests 19 success True denied 0\n" and b"Ran 19 tests" in err and err.endswith(b"\nOK\n"),"invented19")
+              print("FLITZ_KERNEL_CARRIER_INVENTED19 PASS denied=0 supplier=NO project=NO",flush=True)
               env={**minimal,**identity}
               rc,out,err=run("kernel-neutral22",[str(CP),"-I","-S","-B",str(stage/"flitz_python_project_sandbox_hosted.py")],work,env,90)
               rejoin()
@@ -253,7 +253,7 @@ jobs:
 
           try:main()
           except Unknown as e:
-              labels={stage+suffix for stage in ("invented18","kernel-neutral22") for suffix in
+              labels={stage+suffix for stage in ("invented19","kernel-neutral22") for suffix in
                       ("-launch-unknown","-timeout-unknown","-wait-unknown","-terminal-unknown","-group-unknown","-group-open-unknown","-capture-unknown")}
               print("FLITZ_KERNEL_CARRIER_UNKNOWN "+(str(e) if str(e) in labels else "carrier-unclassified-unknown"),flush=True)
               raise SystemExit(79) from None

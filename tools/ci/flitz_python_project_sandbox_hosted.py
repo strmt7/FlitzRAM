@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROLES = {
     "flitz_python_project_qualify.py": (23241, "1490f2a92db59a296f9b0ce45376a66583a177eab9a1b58162e6a9d9c9a4845b"),
-    "flitz_python_project_sandbox.py": (39158, "aa22655b7c5fea00845e90d6f2d72f3cdc1b0195996f4f4a894fe3237026833e"),
+    "flitz_python_project_sandbox.py": (40557, "d22df51ecdbb8d0f47830b435bd0933114d67171657dff3f6e0e7612a8a7af55"),
 }
 JOBS = {
     "sandbox_preflight": ".github/workflows/flitz-python-project-sandbox-preflight.yml",

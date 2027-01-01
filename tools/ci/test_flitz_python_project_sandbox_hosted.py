@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import ast
 import dataclasses
+import errno
 import hashlib
 import json
 import os
+import stat
 import tempfile
 import unittest
 from contextlib import ExitStack
@@ -20,7 +22,7 @@ from unittest.mock import patch
 
 import flitz_python_project_sandbox_hosted as subject
 
-SANDBOX_PIN = (39158, "aa22655b7c5fea00845e90d6f2d72f3cdc1b0195996f4f4a894fe3237026833e")
+SANDBOX_PIN = (40557, "d22df51ecdbb8d0f47830b435bd0933114d67171657dff3f6e0e7612a8a7af55")
 
 
 def wire(value):
@@ -398,6 +400,84 @@ class PreflightTests(unittest.TestCase):
                 subject.safe_failure(FakeKernelHold("probe-terminal-stderr-known-invented-secret")), "sandbox-Hold"
             )
         self.assertEqual(parser(78, prefix + b"landlock-abi\n", b""), "landlock-abi")
+
+    def test_inherited_fd_roster_transient_vs_persistent_controls(self):
+        # Execute only the exact reviewed pure descriptor gate AST with
+        # invented metadata. No real /proc, descriptor inspection or kernel.
+        role = Path(__file__).with_name("flitz_python_project_sandbox.py")
+        raw, _ = subject.read_held(role, SANDBOX_PIN[0], SANDBOX_PIN)
+        original = ast.parse(raw)
+        selected = [
+            node
+            for node in original.body
+            if isinstance(node, ast.FunctionDef) and node.name in {"need", "verify_inherited_fd_roster"}
+        ]
+        self.assertEqual(len(selected), 2)
+        ns = {"Hold": FakeKernelHold, "errno": errno, "stat": stat}
+        exec(compile(ast.Module(body=selected, type_ignores=[]), "<exact-invented-self-fd-gate>", "exec"), ns)
+        gate = ns["verify_inherited_fd_roster"]
+
+        def run_case(names, live=(), bad=None, wrong_std=None):
+            calls = []
+
+            def listing(path):
+                self.assertEqual(path, "/proc/self/fd")
+                calls.append("list")
+                return names
+
+            def info(fd):
+                calls.append(fd)
+                if fd <= 2:
+                    mode = stat.S_IFDIR if fd == wrong_std else (stat.S_IFREG, stat.S_IFCHR, stat.S_IFIFO)[fd]
+                    return SimpleNamespace(st_mode=mode)
+                if fd in live:
+                    return SimpleNamespace(st_mode=stat.S_IFREG)
+                raise OSError(bad if bad is not None else errno.EBADF, "invented metadata only")
+
+            ns["os"] = SimpleNamespace(listdir=listing, fstat=info)
+            return calls
+
+        for names, extras in (
+            (["0", "1", "2"], ()),
+            (["0", "1", "2", "3", "4"], (3, 4)),
+            (["7", "2", "3", "0", "1"], (3, 7)),
+        ):
+            calls = run_case(names)
+            gate()
+            self.assertEqual(calls, ["list", *extras, 0, 1, 2])
+        for names, live, expected_calls in (
+            (["0", "1", "2", "3"], (3,), ["list", 3]),
+            (["0", "1", "2", "3", "10"], (10,), ["list", 3, 10]),
+        ):
+            calls = run_case(names, live=live)
+            with self.assertRaisesRegex(FakeKernelHold, "inherited-fd-persistent"):
+                gate()
+            self.assertEqual(calls, expected_calls)
+        for error in (errno.EIO, errno.EACCES):
+            calls = run_case(["0", "1", "2", "3"], bad=error)
+            with self.assertRaisesRegex(FakeKernelHold, "inherited-fd-probe"):
+                gate()
+            self.assertEqual(calls, ["list", 3])
+        for names in (
+            ("0", "1", "2"),
+            ["0", "1"],
+            ["0", "2", "3"],
+            ["0", "1", "2", "2"],
+            ["0", "1", "2", "03"],
+            ["0", "1", "2", "-3"],
+            ["0", "1", "2", "٣"],
+            ["0", "1", "2", "2147483648"],
+            ["0", "1", "2", "12345678901"],
+            [str(i) for i in range(33)],
+        ):
+            calls = run_case(names)
+            with self.assertRaisesRegex(FakeKernelHold, "inherited-fd-roster"):
+                gate()
+            self.assertEqual(calls, ["list"])
+        calls = run_case(["0", "1", "2"], wrong_std=1)
+        with self.assertRaisesRegex(FakeKernelHold, "inherited-capture-fd"):
+            gate()
+        self.assertEqual(calls, ["list", 0, 1])
 
     def test_wrapper_safe_failure_does_not_expose_unknown_text(self):
         self.assertEqual(subject.safe_failure(subject.Hold("preflight-pin")), "preflight-pin")
