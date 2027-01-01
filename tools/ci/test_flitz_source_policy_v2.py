@@ -81,7 +81,7 @@ def notice(paths):
 
 
 class Fixture:
-    def __init__(self, fmt, other_execution=False):
+    def __init__(self, fmt, other_execution=False, repository=None):
         self.fmt = fmt
         self.lic = b"Immutable historic grants.\n"
         self.files = {
@@ -100,7 +100,7 @@ class Fixture:
             fixed.append((helper, *pins(self.files[helper], fmt)))
         self.base = snapshot(self.files, self.held, fmt)
         self.anchor = subject.Anchor(
-            "strmt7/FlitzRAM" if fmt == "sha256" else "strmt7/FlitzFS",
+            repository if repository is not None else ("strmt7/FlitzRAM" if fmt == "sha256" else "strmt7/FlitzFS"),
             fmt,
             self.base.head,
             self.base.tree,
@@ -212,8 +212,10 @@ class ShadowTests(unittest.TestCase):
             call(*args)
 
     def test_exact_native_both_formats_genesis_and_append(self):
-        for fmt in ("sha1", "sha256"):
-            f = Fixture(fmt)
+        # Active current profiles use SHA1; historical SHA256 is checked separately.
+        for repository in ("strmt7/FlitzFS", "strmt7/FlitzRAM", "strmt7/FlitzZip"):
+            fmt = "sha1"
+            f = Fixture(fmt, repository=repository)
             doc, files, v = f.append()
             self.assertEqual(subject.render_notice([f.new]), notice([f.new]))
             self.assertEqual(subject.pin(files[f.new], fmt), pins(files[f.new], fmt))
@@ -233,6 +235,22 @@ class ShadowTests(unittest.TestCase):
                 )
             )
             self.assertEqual(doc["notices"][0]["sourcePins"][0][1:], pins(f.new_bytes, fmt))
+
+    def test_exact_historical_sha256_native_projection_not_current_authority(self):
+        f = Fixture("sha256")
+        doc, files, v = f.append()
+        self.assertEqual(subject.pin(files[f.new], f.fmt), pins(files[f.new], f.fmt))
+        self.assertEqual(doc["notices"][0]["sourcePins"][0][1:], pins(f.new_bytes, f.fmt))
+        for snap, expected_parent in ((f.base, None), (f.first, f.base.head), (v, f.first.head)):
+            rows, held, parent, total = subject._view(
+                snap, f.fmt, 64, subject.MAX_CHAIN_SOURCE, base=expected_parent is None
+            )
+            self.assertEqual(parent, expected_parent)
+            self.assertEqual(subject._tree_id(rows, f.fmt), snap.tree)
+            self.assertEqual(held, dict(snap.held_bodies))
+            self.assertEqual(total, sum(len(body) for _, body in snap.held_bodies))
+        self.assert_hold("ANCHOR_NATIVE", f.verify, f.first)
+        self.assert_hold("ANCHOR_NATIVE", f.verify, f.first, v)
 
     def test_zip_native_identity_same_profile_not_reused(self):
         f = Fixture("sha1")
@@ -282,7 +300,7 @@ class ShadowTests(unittest.TestCase):
             self.assert_hold("MANIFEST_IDENTITY", f.verify, v)
 
     def test_immutable_authority_exact_types(self):
-        f = Fixture("sha256")
+        f = Fixture("sha1", repository="strmt7/FlitzRAM")
         for group, key, value, reason in (
             ("genesis", "verifierSHA256", "9" * 64, "IMMUTABLE_POLICY"),
             ("enrollment", "authority", "EXECUTE", "IMMUTABLE_POLICY"),
@@ -296,10 +314,10 @@ class ShadowTests(unittest.TestCase):
             self.assert_hold(reason, f.verify, v)
 
     def test_native_tree_commit_and_held_body_mismatch(self):
-        f = Fixture("sha256")
+        f = Fixture("sha1", repository="strmt7/FlitzRAM")
         _, _, v = f.append()
-        self.assert_hold("TREE_NATIVE", f.verify, f.first, replace(v, tree="1" * 64))
-        self.assert_hold("COMMIT_BODY", f.verify, f.first, replace(v, head="2" * 64))
+        self.assert_hold("TREE_NATIVE", f.verify, f.first, replace(v, tree="1" * 40))
+        self.assert_hold("COMMIT_BODY", f.verify, f.first, replace(v, head="2" * 40))
         rows = list(v.held_bodies)
         rows[0] = (rows[0][0], rows[0][1] + b"bad")
         self.assert_hold("BODY_NATIVE", f.verify, f.first, replace(v, held_bodies=tuple(rows)))
@@ -348,7 +366,7 @@ class ShadowTests(unittest.TestCase):
         self.assert_hold("TRANSITION_SHAPE", f.verify, f.first, f.candidate(changed, files))
 
     def test_existing_special_and_material_enrollment_refused(self):
-        f = Fixture("sha256")
+        f = Fixture("sha1", repository="strmt7/FlitzRAM")
         for p in (
             "src/new.cpp",
             "tools/ci/old.py",
@@ -442,7 +460,7 @@ class ShadowTests(unittest.TestCase):
             missing,
             (f.first,),
         )
-        ram = Fixture("sha256", other_execution=True)
+        ram = Fixture("sha1", other_execution=True, repository="strmt7/FlitzRAM")
         self.assert_hold("ANCHOR_EXECUTION", ram.verify, ram.first)
 
     def test_alias_mode_and_roster_fail_closed(self):
@@ -462,13 +480,13 @@ class ShadowTests(unittest.TestCase):
         self.assert_hold("NOTICE_SOURCE", f.verify, f.first, f.candidate(doc, files, modes={f.new: "100755"}))
 
     def test_historical_and_stale_generation(self):
-        f = Fixture("sha256")
+        f = Fixture("sha1", repository="strmt7/FlitzRAM")
         doc, files, v = f.append()
         changed = copy.deepcopy(doc)
         changed["generation"] = 3
         self.assert_hold("GENERATION_SEQUENCE", f.verify, f.first, f.candidate(changed, files))
         changed = copy.deepcopy(doc)
-        changed["previous"]["blob"] = "f" * 64
+        changed["previous"]["blob"] = "f" * 40
         self.assert_hold("PREVIOUS_MANIFEST", f.verify, f.first, f.candidate(changed, files))
         changed = copy.deepcopy(doc)
         changed["retained"]["executionPins"] = []
