@@ -20,7 +20,7 @@ from unittest.mock import patch
 
 import flitz_python_project_sandbox_hosted as subject
 
-SANDBOX_PIN = (37123, "564b58947085968325986b2e9f73891ba2dcdbcdb43d6083ae5a9bee5fd00bca")
+SANDBOX_PIN = (39158, "aa22655b7c5fea00845e90d6f2d72f3cdc1b0195996f4f4a894fe3237026833e")
 
 
 def wire(value):
@@ -305,7 +305,13 @@ class PreflightTests(unittest.TestCase):
         raw, _ = subject.read_held(role, SANDBOX_PIN[0], SANDBOX_PIN)
         original = ast.parse(raw)
         names = {"ALLOW", "DENY"}
-        functions = {"known_kernel_label", "safe_kernel_label", "probe_failure_label", "safe_kernel_unknown_label"}
+        functions = {
+            "known_kernel_label",
+            "safe_kernel_label",
+            "probe_failure_label",
+            "safe_kernel_unknown_label",
+            "probe_terminal_diagnostic",
+        }
         selected = [
             node
             for node in original.body
@@ -316,7 +322,7 @@ class PreflightTests(unittest.TestCase):
             or isinstance(node, ast.FunctionDef)
             and node.name in functions
         ]
-        self.assertEqual(len(selected), 6)
+        self.assertEqual(len(selected), 7)
         ns = {}
         exec(compile(ast.Module(body=selected, type_ignores=[]), "<exact-kernel-failure-parser>", "exec"), ns)
         parser = ns["probe_failure_label"]
@@ -346,6 +352,52 @@ class PreflightTests(unittest.TestCase):
         ):
             self.assertEqual(ns["safe_kernel_unknown_label"](label), label)
         self.assertIsNone(ns["safe_kernel_unknown_label"]("invented-unknown-secret"))
+        diagnostic = ns["probe_terminal_diagnostic"]
+        # Every previously invalid known-close capture remains a HOLD. A
+        # finite known child label can be projected even if stderr is nonempty,
+        # but the strict parser never accepts that capture as the ordinary
+        # failure label. Unknown/untrusted stdout and stderr never appear.
+        cases = (
+            (78, b"", b"", "probe-terminal-stdout-empty-stderr-empty"),
+            (78, b"", b"invented-stderr", "probe-terminal-stdout-empty-stderr-present"),
+            (78, b"x" * 257, b"", "probe-terminal-stdout-oversize-stderr-empty"),
+            (78, b"x" * 257, b"invented-stderr", "probe-terminal-stdout-oversize-stderr-present"),
+            (78, b"invented-stdout", b"", "probe-terminal-stdout-wire-stderr-empty"),
+            (78, prefix + b"landlock-abi\nextra\n", b"invented-stderr", "probe-terminal-stdout-wire-stderr-present"),
+            (78, prefix + bytes([255]) + b"\n", b"", "probe-terminal-stdout-nonascii-stderr-empty"),
+            (78, prefix + bytes([255]) + b"\n", b"invented-stderr", "probe-terminal-stdout-nonascii-stderr-present"),
+            (78, prefix + b"invented-secret\n", b"", "probe-terminal-stdout-label-stderr-empty"),
+            (78, prefix + b"invented-secret\n", b"invented-stderr", "probe-terminal-stdout-label-stderr-present"),
+            (78, prefix + b"landlock-abi\n", b"invented-stderr", "probe-terminal-stderr-known-landlock-abi"),
+            (
+                78,
+                prefix + b"seccomp-allow-read\n",
+                b"invented-stderr",
+                "probe-terminal-stderr-known-seccomp-allow-read",
+            ),
+            (78, prefix + b"PermissionError\n", b"invented-stderr", "probe-terminal-stderr-known-PermissionError"),
+            (78, b"x" * 65537, b"", "probe-terminal-capture-shape"),
+            (78, b"", b"x" * 65537, "probe-terminal-capture-shape"),
+            (79, b"", b"", "probe-terminal-capture-shape"),
+        )
+        fake_module = SimpleNamespace(
+            Hold=FakeKernelHold,
+            Unknown=FakeKernelUnknown,
+            safe_kernel_label=ns["safe_kernel_label"],
+            safe_kernel_unknown_label=ns["safe_kernel_unknown_label"],
+        )
+        with patch.dict(subject.sys.modules, {"_flitz_sandbox_kernel_authority": fake_module}):
+            for rc, out, err, expected in cases:
+                self.assertIsNone(parser(rc, out, err))
+                self.assertEqual(diagnostic(rc, out, err), expected)
+                self.assertEqual(ns["safe_kernel_label"](expected), expected)
+                self.assertEqual(subject.safe_failure(FakeKernelHold(expected)), "sandbox-" + expected)
+                self.assertIsNone(subject.safe_unknown(FakeKernelHold(expected)))
+            self.assertIsNone(ns["safe_kernel_label"]("probe-terminal-stderr-known-invented-secret"))
+            self.assertEqual(
+                subject.safe_failure(FakeKernelHold("probe-terminal-stderr-known-invented-secret")), "sandbox-Hold"
+            )
+        self.assertEqual(parser(78, prefix + b"landlock-abi\n", b""), "landlock-abi")
 
     def test_wrapper_safe_failure_does_not_expose_unknown_text(self):
         self.assertEqual(subject.safe_failure(subject.Hold("preflight-pin")), "preflight-pin")

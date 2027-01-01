@@ -781,6 +781,22 @@ def safe_kernel_label(value):
         and known_kernel_label(value.removeprefix("probe-child-"))
     ):
         return value
+    # Diagnostic-only labels after natural 78 and known group/capture closure.
+    # Never authorize PASS or emit arbitrary stdout/stderr contents.
+    if type(value) is str and (
+        value == "probe-terminal-capture-shape"
+        or value
+        in {
+            "probe-terminal-stdout-" + shape + "-" + stderr
+            for shape in ("empty", "oversize", "wire", "nonascii", "label")
+            for stderr in ("stderr-empty", "stderr-present")
+        }
+        or (
+            value.startswith("probe-terminal-stderr-known-")
+            and known_kernel_label(value.removeprefix("probe-terminal-stderr-known-"))
+        )
+    ):
+        return value
     return None
 
 
@@ -795,6 +811,41 @@ def probe_failure_label(rc, out, err):
     except UnicodeError:
         return None
     return value if known_kernel_label(value) else None
+
+
+def probe_terminal_diagnostic(rc, out, err):
+    # This is used only after the strict parser refused an already known
+    # natural-78 child with same-held bounded captures. The previous rc0
+    # success predicate and err-empty failure-label predicate remain exact.
+    if (
+        type(rc) is not int
+        or rc != 78
+        or type(out) is not bytes
+        or type(err) is not bytes
+        or len(out) > 65536
+        or len(err) > 65536
+    ):
+        return "probe-terminal-capture-shape"
+    suffix = "stderr-present" if err else "stderr-empty"
+    prefix = b"FLITZ_LANDLOCK_SECCOMP_HOLD "
+    if not out:
+        shape = "empty"
+    elif len(out) > 256:
+        shape = "oversize"
+    elif not out.startswith(prefix) or not out.endswith(b"\n") or out.count(b"\n") != 1:
+        shape = "wire"
+    else:
+        try:
+            value = out[len(prefix) : -1].decode("ascii", "strict")
+        except UnicodeError:
+            shape = "nonascii"
+        else:
+            if known_kernel_label(value):
+                # With empty stderr the strict parser would already admit its
+                # known HOLD label; this branch is only a typed diagnostic.
+                return "probe-terminal-stderr-known-" + value if err else "probe-terminal"
+            shape = "label"
+    return "probe-terminal-stdout-" + shape + "-" + suffix
 
 
 def probe(work, python=PYTHON):
@@ -923,7 +974,7 @@ def probe(work, python=PYTHON):
     prefix = b"FLITZ_LANDLOCK_SECCOMP_PROBE "
     if rc != 0:
         label = probe_failure_label(rc, out, err)
-        raise Hold("probe-child-" + label if label is not None else "probe-terminal")
+        raise Hold("probe-child-" + label if label is not None else probe_terminal_diagnostic(rc, out, err))
     need(not err and out.startswith(prefix) and out.endswith(b"\n") and out.count(b"\n") == 1, "probe-wire")
     result = json.loads(out[len(prefix) : -1], object_pairs_hook=unique)
     check_probe_result(result)
