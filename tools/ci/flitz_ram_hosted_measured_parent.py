@@ -114,7 +114,45 @@ def identity_env():
     return {"repo":"FlitzRAM","repository_id":"1519938174","head":head,"run_id":run,"run_attempt":"1"},root,tmp,parent,raw,evref
 
 
+def bootstrap_modules(importer, registry, here):
+    # The previously imported pair did not load projection.  Admit each
+    # exact module explicitly, and prove that the name actually registered
+    # by the interpreter is the very module returned at the approved path.
+    names=("flitz_python_coverage_projection","flitz_python_hosted_normalized_union",
+           "flitz_ram_hosted_measured_authority")
+    loaded=tuple(importer(name) for name in names)
+    need(all(type(m) is types.ModuleType and m.__name__==name and
+             getattr(m,"__file__",None)==str(here/(name+".py")) and registry.get(name) is m
+             for name,m in zip(names,loaded,strict=True)))
+    return loaded
+
+
+def bootstrap_import_controls():
+    # Entirely invented modules and paths; no filesystem or import effects.
+    names=("flitz_python_coverage_projection","flitz_python_hosted_normalized_union",
+           "flitz_ram_hosted_measured_authority")
+    here=Path("/invented/roles")
+    def trial(fault):
+        registry={};calls=[]
+        def fake(name):
+            calls.append(name);m=types.ModuleType(name);m.__file__=str(here/(name+".py"))
+            if name==names[0] and fault=="name": m.__name__="foreign_projection"
+            if name==names[0] and fault=="path": m.__file__="/invented/elsewhere/"+name+".py"
+            if not (name==names[0] and fault=="absent"):
+                registry[name]=types.ModuleType(name) if name==names[0] and fault=="identity" else m
+            return m
+        try: result=bootstrap_modules(fake,registry,here)
+        except ValueError:
+            need(fault!="none" and tuple(calls)==names);return False
+        need(fault=="none" and tuple(calls)==names and all(result[i] is registry[n] for i,n in enumerate(names)))
+        return True
+    need(trial("none") and all(not trial(fault) for fault in ("absent","identity","path","name")))
+    return 5
+
+
 def boot(root):
+    global PHASE
+    PHASE="BOOTSTRAP_SOURCE"
     # Shell preflight independently checks this parent and every named tracked
     # source against the exact Git tree before invoking Python with -I -S -B.
     refs={k:owned(HERE/k,v) for k,v in {**ACTORS,**STATIC_HELPERS}.items()}
@@ -122,20 +160,22 @@ def boot(root):
     preload=(__future__,ast,base64,csv,datetime,hashlib,importlib,io,json,os,pathlib,re,resource,signal,stat,
              subprocess,sys,tempfile,time,types,urllib.request,zipfile)
     need(str(HERE) not in sys.path and all(sys.modules.get(m.__name__) is m for m in preload))
+    PHASE="BOOTSTRAP_STATIC"
     name="flitz_python_static_coverage";need(name not in sys.modules)
     spec=importlib.util.spec_from_file_location(name,HERE/(name+".py"));need(spec is not None and spec.loader is not None)
     prod=importlib.util.module_from_spec(spec);sys.modules[name]=prod
     exec(compile(refs[name+".py"][0],str(HERE/(name+".py")),"exec",dont_inherit=True,optimize=0),prod.__dict__)
     need(prod.__file__==str(HERE/(name+".py")) and prod.analyzer.__file__==str(HERE/"flitz_python_static_analyzer.py") and
          prod.tool.__file__==str(HERE/"flitz_python_static_wheel.py"))
+    PHASE="BOOTSTRAP_IMPORT"
     path=tuple(sys.path);sys.path.insert(0,str(HERE))
     try:
-        normal=importlib.import_module("flitz_python_hosted_normalized_union")
-        adapter=importlib.import_module("flitz_ram_hosted_measured_authority")
+        projection,normal,adapter=bootstrap_modules(importlib.import_module,sys.modules,HERE)
     finally:need(sys.path.pop(0)==str(HERE) and tuple(sys.path)==path)
+    PHASE="BOOTSTRAP_POST"
     need(all(sys.modules.get(m.__name__) is m for m in preload) and normal.__file__==str(HERE/"flitz_python_hosted_normalized_union.py") and
          adapter.__file__==str(HERE/"flitz_ram_hosted_measured_authority.py") and
-         sys.modules["flitz_python_coverage_projection"].__file__==str(HERE/"flitz_python_coverage_projection.py") and
+         sys.modules.get("flitz_python_coverage_projection") is projection and projection.__file__==str(HERE/"flitz_python_coverage_projection.py") and
          all(owned(HERE/n,p)==refs[n] for n,p in {**ACTORS,**STATIC_HELPERS}.items()))
     return prod,normal,adapter,refs,review
 
@@ -456,13 +496,16 @@ def parent_route_proof(normal,plan,baseline,reviewed,slot,contract_raw,result_ra
 def main():
     global MUTATED,PHASE
     identity,workspace,temp,parent,event_raw,event_ref=identity_env()
-    need(progress_controls()==11 and ledger_auxiliary_controls()==15)
+    need(progress_controls()==11 and ledger_auxiliary_controls()==15 and bootstrap_import_controls()==5)
     PHASE="BOOTSTRAP"
     prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
+    PHASE="BOOTSTRAP_STOCK_PARENT"
     stock_paths=tuple(adapter.STOCK);prod.stock_parent(stock_paths)
+    PHASE="BOOTSTRAP_STOCK_BODY"
     stock={p:prod.tool.stock_observation(Path(p)) for p in stock_paths}
     observed_stock={p:{"bytes":v[0][5],"sha256":v[1]} for p,v in stock.items()}
     need(normal.wire(observed_stock)==normal.wire(adapter.STOCK))
+    PHASE="BOOTSTRAP_INTAKE"
     work=temp/("flitz-python-measured-"+identity["run_id"]+"-1")
     intake=temp/("flitz-python-measured-static-"+identity["run_id"]+"-1")
     output=temp/("flitz-python-measured-output-"+identity["run_id"]+"-1")
@@ -563,7 +606,7 @@ def main():
             "neutral_process":neutral_process,"route_processes":processes,"parent_proofs":parent_proofs,
             "record_pins":approved,"artifact_pins":{n:pin(b) for n,b in documents.items()},
             "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
-            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":11,"ledger_auxiliary_controls":15,"whole_project_coverage":False,"disk_profile":False,"provider":False}
+            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":11,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"whole_project_coverage":False,"disk_profile":False,"provider":False}
     documents["measured.receipt.json"]=wire(actual)
     need(sum(map(len,documents.values()))<=32*1024*1024 and all(0<len(b)<=MAX for b in documents.values()))
     output.mkdir(mode=0o700)
