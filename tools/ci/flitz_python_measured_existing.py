@@ -372,7 +372,9 @@ def static_parity(normal, plan, reviewed, baseline, static_raw, approved_static_
     need(type(static) is dict and set(static) == keys and
          static["schema"] == "flitz-hosted-python-static-denominator-observed-v1" and
          static["scope"] == "CURRENT_TRACKED_PYTHON" and identity["python"] == "cpython-3.14.4" and
-         identity["runner_image"] == "20261220.41.1" and normal.wire(static["tool"]) == normal.wire(expected_tool) and
+         (identity["runner_image"] == "20261220.41.1" or
+          (identity["repo"] == "strmt7/FlitzRAM" and identity["runner_image"] == "20261214.36.1")) and
+         normal.wire(static["tool"]) == normal.wire(expected_tool) and
          normal.hash_ok(static["authority_sha256"]) and normal.pin_ok(static["native_pin4"]) and
          static["repo"] == identity["repo"].removeprefix("strmt7/") and static["head"] == identity["head"] and
          static["tree"] == identity["tree"] and

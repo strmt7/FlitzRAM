@@ -45,7 +45,7 @@ def fixture():
        "totals":{c:{"roles":n,"mapped_roles":n,"no_executable_roles":0,"statements":n,"possible_branch_arcs":0,
                      "reporter_exempt_at_empty_data":0,"observed_statement_hits":0,"observed_branch_arcs":0} for c,n in (("maintained",1),("test",4))}}
     lcov=b"invented-static-lcov-data-not-provider"
-    qual={"bundle_sha256":"a"*64,"gh_sha256":adapter.STOCK["/usr/bin/gh"]["sha256"],"provenance_sha256":"b"*64,
+    qual={"bundle_sha256":adapter.BUNDLE_SHA,"gh_sha256":adapter.STOCK["/usr/bin/gh"]["sha256"],"provenance_sha256":adapter.PROVENANCE_SHA,
           "publisher_commit":adapter.PUBLISHER,"verified_attestation":True,"wheel_sha256":normal.WHEEL_PIN4[1]}
     sr={"schema":adapter.STATIC_RECEIPT,"identity":event,"image":adapter.IMAGE,"tool":adapter.expected_tool(normal),
         "qualification":qual,"producer_stock":adapter.STOCK,"manifest_pin4":t["manifest_pin4"],"native_pin4":t["native_pin4"],
@@ -59,6 +59,17 @@ def fixture():
         "source_closed":True,"profile":False,"provider":False}
     return {"template":t,"workflow":workflow,"event":event,"auth":auth,"base":b,"lcov":lcov,
             "static_receipt":sr,"runtime":rr,"neutral":neutral,"actor":actor}
+
+
+def fixture36():
+    d=fixture()
+    d["runtime"].update(schema=adapter.RUNTIME36,image=adapter.IMAGE36,stock=copy.deepcopy(adapter.STOCK36),
+                        supplier_identity_mode=adapter.SUPPLIER36,
+                        tls36={"schema":adapter.TLS36,"ca_bytes":adapter.CA36[0],"ca_sha256":adapter.CA36[1],
+                               "resolver_kind":"stub","service_uid":989,"service_gid":989,
+                               "held_root_roles":13,"closed_root_roles":13,"before_after_rejoin":True,
+                               "proxy_used":False,"gh_contact":False})
+    return d
 
 
 def run(d):
@@ -137,6 +148,99 @@ class AuthorityControls(unittest.TestCase):
                           ("pending",True),("disk_profile",True),("denied",1)):
             d=fixture();d["neutral"]["memory_guard"][key]=value
             with self.assertRaises(ValueError):run(d)
+
+    def test_exact_profile36_same_event_supplier_bytes_only(self):
+        for kind in ("stub","uplink"):
+            d=fixture36();d["runtime"]["tls36"]["resolver_kind"]=kind
+            v=run(d);self.assertEqual(v["plan"]["identity"]["python"],adapter.PYTHON)
+            self.assertEqual(v["plan"]["identity"]["runner_image"],adapter.IMAGE36)
+
+    def test_profile36_alternate_runtime_stock_refused(self):
+        for key,value in (("image",adapter.IMAGE),("schema",adapter.RUNTIME),
+                          ("supplier_identity_mode","ATTESTATION_REEXECUTED"),
+                          ("stock",adapter.STOCK),("wheel_pin4",normal.pin4(b"alternate"))):
+            d=fixture36();d["runtime"][key]=value
+            with self.assertRaises(ValueError):run(d)
+
+    def test_profile36_exact_supplier_receipt_refused(self):
+        for key,value in (("bundle_sha256","a"*64),("provenance_sha256","b"*64),
+                          ("gh_sha256","c"*64),("verified_attestation",False)):
+            d=fixture36()
+            # Even coordinated falsification of both supplied metadata objects is refused.
+            d["static_receipt"]["qualification"]=dict(d["static_receipt"]["qualification"],**{key:value})
+            d["runtime"]["supplier_qualification"]=dict(d["static_receipt"]["qualification"])
+            with self.assertRaises(ValueError):run(d)
+
+    def test_profile36_tls_exact_shape_and_retirement_refused(self):
+        for key,value in (("schema","foreign"),("ca_bytes",True),("ca_bytes",1),
+                          ("ca_sha256","a"*64),("resolver_kind","foreign"),
+                          ("service_uid",True),("service_gid",0),("held_root_roles",12),
+                          ("closed_root_roles",True),("closed_root_roles",12),
+                          ("before_after_rejoin",False),("proxy_used",True),("gh_contact",True)):
+            d=fixture36();d["runtime"]["tls36"][key]=value
+            with self.assertRaises(ValueError):run(d)
+        for action in ("extra","missing"):
+            d=fixture36()
+            if action=="extra":d["runtime"]["tls36"]["unapproved"]="no"
+            else:d["runtime"]["tls36"].pop("gh_contact")
+            with self.assertRaises(ValueError):run(d)
+
+    def test_profile36_cannot_reuse_other_event_neutral_or_source(self):
+        for key,value in (("event",dict(fixture36()["event"],run_id="92")),
+                          ("neutral_group_closed",False),("source_closed",False),
+                          ("profile",True),("neutral_natural_rc",1)):
+            d=fixture36();d["runtime"][key]=value
+            with self.assertRaises(ValueError):run(d)
+
+    def test_profile36_exact_image_propagates_through_plan_and_union(self):
+        def invented_union_inputs(d):
+            v=run(d);p=v["plan"];review=v["reviewed"]
+            base={"schema":normal.BASELINE,"identity":p["identity"],"plan_sha256":normal.digest(normal.wire(p)),
+                  "files":[dict(x,statements=[1],branch_arcs=[],no_branch=[]) for x in p["inventory"]]}
+            self.assertTrue(core.static_parity(normal,p,review,base,v["static_baseline_raw"],v["static_baseline_pin4"]))
+            slots=normal.validate_plan(p,review);sid=sorted(adapter.DIRECT)[0];slot=slots[sid]
+            rows=[]
+            for x in base["files"]:
+                hit=x["path"]=="m.py";arcs=[[-1,1],[1,-1]] if hit else []
+                rows.append({"path":x["path"],"class":x["class"],"sha256":x["pin4"][1],"statements":[1],
+                             "excluded":[],"trace":[1] if hit else [],"statement_trace":[1] if hit else [],
+                             "hit":[1] if hit else [],"missing":[] if hit else [1],"raw_arcs":arcs,"normalized_arcs":arcs,
+                             "explicit_zero_hit":not hit,"trace_measured":hit,"branch_reporter_no_branch":[],
+                             "branch_executed_arcs":[],"branch_missing_arcs":[],"branch_exempt_arcs":[],"branch_stats":[]})
+            obs=normal.wire({"schema":normal.OBSERVATION,"identity":p["identity"],"plan_sha256":normal.digest(normal.wire(p)),
+                             "baseline_sha256":normal.digest(normal.wire(base)),"slot_id":sid,"files":rows})
+            counts=dict.fromkeys(normal.COUNTS,0);counts.update(registered=slot["expected_registered"],
+                          started=slot["expected_registered"],passed=slot["expected_registered"])
+            proof=normal.wire({"schema":normal.PROOF,"identity":p["identity"],"slot_id":sid,"entry_path":slot["entry_path"],
+                               "entry_contract_pin4":slot["entry_contract_pin4"],"fixture_contract_pin4":slot["fixture_contract_pin4"],
+                               "natural_rc":0,"group_closed":True,"source_closed":True,"fixture_closed":True,"complete_entry":True,
+                               "counts":counts,"marker":None,"observation_pin4":normal.pin4(obs),"provider":False})
+            records={sid:normal.compact_profile(p,base,review,obs,proof,normal.pin4(proof))}
+            for other in set(slots)-{sid}:
+                if other in adapter.DIRECT:
+                    records[other]=normal.nonprofile_record(p,base,review,other,"UNAVAILABLE","NOT_RUN",None)
+                else:
+                    records[other]=normal.nonprofile_record(p,base,review,other,"UNTRACED_SEPARATE_OWNER_NOT_RUN","SEPARATE_OWNER_NOT_RUN",None)
+            report=normal.merge_profiles(p,base,review,records,{k:normal.pin4(raw) for k,raw in records.items()})
+            return v,p,review,base,sid,records,obs,proof,report
+        a=invented_union_inputs(fixture());b=invented_union_inputs(fixture36())
+        for data,image in ((a,adapter.IMAGE),(b,adapter.IMAGE36)):
+            v,p,review,base,sid,records,obs,proof,report=data
+            for value in (p,review,base,report,normal.parse(records[sid],normal.MAX_RECORD_BYTES)):
+                self.assertEqual(value["identity"]["runner_image"],image)
+            for raw in (v["contracts"][sid],v["source_contracts"][sid],v["fixtures"][sid]):
+                self.assertEqual(normal.parse(raw,normal.MAX_RECORD_BYTES)["identity"]["runner_image"],image)
+            self.assertEqual(report["accepted_profiles"],1)
+            self.assertFalse(report["provider"])
+        v,p,review,base,sid,records,obs,proof,report=b
+        # The invented set is fully valid when each record has its own image.
+        # A foreign receipt, baseline, direct contract or compact shard cannot cross.
+        other=a[0]["contracts"][sid]
+        with self.assertRaises(ValueError):core.direct_contract(normal,p,review,other,normal.pin4(other))
+        with self.assertRaises(ValueError):normal.validate_baseline(p,a[3],review)
+        with self.assertRaises(ValueError):normal.compact_profile(p,base,review,a[6],a[7],normal.pin4(a[7]))
+        mixed=dict(records);mixed[sid]=a[5][sid]
+        with self.assertRaises(ValueError):normal.merge_profiles(p,base,review,mixed,{k:normal.pin4(raw) for k,raw in mixed.items()})
 
 
 if __name__=="__main__":

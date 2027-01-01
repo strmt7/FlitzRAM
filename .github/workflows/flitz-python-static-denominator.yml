@@ -309,7 +309,10 @@ jobs:
           test "${git_stock%% *}" = 8fb7c4c2a0e5ec847626098c2a375ff01d6a9e5f81352e3ae56f30b41ec850cd
           phase=STOCK_IMAGE
           test "${ImageOS:-}" = ubuntu26
-          test "${ImageVersion:-}" = 20261220.41.1
+          case "${ImageVersion:-}" in
+            20261220.41.1|20261214.36.1) ;;
+            *) exit 78 ;;
+          esac
           export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0
           export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
           phase=CHECKOUT

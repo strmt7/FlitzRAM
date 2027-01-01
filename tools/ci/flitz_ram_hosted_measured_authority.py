@@ -9,6 +9,7 @@ import re
 
 REPO = "strmt7/FlitzRAM"
 IMAGE = "20261220.41.1"
+IMAGE36 = "20261214.36.1"
 PYTHON = "cpython-3.14.4"
 STATIC_AUTH = "flitz-hosted-python-static-denominator-authority-v1"
 STATIC_REPORT = "flitz-hosted-python-static-denominator-observed-v1"
@@ -16,6 +17,9 @@ STATIC_RECEIPT = "flitz-hosted-python-static-LCOV-receipt-v1"
 TEMPLATE = "flitz-RAM-hosted-CP3144-supplemental-ordinary-authority-template-v1"
 NEUTRAL = "flitz-hosted-CP3144-supplemental-runtime-neutral-observation-v1"
 RUNTIME = "flitz-hosted-CP3144-supplemental-runtime-qualification-v1"
+RUNTIME36 = "flitz-hosted-CP3144-supplemental-runtime-qualification-same-event-supplier-bytes-v2"
+TLS36 = "flitz-hosted-CP3144-measured-profile36-TLS-wheel-bytes-v1"
+SUPPLIER36 = "SAME_EVENT_STATIC_ATTESTED_IMMUTABLE_WHEEL_BYTES_ONLY"
 DIRECT = {
     "ordinary-coverage-producer": ("tools/ci/test_flitz_coverage_produce.py",46,"plan",31),
     "ordinary-coverage-validator": ("tools/ci/test_flitz_coverage_validate.py",29,"plan",32),
@@ -26,7 +30,11 @@ STOCK = {
     "/usr/bin/git":{"bytes":4771424,"sha256":"8fb7c4c2a0e5ec847626098c2a375ff01d6a9e5f81352e3ae56f30b41ec850cd"},
     "/usr/bin/gh":{"bytes":41722016,"sha256":"2b97bfda7384af0f6015b4dbe90e5179e85d875e0f074d83b29a38c62ac11bba"},
 }
+STOCK36 = {p: dict(STOCK[p]) for p in ("/usr/bin/python3.14", "/usr/bin/git")}
+CA36 = (167431, "27d413297de224e5934b43bc8232649295c8987ba71679f0259de8c665790698")
 PUBLISHER = "5e23de7c3db27eaead6e140f96b8f6e6d4a3c6c7"
+PROVENANCE_SHA = "41f335e60dedd7393f93475ecd35e1f7e43686d70b5aed2dd1d04fd7c109f07b"
+BUNDLE_SHA = "f42d4c053a30b70c02c9310eae28fba9b2445cb215746cfbf403e7821e5c9cbd"
 SAMPLE = b"def choose(flag):\n    if flag:\n        return 1\n    return 0\n"
 SAMPLE_TEST = (b"import unittest\nfrom sample import choose\n"
                b"class Example(unittest.TestCase):\n"
@@ -147,7 +155,7 @@ def verify_static(normal,t,event,receipt_raw,authority_raw,baseline_raw,lcov_raw
     exact_fields(qual,"bundle_sha256 gh_sha256 provenance_sha256 publisher_commit verified_attestation wheel_sha256")
     need(qual["verified_attestation"] is True and qual["publisher_commit"]==PUBLISHER and
          qual["wheel_sha256"]==normal.WHEEL_PIN4[1] and qual["gh_sha256"]==STOCK["/usr/bin/gh"]["sha256"] and
-         all(normal.hash_ok(qual[k]) for k in ("bundle_sha256","provenance_sha256")))
+         qual["bundle_sha256"]==BUNDLE_SHA and qual["provenance_sha256"]==PROVENANCE_SHA)
     auth=pinned(normal,authority_raw,r["authority_pin4"],normal.MAX_DOCUMENT_BYTES)
     b=pinned(normal,baseline_raw,r["baseline_pin4"],normal.MAX_DOCUMENT_BYTES)
     need(type(lcov_raw) is bytes and 0<len(lcov_raw)<=normal.MAX_DOCUMENT_BYTES and normal.pin4(lcov_raw)==r["lcov_pin4"])
@@ -163,11 +171,38 @@ def verify_static(normal,t,event,receipt_raw,authority_raw,baseline_raw,lcov_raw
     return r,auth,b
 
 
+def runtime_stock(image):
+    if image == IMAGE:
+        return STOCK
+    if image == IMAGE36:
+        return STOCK36
+    raise ValueError("measured-image-profile")
+
+
+def verify_tls36(proof):
+    exact_fields(proof,"schema ca_bytes ca_sha256 resolver_kind service_uid service_gid held_root_roles closed_root_roles before_after_rejoin proxy_used gh_contact")
+    need(proof["schema"] == TLS36 and type(proof["ca_bytes"]) is int and proof["ca_bytes"] == CA36[0] and
+         proof["ca_sha256"] == CA36[1] and proof["resolver_kind"] in ("stub", "uplink") and
+         type(proof["service_uid"]) is type(proof["service_gid"]) is int and
+         proof["service_uid"] == proof["service_gid"] == 989 and
+         type(proof["held_root_roles"]) is type(proof["closed_root_roles"]) is int and
+         proof["held_root_roles"] == proof["closed_root_roles"] == 13 and
+         proof["before_after_rejoin"] is True and proof["proxy_used"] is proof["gh_contact"] is False)
+    return proof
+
+
 def verify_runtime(normal,t,event,static_receipt_raw,static_receipt,runtime_raw,approved_runtime,neutral_raw,approved_neutral_actor):
     r=pinned(normal,runtime_raw,approved_runtime,normal.MAX_RECORD_BYTES)
-    exact_fields(r,"schema event image python stock wheel_pin4 supplier_qualification static_receipt_pin4 neutral_observation_pin4 neutral_actor_pin4 neutral_fixture_pin4 neutral_natural_rc neutral_group_closed source_closed profile provider")
-    need(r["schema"]==RUNTIME and same(normal,r["event"],event) and r["image"]==IMAGE and r["python"]==PYTHON and
-         same(normal,r["stock"],STOCK) and same(normal,r["wheel_pin4"],normal.WHEEL_PIN4) and
+    base="schema event image python stock wheel_pin4 supplier_qualification static_receipt_pin4 neutral_observation_pin4 neutral_actor_pin4 neutral_fixture_pin4 neutral_natural_rc neutral_group_closed source_closed profile provider"
+    if r.get("schema") == RUNTIME36:
+        exact_fields(r,base+" supplier_identity_mode tls36")
+        need(r["image"] == IMAGE36 and r["supplier_identity_mode"] == SUPPLIER36)
+        verify_tls36(r["tls36"])
+    else:
+        exact_fields(r,base)
+        need(r["schema"] == RUNTIME and r["image"] == IMAGE)
+    need(same(normal,r["event"],event) and r["python"]==PYTHON and
+         same(normal,r["stock"],runtime_stock(r["image"])) and same(normal,r["wheel_pin4"],normal.WHEEL_PIN4) and
          same(normal,r["supplier_qualification"],static_receipt["qualification"]) and
          r["static_receipt_pin4"]==normal.pin4(static_receipt_raw) and
          normal.pin_ok(approved_neutral_actor) and r["neutral_actor_pin4"]==approved_neutral_actor and
@@ -179,10 +214,13 @@ def verify_runtime(normal,t,event,static_receipt_raw,static_receipt,runtime_raw,
     return r
 
 
-def _construct(normal,t,event,auth,runtime_raw):
+def _construct(normal,t,event,auth,runtime,runtime_raw):
     event_identity(event,t)
+    need(type(runtime) is dict and same(normal,runtime["event"],event) and normal.wire(runtime)==runtime_raw and
+         ((runtime["schema"]==RUNTIME and runtime["image"]==IMAGE) or
+          (runtime["schema"]==RUNTIME36 and runtime["image"]==IMAGE36)))
     identity={"repo":REPO,"head":t["head"],"tree":t["tree"],"run_id":int(event["run_id"]),"run_attempt":1,
-              "runner_image":IMAGE,"python":PYTHON,"wheel_pin4":normal.WHEEL_PIN4,"mode":normal.MODE,
+              "runner_image":runtime["image"],"python":PYTHON,"wheel_pin4":normal.WHEEL_PIN4,"mode":normal.MODE,
               "tool_qualification_sha256":normal.digest(runtime_raw)}
     normal.identity(identity);roles=normal.validate_inventory(t["inventory"])
     need(same(normal,auth["roles"],[{k:v[k] for k in ("path","class","pin4","physical_lines")} for v in t["inventory"]]))
@@ -232,9 +270,9 @@ def admit(normal,template_raw,approved_template,workflow_raw,event,
     t=verify_template(normal,template_raw,approved_template,workflow_raw)
     receipt,auth,baseline=verify_static(normal,t,event,static_receipt_raw,static_authority_raw,
                                          static_baseline_raw,static_lcov_raw,approved_static_receipt)
-    verify_runtime(normal,t,event,static_receipt_raw,receipt,runtime_raw,approved_runtime,
-                   neutral_raw,approved_neutral_actor)
-    plan,reviewed,contracts,fixtures,sources=_construct(normal,t,event,auth,runtime_raw)
+    runtime=verify_runtime(normal,t,event,static_receipt_raw,receipt,runtime_raw,approved_runtime,
+                           neutral_raw,approved_neutral_actor)
+    plan,reviewed,contracts,fixtures,sources=_construct(normal,t,event,auth,runtime,runtime_raw)
     return {"plan":plan,"reviewed":reviewed,"contracts":contracts,"fixtures":fixtures,
             "source_contracts":sources,"static_baseline_pin4":receipt["baseline_pin4"],
             "static_baseline_raw":static_baseline_raw,"runtime_qualification_pin4":approved_runtime}

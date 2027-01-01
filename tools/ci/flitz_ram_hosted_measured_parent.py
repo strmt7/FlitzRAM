@@ -21,6 +21,7 @@ import pathlib
 import re
 import resource
 import signal
+import ssl
 import stat
 import subprocess
 import sys
@@ -30,7 +31,7 @@ import types
 import urllib.request
 import zipfile
 
-ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34538,"1364a666657bc24d2277971598a16123069cb4469fbb784cf2b9ee272dc3b0ef","0a9bbd33a40a47d84057c515705617911818de2c","6aa68257ec628165fc35dceef9253ed3b06d7b23d08a39f9491be2bd433c58d7"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[17286,"b6f29a4509bccfdff77aedc144a2119e4852257e26362b65904a749f2155f548","0a738fe56c547e1c2b6aefe6f7d53be9e7c826dc","950ef3020581eb869446860a1971d6b9091f2c3c2f2d96898a11c04631fec291"],"flitz_ram_hosted_measured_child_entry.py":[19337,"f6d3c14dcbe4839502eaf58afa780c4d34227e2ecc267a25fe04018f18e1d088","854cf646a76b2d32c202ec5a225462e91c173b8a","7a8014ab01bccc9926c813ab0d5e926c55e5fc936bac4f72ab92e539f7c0fb93"],"flitz_ram_hosted_measured_runtime.py":[9218,"e3fa747970c6c58bf81731ffcd95f99bccd0b6ed527aa4a5f7b3a7997cc5a3d5","30b25f10da55a39b346efffcf02bca2f8249cf4e","f295dd7b7da732072d730567612ab01754e4d1838493ac1d43e518b165180f8f"]}
+ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[19433,"b2720c7205da6542e77315a5502ad76f659dda0263a301e70f73a61ed294f07e","592d9602b59d2ab3605bdd886228117319983cca","180b3596aa030352ddaaf4e200a3195edfeeacabae2a22d2b52525a212106d0f"],"flitz_ram_hosted_measured_child_entry.py":[19337,"f6d3c14dcbe4839502eaf58afa780c4d34227e2ecc267a25fe04018f18e1d088","854cf646a76b2d32c202ec5a225462e91c173b8a","7a8014ab01bccc9926c813ab0d5e926c55e5fc936bac4f72ab92e539f7c0fb93"],"flitz_ram_hosted_measured_runtime.py":[9218,"e3fa747970c6c58bf81731ffcd95f99bccd0b6ed527aa4a5f7b3a7997cc5a3d5","30b25f10da55a39b346efffcf02bca2f8249cf4e","f295dd7b7da732072d730567612ab01754e4d1838493ac1d43e518b165180f8f"]}
 STATIC_HELPERS={
     "flitz_python_static_coverage.py":[38890,"bb3b4c927746a733d3604e9f191339700900a4b135be81123be32b7bb1496424","7195dc129667c8da45e86523d6c38e83d1c7fd49","12f1cda21fd34ae1967a4fd30a8bbe2d17c76f8558ed62ff5a29e538587d7539"],
     "flitz_python_static_wheel.py":[20823,"fc5de66d87ff973c68b7f4889f894c90c76879ff933bbad389ae779060d8655d","34203f66c7bce1f4c9ba39b9353f95f56d466908","7baf86528d2606cf0057b24632b5b08a8fda3740df87ed66376e2c545d959f37"],
@@ -91,13 +92,260 @@ def owned(path,want=None,cap=MAX,mode=None):
     return b,{"path":str(path),"mark":m,"pin4":pin(b)}
 
 
+# Only this separately observed hosted image may use same-event immutable
+# supplier-byte identity. It must not invoke or inspect the .36 GH executable.
+TLS36_SERVICE=Path("/run/systemd/resolve")
+TLS36_ALIAS=Path("/etc/resolv.conf")
+TLS36_CA=Path("/etc/ssl/certs/ca-certificates.crt")
+TLS36_ROOT_DIRS=tuple(map(Path,("/","/etc","/etc/ssl","/etc/ssl/certs","/run","/run/systemd")))
+TLS36_ROOT_FILES=tuple(map(Path,("/etc/passwd","/etc/group","/etc/hosts","/etc/nsswitch.conf")))
+TLS36_TARGETS={str(TLS36_SERVICE/"stub-resolv.conf"):("stub",TLS36_SERVICE/"stub-resolv.conf"),
+               str(TLS36_SERVICE/"resolv.conf"):("uplink",TLS36_SERVICE/"resolv.conf")}
+
+
+def tls36_account_identity(passwd,group):
+    # Local bounded files, not NSS. No account data enters the result.
+    def rows(raw,count):
+        need(type(raw) is bytes and 0<len(raw)<=65536 and raw.endswith(b"\n") and b"\r" not in raw and b"\0" not in raw)
+        records=[line.split(b":") for line in raw[:-1].split(b"\n")]
+        need(0<len(records)<=2048 and all(len(r)==count and r[0] for r in records))
+        return records
+    def number(field):
+        need(re.fullmatch(rb"(?:0|[1-9][0-9]{0,9})",field) is not None)
+        value=int(field);need(0<=value<2**32-1);return value
+    users=rows(passwd,7);groups=rows(group,4)
+    name=b"systemd-resolve"
+    user=[r for r in users if r[0]==name];matched=[r for r in groups if r[0]==name]
+    need(len(user)==len(matched)==1)
+    uid,gid=number(user[0][2]),number(user[0][3])
+    need(number(matched[0][2])==gid and (uid,gid)==(989,989))
+    need(sum(number(r[2])==uid for r in users)==1 and sum(number(r[2])==gid for r in groups)==1)
+    return uid,gid
+
+
+def tls36_target(link):
+    need(type(link) is str)
+    if link.startswith("../run/"): link=link[2:]
+    need(link in TLS36_TARGETS)
+    return TLS36_TARGETS[link]
+
+
+def tls36_shape(path,m,directory,cap,service):
+    # stamp(): dev, ino, mode, uid, gid, nlink, extent, ctime, mtime.
+    need(type(m) is tuple and len(m)==9 and all(type(x) is int for x in m))
+    need(type(directory) is bool and path.is_absolute())
+    if directory:
+        need(path in TLS36_ROOT_DIRS or path==TLS36_SERVICE)
+        need(stat.S_ISDIR(m[2]))
+    else:
+        need(path in (*TLS36_ROOT_FILES,TLS36_CA,*(x[1] for x in TLS36_TARGETS.values())))
+        need(stat.S_ISREG(m[2]) and m[5]==1 and type(cap) is int and 0<m[6]<=cap)
+    if path==TLS36_SERVICE:
+        need(directory and service==(989,989) and type(service) is tuple and all(type(x) is int for x in service))
+        need(m[3:5]==service and stat.S_IMODE(m[2])==0o755 and m[5]==2)
+    else:
+        need(m[3]==m[4]==0 and not m[2]&0o7022)
+    return True
+
+
+def tls36_controls():
+    # Entirely invented metadata. No file, network, certificate or GH contact.
+    p=b"root:x:0:0:root:/root:/bin/sh\nsystemd-resolve:x:989:989::/run/systemd:/usr/sbin/nologin\n"
+    g=b"root:x:0:\nsystemd-resolve:x:989:\n"
+    need(tls36_account_identity(p,g)==(989,989))
+    cases=[(p.replace(b":989:989:",b":988:989:"),g),(p,g.replace(b":989:",b":988:")),
+           (p+p.splitlines(keepends=True)[1],g),(p,g+b"other:x:989:\n"),(p[:-1],g),
+           (p.replace(b":989:989:",b":0989:989:"),g)]
+    count=1
+    for pp,gg in cases:
+        try: tls36_account_identity(pp,gg)
+        except ValueError:count+=1
+        else:need(False)
+    for name in ("stub-resolv.conf","resolv.conf"):
+        target=TLS36_SERVICE/name
+        for link in (str(target),".."+str(target)):
+            need(tls36_target(link)[1]==target);count+=1
+    for link in ("/foreign/stub-resolv.conf","../run/systemd/resolve/../resolv.conf","resolv.conf",None):
+        try:tls36_target(link)
+        except ValueError:count+=1
+        else:need(False)
+    directory=(1,2,stat.S_IFDIR|0o755,989,989,2,4096,1,1)
+    regular=(1,3,stat.S_IFREG|0o644,0,0,1,20,1,1)
+    target=TLS36_SERVICE/"stub-resolv.conf"
+    need(tls36_shape(TLS36_SERVICE,directory,True,0,(989,989)) and tls36_shape(target,regular,False,65536,(989,989)));count+=2
+    for path,mark,isdir,cap,owner in (
+        (TLS36_SERVICE,directory,True,0,(988,989)),
+        (TLS36_SERVICE,directory[:5]+(3,)+directory[6:],True,0,(989,989)),
+        (TLS36_SERVICE,directory[:2]+(stat.S_IFDIR|0o775,)+directory[3:],True,0,(989,989)),
+        (Path("/run/systemd"),directory,True,0,(989,989)),
+        (target,regular[:3]+(989,989)+regular[5:],False,65536,(989,989)),
+        (target,regular[:2]+(stat.S_IFLNK|0o777,)+regular[3:],False,65536,(989,989)),
+        (target,regular,False,19,(989,989)),
+        (Path("/etc/shadow"),regular,False,65536,(989,989)),
+        (target,regular[:5]+(True,)+regular[6:],False,65536,(989,989)),
+    ):
+        try:tls36_shape(path,mark,isdir,cap,owner)
+        except ValueError:count+=1
+        else:need(False)
+    return count
+
+
+class Profile36TLS:
+    """Single-use owned root-role custody around the exact wheel-byte fetch."""
+    def __init__(self):
+        self.held={}
+        self.alias=None
+        self.service=None
+        self.phase="NEW"
+
+    def mark(self,path):
+        return tuple(stamp(path.lstat()))
+
+    def node(self,path,directory,cap=0):
+        m=self.mark(path)
+        tls36_shape(path,m,directory,cap,self.service)
+        if path in self.held:
+            fd,first,_digest=self.held[path]
+            need(m==first==tuple(stamp(os.fstat(fd))))
+        else:
+            need(path==Path("/") or path.parent in self.held)
+        need(os.access in os.supports_effective_ids and os.access in os.supports_follow_symlinks and
+             not os.access(path,os.W_OK,effective_ids=True,follow_symlinks=False) and path.resolve(strict=True)==path)
+        if path in self.held:return fd,m
+        flags=os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|(os.O_DIRECTORY if directory else os.O_NONBLOCK)
+        if path==Path("/"):
+            fd=os.open(path,flags)
+        else:
+            fd=os.open(path.name,flags,dir_fd=self.held[path.parent][0])
+        self.held[path]=(fd,m,None)
+        need(tuple(stamp(os.fstat(fd)))==m==self.mark(path))
+        return fd,m
+
+    def body(self,path,fd,m):
+        need(self.mark(path)==m==tuple(stamp(os.fstat(fd))))
+        raw=os.pread(fd,m[6]+1,0)
+        need(len(raw)==m[6] and os.pread(fd,m[6]+1,0)==raw and os.pread(fd,1,m[6])==b"" and
+             self.mark(path)==m==tuple(stamp(os.fstat(fd))))
+        return raw
+
+    def file(self,path,cap,expected=None):
+        fd,m=self.node(path,False,cap)
+        need(expected is None or m[6]==expected[0])
+        raw=self.body(path,fd,m);h=hashlib.sha256(raw).hexdigest()
+        need(expected is None or (m[6],h)==expected)
+        self.held[path]=(fd,m,h)
+        return raw
+
+    def resolver(self):
+        m=self.mark(TLS36_ALIAS)
+        need(stat.S_ISLNK(m[2]) and m[3]==m[4]==0 and m[5]==1)
+        link=os.readlink(TLS36_ALIAS.name,dir_fd=self.held[TLS36_ALIAS.parent][0]);kind,target=tls36_target(link)
+        need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=self.held[TLS36_ALIAS.parent][0])==link)
+        self.node(target,False,65536)
+        need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=self.held[TLS36_ALIAS.parent][0])==link and
+             TLS36_ALIAS.resolve(strict=True)==target)
+        self.alias=(m,link,target,kind)
+        self.file(target,65536)
+
+    def rejoin(self):
+        need(self.phase=="ACTIVE")
+        for path,(fd,m,digest) in self.held.items():
+            need(self.mark(path)==m==tuple(stamp(os.fstat(fd))) and path.resolve(strict=True)==path)
+            if digest is not None:need(hashlib.sha256(self.body(path,fd,m)).hexdigest()==digest)
+        if self.alias is not None:
+            m,link,target,_kind=self.alias
+            need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=self.held[TLS36_ALIAS.parent][0])==link and
+                 TLS36_ALIAS.resolve(strict=True)==target)
+
+    def start(self,adapter):
+        global PHASE
+        need(self.phase=="NEW" and not self.held and self.alias is None)
+        self.phase="ACTIVE"
+        PHASE="WHEEL36_ROOT_ANCESTORS"
+        for path in TLS36_ROOT_DIRS:self.node(path,True)
+        PHASE="WHEEL36_ACCOUNT"
+        passwd=self.file(Path("/etc/passwd"),65536);group=self.file(Path("/etc/group"),65536)
+        self.service=tls36_account_identity(passwd,group)
+        self.node(TLS36_SERVICE,True)
+        PHASE="WHEEL36_CA"
+        ca=self.file(TLS36_CA,2*1024**2,adapter.CA36)
+        PHASE="WHEEL36_RESOLVER"
+        for path in (Path("/etc/hosts"),Path("/etc/nsswitch.conf")):self.file(path,65536)
+        self.resolver()
+        need(len(self.held)==13)
+        self.rejoin()
+        PHASE="WHEEL36_CONTEXT"
+        need(not any(os.environ.get(k) for k in ("SSL_CERT_FILE","SSL_CERT_DIR","SSLKEYLOGFILE","PYTHONHTTPSVERIFY",
+                                                 "REQUESTS_CA_BUNDLE","CURL_CA_BUNDLE")))
+        context=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT);context.load_verify_locations(cadata=ca.decode("ascii","strict"))
+        need(context.check_hostname is True and context.verify_mode==ssl.CERT_REQUIRED and context.cert_store_stats()["x509"]>0)
+        self.rejoin();return context
+
+    def retire(self,adapter):
+        global PHASE
+        PHASE="WHEEL36_RETIRE"
+        need(self.phase=="ACTIVE" and len(self.held)==13 and self.alias is not None)
+        self.rejoin()
+        self.phase="UNKNOWN"
+        kind=self.alias[3];closed=0
+        for path in reversed(tuple(self.held)):
+            fd,m,_=self.held.pop(path)
+            os.close(fd);need(self.mark(path)==m);closed+=1
+        need(closed==13 and not self.held)
+        self.phase="RETIRED"
+        return adapter.verify_tls36({"schema":adapter.TLS36,"ca_bytes":adapter.CA36[0],"ca_sha256":adapter.CA36[1],
+                                     "resolver_kind":kind,"service_uid":self.service[0],"service_gid":self.service[1],
+                                     "held_root_roles":13,"closed_root_roles":closed,"before_after_rejoin":True,
+                                     "proxy_used":False,"gh_contact":False})
+
+
+def qualify_profile36(prod,normal,adapter,work):
+    # The same-run .41 static receipt must already be verified by main().
+    # Its attestation qualifies only the immutable byte identity, never this
+    # runner, runtime, network, test execution or neutral observation.
+    global PHASE
+    gate=Profile36TLS();context=gate.start(adapter)
+    url="https://files.pythonhosted.org/packages/e4/2d/27ee839feb643c61e1c836a1f259e7e8189368a27dfdd10729c4c1d8296e/coverage-7.18.1-py3-none-any.whl"
+    need(prod.tool.WHEEL_URL==url and prod.tool.NAME=="coverage-7.18.1-py3-none-any.whl" and
+         prod.tool.WHEEL_SHA==normal.WHEEL_PIN4[1] and normal.WHEEL_PIN4[0]==222806)
+    request=urllib.request.Request(url,headers={"Accept-Encoding":"identity","User-Agent":"Flitz-coverage-qualification"})
+    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),urllib.request.HTTPSHandler(context=context),prod.tool.NoRedirect())
+    PHASE="WHEEL36_FETCH"
+    gate.rejoin()
+    def expired(_signum,_frame):raise TimeoutError("fixed-wheel36-deadline")
+    need(signal.getitimer(signal.ITIMER_REAL)==(0.0,0.0))
+    previous=signal.signal(signal.SIGALRM,expired)
+    deadline=time.monotonic()+40;signal.setitimer(signal.ITIMER_REAL,40)
+    try:
+        with opener.open(request,timeout=10) as response:
+            need(response.geturl()==url and response.status==200 and response.headers.get("Content-Encoding","identity")=="identity")
+            need(response.headers.get_all("Content-Length")==["222806"])
+            parts=[];remaining=222806
+            while remaining:
+                need(time.monotonic()<deadline)
+                part=response.read(min(remaining,65536));need(0<len(part)<=remaining)
+                parts.append(part);remaining-=len(part)
+            need(time.monotonic()<deadline and response.read(1)==b"" and time.monotonic()<deadline)
+            raw=b"".join(parts)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL,0);signal.signal(signal.SIGALRM,previous)
+    PHASE="WHEEL36_REJOIN"
+    gate.rejoin()
+    need(pin(raw)==normal.WHEEL_PIN4)
+    prod.tool.inert_wheel(raw)
+    wheel=work/prod.tool.NAME;prod.tool.exclusive(wheel,raw)
+    need(owned(wheel,normal.WHEEL_PIN4,cap=1024*1024,mode=0o400)[0]==raw)
+    proof=gate.retire(adapter)
+    return wheel,proof
+
+
 def identity_env():
     e=dict(os.environ)
     need(sys.executable=="/usr/bin/python3.14" and sys.version_info[:3]==(3,14,4) and sys.platform=="linux" and
          sys.flags.isolated==sys.flags.no_site==sys.flags.dont_write_bytecode==1 and sys.flags.optimize==0 and len(sys.argv)==1)
     need(e.get("CI")==e.get("GITHUB_ACTIONS")=="true" and e.get("RUNNER_ENVIRONMENT")=="github-hosted" and
          e.get("RUNNER_OS")=="Linux" and e.get("RUNNER_ARCH")=="X64" and e.get("ImageOS")=="ubuntu26" and
-         e.get("ImageVersion")=="20261220.41.1" and e.get("GITHUB_JOB")=="python-measured-cp314")
+         e.get("ImageVersion") in ("20261220.41.1","20261214.36.1") and e.get("GITHUB_JOB")=="python-measured-cp314")
     need(e.get("GITHUB_REPOSITORY")=="strmt7/FlitzRAM" and e.get("GITHUB_REPOSITORY_ID")=="1519938174" and
          e.get("GITHUB_REPOSITORY_OWNER_ID")=="28989754" and e.get("GITHUB_ACTOR")==e.get("GITHUB_TRIGGERING_ACTOR")=="strmt7" and
          e.get("GITHUB_EVENT_NAME")=="push" and e.get("GITHUB_REF")=="refs/heads/main" and e.get("GITHUB_RUN_ATTEMPT")=="1")
@@ -116,7 +364,7 @@ def identity_env():
          type(event["repository"]["id"]) is int and event["repository"]["id"]==1519938174 and
          type(event["repository"]["owner"]["id"]) is int and event["repository"]["owner"]["id"]==28989754 and
          event["sender"]["login"]=="strmt7" and type(event["sender"]["id"]) is int and event["sender"]["id"]==28989754)
-    return {"repo":"FlitzRAM","repository_id":"1519938174","head":head,"run_id":run,"run_attempt":"1"},root,tmp,parent,raw,evref
+    return {"repo":"FlitzRAM","repository_id":"1519938174","head":head,"run_id":run,"run_attempt":"1"},root,tmp,parent,raw,evref,e["ImageVersion"]
 
 
 def bootstrap_modules(importer, registry, here):
@@ -162,7 +410,7 @@ def boot(root):
     # source against the exact Git tree before invoking Python with -I -S -B.
     refs={k:owned(HERE/k,v) for k,v in {**ACTORS,**STATIC_HELPERS}.items()}
     review=owned(root/ROUTE_REVIEW,ROUTE_REVIEW_PIN)
-    preload=(__future__,ast,base64,csv,datetime,hashlib,importlib,io,json,os,pathlib,re,resource,signal,stat,
+    preload=(__future__,ast,base64,csv,datetime,hashlib,importlib,io,json,os,pathlib,re,resource,signal,ssl,stat,
              subprocess,sys,tempfile,time,types,urllib.request,zipfile)
     need(str(HERE) not in sys.path and all(sys.modules.get(m.__name__) is m for m in preload))
     PHASE="BOOTSTRAP_STATIC"
@@ -689,18 +937,18 @@ def parent_proof_controls(normal):
 
 def main():
     global MUTATED,PHASE,DIAG_GATE
-    identity,workspace,temp,parent,event_raw,event_ref=identity_env()
+    identity,workspace,temp,parent,event_raw,event_ref,image=identity_env()
     need(progress_controls()==20 and progress_terminal_controls()==16 and ledger_auxiliary_controls()==15 and bootstrap_import_controls()==5)
     PHASE="BOOTSTRAP"
     prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
     PHASE="BOOTSTRAP_PARENT_PROOF_CONTROLS"
-    need(postchild_gate_controls()==6 and parent_proof_controls(normal)==12 and child_stdout_controls()==18)
+    need(postchild_gate_controls()==6 and parent_proof_controls(normal)==12 and child_stdout_controls()==18 and tls36_controls()==26)
     PHASE="BOOTSTRAP_STOCK_PARENT";DIAG_GATE="NONE"
-    stock_paths=tuple(adapter.STOCK);prod.stock_parent(stock_paths)
+    stock_authority=adapter.runtime_stock(image);stock_paths=tuple(stock_authority);prod.stock_parent(stock_paths)
     PHASE="BOOTSTRAP_STOCK_BODY"
     stock={p:prod.tool.stock_observation(Path(p)) for p in stock_paths}
     observed_stock={p:{"bytes":v[0][5],"sha256":v[1]} for p,v in stock.items()}
-    need(normal.wire(observed_stock)==normal.wire(adapter.STOCK))
+    need(normal.wire(observed_stock)==normal.wire(stock_authority))
     PHASE="BOOTSTRAP_INTAKE"
     work=temp/("flitz-python-measured-"+identity["run_id"]+"-1")
     intake=temp/("flitz-python-measured-static-"+identity["run_id"]+"-1")
@@ -728,7 +976,14 @@ def main():
     need(normal.wire(auth)==normal.wire(doc) and prod.verify_report(doc,static)==static["totals"] and prod.render(doc,static)==data["coverage.lcov"])
     PHASE="WHEEL_IDENTITY"
     wheel_dir=work/"wheel";wheel_dir.mkdir(mode=0o700)
-    wheel,qualification=prod.tool.qualify(wheel_dir);wheel_dir.chmod(0o500)
+    tls36=None
+    if image==adapter.IMAGE:
+        wheel,qualification=prod.tool.qualify(wheel_dir)
+    else:
+        need(image==adapter.IMAGE36)
+        wheel,tls36=qualify_profile36(prod,normal,adapter,wheel_dir)
+        qualification=receipt["qualification"]
+    wheel_dir.chmod(0o500)
     need(normal.wire(qualification)==normal.wire(receipt["qualification"]))
     wheel_ref=owned(wheel,normal.WHEEL_PIN4,cap=1024*1024,mode=0o400)
     rejoin_no=0
@@ -758,15 +1013,21 @@ def main():
     need(normal.wire(n)==normal.wire(adapter.neutral_expected(normal,event,actor_pin)) and
          neutral_process["natural_rc"]==0 and neutral_process["group_closed"] is neutral_process["source_closed"] is
          neutral_process["fixture_closed"] is neutral_process["captures_closed"] is True and neutral_process["effect_controls"]==18)
-    runtime={"schema":adapter.RUNTIME,"event":event,"image":"20261220.41.1","python":"cpython-3.14.4","stock":observed_stock,
+    runtime={"schema":adapter.RUNTIME if image==adapter.IMAGE else adapter.RUNTIME36,"event":event,"image":image,"python":"cpython-3.14.4","stock":observed_stock,
              "wheel_pin4":normal.WHEEL_PIN4,"supplier_qualification":qualification,"static_receipt_pin4":pin(data["coverage.receipt.json"]),
              "neutral_observation_pin4":pin(neutral_raw),"neutral_actor_pin4":actor_pin,"neutral_fixture_pin4":t["neutral_fixture_pin4"],
              "neutral_natural_rc":0,"neutral_group_closed":True,"source_closed":True,"profile":False,"provider":False}
+    if image==adapter.IMAGE36:
+        need(tls36 is not None)
+        runtime.update(supplier_identity_mode=adapter.SUPPLIER36,tls36=tls36)
+    else:need(tls36 is None)
     runtime_raw=normal.wire(runtime)
     PHASE="ADMISSION";DIAG_GATE="NONE"
     admission=adapter.admit(normal,tr,pin(tr),workflow,event,data["coverage.receipt.json"],data["authority.json"],data["baseline.json"],
                             data["coverage.lcov"],pin(data["coverage.receipt.json"]),runtime_raw,pin(runtime_raw),neutral_raw,actor_pin)
-    plan=admission["plan"];reviewed=admission["reviewed"];baseline=exact_baseline(normal,plan,reviewed,static)
+    plan=admission["plan"];reviewed=admission["reviewed"]
+    need(plan["identity"]["runner_image"]==image==reviewed["identity"]["runner_image"])
+    baseline=exact_baseline(normal,plan,reviewed,static)
     slots=normal.validate_plan(plan,reviewed)
     data_inputs={**data,"runtime.json":runtime_raw,"neutral.json":neutral_raw,"template.json":tr,"workflow.raw":workflow}
     records={};processes={};parent_proofs={}
@@ -784,7 +1045,8 @@ def main():
     PHASE="NORMALIZED_UNION";DIAG_GATE="NONE"
     approved={slot:pin(raw) for slot,raw in records.items()}
     report=normal.merge_profiles(plan,baseline,reviewed,records,approved)
-    need(report["accepted_profiles"]==len(adapter.DIRECT)==3 and report["complete_supported_slots"] is True and
+    need(normal.wire(report["identity"])==normal.wire(plan["identity"]) and report["identity"]["runner_image"]==image and
+         report["accepted_profiles"]==len(adapter.DIRECT)==3 and report["complete_supported_slots"] is True and
          report["whole_entry_roster_profiled"] is report["whole_slot_roster_profiled"] is report["provider"] is False and
          report["complete_slot_roster"]==66 and report["complete_source_roster"]==len(doc["roles"]))
     maintained=[x for x in static["files"] if x["class"]=="maintained"]
@@ -803,7 +1065,7 @@ def main():
             "neutral_process":neutral_process,"route_processes":processes,"parent_proofs":parent_proofs,
             "record_pins":approved,"artifact_pins":{n:pin(b) for n,b in documents.items()},
             "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
-            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"whole_project_coverage":False,"disk_profile":False,"provider":False}
+            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"profile36_tls_controls":26,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
     documents["measured.receipt.json"]=wire(actual)
     need(sum(map(len,documents.values()))<=32*1024*1024 and all(0<len(b)<=MAX for b in documents.values()))
     output.mkdir(mode=0o700)
