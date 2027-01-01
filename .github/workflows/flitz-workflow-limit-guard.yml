@@ -56,3 +56,7 @@ jobs:
           /usr/bin/git ls-tree -r -l -z --full-tree HEAD -- .github/workflows |
             /usr/bin/python3 -I -S -B tools/ci/flitz_workflow_size_guard.py
           test -z "$(/usr/bin/git status --porcelain --untracked-files=no)"
+          /usr/bin/python3 -I -S -B -c "import sys,runpy; sys.path.insert(0, 'tools/ci'); runpy.run_path('tools/ci/test_flitz_store_preflight_source_contract.py', run_name='__main__')"
+          /usr/bin/python3 -I -S -B -c "import sys,runpy; sys.path.insert(0, 'tools/ci'); runpy.run_path('tools/ci/test_flitz_store_preflight_source_adapter.py', run_name='__main__')"
+          /usr/bin/python3 -I -S -B -c "import sys,runpy; sys.path.insert(0, 'tools/ci'); runpy.run_path('tools/ci/flitz_store_preflight_source_adapter.py', run_name='__main__')"
+          test -z "$(/usr/bin/git status --porcelain --untracked-files=no)"
