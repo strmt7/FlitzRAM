@@ -96,6 +96,27 @@ jobs:
           done
           test "${#files[@]}" -gt 0
           test "${#files[@]}" -le 256
+          # Official Ubuntu 26.04 hosted label is newer than Actionlint 1.7.12.
+          # The exact static workflow remains fully linted; no ignore/glob.
+          known_ubuntu_static_python_path='.github/workflows/flitz-python-static-denominator.yml'
+          ordinary_files=()
+          ubuntu_files=()
+          for p in "${files[@]}"; do
+            if [[ "$GITHUB_REPOSITORY" == strmt7/FlitzRAM && "$p" == "$known_ubuntu_static_python_path" ]]; then
+              ubuntu_files+=("$p")
+            else
+              ordinary_files+=("$p")
+            fi
+          done
+          (( ${#ubuntu_files[@]} == 1 && ${#ordinary_files[@]} > 0 &&
+             ${#ordinary_files[@]} + ${#ubuntu_files[@]} == ${#files[@]} )) || exit 78
+          label_path="${ubuntu_files[0]}"
+          tuple='100644 42ae1541a0746f366911788c4796a63876631925 12205 665b7129f61e0938ddb285a151d9de780429bf8585b5168c1a3532579df538ca'
+          IFS=' ' read -r label_mode label_native label_size label_sha <<< "$tuple"
+          test "$(git ls-files --stage -- "$label_path")" = "$label_mode $label_native 0"$'\t'"$label_path"
+          test "$(wc -c < "$label_path")" -eq "$label_size"
+          label_body=$(sha256sum -- "$label_path")
+          test "${label_body%% *}" = "$label_sha"
           roster_sha=$(printf '%s\0' "${files[@]}" | sha256sum)
           roster_sha=${roster_sha%% *}
           printf 'repository=%s commit=%s tree=%s workflow_roster_sha256=%s\n' \
@@ -125,9 +146,26 @@ jobs:
             ulimit -f 2048
             env -i PATH=/usr/bin:/bin LC_ALL=C HOME="$scratch" "$scratch/actionlint" \
               -shellcheck= -pyflakes= -no-color -config-file "$scratch/cfg.yml" \
-              -format "$report" -- "${files[@]}"
+              -format "$report" -- "${ordinary_files[@]}"
           ) > "$scratch/out" 2> "$scratch/stderr" || rc=$?
           test ! -s "$scratch/stderr" || { printf '%s\n' 'HOLD: linter produced operational diagnostics.' >&2; exit 78; }
+          case "$rc" in 0|1) ;; *) rc=78 ;; esac
+          # Documented custom-label namespace admits this exact hosted label;
+          # it does not change the runner or filter any diagnostic.
+          printf '%s\n' 'self-hosted-runner:' '  labels:' \
+            '    - ubuntu-26.04' > "$scratch/cfg.yml"
+          ubuntu_rc=0
+          (
+            ulimit -f 2048
+            env -i PATH=/usr/bin:/bin LC_ALL=C HOME="$scratch" "$scratch/actionlint" \
+              -shellcheck= -pyflakes= -no-color -config-file "$scratch/cfg.yml" \
+              -format "$report" -- "${ubuntu_files[@]}"
+          ) >> "$scratch/out" 2> "$scratch/stderr" || ubuntu_rc=$?
+          test ! -s "$scratch/stderr" || { printf '%s\n' 'HOLD: linter produced operational diagnostics.' >&2; exit 78; }
+          case "$ubuntu_rc" in 0|1) ;; *) ubuntu_rc=78 ;; esac
+          printf 'actionlint_official_label_extension=ubuntu-26.04 workflows=%s exit=%s\n' "${#ubuntu_files[@]}" "$ubuntu_rc"
+          if [[ "$rc" == 78 || "$ubuntu_rc" == 78 ]]; then rc=78
+          elif test "$rc" -eq 0; then rc=$ubuntu_rc; fi
           count=0
           row_re='^[.]github/workflows/[A-Za-z0-9._-]+[.]ya?ml:[0-9]+:[0-9]+ \[[a-z0-9-]+\]$'
           while IFS= read -r row; do
