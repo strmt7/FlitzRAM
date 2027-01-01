@@ -1,0 +1,506 @@
+"""Invented same-event preflight ownership and finite failure grammar.
+
+No real kernel/stock/supplier actor runs. Only the exact reviewed sandbox
+failure-parser AST subset is executed; the real probe is replaced by a fake.
+"""
+
+from __future__ import annotations
+
+import ast
+import dataclasses
+import hashlib
+import json
+import os
+import tempfile
+import unittest
+from contextlib import ExitStack
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import flitz_python_project_sandbox_hosted as subject
+
+SANDBOX_PIN = (37123, "564b58947085968325986b2e9f73891ba2dcdbcdb43d6083ae5a9bee5fd00bca")
+
+
+def wire(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii") + b"\n"
+
+
+def file_mark(path):
+    s = path.lstat()
+    return s.st_dev, s.st_ino, s.st_mode, s.st_nlink, s.st_uid, s.st_gid, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+
+
+class FakeKernelHold(RuntimeError):
+    pass
+
+
+class FakeKernelUnknown(RuntimeError):
+    pass
+
+
+class FakeJob:
+    def __init__(self, case):
+        self.stack = ExitStack()
+        case.addCleanup(self.stack.close)
+        self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory())).resolve()
+        self.workspace = self.root / "workspace"
+        self.workspace.mkdir()
+        (self.workspace / "tools/ci").mkdir(parents=True)
+        self.runner = self.root / "runner"
+        self.runner.mkdir(mode=0o700)
+        self.work = self.runner / "preflight"
+        self.work.mkdir(mode=0o700)
+        self.event_path = self.runner / "event.json"
+        self.repo = "strmt7/FlitzRAM"
+        self.repo_id = "1519938174"
+        self.head = "a" * 40
+        self.job = "sandbox_preflight"
+        self.env = {
+            "GITHUB_WORKSPACE": str(self.workspace),
+            "RUNNER_TEMP": str(self.runner),
+            "GITHUB_EVENT_PATH": str(self.event_path),
+            "GITHUB_REPOSITORY": self.repo,
+            "GITHUB_REPOSITORY_ID": self.repo_id,
+            "GITHUB_JOB": self.job,
+            "GITHUB_WORKFLOW_REF": self.repo + "/" + subject.JOBS[self.job] + "@refs/heads/main",
+            "GITHUB_ACTIONS": "true",
+            "RUNNER_ENVIRONMENT": "github-hosted",
+            "GITHUB_EVENT_NAME": "push",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_SHA": self.head,
+            "GITHUB_WORKFLOW_SHA": self.head,
+            "GITHUB_RUN_ID": "10",
+            "GITHUB_RUN_ATTEMPT": "1",
+            "ImageOS": "ubuntu26",
+            "ImageVersion": "20261220.41.1",
+        }
+        self.event_payload = {
+            "after": self.head,
+            "ref": "refs/heads/main",
+            "forced": False,
+            "repository": {"private": False, "full_name": self.repo, "id": int(self.repo_id)},
+        }
+        self.event_path.write_bytes(wire(self.event_payload))
+        self.source = {
+            "flitz_python_project_qualify.py": b"invented qualification body\n",
+            "flitz_python_project_sandbox.py": b"invented kernel body\n",
+        }
+        self.roles = {}
+        for name, raw in self.source.items():
+            (self.workspace / "tools/ci" / name).write_bytes(raw)
+            self.roles[name] = (len(raw), hashlib.sha256(raw).hexdigest())
+        self.stock = (("invented-provider-role", (1, 2), "b" * 64),)
+        self.calls = []
+        self.failure = None
+        self.change = None
+        self.result = {
+            "invented": True,
+            "probe": {"abi": 6, "refusals": {"invented": 1}},
+            "kernel": "invented-not-kernel-proof",
+        }
+        self.qualify = SimpleNamespace(
+            event=self.fake_event, stock=self.fake_stock, strict_json=json.loads, Hold=FakeKernelHold
+        )
+        self.sandbox = SimpleNamespace(
+            probe=self.fake_probe,
+            verify_probe=self.fake_verify,
+            Hold=FakeKernelHold,
+            Unknown=FakeKernelUnknown,
+            safe_kernel_unknown_label=lambda value: value if value == "probe-launch-unknown" else None,
+            safe_kernel_label=lambda value: value if value == "probe-child-landlock-abi" else None,
+        )
+        self.stack.enter_context(patch.dict(os.environ, self.env, clear=True))
+        self.stack.enter_context(patch.object(subject.sys, "executable", "/usr/bin/python3.14"))
+        self.stack.enter_context(patch.object(subject.sys, "version_info", (3, 14, 4)))
+        for key, value in (("ROLES", self.roles), ("_ACTIVE", None), ("_ATTEMPTED", False)):
+            self.stack.enter_context(patch.object(subject, key, value))
+        self.stack.enter_context(patch.object(subject, "load_exact", side_effect=self.fake_load))
+
+    def fake_event(self, workspace):
+        if workspace != self.workspace:
+            raise AssertionError("incorrect workspace")
+        self.calls.append("event")
+        names = (
+            "GITHUB_ACTIONS",
+            "RUNNER_ENVIRONMENT",
+            "GITHUB_EVENT_NAME",
+            "GITHUB_REF",
+            "GITHUB_REPOSITORY",
+            "GITHUB_REPOSITORY_ID",
+            "GITHUB_RUN_ID",
+            "GITHUB_RUN_ATTEMPT",
+            "GITHUB_SHA",
+            "GITHUB_WORKFLOW_SHA",
+            "GITHUB_EVENT_PATH",
+            "GITHUB_WORKSPACE",
+            "ImageOS",
+            "ImageVersion",
+        )
+        raw = self.event_path.read_bytes()
+        return tuple((name, os.environ[name]) for name in names), (
+            str(self.event_path),
+            len(raw),
+            hashlib.sha256(raw).hexdigest(),
+            file_mark(self.event_path),
+        )
+
+    def fake_stock(self, image):
+        if image not in subject.IMAGES:
+            raise AssertionError("unapproved image")
+        self.calls.append("stock")
+        return self.stock
+
+    def fake_load(self, stage, name, private):
+        self.calls.append("load:" + name)
+        expected = {
+            "flitz_python_project_qualify.py": ("_flitz_sandbox_event_authority", self.qualify),
+            "flitz_python_project_sandbox.py": ("_flitz_sandbox_kernel_authority", self.sandbox),
+        }[name]
+        if private != expected[0] or (stage / name).read_bytes() != self.source[name]:
+            raise AssertionError("wrong module path")
+        return expected[1]
+
+    def fake_probe(self, work):
+        self.calls.append("probe")
+        if work != self.work / "probe":
+            raise AssertionError("wrong probe root")
+        if self.failure == "probe-launch-unknown":
+            raise FakeKernelUnknown(self.failure)
+        if self.failure:
+            raise FakeKernelHold(self.failure)
+        if self.change == "source":
+            (self.workspace / "tools/ci/flitz_python_project_sandbox.py").write_bytes(b"changed")
+        elif self.change == "event":
+            self.event_payload["forced"] = True
+            self.event_path.write_bytes(wire(self.event_payload))
+        elif self.change == "stock":
+            self.stock = (("invented-changed-role", (1, 2), "c" * 64),)
+        return self.result
+
+    def fake_verify(self, value):
+        self.calls.append("probe-verify")
+        if value != self.result:
+            raise FakeKernelHold("invented probe mismatch")
+        return ("invented stock",)
+
+    def start(self):
+        return subject.run_hosted_probe(self.workspace, self.work)
+
+
+class PreflightTests(unittest.TestCase):
+    def test_exact_same_event_and_one_probe(self):
+        f = FakeJob(self)
+        witness = f.start()
+        self.assertIs(subject._ACTIVE, witness)
+        self.assertTrue(subject._ATTEMPTED)
+        self.assertEqual(subject.verify_hosted_probe(witness), f.result)
+        self.assertEqual(f.calls.count("probe"), 1)
+        report = json.loads((f.work / "receipt.json").read_bytes())
+        self.assertTrue(all(report[k] is False for k in ("project", "supplier", "profile", "provider")))
+        self.assertEqual(report["job"], "sandbox_preflight")
+        self.assertEqual(report["kernel_probe"], f.result)
+        other = f.runner / "second"
+        other.mkdir(mode=0o700)
+        with self.assertRaisesRegex(subject.Hold, "preflight-one-attempt"):
+            subject.run_hosted_probe(f.workspace, other)
+
+    def test_token_refused_before_any_source_or_probe(self):
+        f = FakeJob(self)
+        os.environ["GH_TOKEN"] = "invented-not-a-credential"
+        with self.assertRaisesRegex(subject.Hold, "preflight-early-env"):
+            f.start()
+        self.assertEqual(f.calls, [])
+        self.assertEqual(list(f.work.iterdir()), [])
+
+    def test_nonpublic_or_force_event_refused_before_source(self):
+        for kind in ("private", "forced"):
+            with self.subTest(kind=kind):
+                f = FakeJob(self)
+                if kind == "private":
+                    f.event_payload["repository"]["private"] = True
+                else:
+                    f.event_payload["forced"] = True
+                f.event_path.write_bytes(wire(f.event_payload))
+                with self.assertRaisesRegex(subject.Hold, "preflight-early-event"):
+                    f.start()
+                self.assertEqual(f.calls, [])
+                self.assertEqual(list(f.work.iterdir()), [])
+                f.stack.close()
+
+    def test_wrong_repository_job_image_and_alias_refused(self):
+        for key, value in (("GITHUB_REPOSITORY_ID", "1"), ("GITHUB_JOB", "other"), ("ImageVersion", "unknown")):
+            with self.subTest(key=key):
+                f = FakeJob(self)
+                os.environ[key] = value
+                with self.assertRaisesRegex(subject.Hold, "preflight-early-env"):
+                    f.start()
+                self.assertEqual(f.calls, [])
+                f.stack.close()
+        f = FakeJob(self)
+        alias = f.root / "workspace-alias"
+        alias.symlink_to(f.workspace, target_is_directory=True)
+        with self.assertRaisesRegex(subject.Hold, "preflight-early-env"):
+            subject.run_hosted_probe(alias, f.work)
+        self.assertEqual(f.calls, [])
+
+    def test_source_pin_mismatch_never_loads_or_probes(self):
+        f = FakeJob(self)
+        (f.workspace / "tools/ci/flitz_python_project_sandbox.py").write_bytes(b"x")
+        with self.assertRaisesRegex(subject.Hold, "preflight-pin"):
+            f.start()
+        self.assertEqual(f.calls, [])
+        self.assertTrue(subject._ATTEMPTED)
+
+    def test_source_change_after_probe_refuses_receipt(self):
+        f = FakeJob(self)
+        f.change = "source"
+        with self.assertRaises(subject.Hold):
+            f.start()
+        self.assertFalse((f.work / "receipt.json").exists())
+        self.assertEqual(f.calls.count("probe"), 1)
+
+    def test_event_change_after_probe_refuses_receipt(self):
+        f = FakeJob(self)
+        f.change = "event"
+        with self.assertRaisesRegex(subject.Hold, "preflight-early-event"):
+            f.start()
+        self.assertFalse((f.work / "receipt.json").exists())
+
+    def test_stock_change_after_probe_refuses_receipt(self):
+        f = FakeJob(self)
+        f.change = "stock"
+        with self.assertRaisesRegex(subject.Hold, "preflight-post-event-stock"):
+            f.start()
+        self.assertFalse((f.work / "receipt.json").exists())
+
+    def test_probe_hold_is_sticky(self):
+        f = FakeJob(self)
+        f.failure = "probe-child-landlock-abi"
+        with self.assertRaises(FakeKernelHold):
+            f.start()
+        self.assertTrue(subject._ATTEMPTED)
+        other = f.runner / "second"
+        other.mkdir(mode=0o700)
+        with self.assertRaisesRegex(subject.Hold, "preflight-one-attempt"):
+            subject.run_hosted_probe(f.workspace, other)
+        self.assertEqual(f.calls.count("probe"), 1)
+
+    def test_copied_witness_and_tampered_receipt_refused(self):
+        f = FakeJob(self)
+        witness = f.start()
+        with self.assertRaisesRegex(subject.Hold, "preflight-same-process"):
+            subject.verify_hosted_probe(dataclasses.replace(witness))
+        receipt = f.work / "receipt.json"
+        receipt.chmod(0o600)
+        receipt.write_bytes(b"changed")
+        with self.assertRaises(subject.Hold):
+            subject.verify_hosted_probe(witness)
+
+    def test_exact_kernel_failure_parser_finite_controls(self):
+        # The AST subset is the exact reviewed source, not a reconstruction or
+        # a real sandbox import. No ctypes or kernel calls exist in this subset.
+        role = Path(__file__).with_name("flitz_python_project_sandbox.py")
+        raw, _ = subject.read_held(role, SANDBOX_PIN[0], SANDBOX_PIN)
+        original = ast.parse(raw)
+        names = {"ALLOW", "DENY"}
+        functions = {"known_kernel_label", "safe_kernel_label", "probe_failure_label", "safe_kernel_unknown_label"}
+        selected = [
+            node
+            for node in original.body
+            if isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id in names
+            or isinstance(node, ast.FunctionDef)
+            and node.name in functions
+        ]
+        self.assertEqual(len(selected), 6)
+        ns = {}
+        exec(compile(ast.Module(body=selected, type_ignores=[]), "<exact-kernel-failure-parser>", "exec"), ns)
+        parser = ns["probe_failure_label"]
+        prefix = b"FLITZ_LANDLOCK_SECCOMP_HOLD "
+        for label in (b"landlock-abi", b"seccomp-allow-read", b"PermissionError"):
+            self.assertEqual(parser(78, prefix + label + b"\n", b""), label.decode("ascii"))
+        for rc, out, err in (
+            (0, prefix + b"landlock-abi\n", b""),
+            (78, prefix + b"unknown-secret\n", b""),
+            (78, prefix + b"landlock-abi\nextra\n", b""),
+            (78, prefix + b"landlock-abi", b""),
+            (78, prefix + b"landlock-abi\n", b"unexpected"),
+            (78, prefix + b"seccomp-allow-unknown\n", b""),
+            (78, prefix + bytes([255]) + b"\n", b""),
+        ):
+            self.assertIsNone(parser(rc, out, err))
+        self.assertEqual(ns["safe_kernel_label"]("probe-child-landlock-abi"), "probe-child-landlock-abi")
+        self.assertIsNone(ns["safe_kernel_label"]("probe-child-unknown-secret"))
+        for label in (
+            "probe-launch-unknown",
+            "probe-timeout-unknown",
+            "probe-wait-unknown",
+            "probe-terminal-unknown",
+            "probe-group-unknown",
+            "probe-group-open-unknown",
+            "probe-capture-unknown",
+        ):
+            self.assertEqual(ns["safe_kernel_unknown_label"](label), label)
+        self.assertIsNone(ns["safe_kernel_unknown_label"]("invented-unknown-secret"))
+
+    def test_wrapper_safe_failure_does_not_expose_unknown_text(self):
+        self.assertEqual(subject.safe_failure(subject.Hold("preflight-pin")), "preflight-pin")
+        self.assertEqual(subject.safe_failure(subject.Hold("invented-arbitrary-value")), "unclassified-HOLD")
+        self.assertEqual(subject.safe_failure(PermissionError("invented arbitrary value")), "PermissionError")
+
+    def test_source_event_and_private_symlink_refuse_before_resolve(self):
+        for kind in ("source", "event", "private"):
+            with self.subTest(kind=kind):
+                f = FakeJob(self)
+                witness = f.start() if kind == "private" else None
+                if kind == "source":
+                    target = f.workspace / "tools/ci/flitz_python_project_sandbox.py"
+                elif kind == "event":
+                    target = f.event_path
+                else:
+                    target = f.work / "actor/flitz_python_project_sandbox.py"
+                    target.chmod(0o600)
+                outside = f.root / "invented-outside.bin"
+                outside.write_bytes(b"not to be resolved or read")
+                target.unlink()
+                target.symlink_to(outside)
+                original = Path.resolve
+
+                def guarded(path, *args, target=target, original=original, **kwargs):
+                    if path == target:
+                        raise AssertionError("symlink leaf resolved before regular admission")
+                    return original(path, *args, **kwargs)
+
+                with (
+                    patch.object(Path, "resolve", guarded),
+                    self.assertRaisesRegex(subject.Hold, "preflight-regular-leaf"),
+                ):
+                    if witness is None:
+                        f.start()
+                    else:
+                        subject.verify_hosted_probe(witness)
+                self.assertEqual(f.calls.count("probe"), 1 if kind == "private" else 0)
+                f.stack.close()
+
+    def test_relative_parent_and_double_slash_lexical_refusal_before_io(self):
+        for kind in ("relative", "parent", "anchor"):
+            with self.subTest(kind=kind):
+                f = FakeJob(self)
+                target = {
+                    "relative": Path("relative-workspace"),
+                    "parent": f.root / ".." / "other",
+                    "anchor": Path("//invented-unc/workspace"),
+                }[kind]
+                original_lstat, original_resolve = Path.lstat, Path.resolve
+
+                def guard_lstat(path, *args, target=target, original_lstat=original_lstat, **kwargs):
+                    if path == target:
+                        raise AssertionError("invalid lexical path lstat")
+                    return original_lstat(path, *args, **kwargs)
+
+                def guard_resolve(path, *args, target=target, original_resolve=original_resolve, **kwargs):
+                    if path == target:
+                        raise AssertionError("invalid lexical path resolve")
+                    return original_resolve(path, *args, **kwargs)
+
+                with (
+                    patch.object(Path, "lstat", guard_lstat),
+                    patch.object(Path, "resolve", guard_resolve),
+                    self.assertRaisesRegex(subject.Hold, "preflight-lexical-path"),
+                ):
+                    subject.run_hosted_probe(target, f.work)
+                self.assertEqual(f.calls, [])
+                self.assertEqual(list(f.work.iterdir()), [])
+                f.stack.close()
+
+    def test_ancestor_symlink_refused_before_leaf_io(self):
+        f = FakeJob(self)
+        outside = f.root / "invented-outside"
+        outside.mkdir()
+        (outside / "event.json").write_bytes(b"not to be read")
+        alias = f.runner / "alias"
+        alias.symlink_to(outside, target_is_directory=True)
+        target = alias / "event.json"
+        os.environ["GITHUB_EVENT_PATH"] = str(target)
+        original_lstat, original_resolve = Path.lstat, Path.resolve
+
+        def guard_lstat(path, *args, **kwargs):
+            if path == target:
+                raise AssertionError("leaf lstat after unadmitted ancestor")
+            return original_lstat(path, *args, **kwargs)
+
+        def guard_resolve(path, *args, **kwargs):
+            if path == target:
+                raise AssertionError("leaf resolve after unadmitted ancestor")
+            return original_resolve(path, *args, **kwargs)
+
+        with (
+            patch.object(Path, "lstat", guard_lstat),
+            patch.object(Path, "resolve", guard_resolve),
+            self.assertRaisesRegex(subject.Hold, "preflight-ancestor"),
+        ):
+            f.start()
+        self.assertEqual(f.calls, [])
+        self.assertEqual(list(f.work.iterdir()), [])
+
+    def test_invalid_public_event_refused_before_main_mkdir(self):
+        f = FakeJob(self)
+        f.event_payload["forced"] = True
+        f.event_path.write_bytes(wire(f.event_payload))
+        target = f.runner / "flitz-project-kernel-neutral-10-1"
+        with (
+            patch.object(subject.sys, "argv", ["preflight"]),
+            self.assertRaisesRegex(subject.Hold, "preflight-early-event"),
+        ):
+            subject.main()
+        self.assertFalse(target.exists())
+        self.assertEqual(f.calls, [])
+
+    def test_kernel_unknown_typed_and_sticky_no_receipt_or_successor(self):
+        f = FakeJob(self)
+        f.failure = "probe-launch-unknown"
+        with patch.dict(subject.sys.modules, {"_flitz_sandbox_kernel_authority": f.sandbox}):
+            with self.assertRaises(FakeKernelUnknown) as error:
+                f.start()
+            self.assertEqual(subject.safe_unknown(error.exception), "probe-launch-unknown")
+            self.assertEqual(
+                subject.safe_unknown(FakeKernelUnknown("invented-arbitrary-value")), "probe-unclassified-unknown"
+            )
+        self.assertTrue(subject._ATTEMPTED)
+        self.assertFalse((f.work / "receipt.json").exists())
+        other = f.runner / "second"
+        other.mkdir(mode=0o700)
+        with self.assertRaisesRegex(subject.Hold, "preflight-one-attempt"):
+            subject.run_hosted_probe(f.workspace, other)
+        self.assertEqual(f.calls.count("probe"), 1)
+
+    def test_work_outside_runner_refused_before_leaf_io(self):
+        f = FakeJob(self)
+        target = f.root / "outside-runner"
+        original_lstat, original_resolve = Path.lstat, Path.resolve
+
+        def guard_lstat(path, *args, **kwargs):
+            if path == target:
+                raise AssertionError("unadmitted work leaf lstat")
+            return original_lstat(path, *args, **kwargs)
+
+        def guard_resolve(path, *args, **kwargs):
+            if path == target:
+                raise AssertionError("unadmitted work leaf resolve")
+            return original_resolve(path, *args, **kwargs)
+
+        with (
+            patch.object(Path, "lstat", guard_lstat),
+            patch.object(Path, "resolve", guard_resolve),
+            self.assertRaisesRegex(subject.Hold, "preflight-fresh-work"),
+        ):
+            subject.run_hosted_probe(f.workspace, target)
+        self.assertEqual(f.calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
