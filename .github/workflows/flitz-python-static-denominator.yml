@@ -1,4 +1,4 @@
-name: Python coverage (complete static denominator, no tests)
+name: Python coverage (complete static denominator and supplemental measured routes)
 on:
   push:
     branches: [main]
@@ -249,3 +249,119 @@ jobs:
           flags: python-static-baseline
           name: python-static-baseline
           override_commit: ${{ github.sha }}
+
+  python-measured-cp314:
+    needs: [python-static]
+    if: >-
+      ${{ !cancelled() && needs.python-static.result == 'success' &&
+      github.repository == 'strmt7/FlitzRAM' && github.repository_id == '1519938174' &&
+      github.repository_owner_id == '28989754' && github.event.repository.id == 1519938174 &&
+      toJSON(github.event.repository.private) == 'false' &&
+      github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      github.workflow_sha == github.sha && github.event.after == github.sha &&
+      github.event.before != '0000000000000000000000000000000000000000' &&
+      github.event.before != github.sha && toJSON(github.event.forced) == 'false' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the exact current and direct parent source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 2
+          lfs: false
+          submodules: false
+      - name: Exact static denominator artifact from the successful same run only
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: flitz-python-static-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/flitz-python-measured-static-${{ github.run_id }}-${{ github.run_attempt }}
+          digest-mismatch: error
+      - name: Qualify supplemental CPython 3.14.4 runtime and measure three complete ordinary scripts
+        shell: bash
+        env:
+          FLITZ_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          umask 077
+          phase=SHELL_INIT
+          trap 'rc=$?; trap - EXIT; if (( rc != 0 )); then printf "FLITZ_RAM_MEASURED_PREFLIGHT HOLD phase=%s rc=%s\n" "$phase" "$rc"; fi; exit "$rc"' EXIT
+          phase=STOCK_FILE
+          test -f /usr/bin/python3.14
+          test ! -L /usr/bin/python3.14
+          test ! -w /usr/bin/python3.14
+          test -f /usr/bin/git
+          test ! -L /usr/bin/git
+          test ! -w /usr/bin/git
+          phase=STOCK_UID
+          python_uid="$(/usr/bin/stat -c %u /usr/bin/python3.14)"
+          git_uid="$(/usr/bin/stat -c %u /usr/bin/git)"
+          test "$python_uid" = 0
+          test "$git_uid" = 0
+          phase=STOCK_DIGEST
+          python_stock="$(/usr/bin/sha256sum /usr/bin/python3.14)"
+          git_stock="$(/usr/bin/sha256sum /usr/bin/git)"
+          test "${python_stock%% *}" = be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd
+          test "${git_stock%% *}" = 8fb7c4c2a0e5ec847626098c2a375ff01d6a9e5f81352e3ae56f30b41ec850cd
+          phase=STOCK_IMAGE
+          test "${ImageOS:-}" = ubuntu26
+          test "${ImageVersion:-}" = 20261220.41.1
+          export GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 GIT_OPTIONAL_LOCKS=0
+          export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          phase=CHECKOUT
+          here="$(pwd -P)"
+          test "$here" = "$GITHUB_WORKSPACE"
+          head="$(/usr/bin/git rev-parse --verify HEAD)"
+          format="$(/usr/bin/git rev-parse --show-object-format)"
+          status="$(/usr/bin/git status --porcelain --untracked-files=no)"
+          parent="$(/usr/bin/git rev-list --parents -n 1 HEAD)"
+          test "$head" = "$GITHUB_SHA"
+          test "$format" = sha1
+          test -z "$status"
+          [[ "$FLITZ_BEFORE" =~ ^[0-9a-f]{40}$ ]]
+          test "$parent" = "$GITHUB_SHA $FLITZ_BEFORE"
+          role_number=0
+          phase=ROLE_ROSTER
+          for role in tools/ci/flitz_ram_hosted_measured_parent.py tools/ci/flitz_ram_hosted_measured_child_entry.py tools/ci/flitz_ram_hosted_measured_runtime.py tools/ci/flitz_ram_hosted_measured_authority.py tools/ci/flitz_python_measured_existing.py tools/ci/flitz_python_hosted_normalized_union.py tools/ci/flitz_python_coverage_projection.py tools/ci/flitz_python_unittest_ledger.py tools/ci/test_flitz_python_measured_existing.py tools/ci/test_flitz_ram_hosted_measured_authority.py tools/ci/flitz_python_static_analyzer.py tools/ci/flitz_python_static_coverage.py tools/ci/flitz_python_static_wheel.py tools/ci/flitz_ram_hosted_measured_routes.json tools/ci/flitz_python_static_roles.json; do
+            role_number=$((role_number + 1))
+            phase="ROLE_${role_number}_FILE"
+            test -f "$role"
+            test ! -L "$role"
+            resolved="$(/usr/bin/realpath -- "$role")"
+            test "$resolved" = "$GITHUB_WORKSPACE/$role"
+            phase="ROLE_${role_number}_NATIVE"
+            expected="$(/usr/bin/git rev-parse --verify "$GITHUB_SHA:$role")"
+            observed="$(/usr/bin/git hash-object --no-filters -- "$role")"
+            row="$(/usr/bin/git ls-files --stage -- "$role")"
+            [[ "$expected" =~ ^[0-9a-f]{40}$ ]]
+            test "$observed" = "$expected"
+            test "$row" = "100644 $expected 0"$'\t'"$role"
+          done
+          phase=ROLE_COUNT
+          test "$role_number" = 15
+          phase=PREFLIGHT_CLOSED
+          printf 'FLITZ_RAM_MEASURED_PREFLIGHT PASS roles=%s\n' "$role_number"
+          trap - EXIT
+          /usr/bin/python3.14 -I -S -B tools/ci/flitz_ram_hosted_measured_parent.py
+      - name: Retain same-event actual normalized measured scope only (no SQLite or provider upload)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: flitz-python-measured-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/coverage.lcov
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/normalized.baseline.json
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/normalized.report.json
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/compact.records.json
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/runtime.json
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/neutral.json
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/template.json
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/plan.json
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/reviewed.json
+            ${{ runner.temp }}/flitz-python-measured-output-${{ github.run_id }}-${{ github.run_attempt }}/measured.receipt.json
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 1

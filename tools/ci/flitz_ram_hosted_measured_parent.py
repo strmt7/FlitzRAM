@@ -1,0 +1,587 @@
+"""Exact same-event RAM supplemental CPython 3.14.4 measured parent.
+
+Never imports ordinary target/test source in this owner. Only a fresh
+tokenless child executes each of three reviewed whole ordinary scripts.
+No SQLite artifacts, arbitrary test selection, kernel-sandbox claims,
+source relabels, provider upload, or cross-runtime arithmetic here.
+"""
+import __future__
+import ast
+import base64
+import csv
+import datetime
+import hashlib
+import importlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import pathlib
+import re
+import resource
+import signal
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import types
+import urllib.request
+import zipfile
+
+ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34538,"1364a666657bc24d2277971598a16123069cb4469fbb784cf2b9ee272dc3b0ef","0a9bbd33a40a47d84057c515705617911818de2c","6aa68257ec628165fc35dceef9253ed3b06d7b23d08a39f9491be2bd433c58d7"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[17286,"b6f29a4509bccfdff77aedc144a2119e4852257e26362b65904a749f2155f548","0a738fe56c547e1c2b6aefe6f7d53be9e7c826dc","950ef3020581eb869446860a1971d6b9091f2c3c2f2d96898a11c04631fec291"],"flitz_ram_hosted_measured_child_entry.py":[19186,"397e992533f047d3b8a29ed795aa195f7e0e6036a780015ce3a77a75b667e435","8d2ed183e18b025dc302acedbdb797116ad24c20","1ab13f6869a51441429a96dd5df20e82f453301007c27bf3b28a829f1b4f0b01"],"flitz_ram_hosted_measured_runtime.py":[9020,"2012ac9ad2bfae98a44bfd0edbc26673c286f34070956eeca909d07ea0763249","43eb1a0cab3c7a4cb25570e560adb1f84571c8b2","9d280c9bd172e169e1f3a2798698f78389f4e5df031d5831f727cbae3a2f4029"]}
+STATIC_HELPERS={
+    "flitz_python_static_coverage.py":[38890,"bb3b4c927746a733d3604e9f191339700900a4b135be81123be32b7bb1496424","7195dc129667c8da45e86523d6c38e83d1c7fd49","12f1cda21fd34ae1967a4fd30a8bbe2d17c76f8558ed62ff5a29e538587d7539"],
+    "flitz_python_static_wheel.py":[20823,"fc5de66d87ff973c68b7f4889f894c90c76879ff933bbad389ae779060d8655d","34203f66c7bce1f4c9ba39b9353f95f56d466908","7baf86528d2606cf0057b24632b5b08a8fda3740df87ed66376e2c545d959f37"],
+}
+ROUTE_REVIEW="tools/ci/flitz_ram_hosted_measured_routes.json"
+ROUTE_REVIEW_PIN=[29744,"3ee3d24e094804418b3fba05847937024654a43a4b08348d2908f9ac03cf483b","c65b822e10b52150d1161195261384bbf0fea7ab","d342b2a07fba33177112e7a764381fd45835fe372cb73e8b8d0fc9bfec878422"]
+STATIC_FILES=("authority.json","baseline.json","coverage.lcov","coverage.receipt.json")
+MAX=16*1024*1024
+MUTATED=False
+PHASE="EVENT"
+HERE=Path(__file__).resolve().parent
+PROGRESS_LABELS={"A":"CONTEXT","B":"ACTORS","C":"EFFECT_AND_WHEEL","D":"MEMORY_READY","E":"STATIC_ANALYSIS",
+                 "F":"STATIC_RETIRED","G":"TRACE_ENTRY","H":"SCRIPT_RUNNING","I":"TRACE_RETIRED","J":"REPORTER",
+                 "K":"MEMORY_RETIRED","L":"RESULT_READY","M":"RESULT_PUBLISHED"}
+PROGRESS_SEQUENCES={"neutral":"ABCDEFGHIJKLM","route":"ABCDEFGKLM"}
+
+
+def need(ok):
+    if ok is not True:raise ValueError("fixed-RAM-measured-parent-authority")
+
+
+def wire(d):
+    return (json.dumps(d,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False)+"\n").encode()
+
+
+def pin(b):
+    h=b"blob "+str(len(b)).encode()+b"\0"+b
+    return [len(b),hashlib.sha256(b).hexdigest(),hashlib.sha1(h,usedforsecurity=False).hexdigest(),hashlib.sha256(h).hexdigest()]
+
+
+def parse(b):
+    d=json.loads(b);need(wire(d)==b);return d
+
+
+def stamp(st):
+    return [st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,st.st_nlink,st.st_size,st.st_ctime_ns,st.st_mtime_ns]
+
+
+def owned(path,want=None,cap=MAX,mode=None):
+    need(path.is_absolute() and path.resolve(strict=True)==path)
+    s=path.lstat();m=stamp(s)
+    need(stat.S_ISREG(s.st_mode) and s.st_nlink==1 and s.st_uid==os.geteuid() and 0<s.st_size<=cap and
+         (mode is None or stat.S_IMODE(s.st_mode)==mode))
+    if want is not None:need(type(want) is list and len(want)==4 and type(want[0]) is int and s.st_size==want[0])
+    fd=os.open(path,os.O_NOFOLLOW|os.O_NONBLOCK|os.O_RDONLY|os.O_CLOEXEC)
+    try:
+        need(stamp(os.fstat(fd))==m==stamp(path.lstat()))
+        b=os.pread(fd,m[6]+1,0)
+        need(len(b)==m[6] and os.pread(fd,m[6]+1,0)==b and not os.pread(fd,1,m[6]) and
+             stamp(os.fstat(fd))==m==stamp(path.lstat()))
+    finally:os.close(fd)
+    need(stamp(path.lstat())==m and (want is None or pin(b)==want))
+    return b,{"path":str(path),"mark":m,"pin4":pin(b)}
+
+
+def identity_env():
+    e=dict(os.environ)
+    need(sys.executable=="/usr/bin/python3.14" and sys.version_info[:3]==(3,14,4) and sys.platform=="linux" and
+         sys.flags.isolated==sys.flags.no_site==sys.flags.dont_write_bytecode==1 and sys.flags.optimize==0 and len(sys.argv)==1)
+    need(e.get("CI")==e.get("GITHUB_ACTIONS")=="true" and e.get("RUNNER_ENVIRONMENT")=="github-hosted" and
+         e.get("RUNNER_OS")=="Linux" and e.get("RUNNER_ARCH")=="X64" and e.get("ImageOS")=="ubuntu26" and
+         e.get("ImageVersion")=="20261220.41.1" and e.get("GITHUB_JOB")=="python-measured-cp314")
+    need(e.get("GITHUB_REPOSITORY")=="strmt7/FlitzRAM" and e.get("GITHUB_REPOSITORY_ID")=="1519938174" and
+         e.get("GITHUB_REPOSITORY_OWNER_ID")=="28989754" and e.get("GITHUB_ACTOR")==e.get("GITHUB_TRIGGERING_ACTOR")=="strmt7" and
+         e.get("GITHUB_EVENT_NAME")=="push" and e.get("GITHUB_REF")=="refs/heads/main" and e.get("GITHUB_RUN_ATTEMPT")=="1")
+    need(not any(k.startswith(("COVERAGE_","ACTIONS_ID_TOKEN_REQUEST_")) or
+                 k in ("GITHUB_TOKEN","GH_TOKEN","CODECOV_TOKEN") for k in e))
+    head=e.get("GITHUB_SHA","");run=e.get("GITHUB_RUN_ID","")
+    need(re.fullmatch(r"[a-f0-9]{40}",head) is not None and head!="0"*40 and e.get("GITHUB_WORKFLOW_SHA")==head and
+         re.fullmatch(r"[1-9][0-9]{0,18}",run) is not None)
+    root=Path(e["GITHUB_WORKSPACE"]);tmp=Path(e["RUNNER_TEMP"])
+    need(root.is_absolute() and root.resolve(strict=True)==root==Path.cwd() and tmp.is_absolute() and
+         tmp.resolve(strict=True)==tmp and root not in tmp.parents and tmp not in root.parents and HERE==root/"tools/ci")
+    ep=Path(e["GITHUB_EVENT_PATH"]);raw,evref=owned(ep,cap=1024*1024);event=json.loads(raw)
+    parent=event["before"];need(type(parent) is str and re.fullmatch(r"[a-f0-9]{40}",parent) is not None and parent not in (head,"0"*40))
+    need(event["after"]==head and event["ref"]=="refs/heads/main" and event["forced"] is False and
+         event["repository"]["private"] is False and event["repository"]["full_name"]=="strmt7/FlitzRAM" and
+         type(event["repository"]["id"]) is int and event["repository"]["id"]==1519938174 and
+         type(event["repository"]["owner"]["id"]) is int and event["repository"]["owner"]["id"]==28989754 and
+         event["sender"]["login"]=="strmt7" and type(event["sender"]["id"]) is int and event["sender"]["id"]==28989754)
+    return {"repo":"FlitzRAM","repository_id":"1519938174","head":head,"run_id":run,"run_attempt":"1"},root,tmp,parent,raw,evref
+
+
+def boot(root):
+    # Shell preflight independently checks this parent and every named tracked
+    # source against the exact Git tree before invoking Python with -I -S -B.
+    refs={k:owned(HERE/k,v) for k,v in {**ACTORS,**STATIC_HELPERS}.items()}
+    review=owned(root/ROUTE_REVIEW,ROUTE_REVIEW_PIN)
+    preload=(__future__,ast,base64,csv,datetime,hashlib,importlib,io,json,os,pathlib,re,resource,signal,stat,
+             subprocess,sys,tempfile,time,types,urllib.request,zipfile)
+    need(str(HERE) not in sys.path and all(sys.modules.get(m.__name__) is m for m in preload))
+    name="flitz_python_static_coverage";need(name not in sys.modules)
+    spec=importlib.util.spec_from_file_location(name,HERE/(name+".py"));need(spec is not None and spec.loader is not None)
+    prod=importlib.util.module_from_spec(spec);sys.modules[name]=prod
+    exec(compile(refs[name+".py"][0],str(HERE/(name+".py")),"exec",dont_inherit=True,optimize=0),prod.__dict__)
+    need(prod.__file__==str(HERE/(name+".py")) and prod.analyzer.__file__==str(HERE/"flitz_python_static_analyzer.py") and
+         prod.tool.__file__==str(HERE/"flitz_python_static_wheel.py"))
+    path=tuple(sys.path);sys.path.insert(0,str(HERE))
+    try:
+        normal=importlib.import_module("flitz_python_hosted_normalized_union")
+        adapter=importlib.import_module("flitz_ram_hosted_measured_authority")
+    finally:need(sys.path.pop(0)==str(HERE) and tuple(sys.path)==path)
+    need(all(sys.modules.get(m.__name__) is m for m in preload) and normal.__file__==str(HERE/"flitz_python_hosted_normalized_union.py") and
+         adapter.__file__==str(HERE/"flitz_ram_hosted_measured_authority.py") and
+         sys.modules["flitz_python_coverage_projection"].__file__==str(HERE/"flitz_python_coverage_projection.py") and
+         all(owned(HERE/n,p)==refs[n] for n,p in {**ACTORS,**STATIC_HELPERS}.items()))
+    return prod,normal,adapter,refs,review
+
+
+def template_for(normal,adapter,event,doc,manifest_pin,workflow,review):
+    need(type(review) is dict and set(review)=={"schema","repo","historicalSourceHead","workflow","workflow_pin4","fixedDirectRoles","slots","intent"} and
+         review["schema"]=="flitz-RAM-hosted-supplemental-fixed-direct-route-review-v1" and review["repo"]=="strmt7/FlitzRAM" and
+         review["workflow"]==".github/workflows/flitz-coverage.yml" and pin(workflow)==review["workflow_pin4"])
+    need(doc["metadata_only"]==[] and doc["repo"]==event["repo"] and doc["head"]==event["head"] and doc["tree"]==event["tree"])
+    inventory=[{**v,"role":"MAINTAINED" if v["class"]=="maintained" else "ENTRY"} for v in doc["roles"]]
+    roles=normal.validate_inventory(inventory)
+    slots=[];direct=set()
+    for old in review["slots"]:
+        p=old["entry_path"];need(p in roles and roles[p]["class"]=="test")
+        slots.append({**old,"entry_pin4":roles[p]["pin4"]})
+        if old["slot_id"] in adapter.DIRECT:
+            direct.update((p,*old["source_dependencies"]))
+    need(direct==set(review["fixedDirectRoles"]) and all(roles[p]["pin4"]==review["fixedDirectRoles"][p] for p in direct))
+    need(len(slots)==66 and len({x["entry_path"] for x in slots})==66 and
+         {x["entry_path"] for x in slots}=={p for p,v in roles.items() if v["class"]=="test"})
+    t={"schema":adapter.TEMPLATE,"repo":"strmt7/FlitzRAM","head":event["head"],"tree":event["tree"],
+       "native_pin4":doc["native_pin4"],"manifest_pin4":manifest_pin,"workflow":review["workflow"],"workflow_pin4":pin(workflow),
+       "inventory":inventory,"slots":slots,"neutral_fixture_pin4":pin(normal.wire(adapter.neutral_fixture(normal))),
+       "source_scope":"CURRENT_COMPLETE_TRACKED_PYTHON_WITH_EXPLICIT_SEPARATE_SLOTS"}
+    raw=normal.wire(t);adapter.verify_template(normal,raw,pin(raw),workflow)
+    return t,raw
+
+
+def exact_baseline(normal,plan,reviewed,static):
+    need(len(static["files"])==len(plan["inventory"]))
+    files=[]
+    for r,s in zip(plan["inventory"],static["files"],strict=True):
+        need({k:r[k] for k in ("path","class","pin4","physical_lines")}=={k:s[k] for k in ("path","class","pin4","physical_lines")})
+        files.append({**r,"statements":s["statements"],"branch_arcs":s["possible_branch_arcs"],"no_branch":s["reporter_no_branch"]})
+    b={"schema":normal.BASELINE,"identity":plan["identity"],"plan_sha256":normal.digest(normal.wire(plan)),"files":files}
+    normal.validate_baseline(plan,b,reviewed)
+    return b
+
+
+def typed_capacity(work):
+    s=next(x for x in Path("/proc/meminfo").read_text().splitlines() if x.startswith("MemAvailable:"))
+    free=int(s.split()[1]);st=os.statvfs(work);disk=st.f_bavail*st.f_frsize;load=os.getloadavg()[0]
+    need(free>=6*1024*1024 and disk>=2*1024*1024*1024 and 0<=load<=2.0)
+    return {"memAvailableKiB":free,"freeDiskBytes":disk,"load1":load}
+
+
+def capture(path):
+    fd=os.open(path,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o400)
+    m=stamp(os.fstat(fd))
+    need(m==stamp(path.lstat()) and stat.S_ISREG(m[2]) and stat.S_IMODE(m[2])==0o400 and m[5]==1 and m[6]==0)
+    return [path,fd,m]
+
+
+def captures_close(caps):
+    final=[]
+    for p,fd,born in caps:
+        m=stamp(os.fstat(fd));need(m[:6]==born[:6] and m==stamp(p.lstat()) and 0<=m[6]<=1024*1024)
+        final.append(m)
+    need(final[0][:2]!=final[1][:2])
+    raw=[]
+    for (p,fd,_),m in zip(caps,final,strict=True):
+        need(stamp(os.fstat(fd))==m==stamp(p.lstat()))
+        b=os.pread(fd,m[6]+1,0);need(len(b)==m[6] and os.pread(fd,m[6]+1,0)==b and not os.pread(fd,1,m[6]) and
+                                      stamp(os.fstat(fd))==m==stamp(p.lstat()))
+        raw.append(b)
+    for i,((p,fd,born),m) in enumerate(zip(caps,final,strict=True)):
+        caps[i]=[p,None,born];os.close(fd);need(stamp(p.lstat())==m)
+    return raw,[{"path":str(p),"mark":m,"pin4":pin(b)} for (p,_,_),m,b in zip(caps,final,raw,strict=True)]
+
+
+def hard_unknown():
+    try:print("FLITZ_HOSTED_RAM_MEASURED_UNKNOWN phase="+PHASE+" successor=NO",flush=True)
+    finally:os._exit(79)
+
+
+def progress_extension(expected,seen,incoming):
+    need(type(expected) is str and expected in PROGRESS_SEQUENCES.values() and type(seen) is str and
+         expected.startswith(seen) and type(incoming) is bytes and len(incoming)<=len(expected)-len(seen))
+    more=incoming.decode("ascii","strict")
+    need(expected.startswith(seen+more))
+    return seen+more
+
+
+def progress_controls():
+    neutral=PROGRESS_SEQUENCES["neutral"];route=PROGRESS_SEQUENCES["route"]
+    need(progress_extension(neutral,"",neutral.encode())==neutral and
+         progress_extension(route,"ABC",route[3:].encode())==route and
+         progress_extension(route,"",b"")=="")
+    n=3
+    for args in ((neutral,"A",b"A"),(route,"",bytearray(b"A")),
+                 (neutral,"",b"X"),(neutral,neutral,b"A"),
+                 (route,"ABCDEFG",b"H"),(neutral,"X",b"A"),
+                 (neutral,"",b"\xff"),("ABC","",b"A")):
+        try:progress_extension(*args)
+        except (ValueError,TypeError):n+=1
+        else:raise ValueError("progress-negative-unrefused")
+    return n
+
+
+def child_run(stage,wheel,context,work,label,rejoin):
+    # One direct original child; no profile/capture/result touch while live or unknown.
+    # A separate inherited pipe carries only a bounded enum prefix, never data,
+    # errors, source text, profile information, or acceptance evidence.
+    expected=PROGRESS_SEQUENCES["neutral" if label=="neutral" else "route"]
+    need(label in ("neutral","ordinary-coverage-producer","ordinary-coverage-validator","ordinary-coverage-summary"))
+    caps=[];proc=None;rc=None;closed=False;read_fd=None;write_fd=None;stop_attempted=False
+    seen="";progress_eof=False
+    cap0=typed_capacity(work);rejoin()
+    def one_progress():
+        nonlocal seen,progress_eof
+        if progress_eof:return
+        try:b=os.read(read_fd,len(expected)-len(seen)+1)
+        except BlockingIOError:return
+        if not b:
+            progress_eof=True;return
+        before=len(seen);seen=progress_extension(expected,seen,b)
+        for i,ch in enumerate(seen[before:],before+1):
+            print("FLITZ_HOSTED_RAM_MEASURED_PROGRESS route="+label+" stage="+PROGRESS_LABELS[ch]+
+                  " ordinal="+str(i),flush=True)
+    def stop_original():
+        nonlocal stop_attempted
+        if stop_attempted:return
+        stop_attempted=True
+        if proc is not None and proc.poll() is None:
+            try:
+                if os.getpgid(proc.pid)==proc.pid:
+                    os.killpg(proc.pid,signal.SIGKILL)
+                    try:proc.wait(timeout=5)
+                    except subprocess.TimeoutExpired:pass
+            except ProcessLookupError:pass
+    try:
+        for name in ("stdout","stderr"):caps.append(capture(work/(label+"-"+name)))
+        read_fd,write_fd=os.pipe2(os.O_NONBLOCK|os.O_CLOEXEC)
+        left=os.fstat(read_fd);right=os.fstat(write_fd)
+        need(stat.S_ISFIFO(left.st_mode) and stat.S_ISFIFO(right.st_mode) and
+             (left.st_dev,left.st_ino)==(right.st_dev,right.st_ino) and not os.get_blocking(read_fd) and
+             not os.get_blocking(write_fd) and read_fd!=write_fd and min(read_fd,write_fd)>=3)
+        argv=["/usr/bin/python3.14","-I","-S","-B",str(stage/"actor/flitz_ram_hosted_measured_child_entry.py"),str(stage),str(wheel),str(len(context)),pin(context)[1],str(write_fd)]
+        env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8","LC_ALL":"C.UTF-8","HOME":str(stage/"tmp"),"TMPDIR":str(stage/"tmp")}
+        t0=time.monotonic();deadline=t0+240
+        proc=subprocess.Popen(argv,cwd=stage/"source",env=env,stdin=subprocess.DEVNULL,stdout=caps[0][1],stderr=caps[1][1],
+                              start_new_session=True,close_fds=True,pass_fds=(write_fd,))
+        fd=write_fd;write_fd=None;os.close(fd)
+        # Observe only the diagnostic pipe while the original direct child is
+        # positively live. Once an unadmitted terminal is observed, no read.
+        while True:
+            status=proc.poll()
+            if status is not None:
+                rc=status;break
+            one_progress()
+            if time.monotonic()>=deadline:
+                stop_original();raise RuntimeError("child-timeout")
+            time.sleep(0.025)
+        need(type(rc) is int and 0<=rc<=255 and rc!=79)
+        try:os.killpg(proc.pid,0)
+        except ProcessLookupError:closed=True
+        need(closed is True)
+        # Known closed process group: retire the finite diagnostic pipe.
+        # Its prefix is merely a diagnosis, never a successful-test proof.
+        if not progress_eof:one_progress()
+        if not progress_eof:one_progress()
+        need(progress_eof is True)
+        fd=read_fd;read_fd=None;os.close(fd)
+        raw,caprefs=captures_close(caps);caps=[];rejoin()
+        cap1=typed_capacity(work)
+        proof={"natural_rc":rc,"group_closed":True,"captures_closed":True,"source_closed":True,"fixture_closed":True,
+               "argv_pin4":pin(wire(argv)),"argv_shape":["/usr/bin/python3.14","-I","-S","-B","{actor}/flitz_ram_hosted_measured_child_entry.py","{stage}","{wheel}","{contextBytes}","{contextSha256}","{parentProgressFd}"],
+               "capture_pins":[x["pin4"] for x in caprefs],"capacity_before":cap0,"capacity_after":cap1,
+               "elapsed_seconds":time.monotonic()-t0,"no_sqlite_file":True,
+               "diagnostic_count":len(seen),"diagnostic_last_stage":PROGRESS_LABELS[seen[-1]] if seen else None,
+               "diagnostic_pipe_closed":True,"diagnostic_only":True}
+        if rc!=0:
+            need(rc==78 and not list((stage/"out").iterdir()) and not raw[1] and
+                 re.fullmatch(rb"FLITZ_HOSTED_MEASURED_CHILD_(?:PRELAUNCH_HOLD successor=NO|KNOWN_HOLD natural=[0-9]+ no_profile=YES)\n",raw[0]) is not None)
+            return None,proof
+        need(not raw[1] and [p.name for p in (stage/"out").iterdir()]==["result.json"])
+        result,ref=owned(stage/"out/result.json",mode=0o400)
+        expected_controls=18 if label=="neutral" else 0
+        marker=(f"FLITZ_HOSTED_MEASURED_CHILD_COMPLETE bytes={len(result)} sha256={pin(result)[1]} memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls={expected_controls}\n").encode()
+        need(raw[0]==marker and not list((stage/"tmp").iterdir()))
+        proof.update({"result_pin4":ref["pin4"],"effect_controls":expected_controls})
+        return result,proof
+    except BaseException:
+        # Stop positively live original at most once before publishing UNKNOWN;
+        # never query an already unadmitted terminal, inspect captures or contact
+        # any successor. Close only still-owned original descriptors once.
+        if rc is None and not stop_attempted:
+            try:stop_original()
+            except BaseException:pass
+        for fd in (read_fd,write_fd):
+            if fd is not None:
+                try:os.close(fd)
+                except OSError:pass
+        for p,fd,born in caps:
+            if fd is not None:
+                try:os.close(fd)
+                except OSError:pass
+        hard_unknown()
+
+
+def stage_child(prod,normal,adapter,workspace,work,wheel,actor_refs,identity,doc,tree,native,manifest_pin,
+                mode,slot,inputs,global_rejoin):
+    # Fresh independent child source/actor/fixture roots. No host repo writable
+    # bind, inherited token, wheel install, or cross-route SQLite/contact.
+    name="neutral" if mode=="NEUTRAL" else slot
+    need(name=="neutral" or name in adapter.DIRECT)
+    stage=work/name;source=prod.stage(stage)
+    for n in ("inputs","tmp"):(stage/n).mkdir(mode=0o700)
+    if mode=="NEUTRAL":
+        need(slot is None and inputs=={})
+        fixture=adapter.neutral_fixture(normal)
+        fixture_bytes={"sample.py":adapter.SAMPLE,"test_sample.py":adapter.SAMPLE_TEST}
+        inv={}
+        for v in fixture["source"]:
+            body=fixture_bytes[v["path"]];need(pin(body)==v["pin4"])
+            prod.tool.exclusive(source/v["path"],body)
+            inv[v["path"]]={**v,"bytes":v["pin4"][0],"sha256":v["pin4"][1]}
+    else:
+        d,m=prod.authority(identity,workspace,tree,native,source)
+        need((d,m)==(doc,manifest_pin))
+        inv={r["path"]:{**r,"bytes":r["pin4"][0],"sha256":r["pin4"][1]} for r in d["roles"]}
+    for n in sorted(ACTORS):
+        b,_=actor_refs[n];need(pin(b)==ACTORS[n]);prod.tool.exclusive(stage/"actor"/n,b)
+    for n,b in sorted(inputs.items()):prod.tool.exclusive(stage/"inputs"/n,b)
+    event=dict(identity,tree=tree)
+    context=wire({"schema":"flitz-hosted-CP3144-measured-child-context-v1","mode":mode,"event":event,"slot":slot,
+                  "actors":ACTORS,"inputs":{n:pin(b) for n,b in inputs.items()},"wheel_pin4":normal.WHEEL_PIN4})
+    prod.tool.exclusive(stage/"inputs/context.json",context)
+    for n in ("source","actor","inputs"):prod.freeze(stage/n)
+    marks={n:stamp((stage/n).lstat()) for n in ("source","actor","inputs","out","tmp")}
+    ars={n:owned(stage/"actor"/n,ACTORS[n],mode=0o400) for n in ACTORS}
+    irs={n:owned(stage/"inputs"/n,pin(b),mode=0o400) for n,b in {**inputs,"context.json":context}.items()}
+    prod.analyzer.ROOT=source;before=prod.analyzer.source_check(inv)
+    wr=owned(wheel,normal.WHEEL_PIN4,cap=1024*1024,mode=0o400)
+    def rejoin():
+        need(all(stamp((stage/n).lstat())==marks[n] for n in ("source","actor","inputs")) and
+             all(stamp((stage/n).lstat())[:6]==marks[n][:6] for n in ("out","tmp")) and
+             sorted(p.name for p in (stage/"actor").iterdir())==sorted(ars) and
+             sorted(p.name for p in (stage/"inputs").iterdir())==sorted(irs) and
+             not list((stage/"tmp").iterdir()))
+        need(all(owned(stage/"actor"/n,ACTORS[n],mode=0o400)==v for n,v in ars.items()) and
+             all(owned(stage/"inputs"/n,v[1]["pin4"],mode=0o400)==v for n,v in irs.items()) and
+             prod.analyzer.source_check(inv)==before and owned(wheel,normal.WHEEL_PIN4,cap=1024*1024,mode=0o400)==wr)
+        global_rejoin()
+    return stage,context,rejoin
+
+
+def ledger_auxiliary_ok(subtests,callbacks,n):
+    # Exact inherited ParentLedger counts subtests as callbacks, never as
+    # independent registered methods. A successful whole route has no skipped,
+    # failed or errored subcase and the original finite callback bound applies.
+    return (type(n) is int and 0<n<=32768 and type(subtests) is dict and
+            set(subtests)=={"passed","skipped","failed","error"} and
+            all(type(v) is int and 0<=v<=1048576 for v in subtests.values()) and
+            all(subtests[k]==0 for k in ("skipped","failed","error")) and
+            type(callbacks) is int and 3*n+subtests["passed"]<=callbacks<=1048576)
+
+
+def ledger_auxiliary_controls():
+    good={"passed":2,"skipped":0,"failed":0,"error":0}
+    zero={"passed":0,"skipped":0,"failed":0,"error":0}
+    need(ledger_auxiliary_ok(good,11,3) and ledger_auxiliary_ok(zero,3,1))
+    adverse=[
+        ([],11,3),({"passed":2,"skipped":0,"failed":0},11,3),
+        ({**good,"unknown":0},11,3),({**good,"passed":True},11,3),
+        ({**good,"passed":-1},11,3),({**good,"passed":1048577},1048576,3),
+        ({**good,"skipped":1},12,3),({**good,"failed":1},12,3),({**good,"error":1},12,3),
+        (good,True,3),(good,10,3),(good,1048577,3),(good,11,True),
+    ]
+    need(all(not ledger_auxiliary_ok(*row) for row in adverse))
+    return 2+len(adverse)
+
+
+def parent_route_proof(normal,plan,baseline,reviewed,slot,contract_raw,result_raw,process):
+    # Independently validate the generated safe typed observation and whole
+    # case ledger only AFTER the parent's original child/capture/source closes.
+    d=normal.parse(result_raw,normal.MAX_DOCUMENT_BYTES)
+    need(type(d) is dict and set(d)=={"natural_rc","ledger","observation","normalized_baseline","memory_guard","final_source_import_snapshot"} and
+         type(d["natural_rc"]) is int and d["natural_rc"]==0 and normal.wire(d["normalized_baseline"])==normal.wire(baseline) and
+         normal.wire(d["memory_guard"])==normal.wire({"registered":2,"opens":2,"handles":2,"retired":2,"denied":0,
+                                                     "active":False,"pending":False,"disk_profile":False}))
+    slots=normal.validate_plan(plan,reviewed);s=slots[slot];route=normal.parse(contract_raw,normal.MAX_RECORD_BYTES)
+    need(route["slot_id"]==slot and s["entry_contract_pin4"]==pin(contract_raw) and route["entry"]==s["entry_path"])
+    case=d["ledger"];counts=case["counts"];n=s["expected_registered"]
+    need(type(case) is dict and set(case)=={"schema","cases","case_ledger_sha256","counts","subtests_not_independent_cases",
+         "fixture_events","callbacks","state","line_attribution"} and case["schema"]=="flitz-python-unittest-parent-ledger-v1" and
+         case["state"]=="PASS" and case["line_attribution"]=="NONE_ROUTE_ONLY" and case["fixture_events"]==[] and
+         type(counts) is dict and set(counts)==normal.COUNTS and all(type(v) is int and 0<=v<=32768 for v in counts.values()) and
+         counts["registered"]==counts["started"]==counts["passed"]==n and counts["skipped"]==s["expected_skipped"]==0 and
+         all(counts[k]==0 for k in ("failed","error","expected_failure","unexpected_success","not_run")))
+    cases=case["cases"];need(type(cases) is list and len(cases)==n and
+         all(type(x) is dict and set(x)=={"entry_path","id_sha256","started","state","detail_sha256"} and
+             x["entry_path"]==s["entry_path"] and x["started"] is True and x["state"]=="PASS" and x["detail_sha256"] is None for x in cases))
+    expected={hashlib.sha256(("__main__."+m).encode("ascii")).hexdigest() for m in route["tests"]}
+    need([x["id_sha256"] for x in cases]==sorted(expected) and len(expected)==n and
+         case["case_ledger_sha256"]==normal.digest(normal.wire(cases)))
+    need(ledger_auxiliary_ok(case["subtests_not_independent_cases"],case["callbacks"],n))
+    allowed={route["entry"],*route["source_dependencies"]};seen=d["final_source_import_snapshot"]
+    need(type(seen) is list and seen==sorted(set(seen)) and set(seen)<=allowed)
+    obs=d["observation"];need(type(obs) is dict and obs["slot_id"]==slot and
+         len(obs["files"])==len(baseline["files"]))
+    for b,row in zip(baseline["files"],obs["files"],strict=True):
+        hit,arc,_=normal.verify_row(b,row)
+        need(row["path"] in allowed or not (hit or arc or row["raw_arcs"] or row["trace"]))
+    obs_raw=normal.wire(obs)
+    need(process["natural_rc"]==0 and process["group_closed"] is process["captures_closed"] is process["source_closed"] is
+         process["fixture_closed"] is process["no_sqlite_file"] is True and process["result_pin4"]==pin(result_raw) and
+         process["effect_controls"]==0)
+    proof={"schema":normal.PROOF,"identity":plan["identity"],"slot_id":slot,"entry_path":s["entry_path"],
+           "entry_contract_pin4":s["entry_contract_pin4"],"fixture_contract_pin4":s["fixture_contract_pin4"],"natural_rc":0,
+           "group_closed":True,"source_closed":True,"fixture_closed":True,"complete_entry":True,
+           "counts":counts,"marker":None,"observation_pin4":pin(obs_raw),"provider":False}
+    pr=normal.wire(proof)
+    compact=normal.compact_profile(plan,baseline,reviewed,obs_raw,pr,pin(pr))
+    return compact,{"case_ledger_sha256":case["case_ledger_sha256"],"parent_proof_pin4":pin(pr),"normalized_observation_pin4":pin(obs_raw)}
+
+
+def main():
+    global MUTATED,PHASE
+    identity,workspace,temp,parent,event_raw,event_ref=identity_env()
+    need(progress_controls()==11 and ledger_auxiliary_controls()==15)
+    PHASE="BOOTSTRAP"
+    prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
+    stock_paths=tuple(adapter.STOCK);prod.stock_parent(stock_paths)
+    stock={p:prod.tool.stock_observation(Path(p)) for p in stock_paths}
+    observed_stock={p:{"bytes":v[0][5],"sha256":v[1]} for p,v in stock.items()}
+    need(normal.wire(observed_stock)==normal.wire(adapter.STOCK))
+    work=temp/("flitz-python-measured-"+identity["run_id"]+"-1")
+    intake=temp/("flitz-python-measured-static-"+identity["run_id"]+"-1")
+    output=temp/("flitz-python-measured-output-"+identity["run_id"]+"-1")
+    need(not work.exists() and not work.is_symlink() and not output.exists() and not output.is_symlink() and
+         intake.is_dir() and intake.resolve(strict=True)==intake and sorted(p.name for p in intake.iterdir())==list(STATIC_FILES))
+    MUTATED=True;work.mkdir(mode=0o700);typed_capacity(work)
+    PHASE="CURRENT_NATIVE"
+    tree,native=prod.current(workspace,work,"measured-current",identity["head"]);event=dict(identity,tree=tree)
+    parent_row=prod.git(workspace,work,"measured-parent",["rev-list","--parents","-n","1","HEAD"])
+    need(parent_row==(identity["head"]+" "+parent+"\n").encode())
+    doc,manifest_pin=prod.authority(identity,workspace,tree,native)
+    native_rows=prod.analyzer.native_rows(native,tree);role_by={x["path"]:x for x in doc["roles"]}
+    for n,p in {**ACTORS,**STATIC_HELPERS}.items():
+        k="tools/ci/"+n;need(role_by[k]["pin4"]==p and role_by[k]["class"]=="maintained")
+    need(native_rows[ROUTE_REVIEW.encode()][2]==ROUTE_REVIEW_PIN[2].encode())
+    source_parent=owned(Path(__file__));parent_role=str(Path(__file__).relative_to(workspace))
+    need(role_by[parent_role]["pin4"]==source_parent[1]["pin4"] and role_by[parent_role]["class"]=="maintained")
+    workflow,wref=owned(workspace/review["workflow"],review["workflow_pin4"],cap=2*1024*1024)
+    t,tr=template_for(normal,adapter,event,doc,manifest_pin,workflow,review)
+    PHASE="STATIC_ARTIFACT"
+    static_refs={n:owned(intake/n) for n in STATIC_FILES};data={n:v[0] for n,v in static_refs.items()}
+    receipt,auth,static=adapter.verify_static(normal,t,event,data["coverage.receipt.json"],data["authority.json"],data["baseline.json"],
+                                               data["coverage.lcov"],pin(data["coverage.receipt.json"]))
+    need(normal.wire(auth)==normal.wire(doc) and prod.verify_report(doc,static)==static["totals"] and prod.render(doc,static)==data["coverage.lcov"])
+    PHASE="WHEEL_IDENTITY"
+    wheel_dir=work/"wheel";wheel_dir.mkdir(mode=0o700)
+    wheel,qualification=prod.tool.qualify(wheel_dir);wheel_dir.chmod(0o500)
+    need(normal.wire(qualification)==normal.wire(receipt["qualification"]))
+    wheel_ref=owned(wheel,normal.WHEEL_PIN4,cap=1024*1024,mode=0o400)
+    rejoin_no=0
+    def global_rejoin():
+        nonlocal rejoin_no
+        rejoin_no+=1;label="rejoin-"+str(rejoin_no)
+        need(prod.current(workspace,work,label,identity["head"])==(tree,native) and
+             prod.authority(identity,workspace,tree,native)==(doc,manifest_pin) and
+             prod.git(workspace,work,label+"-parent",["rev-list","--parents","-n","1","HEAD"])==parent_row)
+        need(all(owned(HERE/n,p)==refs[n] for n,p in {**ACTORS,**STATIC_HELPERS}.items()) and
+             owned(workspace/ROUTE_REVIEW,ROUTE_REVIEW_PIN)==review_ref and
+             owned(workspace/review["workflow"],review["workflow_pin4"],cap=2*1024*1024)==(workflow,wref) and
+             owned(Path(__file__))==source_parent and owned(Path(event_ref["path"]),event_ref["pin4"],cap=1024*1024)==(event_raw,event_ref) and
+             sorted(p.name for p in intake.iterdir())==list(STATIC_FILES) and
+             all(owned(intake/n,v[1]["pin4"])==v for n,v in static_refs.items()) and
+             all(prod.tool.stock_observation(Path(p))==v for p,v in stock.items()) and
+             owned(wheel,normal.WHEEL_PIN4,cap=1024*1024,mode=0o400)==wheel_ref)
+    PHASE="RUNTIME_NEUTRAL"
+    stage,c,rejoin=stage_child(prod,normal,adapter,workspace,work,wheel,refs,identity,doc,tree,native,manifest_pin,
+                               "NEUTRAL",None,{},global_rejoin)
+    neutral_raw,neutral_process=child_run(stage,wheel,c,work,"neutral",rejoin)
+    if neutral_raw is None:
+        print("FLITZ_HOSTED_RAM_MEASURED_KNOWN_HOLD phase=NEUTRAL successor=NO",flush=True);return 78
+    n=normal.parse(neutral_raw,normal.MAX_RECORD_BYTES)
+    actor_pin=ACTORS["flitz_ram_hosted_measured_runtime.py"]
+    need(normal.wire(n)==normal.wire(adapter.neutral_expected(normal,event,actor_pin)) and
+         neutral_process["natural_rc"]==0 and neutral_process["group_closed"] is neutral_process["source_closed"] is
+         neutral_process["fixture_closed"] is neutral_process["captures_closed"] is True and neutral_process["effect_controls"]==18)
+    runtime={"schema":adapter.RUNTIME,"event":event,"image":"20261220.41.1","python":"cpython-3.14.4","stock":observed_stock,
+             "wheel_pin4":normal.WHEEL_PIN4,"supplier_qualification":qualification,"static_receipt_pin4":pin(data["coverage.receipt.json"]),
+             "neutral_observation_pin4":pin(neutral_raw),"neutral_actor_pin4":actor_pin,"neutral_fixture_pin4":t["neutral_fixture_pin4"],
+             "neutral_natural_rc":0,"neutral_group_closed":True,"source_closed":True,"profile":False,"provider":False}
+    runtime_raw=normal.wire(runtime)
+    PHASE="ADMISSION"
+    admission=adapter.admit(normal,tr,pin(tr),workflow,event,data["coverage.receipt.json"],data["authority.json"],data["baseline.json"],
+                            data["coverage.lcov"],pin(data["coverage.receipt.json"]),runtime_raw,pin(runtime_raw),neutral_raw,actor_pin)
+    plan=admission["plan"];reviewed=admission["reviewed"];baseline=exact_baseline(normal,plan,reviewed,static)
+    slots=normal.validate_plan(plan,reviewed)
+    data_inputs={**data,"runtime.json":runtime_raw,"neutral.json":neutral_raw,"template.json":tr,"workflow.raw":workflow}
+    records={};processes={};parent_proofs={}
+    for slot in sorted(adapter.DIRECT):
+        PHASE="ROUTE_"+slot
+        stage,c,rejoin=stage_child(prod,normal,adapter,workspace,work,wheel,refs,identity,doc,tree,native,manifest_pin,
+                                   "ROUTE",slot,data_inputs,global_rejoin)
+        raw,process=child_run(stage,wheel,c,work,slot,rejoin)
+        if raw is None:
+            print("FLITZ_HOSTED_RAM_MEASURED_KNOWN_HOLD phase="+slot+" successor=NO",flush=True);return 78
+        compact,pr=parent_route_proof(normal,plan,baseline,reviewed,slot,admission["contracts"][slot],raw,process)
+        records[slot]=compact;processes[slot]=process;parent_proofs[slot]=pr
+    for slot in sorted(set(slots)-set(records)):
+        records[slot]=normal.nonprofile_record(plan,baseline,reviewed,slot,"UNTRACED_SEPARATE_OWNER_NOT_RUN","SEPARATE_OWNER_NOT_RUN",None)
+    PHASE="NORMALIZED_UNION"
+    approved={slot:pin(raw) for slot,raw in records.items()}
+    report=normal.merge_profiles(plan,baseline,reviewed,records,approved)
+    need(report["accepted_profiles"]==len(adapter.DIRECT)==3 and report["complete_supported_slots"] is True and
+         report["whole_entry_roster_profiled"] is report["whole_slot_roster_profiled"] is report["provider"] is False and
+         report["complete_slot_roster"]==66 and report["complete_source_roster"]==len(doc["roles"]))
+    maintained=[x for x in static["files"] if x["class"]=="maintained"]
+    obs={x["path"]:{"hit":x["hit"],"arcs":x["branch_observed"]} for x in report["files"] if x["class"]=="maintained"}
+    lcov=prod.canonical_lcov(maintained,obs)
+    global_rejoin()
+    PHASE="PUBLICATION"
+    documents={"coverage.lcov":lcov,"normalized.baseline.json":normal.wire(baseline),"normalized.report.json":normal.wire(report),
+               "compact.records.json":normal.wire({slot:normal.parse(raw,normal.MAX_RECORD_BYTES) for slot,raw in sorted(records.items())}),
+               "runtime.json":runtime_raw,"neutral.json":neutral_raw,"template.json":tr,"plan.json":normal.wire(plan),
+               "reviewed.json":normal.wire(reviewed)}
+    actual={"schema":"flitz-RAM-hosted-CP3144-measured-same-event-normalized-receipt-v1","event":event,"parent":parent,
+            "static_receipt_pin4":pin(data["coverage.receipt.json"]),"static_baseline_pin4":pin(data["baseline.json"]),
+            "native_pin4":pin(native),"manifest_pin4":manifest_pin,"route_review_pin4":ROUTE_REVIEW_PIN,
+            "actor_pins":ACTORS,"parent_source_pin4":source_parent[1]["pin4"],"runtime_qualification_pin4":pin(runtime_raw),
+            "neutral_process":neutral_process,"route_processes":processes,"parent_proofs":parent_proofs,
+            "record_pins":approved,"artifact_pins":{n:pin(b) for n,b in documents.items()},
+            "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
+            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":11,"ledger_auxiliary_controls":15,"whole_project_coverage":False,"disk_profile":False,"provider":False}
+    documents["measured.receipt.json"]=wire(actual)
+    need(sum(map(len,documents.values()))<=32*1024*1024 and all(0<len(b)<=MAX for b in documents.values()))
+    output.mkdir(mode=0o700)
+    for n,b in sorted(documents.items()):prod.tool.exclusive(output/n,b)
+    need(sorted(p.name for p in output.iterdir())==sorted(documents) and all(owned(output/n,pin(b),mode=0o400)[0]==b for n,b in documents.items()))
+    global_rejoin()
+    totals=actual["maintained_totals"]
+    print("FLITZ_HOSTED_RAM_MEASURED PASS routes=3 tests=87 files="+str(totals["files"])+" hit="+str(totals["hit"])+
+          " statements="+str(totals["lines"])+" observed_arcs="+str(totals["branches_observed_arcs"])+
+          " possible_arcs="+str(totals["branches"])+" receipt="+pin(documents["measured.receipt.json"])[1]+
+          " provider=NO whole=NO",flush=True)
+    return 0
+
+
+if __name__=="__main__":
+    try: result=main()
+    except BaseException:
+        if MUTATED:hard_unknown()
+        print("FLITZ_HOSTED_RAM_MEASURED_PRELAUNCH_HOLD phase="+PHASE+" successor=NO",flush=True)
+        result=78
+    raise SystemExit(result)
