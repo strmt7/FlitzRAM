@@ -1,13 +1,9 @@
-name: Flitz Python project kernel qualification
+name: Flitz Python FD import-phase diagnosis (temporary)
 on:
   push:
     branches: [main]
     paths:
       - '.github/workflows/flitz-python-project-sandbox-preflight.yml'
-      - 'tools/ci/flitz_python_project_sandbox_hosted.py'
-      - 'tools/ci/test_flitz_python_project_sandbox_hosted.py'
-      - 'tools/ci/flitz_python_project_sandbox.py'
-      - 'tools/ci/flitz_python_project_qualify.py'
 permissions:
   contents: read
 jobs:
@@ -15,9 +11,9 @@ jobs:
     if: >-
       ${{ toJSON(github.event.repository.private) == 'false' &&
           toJSON(github.event.forced) == 'false' &&
-          ((github.repository == 'strmt7/FlitzZip' && github.repository_id == '1269047288' && github.event.repository.id == 1269047288) ||
-           (github.repository == 'strmt7/FlitzFS' && github.repository_id == '1449269445' && github.event.repository.id == 1449269445) ||
-           (github.repository == 'strmt7/FlitzRAM' && github.repository_id == '1519938174' && github.event.repository.id == 1519938174)) }}
+          toJSON(github.event.created) == 'false' && toJSON(github.event.deleted) == 'false' &&
+          github.event.before == 'ea17709873266b67bd93cb709161ad234a4a73fc' &&
+          github.repository == 'strmt7/FlitzRAM' && github.repository_id == '1519938174' && github.event.repository.id == 1519938174 }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     outputs:
@@ -39,18 +35,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Invented controls then same-job kernel restriction neutral
+      - name: Invented controls then distinct FD import phase diagnosis
         shell: bash
         run: |
           set -euo pipefail
           test -f /usr/bin/python3.14 && test ! -L /usr/bin/python3.14 && test ! -w /usr/bin/python3.14
           test "$(stat -c %u /usr/bin/python3.14)" = 0
           /usr/bin/python3.14 -I -S -B - <<'PY'
-          import hashlib, json, os, re, resource, signal, stat, subprocess, sys
+          import base64, hashlib, json, os, re, resource, signal, stat, subprocess, sys, zlib
           from pathlib import Path
 
           ROLES = {'flitz_python_project_sandbox_hosted.py': (17958, '7fbf43f99e330660bdf55c5c4a6c13edcc0f64fa4d5b624f8cd47912b5c283ca'), 'test_flitz_python_project_sandbox_hosted.py': (32056, '413f8e0fb0c2b3ca0dc848f986bc7b04fbf41ba097a536044c697375a722cf49'), 'flitz_python_project_sandbox.py': (44330, 'fbe3ed78767aa7f5dc4e7b54a201c0995853bc4933d576e4472cb7f330a9a478'), 'flitz_python_project_qualify.py': (23241, '1490f2a92db59a296f9b0ce45376a66583a177eab9a1b58162e6a9d9c9a4845b')}
           RUNNER = b"import sys,unittest\nhits=[]\ndef guard(event,args):\n    if event in ('subprocess.Popen','os.system','os.exec','os.posix_spawn','os.fork','os.forkpty','os.kill','os.killpg','ctypes.dlopen') or event.startswith('socket.'):\n        hits.append(event)\n        raise RuntimeError('forbidden test action')\nsys.addaudithook(guard)\nsys.path.insert(0,sys.argv[1])\nsuite=unittest.defaultTestLoader.loadTestsFromName(sys.argv[2])\nr=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('tests',r.testsRun,'success',r.wasSuccessful(),'denied',len(hits),flush=True)\nsys.exit(0 if r.testsRun==int(sys.argv[3]) and r.wasSuccessful() and not hits else 78)\n"
+          DIAGNOSTIC_B64 = b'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'
+          DIAGNOSTIC_PIN = (5502, '3483a640ddbf604d9fa981e5706e3f207bde2e0f350416868a6f4a59ecc8e196')
           REPOS = {"strmt7/FlitzZip":"1269047288","strmt7/FlitzFS":"1449269445","strmt7/FlitzRAM":"1519938174"}
           ENV_NAMES = ("GITHUB_ACTIONS","RUNNER_ENVIRONMENT","GITHUB_EVENT_NAME","GITHUB_REF","GITHUB_REPOSITORY",
                        "GITHUB_REPOSITORY_ID","GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","GITHUB_SHA","GITHUB_WORKFLOW_SHA",
@@ -109,9 +107,10 @@ jobs:
               m=path.lstat()
               need(stat.S_ISDIR(m.st_mode) and m.st_uid==os.getuid() and not m.st_mode&0o022 and
                    path.is_absolute() and path.resolve(strict=True)==path,"owned-dir")
-          def exclusive(path,raw):
+          def exclusive(path,raw,mode=0o400):
+              need(mode in (0o400,0o600),"exclusive-mode")
               safe_ancestors(path)
-              f=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o400)
+              f=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,mode)
               try:
                   v=memoryview(raw)
                   while v:
@@ -122,7 +121,7 @@ jobs:
           def event():
               e={k:os.environ.get(k,"") for k in ENV_NAMES}
               repo=e["GITHUB_REPOSITORY"];head=e["GITHUB_SHA"]
-              need(repo in REPOS and e["GITHUB_REPOSITORY_ID"]==REPOS[repo] and e["GITHUB_ACTIONS"]=="true" and
+              need(repo=="strmt7/FlitzRAM" and e["GITHUB_REPOSITORY_ID"]==REPOS[repo] and e["GITHUB_ACTIONS"]=="true" and
                    e["RUNNER_ENVIRONMENT"]=="github-hosted" and e["GITHUB_EVENT_NAME"]=="push" and e["GITHUB_REF"]=="refs/heads/main" and
                    re.fullmatch(r"[0-9a-f]{40}",head) is not None and e["GITHUB_WORKFLOW_SHA"]==head and
                    re.fullmatch(r"[1-9][0-9]{0,20}",e["GITHUB_RUN_ID"]) is not None and e["GITHUB_RUN_ATTEMPT"]=="1" and
@@ -133,7 +132,7 @@ jobs:
               work=env_path(e,"GITHUB_WORKSPACE");runner=env_path(e,"RUNNER_TEMP");p=env_path(e,"GITHUB_EVENT_PATH")
               own(work);own(runner);need(p!=runner and p.is_relative_to(runner),"event-path")
               raw,m=held(p,1024*1024);v=strict(raw)
-              need(v.get("after")==head and v.get("ref")=="refs/heads/main" and v.get("forced") is False and
+              need(v.get("before")=="ea17709873266b67bd93cb709161ad234a4a73fc" and v.get("after")==head and v.get("ref")=="refs/heads/main" and v.get("forced") is False and v.get("created") is False and v.get("deleted") is False and
                    v["repository"]["private"] is False and v["repository"]["full_name"]==repo and
                    type(v["repository"]["id"]) is int and str(v["repository"]["id"])==REPOS[repo],"public-event")
               return e,work,runner,(str(p),len(raw),sha(raw),m)
@@ -147,7 +146,7 @@ jobs:
               need(image!="20261220.41.1" or h==CP41,"stock-pin")
               return len(raw),h,m
           def run(label,argv,work,env,deadline):
-              need(label in ("invented20","kernel-neutral22"),"child-label")
+              need(label in ("invented20","fd-import-script","fd-import-command"),"child-label")
               own(work)
               out=work/(label+".stdout");err=work/(label+".stderr")
               safe_ancestors(out);safe_ancestors(err)
@@ -159,7 +158,7 @@ jobs:
                   owners=[mark(os.fstat(x.fileno()))[:6] for x in (a,b)]
                   try:
                       proc=subprocess.Popen(argv,cwd=work,env=env,stdin=subprocess.DEVNULL,stdout=a,stderr=b,
-                                            start_new_session=True,close_fds=True,preexec_fn=limits)
+                                            start_new_session=True,close_fds=True,pass_fds=(),preexec_fn=limits)
                   except (OSError,subprocess.SubprocessError):
                       raise Unknown(label+"-launch-unknown") from None
                   try:rc=proc.wait(timeout=deadline)
@@ -216,44 +215,68 @@ jobs:
               rejoin()
               need(rc==0 and out==b"tests 20 success True denied 0\n" and b"Ran 20 tests" in err and err.endswith(b"\nOK\n"),"invented20")
               print("FLITZ_KERNEL_CARRIER_INVENTED20 PASS denied=0 supplier=NO project=NO",flush=True)
-              env={**minimal,**identity}
-              rc,out,err=run("kernel-neutral22",[str(CP),"-I","-S","-B",str(stage/"flitz_python_project_sandbox_hosted.py")],work,env,90)
-              rejoin()
-              pref=b"FLITZ_PYTHON_PROJECT_KERNEL_NEUTRAL PASS "
-              if rc!=0:
-                  hold=b"FLITZ_PYTHON_PROJECT_KERNEL_NEUTRAL HOLD "
-                  if rc==78 and not err and out.startswith(hold) and out.endswith(b"\n") and out.count(b"\n")==1:
-                      label=out[len(hold):-1]
-                      # The exact reviewed child owner already filters to its finite
-                      # source-derived labels. Project that bounded typed scalar only.
-                      need(re.fullmatch(rb"[A-Za-z0-9-]{1,128}",label) is not None,"kernel-terminal")
-                      print("FLITZ_KERNEL_CARRIER_HOLD "+label.decode("ascii"),flush=True)
-                      raise SystemExit(78)
-                  raise Hold("kernel-terminal")
-              need(not err and out.startswith(pref) and out.endswith(b"\n") and out.count(b"\n")==1,"kernel-wire")
-              v=strict(out[len(pref):-1])
-              need(set(v)=={"repo","head","run","image","abi","kernel","negative_controls","source_reads","output","receipt","supplier","project","profile","provider"} and
-                   v["repo"]==identity["GITHUB_REPOSITORY"] and v["head"]==identity["GITHUB_SHA"] and v["run"]==identity["GITHUB_RUN_ID"] and
-                   v["image"]==image and type(v["abi"]) is int and 6<=v["abi"]<=8 and
-                   type(v["kernel"]) is str and re.fullmatch(r"[A-Za-z0-9._+~-]{1,128}",v["kernel"]) is not None and
-                   type(v["negative_controls"]) is int and v["negative_controls"]==22 and type(v["source_reads"]) is int and v["source_reads"]==3 and
-                   v["output"] is True and all(v[k] is False for k in ("supplier","project","profile","provider")),"kernel-result")
-              p=v["receipt"];need(type(p) is list and len(p)==2 and type(p[0]) is int and 0<p[0]<=65536 and
-                                  type(p[1]) is str and re.fullmatch(r"[0-9a-f]{64}",p[1]) is not None,"kernel-receipt")
-              receipt=runner/("flitz-project-kernel-neutral-"+identity["GITHUB_RUN_ID"]+"-1")/"receipt.json"
-              own(receipt.parent);raw,m=held(receipt,p[0],tuple(p));report=strict(raw)
-              need(report["schema"]=="flitz-linux-project-sandbox-hosted-neutral-v1" and report["job"]=="sandbox_preflight" and
-                   dict(report["identity"])["GITHUB_SHA"]==identity["GITHUB_SHA"] and
-                   dict(report["identity"])["GITHUB_RUN_ID"]==identity["GITHUB_RUN_ID"] and
-                   report["kernel_probe"]["probe"]["abi"]==v["abi"] and
-                   len(report["kernel_probe"]["probe"]["refusals"])==22 and
-                   all(report[k] is False for k in ("supplier","project","profile","provider")),"kernel-receipt-join")
-              rejoin();need(held(receipt,p[0],tuple(p))[1]==m,"kernel-receipt-rejoin")
-              print("FLITZ_KERNEL_CARRIER_PASS "+json.dumps(v,sort_keys=True,separators=(",",":")),flush=True)
+              # Diagnostic-only exact compact first-party source, bounded inverse before use.
+              comp=base64.b64decode(DIAGNOSTIC_B64,validate=True);decoder=zlib.decompressobj()
+              raw=decoder.decompress(comp,DIAGNOSTIC_PIN[0]+1)
+              need(decoder.eof and not decoder.unconsumed_tail and not decoder.unused_data and (len(raw),sha(raw))==DIAGNOSTIC_PIN and raw.isascii(),"diagnostic-pin")
+              diagnostic=stage/"fd_import_diagnostic.py";exclusive(diagnostic,raw)
+              diagnostic_mark=held(diagnostic,DIAGNOSTIC_PIN[0],DIAGNOSTIC_PIN)[1]
+              bodies=(("source/source.py",b"invented readonly source\n"),("fixtures/fixture.bin",b"invented readonly fixture\n"),
+                      ("tool/wheel.inert",b"invented readonly non-wheel\n"),("outside.bin",b"invented outside probe only\n"))
+              def identity_row(path,owner):
+                  safe_ancestors(path);st=path.lstat()
+                  need(stat.S_ISREG(st.st_mode) and st.st_uid==owner and st.st_nlink>=1 and path.resolve(strict=True)==path,"diagnostic-role")
+                  return (st.st_dev,st.st_ino,stat.S_IFMT(st.st_mode),st.st_rdev),mark(st)
+              def stock_meta(alias):
+                  need(alias in (Path("/usr/lib/x86_64-linux-gnu/libc.so.6"),Path("/usr/lib/x86_64-linux-gnu/libseccomp.so.2")),"diagnostic-stock-role")
+                  safe_ancestors(alias);st=alias.lstat();need(st.st_uid==0 and (stat.S_ISREG(st.st_mode) or stat.S_ISLNK(st.st_mode)) and not os.access(alias,os.W_OK),"diagnostic-stock-alias")
+                  q=alias.resolve(strict=True);need(q.is_relative_to(Path("/usr")),"diagnostic-stock-canonical")
+                  safe_ancestors(q)
+                  for p in (q,*q.parents,*alias.parents):
+                      m=p.lstat();need(m.st_uid==0 and not stat.S_ISLNK(m.st_mode) and not m.st_mode&0o022 and not os.access(p,os.W_OK),"diagnostic-stock-owner")
+                  row=identity_row(q,0)
+                  need(alias.resolve(strict=True)==q and mark(alias.lstat())==mark(st),"diagnostic-stock-rejoin")
+                  return row[0],row[1],str(q),mark(st)
+              libs=(Path("/usr/lib/x86_64-linux-gnu/libc.so.6"),Path("/usr/lib/x86_64-linux-gnu/libseccomp.so.2"))
+              known_libs=tuple(stock_meta(x) for x in libs)
+              script_row=identity_row(diagnostic,os.getuid());cp_row=identity_row(CP,0)
+              need(script_row[1]==diagnostic_mark and cp_row[1]==python_pin[2],"diagnostic-initial-mark")
+              statuses=[]
+              for mode in ("script","command"):
+                  root=work/("import-phase-"+mode);root.mkdir(mode=0o700);own(root)
+                  for name in ("source","fixtures","tool"):(root/name).mkdir(mode=0o700)
+                  refs=[]
+                  for relative,body in bodies:
+                      path=root/relative;exclusive(path,body,0o600)
+                      refs.append((path,body,held(path,1024,(len(body),sha(body)))[1],identity_row(path,os.getuid())[0]))
+                  roles=(script_row[0],cp_row[0],known_libs[0][0],known_libs[1][0],*(row[3] for row in refs))
+                  need(len(roles)==8,"diagnostic-role-count")
+                  wire=";".join(",".join(str(x) for x in row) for row in roles)
+                  argv=[str(CP),"-I","-S","-B"]+([str(diagnostic)] if mode=="script" else ["-c",raw.decode("ascii")])+[str(root),wire]
+                  rc,out,err=run("fd-import-"+mode,argv,work,minimal,45)
+                  rejoin()
+                  need(identity_row(diagnostic,os.getuid())==script_row and held(diagnostic,DIAGNOSTIC_PIN[0],DIAGNOSTIC_PIN)[1]==diagnostic_mark and
+                       identity_row(CP,0)==cp_row and tuple(stock_meta(x) for x in libs)==known_libs,"diagnostic-roles-post")
+                  for path,body,m,row in refs:
+                      need(held(path,1024,(len(body),sha(body)))[1]==m and identity_row(path,os.getuid())[0]==row,"diagnostic-body-post")
+                  if rc==0:
+                      need(not err and out==b"FLITZ_FD_IMPORT_DIAGNOSTIC CLEAR phases=19 kernel=NO supplier=NO project=NO\n","diagnostic-clear-wire")
+                      label="CLEAR";statuses.append(label)
+                  elif rc==78:
+                      if out==b"FLITZ_FD_IMPORT_DIAGNOSTIC HOLD invalid\n":raise Hold("diagnostic-invalid-"+mode)
+                      match=re.fullmatch(rb"FLITZ_FD_IMPORT_DIAGNOSTIC HOLD p(0|[1-9][0-9]?) n([1-9][0-9]{0,9}) (reg|dir|chr|blk|fifo|sock|link|other) k(0|[1-9][0-9]{0,2})\n",out)
+                      need(match is not None and 0<=int(match[1])<=18 and 3<=int(match[2])<=2147483647 and 0<=int(match[4])<=255,"diagnostic-hold-wire")
+                      label="HOLD-p"+match[1].decode("ascii")+"-n"+match[2].decode("ascii")+"-"+match[3].decode("ascii")+"-k"+match[4].decode("ascii")
+                      statuses.append(label)
+                  else:raise Unknown("carrier-unclassified-unknown")
+                  print("FLITZ_FD_IMPORT_CARRIER "+mode+" "+label+" stderr="+("YES" if err else "NO")+" kernel=NO supplier=NO project=NO",flush=True)
+              need(len(statuses)==2,"diagnostic-modes")
+              print("FLITZ_FD_IMPORT_CARRIER_COMPARE COMPLETE kernel=NO supplier=NO project=NO",flush=True)
+              if any(x!="CLEAR" for x in statuses):raise SystemExit(78)
 
           try:main()
           except Unknown as e:
-              labels={stage+suffix for stage in ("invented20","kernel-neutral22") for suffix in
+              labels={stage+suffix for stage in ("invented20","fd-import-script","fd-import-command") for suffix in
                       ("-launch-unknown","-timeout-unknown","-wait-unknown","-terminal-unknown","-group-unknown","-group-open-unknown","-capture-unknown")}
               print("FLITZ_KERNEL_CARRIER_UNKNOWN "+(str(e) if str(e) in labels else "carrier-unclassified-unknown"),flush=True)
               raise SystemExit(79) from None
