@@ -126,10 +126,10 @@ SHARED_ROLES = (
     ),
     (
         "tools/ci/test_flitz_security_event_route.py",
-        25685,
-        "66295b1fab5f6c04b1d0a5e92133fde9840e47a13589050ddb5037320a44f664",
-        "0b8b8bdb10495b2ec6fc3fa824517414a476c339",
-        "56477c165c9b646770a98e24b88cf8c7f641beac8d1899315ee3d43f687b6277",
+        25886,
+        "8afa8d526680ea717269b4caad17eae841601442b858fd7fc37a75bb0f04ad7c",
+        "f8b5a354b51c4f8d7255a0273ef4d7064538c0e3",
+        "5a7ded85ae07aa8427ed109299493b8e16df28a8e7b19113ea5e7fab86fa6360",
     ),
     (
         "tools/ci/test_flitz_security_route.py",
@@ -473,7 +473,7 @@ def check_roles(roles: tuple[SharedRole, ...], policy_raw: bytes, roster: dict, 
         if path == MATRIX_PATH:
             need(type(policy_raw) is bytes and policy_raw == role.body, "POLICY_BODY_JOIN")
             policy_seen = True
-    need(policy_seen and total == 381024, "SHARED_TOTAL")
+    need(policy_seen and total == 381225, "SHARED_TOTAL")
     need(
         audit.POLICY_SHA256 == POLICY_SHA256 and len(audit.read_policy(policy_raw)) == 47,
         "POLICY_SCHEMA",
