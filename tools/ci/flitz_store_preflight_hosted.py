@@ -140,10 +140,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "243d5c5e28f2e95678596d21cfaf97e1ad1f3815f7e75ee7257f690869b1336a"
     ],
     "LICENSING.md": [
-      170280,
-      "032b900cb6b4dc7723096ceade07a10a283d587714dee24e74a4f305a9c963ba",
-      "3d920dfa2999c3f8675f31b9d6c6aaf2c4b4679d",
-      "866a5d0abcbaab90ea9f17d368f6d5bd892ab84827469c54f41777dcc5054bb1"
+      171923,
+      "d632cce24027fce24bb09b62a84b9707d3e75e9ce6d09009b718c8cd7cc42c66",
+      "95dfe464539c2352a537aead8c8604a691a6313a",
+      "77988d1392cd9ee1032115cc48ae93608e7a4c1b3579f2c1c3d527096be2c9e4"
     ],
     "clean_product/CMakeLists.txt": [
       13628,
@@ -194,10 +194,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "3b94e4b0cf7da392382a8f978c6ef81b951a86aa4649a6a9f9c68a70d3788684"
     ],
     "tools/ci/flitz_license_provenance.py": [
-      25352,
-      "37fb8c8e299e232d490df8adaaf0d679ac346088f4e73f4286426eafcba70377",
-      "b333af2bdb6a4f6207a1e821aaaff9a8bb1adf02",
-      "e7e32ed1be21159e0854fa18739209c0ce74d1164342206ab7402159ad71d4bc"
+      26280,
+      "f9484966a2efbe50d1d47323271cca65c64d74da741b3d02144c943682179893",
+      "f75d269c69b671fa0ee185677e64c1548b90227f",
+      "7706626f4ae8e600d769acc974fcd4cf49a120515244fac178b8411abadd4cfc"
     ]
   },
   "strmt7/FlitzZip": {
@@ -232,10 +232,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "243d5c5e28f2e95678596d21cfaf97e1ad1f3815f7e75ee7257f690869b1336a"
     ],
     "LICENSING.md": [
-      277500,
-      "24d7494809e497eeb7a1844416924ad3705c2ee99cee3bea1c1387ccb97f05d1",
-      "941ca397b11d379abee89838d5cf4174457c10ce",
-      "32db25c5e231b6845c38525faac414de01fdbcf07c1337953585401daf721104"
+      281064,
+      "eef2ba4d9827d0b0d7b548e581f4ca6f5d94387753b5814d3216d946f9116028",
+      "09cc161cfa9f67d9327907255a31539058e05403",
+      "a82ef1702e285fac5ca2219cf17371ad7535a5348ba41cb70d8d1e20bd772285"
     ],
     "clean_product/CMakeLists.txt": [
       5179,
@@ -340,10 +340,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "1f9831f6cdf8017a8d43fde1325a71f36af95539f9d4b77874f1923461596620"
     ],
     "tools/ci/flitz_license_provenance.py": [
-      25352,
-      "37fb8c8e299e232d490df8adaaf0d679ac346088f4e73f4286426eafcba70377",
-      "b333af2bdb6a4f6207a1e821aaaff9a8bb1adf02",
-      "e7e32ed1be21159e0854fa18739209c0ce74d1164342206ab7402159ad71d4bc"
+      26280,
+      "f9484966a2efbe50d1d47323271cca65c64d74da741b3d02144c943682179893",
+      "f75d269c69b671fa0ee185677e64c1548b90227f",
+      "7706626f4ae8e600d769acc974fcd4cf49a120515244fac178b8411abadd4cfc"
     ]
   },
   "strmt7/FlitzRAM": {

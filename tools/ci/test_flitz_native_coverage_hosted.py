@@ -528,9 +528,7 @@ class Test(unittest.TestCase):
                 {"core": True, "originPublic": True, "noIncludes": True, "credentialsInConfig": False, "format": fmt},
             )
             self.assertTrue(
-                M.checkout_config(
-                    b.replace(repo.encode(), (repo + ".git").encode()), repo, fmt
-                )["originPublic"]
+                M.checkout_config(b.replace(repo.encode(), (repo + ".git").encode()), repo, fmt)["originPublic"]
             )
         with self.assertRaises(ValueError):
             M.checkout_config(config("strmt7/FlitzRAM", "sha256"), "strmt7/FlitzRAM", "sha256")

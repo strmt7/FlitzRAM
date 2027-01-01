@@ -102,12 +102,12 @@ PINS = {
     ),
     "tools/ci/flitz_security_coverage.py": (17469, "79deb0c2a3f77213d72b1ee85652ea8a31de5ba7fbb5cb3457f5495ad3a90c95"),
     "tools/ci/test_flitz_security_coverage.py": (
-        36133,
-        "3a4ddb4e5a4111590b166958368ac03fc5a2b9dcf7815f18613b55ce27bbb9d5",
+        36999,
+        "2f77117a5b05f761d469fe8386f9833bf51da51fdc30538921171a758bb2326c",
     ),
     "tools/ci/test_flitz_native_coverage_hosted.py": (
-        23067,
-        "c94ea855e28b6c9404575019e53b86efacb52dea970576c507a5794a7055a4f3",
+        23029,
+        "d5acc5d33918c972c2be1d0e83912dd3c842f9a81547f8e0ad9f874c17b53b95",
     ),
     "tools/ci/flitz_security_route.py": (20751, "0f14e3a523981586bff9521ff94a4410f9b34041bbf21e7817c963e500617a7a"),
     "tools/ci/flitz_security_event_route.py": (

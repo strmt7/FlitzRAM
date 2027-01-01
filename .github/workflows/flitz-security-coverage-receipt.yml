@@ -102,9 +102,9 @@ jobs:
               return workspace,temporary
           PINS={
               "flitz_security_coverage.py":(17469,"79deb0c2a3f77213d72b1ee85652ea8a31de5ba7fbb5cb3457f5495ad3a90c95"),
-              "test_flitz_security_coverage.py":(36133,"3a4ddb4e5a4111590b166958368ac03fc5a2b9dcf7815f18613b55ce27bbb9d5"),
+              "test_flitz_security_coverage.py":(36999,"2f77117a5b05f761d469fe8386f9833bf51da51fdc30538921171a758bb2326c"),
               "flitz_native_coverage_hosted.py":(47187,"ddc376e3258ad16d856c261f2466b4cc5f16963de45ed1bb52bf8afac6546843"),
-              "test_flitz_native_coverage_hosted.py":(23067,"c94ea855e28b6c9404575019e53b86efacb52dea970576c507a5794a7055a4f3"),
+              "test_flitz_native_coverage_hosted.py":(23029,"d5acc5d33918c972c2be1d0e83912dd3c842f9a81547f8e0ad9f874c17b53b95"),
           }
           import contextlib,io,json,re
           def put(path,b):
@@ -186,9 +186,9 @@ jobs:
               return workspace,temporary
           PINS={
               "flitz_security_coverage.py":(17469,"79deb0c2a3f77213d72b1ee85652ea8a31de5ba7fbb5cb3457f5495ad3a90c95"),
-              "test_flitz_security_coverage.py":(36133,"3a4ddb4e5a4111590b166958368ac03fc5a2b9dcf7815f18613b55ce27bbb9d5"),
+              "test_flitz_security_coverage.py":(36999,"2f77117a5b05f761d469fe8386f9833bf51da51fdc30538921171a758bb2326c"),
               "flitz_native_coverage_hosted.py":(47187,"ddc376e3258ad16d856c261f2466b4cc5f16963de45ed1bb52bf8afac6546843"),
-              "test_flitz_native_coverage_hosted.py":(23067,"c94ea855e28b6c9404575019e53b86efacb52dea970576c507a5794a7055a4f3"),
+              "test_flitz_native_coverage_hosted.py":(23029,"d5acc5d33918c972c2be1d0e83912dd3c842f9a81547f8e0ad9f874c17b53b95"),
           }
           import contextlib,io,json,re
           def put(path,b):
@@ -255,7 +255,7 @@ jobs:
 
           PINS = {
               "flitz_license_provenance.py": (26280, "f9484966a2efbe50d1d47323271cca65c64d74da741b3d02144c943682179893", "f75d269c69b671fa0ee185677e64c1548b90227f", "7706626f4ae8e600d769acc974fcd4cf49a120515244fac178b8411abadd4cfc"),
-              "test_flitz_license_provenance.py": (22966, "86288b46a8b2cb9a1683b1dfcc75b332d424078210bdc5355da932de5c7790bf", "d647e0e22051f55acd0261849877189304fb5541", "6f52326e08a76dec5396d09a18f507781d5be71ef9715dcc5df88dd6c952a76d"),
+              "test_flitz_license_provenance.py": (23017, "47027686b4d371f29f763cd42a1a8418a89370da7b563127c91b864f74b61814", "face69e711b8b02d70b524b263b38b884b6a11de", "1caae7c216def41e25b3787302471373b3ee7206cc6fe75e0db6b8c36c9bacaf"),
               "flitz_retail_source_map.py": (15710, "63f05012d89bc2d3594138254f34e40be310e2cfc619b9ae6b374c8691f183c4", "743759e477a21e67d2eacf5691cc354904424cb1", "af535cabbc778df53d636dd0539f2ab1312b8c0122fdb2219e16dd805f493cd9"),
               "test_flitz_retail_source_map.py": (20765, "cc7b033bc3232d510fb11aa24c93b11c4fc69e81f5f66408997f3061e695a8b6", "d4ca9297d6ea0490761cdfec7f26d0f7add3b566", "bd1ae19cb6d74a713264976015db75bb6daa7ea63fd1204838797113e5f16f61"),
               "flitz_retail_artifact_evidence.py": (37587, "8661e884cc929651abe000f3955e2abd20c6ec835a2fb3f7d7a3f3a0e5580eea", "a0a11996aafad3be023e59039ec6d6885b87d782", "ac9c787c1da984bcd7a8a578f55973fc69168429515131caf88e74b2de8cf6d5"),
@@ -812,9 +812,9 @@ jobs:
               return workspace,temporary
           PINS={
               "flitz_security_coverage.py":(17469,"79deb0c2a3f77213d72b1ee85652ea8a31de5ba7fbb5cb3457f5495ad3a90c95"),
-              "test_flitz_security_coverage.py":(36133,"3a4ddb4e5a4111590b166958368ac03fc5a2b9dcf7815f18613b55ce27bbb9d5"),
+              "test_flitz_security_coverage.py":(36999,"2f77117a5b05f761d469fe8386f9833bf51da51fdc30538921171a758bb2326c"),
               "flitz_native_coverage_hosted.py":(47187,"ddc376e3258ad16d856c261f2466b4cc5f16963de45ed1bb52bf8afac6546843"),
-              "test_flitz_native_coverage_hosted.py":(23067,"c94ea855e28b6c9404575019e53b86efacb52dea970576c507a5794a7055a4f3"),
+              "test_flitz_native_coverage_hosted.py":(23029,"d5acc5d33918c972c2be1d0e83912dd3c842f9a81547f8e0ad9f874c17b53b95"),
           }
           try:
               workspace,temporary=runtime()
@@ -848,7 +848,7 @@ jobs:
           PYTHONUSERBASE: ""
           SSLKEYLOGFILE: ""
           FLITZ_HELD_BOOTSTRAP_BYTES: "48139"
-          FLITZ_HELD_BOOTSTRAP_SHA256: "331b612d929a7cbc7095cb8ff4229796ebe3b01e679da4cd56c33e20897ed04b"
+          FLITZ_HELD_BOOTSTRAP_SHA256: "f71a03e321d4f167fbb712ee7ff0c71692b44ad517bb4c07fefa542b3610d916"
         run: |
           set -euo pipefail
           hold() { printf 'FLITZ_CURRENT_HELD_LAUNCHER_R1 HOLD phase=%s successor=NO\n' "$1"; exit 78; }
@@ -1277,7 +1277,7 @@ jobs:
           PYTHONUSERBASE: ""
           SSLKEYLOGFILE: ""
           FLITZ_HELD_BOOTSTRAP_BYTES: "48139"
-          FLITZ_HELD_BOOTSTRAP_SHA256: "331b612d929a7cbc7095cb8ff4229796ebe3b01e679da4cd56c33e20897ed04b"
+          FLITZ_HELD_BOOTSTRAP_SHA256: "f71a03e321d4f167fbb712ee7ff0c71692b44ad517bb4c07fefa542b3610d916"
           PRIOR_OUTCOME: ${{ steps.current-native-source.outcome }}
           STOCK_OUTCOME: ${{ steps.held-bootstrap-stock.outcome }}
           FLITZ_HELD_CURRENT_ADMISSION: AUTHORIZED_CURRENT_ONLY

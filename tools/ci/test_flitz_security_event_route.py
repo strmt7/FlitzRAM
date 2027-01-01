@@ -409,8 +409,19 @@ class Tests(unittest.TestCase):
             with self.assertRaises((event_route.Hold, ValueError)):
                 event_route.commit_identity(fmt, width, bad_head, bad_raw)
         with self.assertRaises(event_route.Hold):
-            event_route.event_record(route.canonical(dict(f[0], repository="strmt7/FlitzRAM", format=fmt,
-                                                          head=head, workflowSHA=head, before=old, after=head)))
+            event_route.event_record(
+                route.canonical(
+                    dict(
+                        f[0],
+                        repository="strmt7/FlitzRAM",
+                        format=fmt,
+                        head=head,
+                        workflowSHA=head,
+                        before=old,
+                        after=head,
+                    )
+                )
+            )
 
     def test_census_digest_count_shape_order_classes_alias_and_native(self):
         f = pair("strmt7/FlitzZip")

@@ -479,11 +479,14 @@ class Provenance(unittest.TestCase):
             "LICENSES/AGPL-3.0.txt": expected_old["LICENSES/AGPL-3.0.txt"],
             "LICENSES/Flitz-Noncommercial-1.0.txt": expected_old["LICENSE"],
         }
-        self.assertEqual(subject.RAM_MIXED_SHA256_PINS, {
-            "LICENSE": expected_mixed["LICENSE"],
-            "LICENSES/AGPL-3.0.txt": historical_old["LICENSES/AGPL-3.0.txt"],
-            "LICENSES/Flitz-Noncommercial-1.0.txt": historical_old["LICENSE"],
-        })
+        self.assertEqual(
+            subject.RAM_MIXED_SHA256_PINS,
+            {
+                "LICENSE": expected_mixed["LICENSE"],
+                "LICENSES/AGPL-3.0.txt": historical_old["LICENSES/AGPL-3.0.txt"],
+                "LICENSES/Flitz-Noncommercial-1.0.txt": historical_old["LICENSE"],
+            },
+        )
         expected_mixed["LICENSE"] = (*expected_mixed["LICENSE"][:2], "129ec85614fa8c7303afb4bf4cd14c599a160091")
         self.assertEqual(subject.MIXED_BOUNDARY_PINS[repo], expected_mixed)
 

@@ -827,22 +827,28 @@ class Tests(unittest.TestCase):
             m.census(e, c, missing, r)
 
     def test_blob_reader_payload_extent_and_native_refuse(self):
-        for fmt in ("sha1", "sha256"):
-            e, c, ls_tree_listing, _, _, blobs = fixture(fmt, "strmt7/FlitzRAM")
-
+        def readers(blob_rows):
             def wrong(h):
-                b = blobs[h]
+                b = blob_rows[h]
                 return len(b), iter([b[:-1] + bytes([b[-1] ^ 1])])
 
             def short(h):
-                b = blobs[h]
+                b = blob_rows[h]
                 return len(b) + 1, iter([b])
 
             def extra(h):
-                b = blobs[h]
+                b = blob_rows[h]
                 return len(b), iter([b, b"x"])
 
-            for f in (wrong, short, extra):
+            return wrong, short, extra
+
+        retained = []
+        for fmt in ("sha1", "sha256"):
+            e, c, ls_tree_listing, _, _, blobs = fixture(fmt, "strmt7/FlitzRAM")
+            bad_readers = readers(blobs)
+            retained.append((blobs, bad_readers))
+
+            for f in bad_readers:
                 with self.subTest(fmt=fmt, f=f.__name__), self.assertRaises(ValueError):
                     if fmt == "sha256":
                         _census(
@@ -850,6 +856,19 @@ class Tests(unittest.TestCase):
                         )
                     else:
                         m.census(e, c, ls_tree_listing, f)
+
+        # Both sets of callbacks still belong to their original fixture after
+        # the loop. A late capture of the other fixture cannot pass.
+        for blob_rows, (wrong, short, extra) in retained:
+            h = next(key for key, body in blob_rows.items() if body)
+            body = blob_rows[h]
+            for reader, expected_size, expected_parts in (
+                (wrong, len(body), [body[:-1] + bytes([body[-1] ^ 1])]),
+                (short, len(body) + 1, [body]),
+                (extra, len(body), [body, b"x"]),
+            ):
+                size, parts = reader(h)
+                self.assertEqual((size, list(parts)), (expected_size, expected_parts))
 
     def test_path_taxonomy_overlap(self):
         a, _, _ = self.census()
