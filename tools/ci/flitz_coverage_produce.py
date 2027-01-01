@@ -1701,6 +1701,54 @@ def group_executable_roles(targets, objects):
     return sorted(executables)
 
 
+def cmake_group_target_row(target, objects):
+    """Object-library artifacts are metadata, not separately linked groups.
+
+    CMake single-config Ninja uses a literal . config directory within each
+    target's support directory. The file API can retain that component.
+    Accept only this named target directory spelling on OBJECT_LIBRARY
+    rows; never use it to open object files or normalize linked artifacts.
+    The prior default graph and Ninja dependency proof remain mandatory.
+    """
+    require(type(target) is dict and type(target.get("type")) is str, "group-object-kind")
+    kind = target["type"]
+    entries = target.get("artifacts", [])
+    require(type(entries) is list and len(entries) <= 512, "group-object-kind")
+    paths = []
+    for item in entries:
+        keyset(item, "path")
+        paths.append(item["path"])
+    if kind != "OBJECT_LIBRARY":
+        return {"type": kind, "artifacts": [safe_name(path) for path in paths]}
+    label = target.get("name")
+    require(
+        type(label) is str and re.fullmatch(r"[A-Za-z0-9._+-]{1,256}", label) is not None
+        and label not in (".", "..") and not label.endswith("."),
+        "group-object-kind",
+    )
+    names = []
+    for path in paths:
+        require(
+            type(path) is str and 0 < len(path) <= 1024
+            and re.fullmatch(r"[A-Za-z0-9._ +/@-]+", path) is not None,
+            "path-syntax",
+        )
+        parts = path.split("/")
+        support = [
+            i for i in range(len(parts) - 1) if parts[i] == "CMakeFiles" and parts[i + 1] == label + ".dir"
+        ]
+        require(len(support) == 1, "group-object-kind")
+        i = support[0] + 2
+        if "." in parts:
+            require(parts.count(".") == 1 and parts.index(".") == i, "path-components")
+            del parts[i]
+        name = safe_name("/".join(parts))
+        require(i < len(parts) and name.endswith(".o") and name not in objects, "group-object-kind")
+        require(name not in names, "group-object-roster")
+        names.append(name)
+    return {"type": kind, "artifacts": names}
+
+
 def cmake_group_executables(build, objects):
     """Join the exact fresh CMake configuration to the earlier default graph output."""
     reply = build / ".cmake" / "api" / "v1" / "reply"
@@ -1712,9 +1760,15 @@ def cmake_group_executables(build, objects):
     require(len(configs) == 1 and configs[0]["name"] == "Release", "configuration")
     require(Path(model["paths"]["build"]).resolve(strict=True) == build, "model-root")
     rows = []
+    object_metadata = set()
     for row in configs[0]["targets"]:
         target = decode(immutable_file(inside(reply, row["jsonFile"])))
-        rows.append({"type": target["type"], "artifacts": [safe_name(a["path"]) for a in target.get("artifacts", [])]})
+        group_row = cmake_group_target_row(target, objects)
+        if group_row["type"] == "OBJECT_LIBRARY":
+            names = set(group_row["artifacts"])
+            require(not object_metadata.intersection(names), "group-object-roster")
+            object_metadata.update(names)
+        rows.append(group_row)
     return group_executable_roles(rows, objects)
 
 

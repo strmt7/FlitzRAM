@@ -16,6 +16,8 @@ from flitz_coverage_produce import (
     binary_profile_partition,
     child_diagnostic,
     classify,
+    cmake_group_executables,
+    cmake_group_target_row,
     cmake_version,
     config_read,
     coverage_source_lists,
@@ -949,6 +951,93 @@ class ProducerControls(unittest.TestCase):
         ):
             with self.subTest(reason=reason), self.assertRaisesRegex(Hold, reason):
                 group_executable_roles(rows, objects)
+
+
+    def test_cmake_single_ninja_object_library_dot_is_metadata_only(self):
+        object_row = {
+            "type": "OBJECT_LIBRARY",
+            "name": "core",
+            "artifacts": [
+                {"path": "CMakeFiles/core.dir/./src/a.cpp.o"},
+                {"path": "CMakeFiles/core.dir/src/b.cpp.o"},
+            ],
+        }
+        objects = {"bin/a": {}, "lib/core.a": {}}
+        row = cmake_group_target_row(object_row, objects)
+        self.assertEqual(
+            row, {"type": "OBJECT_LIBRARY", "artifacts": [
+                "CMakeFiles/core.dir/src/a.cpp.o", "CMakeFiles/core.dir/src/b.cpp.o",
+            ]}
+        )
+        executable = {"type": "EXECUTABLE", "artifacts": [{"path": "bin/a"}]}
+        archive = {"type": "STATIC_LIBRARY", "artifacts": [{"path": "lib/core.a"}]}
+        self.assertEqual(
+            group_executable_roles([row, cmake_group_target_row(executable, objects),
+                                    cmake_group_target_row(archive, objects)], objects),
+            ["bin/a"],
+        )
+        # The original strict linked artifact spelling is not relaxed.
+        for kind in ("EXECUTABLE", "STATIC_LIBRARY"):
+            with self.assertRaisesRegex(Hold, "path-components"):
+                cmake_group_target_row({**object_row, "type": kind}, objects)
+
+    def test_cmake_object_library_metadata_path_and_alias_refusals(self):
+        base = {"type": "OBJECT_LIBRARY", "name": "core"}
+        paths = (
+            "CMakeFiles/core.dir/./../x.o",
+            "CMakeFiles/core.dir/src/./x.o",
+            "CMakeFiles/./core.dir/x.o",
+            "CMakeFiles/core.dir/././x.o",
+            "CMakeFiles/core.dir//x.o",
+            "/CMakeFiles/core.dir/./x.o",
+            "CMakeFiles/other.dir/./x.o",
+            "CMakeFiles/core.dir/./x.a",
+            "CMakeFiles/core.dir/.",
+            "CMakeFiles/core.dir/CMakeFiles/core.dir/./x.o",
+        )
+        for path in paths:
+            with self.subTest(path=path), self.assertRaises(Hold):
+                cmake_group_target_row({**base, "artifacts": [{"path": path}]}, {"bin/a": {}})
+        alias = "CMakeFiles/core.dir/x.o"
+        dotted = "CMakeFiles/core.dir/./x.o"
+        with self.assertRaisesRegex(Hold, "group-object-kind"):
+            cmake_group_target_row({**base, "artifacts": [{"path": dotted}]}, {alias: {}})
+        with self.assertRaisesRegex(Hold, "group-object-roster"):
+            cmake_group_target_row({**base, "artifacts": [{"path": dotted}, {"path": alias}]}, {"bin/a": {}})
+        for row in ({**base, "artifacts": [{}]}, {**base, "artifacts": "bad"},
+                    {"type": "OBJECT_LIBRARY", "artifacts": [{"path": dotted}]}):
+            with self.assertRaises(Hold):
+                cmake_group_target_row(row, {"bin/a": {}})
+
+    def test_cmake_file_api_binary_groups_join_object_metadata_without_file_access(self):
+        with tempfile.TemporaryDirectory() as td:
+            build = Path(td)
+            reply = build / ".cmake" / "api" / "v1" / "reply"
+            reply.mkdir(parents=True)
+            index = {"reply": {"codemodel-v2": {"jsonFile": "model.json"}}}
+            model = {"paths": {"build": str(build)}, "configurations": [{"name": "Release", "targets": [
+                {"jsonFile": "exe.json"}, {"jsonFile": "obj.json"}, {"jsonFile": "lib.json"},
+            ]}]}
+            target = {
+                "type": "OBJECT_LIBRARY", "name": "core",
+                "artifacts": [{"path": "CMakeFiles/core.dir/./src/a.cpp.o"}],
+            }
+            rows = {
+                "index-fixed.json": index, "model.json": model,
+                "exe.json": {"type": "EXECUTABLE", "name": "a", "artifacts": [{"path": "bin/a"}]},
+                "obj.json": target,
+                "lib.json": {"type": "STATIC_LIBRARY", "name": "lib", "artifacts": [{"path": "lib/core.a"}]},
+            }
+            for path, obj in rows.items():
+                (reply / path).write_bytes(wire(obj))
+            # All three artifact names are deliberately absent. This stage
+            # consumes metadata only; the earlier real graph owns existence,
+            # byte and Ninja dependency evidence.
+            self.assertEqual(cmake_group_executables(build, {"bin/a": {}, "lib/core.a": {}}), ["bin/a"])
+            target["artifacts"] = [{"path": "CMakeFiles/core.dir/./../a.o"}]
+            (reply / "obj.json").write_bytes(wire(target))
+            with self.assertRaises(Hold):
+                cmake_group_executables(build, {"bin/a": {}, "lib/core.a": {}})
 
     def test_group_export_diagnostic_uses_closed_existing_labels(self):
         raw = b"warning: 7 functions have mismatched data\n"
