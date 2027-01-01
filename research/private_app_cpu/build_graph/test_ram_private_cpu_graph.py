@@ -2,11 +2,28 @@
 
 import pathlib
 import unittest
+from types import MappingProxyType
 
 import ram_private_cpu_graph as g
 
+BOUND_SOURCE_BODIES = None
+
+
+def bound_bodies(bound):
+    names = tuple(path for path, _n, _h, _git in g.PINS)
+    if (
+        type(bound) is not MappingProxyType
+        or not all(type(key) is str for key in bound)
+        or set(bound) != set(names)
+        or not all(type(value) is bytes for value in bound.values())
+    ):
+        raise ValueError("fixed graph fixture binding")
+    return tuple(g.Body(path, bound[path]) for path in names)
+
 
 def bodies():
+    if BOUND_SOURCE_BODIES is not None:
+        return bound_bodies(BOUND_SOURCE_BODIES)
     # The separately admitted immutable fixture directory supplies these
     # exact paths. This test is not a filesystem-custody primitive.
     root = pathlib.Path(__file__).parent
@@ -63,6 +80,20 @@ class Graph(unittest.TestCase):
     def test_roster(self):
         for value in (list(self.roles), (), self.roles[:-1], self.roles + self.roles[:1]):
             self.hold("ROSTER", g.verify_graph, value)
+        # Explicit historical fixture input is immutable and exactly rostered.
+        values = {row.path: row.raw for row in self.roles}
+        bound = MappingProxyType(values)
+        self.assertEqual(bound_bodies(bound), self.roles)
+        first = self.roles[0].path
+        for bad in (
+            values,
+            MappingProxyType({p: raw for p, raw in values.items() if p != first}),
+            MappingProxyType(values | {"extra": b"x"}),
+            MappingProxyType(values | {first: bytearray(values[first])}),
+            MappingProxyType(values | {1: b"x"}),
+        ):
+            with self.assertRaisesRegex(ValueError, "^fixed graph fixture binding$"):
+                bound_bodies(bad)
 
     def test_role(self):
         for value in (
