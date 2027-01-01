@@ -1259,8 +1259,8 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV)
   )
   require_exact_role(
     "research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp"
-    24015
-    "7af4c912e50eece19194164cf049447d44f9b695832a98dbf13f1e958bb9d72b"
+    24012
+    "8c24056e18b7e5329ce1ce7ecd86d340f670fcdbf8fa7a4c5fc6700f1f594d6b"
   )
   require_exact_role(
     "research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp"

@@ -29,7 +29,7 @@ constexpr std::uint64_t reserve=2097152ULL,availability=33698040ULL;
 struct ConfigRow {w::Config input;bool valid;std::uint64_t effective;};
 constexpr ConfigRow configs[]{
     {{1048575ULL,10ULL,5ULL},false,0ULL},
-    {{1048576ULL,10ULL,5ULL},true,2097152ULL},
+    {{1048576ULL,10ULL,5ULL},true,reserve},
     {{17178820608ULL,1000ULL,1000ULL},true,17179869184ULL},
     {{17178820609ULL,10ULL,5ULL},false,0ULL},
     {{1048576ULL,0ULL,1ULL},false,0ULL},
