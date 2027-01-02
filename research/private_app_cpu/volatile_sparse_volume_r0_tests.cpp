@@ -1,5 +1,7 @@
 // Frozen invented logical-volume controls. No file, native call or real sampler.
 #include "volatile_sparse_volume_r0.hpp"
+// The two separate portable templates consume the same native sampler gate.
+#include "volatile_sparse_volume_direct_read_r0.hpp"
 #if defined(FLITZ_PRIVATE_V1_STORE_TEST_PROBE) != defined(FLITZ_PRIVATE_V1_BATCH_READ_TEST_PROBE)
 #error "Use the two maintained probe macros together."
 #endif
@@ -505,13 +507,176 @@ void run_sequence(){
          "final max admitted, then no successor raw sample");
     ++ordinal;need(ordinal==2U,"two scalar max controls");
 }
+// Additive separate fake graphs exercise both consumers of the shared gate.
+// Preserve every original frozen row and aggregate; no mount/native sampler.
+enum class PrecontactAction : std::uint8_t {
+    normal,sample_stop,tick_stop,sample_forged,tick_payload,sample_started,tick_started
+};
+struct PrecontactSampler {
+    PrecontactAction action{};
+    std::atomic_bool* token{};
+    std::uint64_t sequence{};
+    std::size_t starts{},samples{},ticks{},retires{};
+    bool active{},failed{},terminal{};
+    n::Lifecycle start(std::uint64_t bracket,const std::atomic_bool& stop) noexcept {
+        need(bracket==v::bracket&&!active&&!terminal&&token==&stop&&!stop.load(std::memory_order_seq_cst),"new graph start");
+        ++starts;active=true;return {n::Status::ready};
+    }
+    n::Observation sample(const std::atomic_bool& stop) noexcept {
+        need(active&&!failed&&!terminal&&token==&stop&&!stop.load(std::memory_order_seq_cst),"new graph sample");
+        ++samples;
+        if(action==PrecontactAction::sample_forged)return {n::Status::cancelled_before_contact};
+        if(action==PrecontactAction::sample_stop||action==PrecontactAction::sample_started){
+            token->store(true,std::memory_order_seq_cst);
+            if(action==PrecontactAction::sample_started){failed=true;return {n::Status::cancelled};}
+            return {n::Status::cancelled_before_contact};
+        }
+        ++sequence;
+        return {n::Status::observed,n::Uncertain::none,
+                p::Sample{p::Level::clear,sequence,1000U*sequence,2147483648ULL,2147483648ULL},1000U*sequence+1U};
+    }
+    n::Tick read_tick(const std::atomic_bool& stop) noexcept {
+        need(active&&!failed&&!terminal&&token==&stop&&!stop.load(std::memory_order_seq_cst),"new graph tick");
+        ++ticks;
+        if(action==PrecontactAction::tick_stop||action==PrecontactAction::tick_payload||
+           action==PrecontactAction::tick_started){
+            token->store(true,std::memory_order_seq_cst);
+            if(action==PrecontactAction::tick_started){failed=true;return {n::Status::cancelled};}
+            if(action==PrecontactAction::tick_payload)return {n::Status::cancelled_before_contact,n::Uncertain::none,1U};
+            return {n::Status::cancelled_before_contact};
+        }
+        return {n::Status::tick,n::Uncertain::none,1000U*sequence+2U};
+    }
+    n::Lifecycle retire() noexcept {
+        need(active&&!terminal,"new graph known retire only");
+        ++retires;active=false;terminal=true;return {n::Status::retired};
+    }
+};
+template<class VolumeT,class ReplyT> struct PrecontactGraph {
+    PrecontactSampler sampler{};
+    VolumeT volume{sampler};
+    ReplyT reply{};
+    std::array<std::atomic_bool,8U> stops{};
+    std::array<bool,8U> requested{};
+    std::size_t next{};
+};
+template<class VolumeT,class CommandT,class ReplyT,class PhaseT,class StatusT,class OpT>
+void run_precontact_variant() {
+    using A=PrecontactAction;
+    using Graph=PrecontactGraph<VolumeT,ReplyT>;
+    // Retain every held fake graph without destructor or retry until process
+    // termination, matching the original frozen owner's custody convention.
+    constexpr std::size_t owners=7U;
+    alignas(Graph) static std::byte arena[sizeof(Graph)*owners]{};
+    std::size_t constructed=0U;
+    auto new_graph=[&]() -> Graph& {
+        need(constructed<owners,"new graph cap");
+        return *::new(static_cast<void*>(arena+sizeof(Graph)*constructed++)) Graph{};
+    };
+    auto step=[](Graph& g,A action,CommandT cmd,View in,Mutable out) {
+        need(g.next<g.stops.size(),"new distinct stop cap");
+        auto& stop=g.stops[g.next++];
+        need(!stop.load(std::memory_order_seq_cst),"new distinct stop");
+        g.sampler.action=action;g.sampler.token=&stop;
+        const auto result=g.volume.dispatch(cmd,in,out,g.reply,stop);
+        g.requested[g.next-1U]=action!=A::normal&&action!=A::sample_forged;
+        for(std::size_t i=0U;i<g.next;++i)
+            need(g.stops[i].load(std::memory_order_seq_cst)==g.requested[i],"new current and every earlier stop retained");
+        return result;
+    };
+    auto untouched_output=[](const auto& out) {
+        return std::all_of(out.begin(),out.end(),[](Byte b){return b==canary;});
+    };
+    auto no_admission=[](const ReplyT& r,bool tick) {
+        const auto& c=r.calls;
+        need(c.start==0U&&c.sample==1U&&c.tick==static_cast<std::size_t>(tick)&&
+             c.create==0U&&c.batch==0U&&c.apply==0U&&c.erase==0U&&c.close==0U&&c.retire==0U&&
+             c.parent_consumed==0U&&c.child_consumed==0U&&!r.published&&r.written==0U,"no child or public output before contact refusal");
+        if constexpr(requires {c.direct;})need(c.direct==0U,"no direct read on refusal");
+    };
+    auto close_known=[&](Graph& g,std::uint64_t generation,bool had_store) {
+        need(step(g,A::normal,CommandT{OpT::close,generation,0U,0U,true},{},{})==StatusT::closed&&
+             g.reply.snapshot.phase==PhaseT::retired&&!g.reply.snapshot.store_open&&
+             g.reply.calls.close==static_cast<std::size_t>(had_store)&&g.reply.calls.retire==1U&&
+             g.sampler.retires==1U&&g.sampler.terminal&&!g.sampler.active,"known closure after distinct new request");
+        g.~Graph();
+    };
+    auto open_known=[&](Graph& g) {
+        need(step(g,A::normal,CommandT{OpT::open,0U,0U,0U,true},{},{})==StatusT::opened&&
+             g.reply.snapshot.phase==PhaseT::open&&g.reply.snapshot.raw_sequence==1U&&
+             g.reply.snapshot.generation==0U&&g.reply.snapshot.parent.sequence==1U&&g.reply.snapshot.child.sequence==1U,
+             "new open exact identities");
+    };
+    auto& positive=new_graph();open_known(positive);
+    std::array<Byte,v::sector> input{},out{};
+    for(std::size_t i=0U;i<input.size();++i)input[i]=static_cast<Byte>((17U*i+3U)&255U);
+    need(step(positive,A::normal,CommandT{OpT::write,0U,0U,input.size(),true},View(input),{})==StatusT::committed&&
+         positive.reply.snapshot.generation==1U&&positive.reply.snapshot.raw_sequence==2U&&
+         positive.reply.snapshot.parent.sequence==2U&&positive.reply.snapshot.child.sequence==2U,"new retained bytes");
+    const auto anchor=positive.reply.snapshot;
+    for(const auto action:std::array{A::sample_stop,A::tick_stop}){
+        out.fill(canary);
+        need(step(positive,action,CommandT{OpT::read,1U,0U,out.size(),true},{},Mutable(out))==StatusT::cancelled&&
+             untouched_output(out),"cancelled read never publishes");
+        no_admission(positive.reply,action==A::tick_stop);
+        auto expected=anchor;
+        if(action==A::tick_stop){expected.raw_sequence=3U;expected.raw_time=3001U;}
+        need(positive.reply.snapshot==expected&&positive.sampler.sequence==expected.raw_sequence&&
+             !positive.sampler.failed&&positive.sampler.active,"only completed raw sample is retained");
+    }
+    out.fill(canary);
+    need(step(positive,A::normal,CommandT{OpT::read,1U,0U,out.size(),true},{},Mutable(out))==StatusT::restored&&
+         out==input&&positive.reply.published&&positive.reply.written==out.size()&&
+         positive.reply.snapshot.raw_sequence==4U&&positive.reply.snapshot.parent.sequence==4U&&
+         positive.reply.snapshot.child.sequence==4U&&positive.reply.snapshot.generation==1U&&
+         positive.reply.snapshot.pages==anchor.pages,"subsequent fresh read restores retained bytes");
+    if constexpr(requires {positive.reply.calls.direct;})
+        need(positive.reply.calls.direct==1U&&positive.reply.calls.batch==0U,"direct path exercised");
+    else need(positive.reply.calls.batch==1U,"ordinary batch path exercised");
+    close_known(positive,1U,true);
+    for(const auto action:std::array{A::sample_stop,A::tick_stop}){
+        auto& fresh=new_graph();
+        need(step(fresh,action,CommandT{OpT::open,0U,0U,0U,true},{},{})==StatusT::cancelled&&
+             fresh.reply.snapshot.phase==PhaseT::ready_empty&&!fresh.reply.snapshot.store_open&&
+             fresh.reply.snapshot.generation==0U&&fresh.reply.snapshot.parent==p::Cursor{}&&
+             fresh.reply.snapshot.child==p::Cursor{}&&fresh.reply.calls.create==0U&&
+             fresh.reply.snapshot.raw_sequence==static_cast<std::uint64_t>(action==A::tick_stop),
+             "one-shot before admission open cancellation remains close-only");
+        close_known(fresh,0U,false);
+    }
+    for(const auto action:std::array{A::sample_forged,A::tick_payload,A::sample_started,A::tick_started}){
+        auto& g=new_graph();open_known(g);out.fill(canary);
+        const bool began=action==A::sample_started||action==A::tick_started;
+        const bool tick=action==A::tick_payload||action==A::tick_started;
+        const auto result=step(g,action,CommandT{OpT::read,0U,0U,out.size(),true},{},Mutable(out));
+        need(result==(began?StatusT::sampler_failed:StatusT::held)&&untouched_output(out)&&
+             g.reply.snapshot.phase==(began?PhaseT::failed_known:PhaseT::held),"forged or started cancellation refuses");
+        no_admission(g.reply,tick);
+        const auto before=g.volume.cached_snapshot();
+        const auto samples=g.sampler.samples,ticks=g.sampler.ticks;
+        need(step(g,A::normal,CommandT{OpT::read,0U,0U,out.size(),true},{},Mutable(out))==
+             (began?StatusT::state:StatusT::held)&&untouched_output(out)&&g.volume.cached_snapshot()==before&&
+             g.sampler.samples==samples&&g.sampler.ticks==ticks,"no successor after failed or unknown");
+        if(began)close_known(g,0U,true);
+        else need(step(g,A::normal,CommandT{OpT::close,0U,0U,0U,true},{},{})==StatusT::held&&
+                  g.volume.cached_snapshot()==before&&g.sampler.retires==0U,"unknown remains held, not retired");
+    }
+    need(constructed==owners,"all seven additional graph cases");
+}
+void run_precontact(){
+    active="precontact-both-volume-owners";ordinal=0U;
+    run_precontact_variant<v::VolatileSparseVolumeR0<PrecontactSampler>,v::Command,v::Reply,v::Phase,v::Status,v::Op>();
+    namespace direct=flitz::research::private_v1_sparse_volume_direct;
+    run_precontact_variant<direct::VolatileSparseVolumeDirectReadR0<PrecontactSampler>,direct::Command,direct::Reply,
+                          direct::Phase,direct::Status,direct::Op>();
+}
 } // namespace
 int main(){
-    run_rows();run_thresholds();run_sequence();
+    run_rows();run_thresholds();run_sequence();run_precontact();
     std::cout<<"RAM_VOLATILE_SPARSE_R0 PASS rows="<<(probe_lane?122U:107U)
              <<" owners="<<(probe_lane?20U:17U)<<" thresholds=18 max=2 samples="<<(probe_lane?90U:78U)
              <<" parent="<<(probe_lane?84U:72U)<<" child="<<(probe_lane?63U:51U)
              <<" restoredBytes="<<(probe_lane?1067008U:1063936U)
-             <<" native=NO realPressure=NO mount=NO default=UNCHANGED\n";
+             <<" precontactVariants=2 precontactGraphs=14 native=NO realPressure=NO mount=NO default=UNCHANGED\n";
     return 0;
 }

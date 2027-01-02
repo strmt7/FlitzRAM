@@ -119,6 +119,10 @@ inline Status known_child(s::Status v) noexcept {
         if(!sequence_available(raw_sequence_))return fail_sampler(Status::sequence_exhausted);
         ++out.calls.sample;last_sample_=sampler_.sample(stop);
         if(last_sample_.uncertain!=n::Uncertain::none)return hold();
+        if(last_sample_.status==n::Status::cancelled_before_contact){
+            if(!blank_sample(last_sample_)||!stopped(stop))return hold();
+            return Status::cancelled;
+        }
         if(last_sample_.status!=n::Status::observed){
             if(!blank_sample(last_sample_)||!known_sample_failure(last_sample_.status))return hold();
             return fail_sampler(Status::sampler_failed);
@@ -131,6 +135,12 @@ inline Status known_child(s::Status v) noexcept {
         if(stopped(stop))return Status::cancelled;
         ++out.calls.tick;last_tick_=sampler_.read_tick(stop);
         if(last_tick_.uncertain!=n::Uncertain::none)return hold();
+        // raw_sequence_/raw_time_ already include the completed sample; no
+        // parent/child admission has occurred and no new tick is published.
+        if(last_tick_.status==n::Status::cancelled_before_contact){
+            if(last_tick_.now_ms!=0U||!stopped(stop))return hold();
+            return Status::cancelled;
+        }
         if(last_tick_.status!=n::Status::tick){
             if(last_tick_.now_ms!=0U||(last_tick_.status!=n::Status::clock&&last_tick_.status!=n::Status::cancelled))
                 return hold();

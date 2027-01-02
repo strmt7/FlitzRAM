@@ -251,6 +251,12 @@ template<class Sampler> class WorkerCore final {
             out.sample_called=true;const auto sample=sampler_.sample(stop);
             report_native(sample.status,sample.uncertain);
             if(sample.uncertain!=native::Uncertain::none)return hold();
+            // The native ready graph was never contacted by this sample;
+            // no sequence or pressure-controller cursor was consumed.
+            if(sample.status==native::Status::cancelled_before_contact){
+                if(!default_sample(sample)||!stopped(stop))return hold();
+                return finish(Status::cancelled);
+            }
             if(sample.status!=native::Status::observed){
                 if(!default_sample(sample)||!known_sample_failure(sample.status))return hold();
                 return failed();
@@ -263,6 +269,12 @@ template<class Sampler> class WorkerCore final {
             out.tick_called=true;const auto tick=sampler_.read_tick(stop);
             report_native(tick.status,tick.uncertain);
             if(tick.uncertain!=native::Uncertain::none)return hold();
+            // The preceding observational sample DID complete: preserve
+            // last_sequence_/last_time_. No use-tick or controller consumed it.
+            if(tick.status==native::Status::cancelled_before_contact){
+                if(tick.now_ms!=0U||!stopped(stop))return hold();
+                return finish(Status::cancelled);
+            }
             if(tick.status!=native::Status::tick){
                 if(tick.now_ms!=0U||(tick.status!=native::Status::clock&&tick.status!=native::Status::cancelled))
                     return hold();

@@ -184,7 +184,7 @@ Observation Win32PressureSessionV1::sample(const std::atomic_bool& stop) noexcep
     if(!ready_exact())return phase_==Phase::unknown?
         Observation{Status::ownership_unknown,unknown_slots()}:Observation{Status::state};
     if(sequence_==(std::numeric_limits<std::uint64_t>::max)())return {Status::exhausted};
-    if(stopped(stop))return {Status::cancelled};
+    if(stopped(stop))return {Status::cancelled_before_contact};
     const std::uint64_t begin=::GetTickCount64();
     if(begin<last_end_)return fail_sample(Status::clock);
     std::array<int,2> before{},after{};
@@ -228,7 +228,7 @@ Tick Win32PressureSessionV1::read_tick(const std::atomic_bool& stop) noexcept {
     const Unlock unlock{busy_};
     if(!ready_exact())return phase_==Phase::unknown?
         Tick{Status::ownership_unknown,unknown_slots()}:Tick{Status::state};
-    if(stopped(stop))return {Status::cancelled};
+    if(stopped(stop))return {Status::cancelled_before_contact};
     const std::uint64_t now=::GetTickCount64();
     if(now<last_end_){phase_=Phase::failed;return {Status::clock};}
     if(stopped(stop)){phase_=Phase::failed;return {Status::cancelled};}

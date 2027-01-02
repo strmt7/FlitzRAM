@@ -13,8 +13,14 @@ namespace pressure=flitz::research::private_v1_pressure;
 enum class Status : std::uint8_t {
     state, busy, alias, config, cancelled, start_failed, start_cancelled,
     ready, retired, exhausted, clock, age, query_failure, query_shape,
-    ownership_unknown, memory_failure, memory_shape, observed, tick
+    ownership_unknown, memory_failure, memory_shape, observed, tick,
+    // Stop observed before the first native call in sample/read_tick only.
+    // Appended so every earlier typed status retains its numeric identity.
+    cancelled_before_contact
 };
+static_assert(static_cast<std::uint8_t>(Status::cancelled)==4U&&
+              static_cast<std::uint8_t>(Status::tick)==18U&&
+              static_cast<std::uint8_t>(Status::cancelled_before_contact)==19U);
 enum class Uncertain : std::uint8_t { none=0, low=1, high=2, both=3 };
 struct Lifecycle {
     Status status{Status::state};
@@ -51,6 +57,8 @@ class Win32PressureSessionV1 final {
     // stable, separate, monotonically requested atomic; a late request after
     // the final sequentially consistent load may race with success.
     [[nodiscard]] Lifecycle start(std::uint64_t maximum_bracket_ms,const std::atomic_bool& stop) noexcept;
+    // Only cancelled_before_contact retains the ready graph on cancellation.
+    // Started-sample cancellation retains the failed/retire-only distinction.
     [[nodiscard]] Observation sample(const std::atomic_bool& stop) noexcept;
     // At actual use of a sample, obtain a fresh tick (not a stale end value).
     // No sample sequence is consumed; the pressure store still evaluates its

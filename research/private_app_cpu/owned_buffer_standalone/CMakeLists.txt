@@ -323,8 +323,8 @@ owned_buffer_require_exact_role(
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/common_block_store/win32_pressure_session_v1.hpp"
-  3812
-  "8b44e104642e3956809b8520d9d9d36b66968974858ea5b58674a7c336bd7592"
+  4358
+  "76f6180517681705347df31a9afa3938dea9848d36a6688fcf61007df09a2889"
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/owned_buffer_workspace_v1.hpp"
@@ -378,8 +378,8 @@ owned_buffer_require_exact_role(
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp"
-  18667
-  "a059c0627db0bb4019a8ae07e5e2b34ccdf34befc65143fd9268bc69359619ed"
+  19378
+  "e6c9188f91f594fa208e3d83d201d8d7540cf7b597f1a1f42a4469d83ac618bf"
 )
 owned_buffer_require_exact_role(
   "research/private_app_cpu/private_workspace_command_v1.cpp"
@@ -420,13 +420,20 @@ if(FLITZ_RAM_ENABLE_VOLATILE_SPARSE_VOLUME_DEV)
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/volatile_sparse_volume_common_helpers_r0.hpp"
-    21854
-    "148096433c9b27e8ef6937c52f50c0ffd66343e9f8c12e28f87dcdfa5cfa364a"
+    22383
+    "4546bc4086741af096292dd3f249a934a9a371b0987feb3c219e5f1f21402dd2"
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/volatile_sparse_volume_r0_tests.cpp"
-    107387
-    "284f48828ba6c82c3f7595161df13bafe0c112ac656a2bc495cdcec76f80d16a"
+    117776
+    "3e1ce3783c628413a521012f2d8e82655863d405dd69f6c0f7e3bdb008fedc10"
+  )
+  # The additive frozen fake cancellation tests instantiate both existing
+  # sparse volume templates; the direct production default stays separate.
+  owned_buffer_require_exact_role(
+    "research/private_app_cpu/volatile_sparse_volume_direct_read_r0.hpp"
+    16579
+    "bc4df8f20e70d2f1d25c0cc35c0870e85626dd29c37d615eec7690116be81163"
   )
 endif()
 
@@ -505,8 +512,8 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/common_block_store/win32_pressure_session_v1.cpp"
-    11074
-    "d6e4178c6b29086ac7048704cf5b0970ad5f8eebf803cc257a5c67a0603eaf31"
+    11104
+    "42fe0c7f6689801a5853e89fbe2010128a18ffc819e545aab75538b6a2b31a82"
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/owned_buffer_standalone/mixed128_historical_CMakeLists.txt"
@@ -520,8 +527,8 @@ if(FLITZ_RAM_ENABLE_REAL_MIXED128_DEV OR FLITZ_RAM_ENABLE_REAL_MIXED1024_DEV
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/owned_buffer_standalone/prepare_mixed128_fixture.py"
-    57765
-    "b6d7b33da85506fc95bb507ad94f536ca54ac4285bfe40168a6f065dfe876a6a"
+    69112
+    "710f30c452c23516a2b2e503aafe3d1611b4776c1a58eaf48f4e97789b19af96"
   )
   owned_buffer_require_exact_role(
     "research/private_app_cpu/owned_clean_phrase/owned_entropy_proxy_plan.hpp"

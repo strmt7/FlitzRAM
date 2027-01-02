@@ -1254,13 +1254,13 @@ endif()
 if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV)
   require_exact_role(
     "research/private_app_cpu/pressure_workspace_worker_v1_detail.hpp"
-    18667
-    "a059c0627db0bb4019a8ae07e5e2b34ccdf34befc65143fd9268bc69359619ed"
+    19378
+    "e6c9188f91f594fa208e3d83d201d8d7540cf7b597f1a1f42a4469d83ac618bf"
   )
   require_exact_role(
     "research/private_app_cpu/pressure_workspace_worker_v1_tests.cpp"
-    24012
-    "8c24056e18b7e5329ce1ce7ecd86d340f670fcdbf8fa7a4c5fc6700f1f594d6b"
+    32040
+    "94533b471de892c8bd369a8f3c38d63dd0323ba98919b49aab1a6abfaf17edf5"
   )
   require_exact_role(
     "research/private_app_cpu/pressure_workspace_worker_v1_win32.hpp"
@@ -1269,8 +1269,8 @@ if(FLITZ_RAM_ENABLE_PRIVATE_V1_PRESSURE_WORKER_DEV)
   )
   require_exact_role(
     "research/private_app_cpu/common_block_store/win32_pressure_session_v1.hpp"
-    3812
-    "8b44e104642e3956809b8520d9d9d36b66968974858ea5b58674a7c336bd7592"
+    4358
+    "76f6180517681705347df31a9afa3938dea9848d36a6688fcf61007df09a2889"
   )
   add_executable(flitz_ram_private_v1_pressure_worker_controls
     "${WORKSPACE_COMMAND_DIR}/pressure_workspace_worker_v1_tests.cpp"

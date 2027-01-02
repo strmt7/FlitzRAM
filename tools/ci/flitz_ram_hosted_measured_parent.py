@@ -1765,9 +1765,69 @@ def upload_source_owner_controls():
     return 10
 
 
+def upload_case_diagnostic(result,cls,names):
+    # Only cardinalities and an ordinal in the independently admitted fixed
+    # test roster. Never inspect the traceback/message/detail column.
+    need(type(names)is list and 0<len(names)<=15 and names==sorted(set(names)) and
+         all(type(n)is str and n.startswith("test_") for n in names) and
+         type(result.testsRun)is int and 0<=result.testsRun<=len(names))
+    categories=(("FAILURE","failures",True),("ERROR","errors",True),
+                ("SKIP","skipped",True),("EXPECTED","expectedFailures",True),
+                ("UNEXPECTED","unexpectedSuccesses",False))
+    counts={};first=[]
+    for rank,(kind,field,pair) in enumerate(categories):
+        values=getattr(result,field)
+        need(type(values)is list and len(values)<=len(names))
+        ordinals=[]
+        for value in values:
+            if pair:
+                need(type(value)is tuple and len(value)==2)
+                test=value[0]
+            else:test=value
+            need(type(test)is cls and type(test._testMethodName)is str and test._testMethodName in names)
+            ordinal=names.index(test._testMethodName)+1
+            ordinals.append(ordinal);first.append((ordinal,rank,kind))
+        need(len(ordinals)==len(set(ordinals)))
+        counts[field]=len(ordinals)
+    ordinal,_,kind=min(first) if first else (0,0,"NONE")
+    return {"runs":result.testsRun,**counts,"first_ordinal":ordinal,"first_kind":kind}
+
+
+def upload_case_diagnostic_controls():
+    # Entire invented result metadata; no unittest, module, source or native
+    # execution. The detail is intentionally never formatted or inspected.
+    class Case:
+        def __init__(self,name):self._testMethodName=name
+    names=["test_a","test_b","test_c"];a,b,c=map(Case,names)
+    class Opaque:
+        def __str__(self):raise AssertionError("detail must remain opaque")
+        def __repr__(self):raise AssertionError("detail must remain opaque")
+    detail=Opaque()
+    def result(**change):
+        return types.SimpleNamespace(**dict({"testsRun":3,"failures":[],"errors":[],"skipped":[],
+               "expectedFailures":[],"unexpectedSuccesses":[]},**change))
+    clean={"runs":3,"failures":0,"errors":0,"skipped":0,"expectedFailures":0,"unexpectedSuccesses":0,
+           "first_ordinal":0,"first_kind":"NONE"}
+    need(upload_case_diagnostic(result(),Case,names)==clean)
+    expected={**clean,"failures":1,"errors":1,"first_ordinal":1,"first_kind":"ERROR"}
+    need(upload_case_diagnostic(result(failures=[(c,detail)],errors=[(a,detail)]),Case,names)==expected)
+    expected={**clean,"skipped":1,"unexpectedSuccesses":1,"first_ordinal":2,"first_kind":"SKIP"}
+    need(upload_case_diagnostic(result(skipped=[(b,detail)],unexpectedSuccesses=[c]),Case,names)==expected)
+    faults=(result(testsRun=True),result(testsRun=4),result(errors=[(Case("test_foreign"),detail)]),
+            result(failures=[(a,detail),(a,detail)]),result(errors=[(a,detail,detail)]))
+    for fault in faults:
+        refused=False
+        try:upload_case_diagnostic(fault,Case,names)
+        except ValueError:refused=True
+        need(refused)
+    return 3+len(faults)
+
+
 def run_upload_controls(ref,refs):
     # Only the appended tracked invented class, through two literal
     # already-held source loaders. No named path search or cache fallback.
+    global PHASE
+    PHASE="VERIFY_INVENTED_LOADER_SETUP"
     import importlib.machinery
     import unittest
     test_path=HERE/"test_flitz_ram_hosted_measured_authority.py"
@@ -1818,15 +1878,29 @@ def run_upload_controls(ref,refs):
              tuple(sys.path)==before and upload_held_source(path,approved,original)==original)
         return module
 
+    PHASE="VERIFY_INVENTED_LOADER_CORE"
     core=load_fixed("flitz_python_measured_existing")
+    PHASE="VERIFY_INVENTED_LOADER_TEST"
     module=load_fixed("flitz_ram_upload_admission_controls")
+    PHASE="VERIFY_INVENTED_CASE_ROSTER"
     cls=module.ProviderAdmissionControls
     loader=unittest.TestLoader();names=loader.getTestCaseNames(cls)
     need(names==UPLOAD_TEST_NAMES and cls.__module__==test_name)
     tests=loader.loadTestsFromTestCase(cls);need(tests.countTestCases()==len(names))
+    PHASE="VERIFY_INVENTED_CASE_EXECUTION"
     result=unittest.TextTestRunner(stream=io.StringIO(),verbosity=0).run(tests)
-    need(result.wasSuccessful() and result.testsRun==len(names) and not
-         (result.skipped or result.expectedFailures or result.unexpectedSuccesses))
+    PHASE="VERIFY_INVENTED_CASE_RESULT"
+    if not (result.wasSuccessful() and result.testsRun==len(names) and not
+            (result.skipped or result.expectedFailures or result.unexpectedSuccesses)):
+        PHASE="VERIFY_INVENTED_CASE_RESULT_SHAPE"
+        d=upload_case_diagnostic(result,cls,names)
+        PHASE="VERIFY_INVENTED_CASE_REFUSED"
+        print("FLITZ_RAM_MEASURED_VERIFY_CONTROL runs="+str(d["runs"])+" failures="+str(d["failures"])+
+              " errors="+str(d["errors"])+" skipped="+str(d["skipped"])+" expected="+str(d["expectedFailures"])+
+              " unexpected="+str(d["unexpectedSuccesses"])+" first_ordinal="+str(d["first_ordinal"])+
+              " first_kind="+d["first_kind"],flush=True)
+        need(False)
+    PHASE="VERIFY_INVENTED_LOADER_REJOIN"
     need(sys.modules.get(core_name)is core and sys.modules.get(test_name)is module and tuple(sys.path)==before and
          all(upload_held_source(path,approved,original)==original for path,approved,original in fixed.values()))
     return len(names)
@@ -1891,9 +1965,15 @@ def verify_upload_main():
         need(upload_pair_metadata(static,measured,temp,anchor,adapter.STATIC_ARTIFACTS,adapter.MEASURED_ARTIFACTS,metadata)==metadata)
         need(upload_artifacts(static,temp,anchor,adapter.STATIC_ARTIFACTS,sd,sm,srefs)==srefs and
              upload_artifacts(measured,temp,anchor,adapter.MEASURED_ARTIFACTS,md,mm,mrefs)==mrefs)
-    PHASE="VERIFY_INVENTED_CONTROLS"
-    owned_controls=upload_owner_controls()+upload_source_owner_controls();need(owned_controls==26)
+    PHASE="VERIFY_INVENTED_OWNER_METADATA"
+    metadata_controls=upload_owner_controls();need(metadata_controls==16)
+    PHASE="VERIFY_INVENTED_HELD_SOURCE"
+    source_controls=upload_source_owner_controls();need(source_controls==10)
+    owned_controls=metadata_controls+source_controls;need(owned_controls==26)
+    PHASE="VERIFY_INVENTED_DIAGNOSTIC_METADATA"
+    diagnostic_controls=upload_case_diagnostic_controls();need(diagnostic_controls==8)
     controls=run_upload_controls(test_ref,refs);need(controls==len(UPLOAD_TEST_NAMES))
+    PHASE="VERIFY_INVENTED_SOURCE_REJOIN"
     rejoin("upload-verify-before")
     PHASE="VERIFY_DATA"
     lcov,result=adapter.measured_provider_data(normal,prod,tr,workflow,event,parent,doc,manifest_pin,ACTORS,
@@ -1902,13 +1982,14 @@ def verify_upload_main():
     rejoin("upload-verify-after")
     PHASE="VERIFY_PUBLICATION"
     result["verifier_test_pin4"]=UPLOAD_TEST_PIN4;result["invented_controls"]=controls;result["owner_metadata_controls"]=owned_controls
+    result["diagnostic_metadata_controls"]=diagnostic_controls
     documents={"coverage.lcov":lcov,"provider-admission.json":wire(result)}
     output.mkdir(mode=0o700)
     for n,b in sorted(documents.items()):prod.tool.exclusive(output/n,b)
     need(sorted(p.name for p in output.iterdir())==sorted(documents) and all(owned(output/n,pin(b),mode=0o400)[0]==b for n,b in documents.items()))
     rejoin("upload-verify-final")
     totals=result["maintained_totals"]
-    print("FLITZ_RAM_MEASURED_VERIFY PASS controls="+str(controls+owned_controls)+" files="+str(totals["files"])+" hit="+str(totals["hit"])+
+    print("FLITZ_RAM_MEASURED_VERIFY PASS controls="+str(controls+owned_controls+diagnostic_controls)+" files="+str(totals["files"])+" hit="+str(totals["hit"])+
           " statements="+str(totals["lines"])+" observed_arcs="+str(totals["branches_observed_arcs"])+
           " possible_arcs="+str(totals["branches"])+" receipt="+pin(documents["provider-admission.json"])[1]+
           " provider=NO whole=NO",flush=True)
