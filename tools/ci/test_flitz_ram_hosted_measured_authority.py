@@ -359,7 +359,7 @@ class ProviderAdmissionControls(unittest.TestCase):
         self.args=upload_fixture()
 
     def update_receipt(self,change):
-        measured=self.args[-1];r=normal.parse(measured["measured.receipt.json"],normal.MAX_DOCUMENT_BYTES)
+        measured=self.args[-1];r=adapter.parse_measured_receipt(normal,measured["measured.receipt.json"])
         change(r);measured["measured.receipt.json"]=normal.wire(r)
 
     def update_member(self,name,change):
@@ -439,6 +439,80 @@ class ProviderAdmissionControls(unittest.TestCase):
         actors=self.args[8];actors["flitz_python_unittest_ledger.py"]=normal.pin4(b"")
         self.update_receipt(lambda r:r.update(actor_pins=actors))
         with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def receipt(self):
+        return adapter.parse_measured_receipt(normal,self.args[-1]["measured.receipt.json"])
+
+    def test_measured_receipt_float_roster_round_trip(self):
+        raw=self.args[-1]["measured.receipt.json"];r=self.receipt()
+        owners=[r["neutral_process"],*r["route_processes"].values()]
+        self.assertEqual(len(owners),4)
+        for p in owners:
+            self.assertIs(type(p["elapsed_seconds"]),float)
+            self.assertIs(type(p["capacity_before"]["load1"]),float)
+            self.assertIs(type(p["capacity_after"]["load1"]),float)
+            p["elapsed_seconds"]=600.0;p["capacity_before"]["load1"]=2.0;p["capacity_after"]["load1"]=0.0
+        self.assertEqual(normal.wire(self.receipt()),raw)
+        amended=normal.wire(r)
+        self.assertEqual(normal.wire(adapter.parse_measured_receipt(normal,amended)),amended)
+
+    def test_measured_receipt_float_outside_exact_path_refused(self):
+        for amend in (lambda r:r.update(extra=1.0),
+                      lambda r:r["event"].update(run_id=1.0),
+                      lambda r:r["actor_pins"]["flitz_python_unittest_ledger.py"].__setitem__(0,1.0),
+                      lambda r:r["neutral_process"]["capacity_before"].update(extra=1.0),
+                      lambda r:r["route_processes"]["ordinary-coverage-validator"].update(extra={"load1":1.0})):
+            r=self.receipt();amend(r)
+            with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,normal.wire(r))
+
+    def test_measured_receipt_float_wrong_type_refused(self):
+        for value in (True,1,None,"0.0"):
+            for field in ("elapsed_seconds","load1"):
+                r=self.receipt();p=r["neutral_process"]
+                if field=="elapsed_seconds":p[field]=value
+                else:p["capacity_after"][field]=value
+                with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,normal.wire(r))
+
+    def test_measured_receipt_float_bounds_nonfinite_and_noncanonical_refused(self):
+        raw=self.args[-1]["measured.receipt.json"]
+        for old,new in ((b'"elapsed_seconds":0.1',b'"elapsed_seconds":600.1'),
+                        (b'"elapsed_seconds":0.1',b'"elapsed_seconds":-0.1'),
+                        (b'"elapsed_seconds":0.1',b'"elapsed_seconds":-0.0'),
+                        (b'"elapsed_seconds":0.1',b'"elapsed_seconds":1e309'),
+                        (b'"elapsed_seconds":0.1',b'"elapsed_seconds":NaN'),
+                        (b'"elapsed_seconds":0.1',b'"elapsed_seconds":1e-1'),
+                        (b'"elapsed_seconds":0.1',b'"elapsed_seconds":0.1'+b'0'*64),
+                        (b'"load1":0.0',b'"load1":2.1')):
+            self.assertIn(old,raw);bad=raw.replace(old,new,1)
+            with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,bad)
+        with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,raw+b" ")
+
+    def test_measured_receipt_missing_location_or_route_refused(self):
+        for amend in (lambda r:r["neutral_process"].pop("elapsed_seconds"),
+                      lambda r:r["route_processes"]["ordinary-coverage-summary"]["capacity_after"].pop("load1"),
+                      lambda r:r["route_processes"].pop("ordinary-coverage-producer"),
+                      lambda r:r["route_processes"].update(foreign=r["neutral_process"])):
+            r=self.receipt();amend(r)
+            with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,normal.wire(r))
+
+    def test_measured_receipt_duplicate_size_and_shape_bounds_refused(self):
+        raw=self.args[-1]["measured.receipt.json"]
+        old=b'"elapsed_seconds":0.1';self.assertIn(old,raw)
+        with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,raw.replace(old,old+b","+old,1))
+        with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,b"x"*(adapter.MEASURED_RECEIPT_MAX_BYTES+1))
+        r=self.receipt();r["foreign"]=[0]*65537
+        with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,normal.wire(r))
+        r=self.receipt();nested=0
+        for _ in range(34):nested=[nested]
+        r["foreign"]=nested
+        with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,normal.wire(r))
+
+    def test_measured_receipt_does_not_change_normalized_wire(self):
+        raw=self.args[-1]["measured.receipt.json"]
+        with self.assertRaises(ValueError):normal.parse(raw,normal.MAX_DOCUMENT_BYTES)
+        baseline=self.args[-1]["normalized.baseline.json"]
+        self.assertEqual(normal.wire(normal.parse(baseline,normal.MAX_DOCUMENT_BYTES)),baseline)
+        with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,baseline)
 
 
 if __name__=="__main__":

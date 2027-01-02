@@ -385,9 +385,9 @@ SHIPPING_REVIEWED = json.loads(r"""{
     ],
     "research/common_cpu_block/CMakeLists.txt": [
       72882,
-      "ab99a4e069293476a39247d9adf5fa0f3c18426ea779019dca0167966b41bc1c",
-      "66f2bac636a37a40764e7d29d245ea92d688a3f7",
-      "00e09c19e1ac6136766586031db4fc6528eba2f2640016791cfc5f94f6e70bc9"
+      "7b8f3cca88b589c6bb6a59e086952ce790e96a3e627a302d56402d277bfbaa4f",
+      "9343f48c0d62a3d4fc337cd4fe19a5c13054994c",
+      "1ac4bf0c9f579ecefec261a226a923afc6c7f9c19f4830c7b6c6a413406831d3"
     ],
     "research/common_cpu_block/block_codec_v1.cpp": [
       27906,

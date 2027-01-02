@@ -5,6 +5,7 @@ reviewed template, full current native/source manifest, current static
 producer artifact and fresh measured runtime neutral proof. This module
 does not fetch data, run tests, install suppliers, upload or ship profiles.
 """
+import json
 import re
 
 REPO = "strmt7/FlitzRAM"
@@ -333,6 +334,59 @@ def measured_case_ledger(normal,slot,review_slot):
     return normal.digest(normal.wire(rows))
 
 
+# The normalized-plan/profile wire deliberately rejects every float. The
+# separate process receipt has exactly twelve observed finite float fields;
+# those are not profile/coverage geometry and have their own bounded grammar.
+MEASURED_RECEIPT_MAX_BYTES=1024*1024
+
+
+def parse_measured_receipt(normal,raw):
+    need(type(raw)is bytes and 0<len(raw)<=MEASURED_RECEIPT_MAX_BYTES)
+    def pairs(items):
+        value={}
+        for k,v in items:
+            need(type(k)is str and k not in value);value[k]=v
+        return value
+    def number(token):
+        need(len(token)<=64 and not token.startswith("-"))
+        value=float(token)
+        need(0.0<=value<=600.0)
+        return value
+    def constant(_):
+        raise ValueError("measured-receipt-nonfinite")
+    try:
+        receipt=json.loads(raw,object_pairs_hook=pairs,parse_float=number,parse_constant=constant)
+    except (UnicodeError,RecursionError):
+        raise ValueError("measured-receipt-json") from None
+    need(type(receipt)is dict and receipt.get("schema")==MEASURED_RECEIPT and
+         type(receipt.get("neutral_process"))is dict and type(receipt.get("route_processes"))is dict and
+         set(receipt["route_processes"])==set(DIRECT) and
+         all(type(x)is dict for x in receipt["route_processes"].values()))
+    owners=[("neutral_process",),*(("route_processes",slot) for slot in sorted(DIRECT))]
+    expected={}
+    for owner in owners:
+        expected[owner+("elapsed_seconds",)]=600.0
+        for stage in ("capacity_before","capacity_after"):
+            expected[owner+(stage,"load1")]=2.0
+    need(len(expected)==12)
+    pending=[((),receipt)];visited=0
+    while pending:
+        path,value=pending.pop();visited+=1
+        need(visited<=65536 and len(path)<=32)
+        if path in expected:
+            need(type(value)is float and 0.0<=value<=expected.pop(path))
+        elif type(value)is float:
+            need(False)
+        if type(value)is dict:
+            need(len(value)<=65536-visited-len(pending))
+            pending.extend((path+(k,),v) for k,v in value.items())
+        elif type(value)is list:
+            need(len(value)<=65536-visited-len(pending))
+            pending.extend((path+(i,),v) for i,v in enumerate(value))
+    need(not expected and normal.wire(receipt)==raw)
+    return receipt
+
+
 def measured_process_admission(normal,slot,p,expected_result=None,expected_snapshot=None):
     need(slot=="neutral" or slot in DIRECT)
     validator=slot=="ordinary-coverage-validator"
@@ -403,7 +457,7 @@ def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,au
          type(actor_pins) is dict and set(actor_pins)==set(MEASURED_ACTOR_NAMES) and
          all(normal.pin_ok(x) and x[0]>0 for x in actor_pins.values()) and
          normal.pin_ok(parent_source_pin) and parent_source_pin[0]>0 and normal.pin_ok(route_review_pin) and route_review_pin[0]>0)
-    rr=normal.parse(measured_data["measured.receipt.json"],normal.MAX_DOCUMENT_BYTES)
+    rr=parse_measured_receipt(normal,measured_data["measured.receipt.json"])
     exact_fields(rr,"schema event parent static_receipt_pin4 static_baseline_pin4 native_pin4 manifest_pin4 route_review_pin4 actor_pins parent_source_pin4 runtime_qualification_pin4 neutral_process route_processes parent_proofs record_pins artifact_pins maintained_totals test_totals complete_slot_roster accepted_profiles runtime_image whole_project_coverage disk_profile provider "+" ".join(MEASURED_CONTROLS))
     need(rr["schema"]==MEASURED_RECEIPT and same(normal,rr["event"],event) and rr["parent"]==parent and
          rr["static_receipt_pin4"]==normal.pin4(static_data["coverage.receipt.json"]) and
