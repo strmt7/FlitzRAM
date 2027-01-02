@@ -122,10 +122,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "0f602c5199bc57077294cade34a4ac60607d9a7fddb6b6bcc9c7fb4cc7a8608b"
     ],
     "LICENSE": [
-      2413,
-      "dafeeec09f5a99d3e5638fa26b2099c820f930610083594ee64ad6bd98c476a2",
-      "129ec85614fa8c7303afb4bf4cd14c599a160091",
-      "99997b40fdb0003cc77f75994e3e4c199ff9a35e37bc7c13a573d8b93f7ebdda"
+      2560,
+      "938a1f4558611f14034094f1c0e9c899d843183ffcac0d25d716bc4cebf09dbb",
+      "58f0d12136bfcc19b267125975bbc1b7a5c4fb35",
+      "7a68c6d43bab78138d6b1e2e51d9b8f05828ed475ebb3de5ea87a3df94f2a13f"
     ],
     "LICENSES/AGPL-3.0.txt": [
       34523,
@@ -194,10 +194,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "3b94e4b0cf7da392382a8f978c6ef81b951a86aa4649a6a9f9c68a70d3788684"
     ],
     "tools/ci/flitz_license_provenance.py": [
-      26280,
-      "f9484966a2efbe50d1d47323271cca65c64d74da741b3d02144c943682179893",
-      "f75d269c69b671fa0ee185677e64c1548b90227f",
-      "7706626f4ae8e600d769acc974fcd4cf49a120515244fac178b8411abadd4cfc"
+      26956,
+      "4252c3057ab18ef1aac277ed7a50ca0680643dc2fb061709dce3181b858a9d1c",
+      "98f754f591c10f482b0e7d156cd4590c6766b615",
+      "a6cb3ce64fe1d20f2aa92a271367d0b8af74d9a8d07e0f9871549d36a23c337b"
     ]
   },
   "strmt7/FlitzZip": {
@@ -208,10 +208,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "6aeb6a3c96e181cb707940a05c6107278ee5f9d544030d4b71efc8009a2df52b"
     ],
     "LICENSE": [
-      2413,
-      "dafeeec09f5a99d3e5638fa26b2099c820f930610083594ee64ad6bd98c476a2",
-      "129ec85614fa8c7303afb4bf4cd14c599a160091",
-      "99997b40fdb0003cc77f75994e3e4c199ff9a35e37bc7c13a573d8b93f7ebdda"
+      2560,
+      "938a1f4558611f14034094f1c0e9c899d843183ffcac0d25d716bc4cebf09dbb",
+      "58f0d12136bfcc19b267125975bbc1b7a5c4fb35",
+      "7a68c6d43bab78138d6b1e2e51d9b8f05828ed475ebb3de5ea87a3df94f2a13f"
     ],
     "LICENSES/AGPL-3.0-historical-root.txt": [
       34495,
@@ -340,10 +340,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "1f9831f6cdf8017a8d43fde1325a71f36af95539f9d4b77874f1923461596620"
     ],
     "tools/ci/flitz_license_provenance.py": [
-      26280,
-      "f9484966a2efbe50d1d47323271cca65c64d74da741b3d02144c943682179893",
-      "f75d269c69b671fa0ee185677e64c1548b90227f",
-      "7706626f4ae8e600d769acc974fcd4cf49a120515244fac178b8411abadd4cfc"
+      26956,
+      "4252c3057ab18ef1aac277ed7a50ca0680643dc2fb061709dce3181b858a9d1c",
+      "98f754f591c10f482b0e7d156cd4590c6766b615",
+      "a6cb3ce64fe1d20f2aa92a271367d0b8af74d9a8d07e0f9871549d36a23c337b"
     ]
   },
   "strmt7/FlitzRAM": {
@@ -354,10 +354,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "973e218ef60ff9daed695ca948848a8652b1bf5ba00e661b35e15d47240be314"
     ],
     "LICENSE": [
-      2413,
-      "dafeeec09f5a99d3e5638fa26b2099c820f930610083594ee64ad6bd98c476a2",
-      "129ec85614fa8c7303afb4bf4cd14c599a160091",
-      "99997b40fdb0003cc77f75994e3e4c199ff9a35e37bc7c13a573d8b93f7ebdda"
+      2560,
+      "938a1f4558611f14034094f1c0e9c899d843183ffcac0d25d716bc4cebf09dbb",
+      "58f0d12136bfcc19b267125975bbc1b7a5c4fb35",
+      "7a68c6d43bab78138d6b1e2e51d9b8f05828ed475ebb3de5ea87a3df94f2a13f"
     ],
     "LICENSES/AGPL-3.0.txt": [
       34523,
@@ -588,10 +588,10 @@ SHIPPING_REVIEWED = json.loads(r"""{
       "069c78fd712076b4b321217f4469be3bf1e06665f4a1de04cb2c3c55a806b28f"
     ],
     "tools/ci/flitz_license_provenance.py": [
-      26280,
-      "f9484966a2efbe50d1d47323271cca65c64d74da741b3d02144c943682179893",
-      "f75d269c69b671fa0ee185677e64c1548b90227f",
-      "7706626f4ae8e600d769acc974fcd4cf49a120515244fac178b8411abadd4cfc"
+      26956,
+      "4252c3057ab18ef1aac277ed7a50ca0680643dc2fb061709dce3181b858a9d1c",
+      "98f754f591c10f482b0e7d156cd4590c6766b615",
+      "a6cb3ce64fe1d20f2aa92a271367d0b8af74d9a8d07e0f9871549d36a23c337b"
     ]
   }
 }""")

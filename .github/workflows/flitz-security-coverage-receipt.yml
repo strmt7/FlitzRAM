@@ -254,8 +254,8 @@ jobs:
           import unittest
 
           PINS = {
-              "flitz_license_provenance.py": (26280, "f9484966a2efbe50d1d47323271cca65c64d74da741b3d02144c943682179893", "f75d269c69b671fa0ee185677e64c1548b90227f", "7706626f4ae8e600d769acc974fcd4cf49a120515244fac178b8411abadd4cfc"),
-              "test_flitz_license_provenance.py": (23017, "47027686b4d371f29f763cd42a1a8418a89370da7b563127c91b864f74b61814", "face69e711b8b02d70b524b263b38b884b6a11de", "1caae7c216def41e25b3787302471373b3ee7206cc6fe75e0db6b8c36c9bacaf"),
+              "flitz_license_provenance.py": (26956, "4252c3057ab18ef1aac277ed7a50ca0680643dc2fb061709dce3181b858a9d1c", "98f754f591c10f482b0e7d156cd4590c6766b615", "a6cb3ce64fe1d20f2aa92a271367d0b8af74d9a8d07e0f9871549d36a23c337b"),
+              "test_flitz_license_provenance.py": (26496, "66eb458a9ab3f3131d41b848e1a3a1fc2250c3e6f1aff7474678e66073058073", "3e09f91ec3edff85f1dfdfd0a8e06d1f377c70b6", "15a9f295bf6556322cf734295bdb159b0c8b1a976e11c53e9be9628ad35b4aad"),
               "flitz_retail_source_map.py": (15710, "63f05012d89bc2d3594138254f34e40be310e2cfc619b9ae6b374c8691f183c4", "743759e477a21e67d2eacf5691cc354904424cb1", "af535cabbc778df53d636dd0539f2ab1312b8c0122fdb2219e16dd805f493cd9"),
               "test_flitz_retail_source_map.py": (20765, "cc7b033bc3232d510fb11aa24c93b11c4fc69e81f5f66408997f3061e695a8b6", "d4ca9297d6ea0490761cdfec7f26d0f7add3b566", "bd1ae19cb6d74a713264976015db75bb6daa7ea63fd1204838797113e5f16f61"),
               "flitz_retail_artifact_evidence.py": (37587, "8661e884cc929651abe000f3955e2abd20c6ec835a2fb3f7d7a3f3a0e5580eea", "a0a11996aafad3be023e59039ec6d6885b87d782", "ac9c787c1da984bcd7a8a578f55973fc69168429515131caf88e74b2de8cf6d5"),
@@ -283,6 +283,8 @@ jobs:
                   "Provenance.test_missing_extra_duplicate_and_reordered_profile_roles",
                   "Provenance.test_mixed_boundary_exact_pins_cannot_be_substituted",
                   "Provenance.test_mixed_index_marker_without_archives_cannot_use_legacy_profile",
+                  "Provenance.test_owner_clarified_index_and_prior_mixed_exact_variant",
+                  "Provenance.test_owner_clarified_index_does_not_relax_exact_grant_or_pin_roster",
                   "Provenance.test_partial_archive_census_cannot_promote_legacy_or_mixed_profile",
                   "Provenance.test_relation_authority_and_event_are_closed",
                   "Provenance.test_stale_external_pins_and_context",

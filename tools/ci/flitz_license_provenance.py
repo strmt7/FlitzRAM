@@ -114,6 +114,14 @@ RAM_LEGACY_PINS = {
         "0ad25db4bd1d86c452db3f9602ccdbe172438f52",
     ),
 }
+# Exact owner-clarification variant of the mixed licensing index. The former
+# root remains valid evidence for its own historical source event; the new
+# text does not alter any grant, including the separately pinned archives.
+MIXED_OWNER_CLARIFIED_ROOT_PIN = (
+    2560,
+    "938a1f4558611f14034094f1c0e9c899d843183ffcac0d25d716bc4cebf09dbb",
+    "58f0d12136bfcc19b267125975bbc1b7a5c4fb35",
+)
 MIXED_BOUNDARY_PINS = {
     "strmt7/FlitzZip": {
         "LICENSE": (
@@ -597,6 +605,10 @@ def boundary_profile(repo, rows, requested=None):
     fixed = MIXED_BOUNDARY_PINS[repo]
     root = rows.get("LICENSE", {})
     need(type(root) is dict, "LEGACY_ROOT_PIN")
+    # Select only the second exact documented index body; preserve the old
+    # variant and every other exact repository-specific grant/notice pin.
+    if root.get("sha256") == MIXED_OWNER_CLARIFIED_ROOT_PIN[1]:
+        fixed = {**fixed, "LICENSE": MIXED_OWNER_CLARIFIED_ROOT_PIN}
     mixed_marker = root.get("sha256") == fixed["LICENSE"][1]
     observed_archives = MIXED_ARCHIVE_PATHS.intersection(rows)
     legacy = not mixed_marker and not observed_archives

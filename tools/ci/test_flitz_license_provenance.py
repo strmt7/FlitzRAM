@@ -526,5 +526,82 @@ class Provenance(unittest.TestCase):
                 subject.boundary_profile(repo, changed)
 
 
+    def test_owner_clarified_index_and_prior_mixed_exact_variant(self):
+        old_root = (
+            2413,
+            "dafeeec09f5a99d3e5638fa26b2099c820f930610083594ee64ad6bd98c476a2",
+            "129ec85614fa8c7303afb4bf4cd14c599a160091",
+        )
+        clarified = (
+            2560,
+            "938a1f4558611f14034094f1c0e9c899d843183ffcac0d25d716bc4cebf09dbb",
+            "58f0d12136bfcc19b267125975bbc1b7a5c4fb35",
+        )
+        self.assertEqual(subject.MIXED_OWNER_CLARIFIED_ROOT_PIN, clarified)
+        self.assertNotEqual(old_root, clarified)
+        for repo, pins in subject.MIXED_BOUNDARY_PINS.items():
+            self.assertEqual(pins["LICENSE"], old_root)
+            for root_pin in (old_root, clarified):
+                with self.subTest(repo=repo, root_pin=root_pin):
+                    selected = {**pins, "LICENSE": root_pin}
+                    rows = {
+                        p: {"mode": "100644", "bytes": v[0], "sha256": v[1], "native": v[2]}
+                        for p, v in selected.items()
+                    }
+                    self.assertEqual(subject.boundary_profile(repo, rows), subject.MIXED_PROFILE)
+                    self.assertEqual(
+                        subject.boundary_profile(repo, rows, subject.MIXED_PROFILE),
+                        subject.MIXED_PROFILE,
+                    )
+                    self.assertEqual(subject.MIXED_BOUNDARY_PINS[repo]["LICENSE"], old_root)
+
+    def test_owner_clarified_index_does_not_relax_exact_grant_or_pin_roster(self):
+        clarified = (
+            2560,
+            "938a1f4558611f14034094f1c0e9c899d843183ffcac0d25d716bc4cebf09dbb",
+            "58f0d12136bfcc19b267125975bbc1b7a5c4fb35",
+        )
+        for repo, pins in subject.MIXED_BOUNDARY_PINS.items():
+            def rows():
+                return {
+                    p: {"mode": "100644", "bytes": v[0], "sha256": v[1], "native": v[2]}
+                    for p, v in {**pins, "LICENSE": clarified}.items()
+                }
+
+            for field, value in (
+                ("mode", "100755"),
+                ("bytes", 2413),
+                ("sha256", pins["LICENSE"][1]),
+                ("native", pins["LICENSE"][2]),
+                ("sha256", "d" * 64),
+            ):
+                changed = rows()
+                changed["LICENSE"][field] = value
+                with (
+                    self.subTest(repo=repo, field=field),
+                    self.assertRaisesRegex(subject.Hold, "^MIXED_LICENSE_PIN$"),
+                ):
+                    subject.boundary_profile(repo, changed)
+
+            for grant_path in (p for p in pins if p != "LICENSE"):
+                changed = rows()
+                del changed[grant_path]
+                with (
+                    self.subTest(repo=repo, grant_path=grant_path),
+                    self.assertRaisesRegex(subject.Hold, "^MIXED_LICENSE_ROSTER$"),
+                ):
+                    subject.boundary_profile(repo, changed)
+                changed = rows()
+                changed[grant_path]["native"] = clarified[2]
+                with (
+                    self.subTest(repo=repo, grant_path=grant_path),
+                    self.assertRaisesRegex(subject.Hold, "^MIXED_LICENSE_PIN$"),
+                ):
+                    subject.boundary_profile(repo, changed)
+
+            with self.assertRaisesRegex(subject.Hold, "^MIXED_PROFILE_REQUIRED$"):
+                subject.boundary_profile(repo, rows(), subject.PROFILE)
+
+
 if __name__ == "__main__":
     unittest.main()
