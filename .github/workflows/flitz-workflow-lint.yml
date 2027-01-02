@@ -97,26 +97,39 @@ jobs:
           test "${#files[@]}" -gt 0
           test "${#files[@]}" -le 256
           # Official Ubuntu 26.04 hosted label is newer than Actionlint 1.7.12.
-          # The exact static workflow remains fully linted; no ignore/glob.
+          # Fully lint the two exact current RAM workflows with that label;
+          # every other tracked YAML remains in the ordinary lint set.
           known_ubuntu_static_python_path='.github/workflows/flitz-python-static-denominator.yml'
+          known_ubuntu_fixed7_path='.github/workflows/flitz-ram-clang-containment-stock-metadata.yml'
           ordinary_files=()
           ubuntu_files=()
+          seen_static=0
+          seen_fixed7=0
           for p in "${files[@]}"; do
             if [[ "$GITHUB_REPOSITORY" == strmt7/FlitzRAM && "$p" == "$known_ubuntu_static_python_path" ]]; then
               ubuntu_files+=("$p")
+              seen_static=$((seen_static + 1))
+            elif [[ "$GITHUB_REPOSITORY" == strmt7/FlitzRAM && "$p" == "$known_ubuntu_fixed7_path" ]]; then
+              ubuntu_files+=("$p")
+              seen_fixed7=$((seen_fixed7 + 1))
             else
               ordinary_files+=("$p")
             fi
           done
-          (( ${#ubuntu_files[@]} == 1 && ${#ordinary_files[@]} > 0 &&
+          (( seen_static == 1 && seen_fixed7 == 1 && ${#ubuntu_files[@]} == 2 && ${#ordinary_files[@]} > 0 &&
              ${#ordinary_files[@]} + ${#ubuntu_files[@]} == ${#files[@]} )) || exit 78
-          label_path="${ubuntu_files[0]}"
-          tuple='100644 facc355b3914ea64645f8bdc309e4dbecac3f422 34514 6cc0d8accc2a45534ead74e8d1b4041c76ffdf4d39d42408657e6296ac0be57c'
-          IFS=' ' read -r label_mode label_native label_size label_sha <<< "$tuple"
-          test "$(git ls-files --stage -- "$label_path")" = "$label_mode $label_native 0"$'\t'"$label_path"
-          test "$(wc -c < "$label_path")" -eq "$label_size"
-          label_body=$(sha256sum -- "$label_path")
-          test "${label_body%% *}" = "$label_sha"
+          for label_path in "${ubuntu_files[@]}"; do
+            case "$label_path" in
+              "$known_ubuntu_static_python_path") tuple='100644 facc355b3914ea64645f8bdc309e4dbecac3f422 34514 6cc0d8accc2a45534ead74e8d1b4041c76ffdf4d39d42408657e6296ac0be57c' ;;
+              "$known_ubuntu_fixed7_path") tuple='100644 d3998ede6e9c5acf2af25e5b85b4632728053723 173999 ccf828c0e75f84c92cd27496245e80177c0ef15d226fca617c6226a103948416' ;;
+              *) exit 78 ;;
+            esac
+            IFS=' ' read -r label_mode label_native label_size label_sha <<< "$tuple"
+            test "$(git ls-files --stage -- "$label_path")" = "$label_mode $label_native 0"$'\t'"$label_path"
+            test "$(wc -c < "$label_path")" -eq "$label_size"
+            label_body=$(sha256sum -- "$label_path")
+            test "${label_body%% *}" = "$label_sha"
+          done
           roster_sha=$(printf '%s\0' "${files[@]}" | sha256sum)
           roster_sha=${roster_sha%% *}
           printf 'repository=%s commit=%s tree=%s workflow_roster_sha256=%s\n' \
