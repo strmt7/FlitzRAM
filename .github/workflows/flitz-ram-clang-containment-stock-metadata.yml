@@ -228,7 +228,7 @@ jobs:
     name: RAM fixed7 original Clang object-only map
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '00cc63f8260856b31cb27231efbbbe954bb04d83' &&
+          github.event.before == 'f73355c0c9d02c902708dc1844c9bb186b6883d1' &&
           github.event.after == github.sha &&
           github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
@@ -540,7 +540,7 @@ jobs:
     name: RAM GNU14.2 stock and invented zero neutral (no original build)
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '00cc63f8260856b31cb27231efbbbe954bb04d83' &&
+          github.event.before == 'f73355c0c9d02c902708dc1844c9bb186b6883d1' &&
           github.event.after == github.sha &&
           github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&

@@ -126,8 +126,8 @@ jobs:
           for label_path in "${ubuntu_files[@]}"; do
             case "$label_path" in
               "$known_ubuntu_static_python_path") tuple='100644 facc355b3914ea64645f8bdc309e4dbecac3f422 34514 6cc0d8accc2a45534ead74e8d1b4041c76ffdf4d39d42408657e6296ac0be57c' ;;
-              "$known_ubuntu_fixed7_path") tuple='100644 8db31db8d90d22be5d45b5075a758b159d498b0f 178605 f67c5f855f398c73ea9ca362c6a484fd378b45dfbf2a3d6ab1374f133f22f270' ;;
-              "$known_ubuntu_native_path") tuple='100644 0615823177842a38c567307dc36b483bfd2ee41c 71299 bff0271ecd8f3ff03153cb15b37771b0b9859b6324065c7507634fad963fecf2' ;;
+              "$known_ubuntu_fixed7_path") tuple='100644 fd7b1213b41a1f729e9243074252f044a627eff7 178605 79eb1701cdbcc705831cc949187973d81cd30a64bc1ba1f9a195f631dae14521' ;;
+              "$known_ubuntu_native_path") tuple='100644 972b0afa27c022aef5d0f1d2d6d162e36a94c2c1 71299 952a6b63c35370bec056b4d9460c5e9c6068d1b6486031e801b1b9b29fa1b0d7' ;;
               *) exit 78 ;;
             esac
             IFS=' ' read -r label_mode label_native label_size label_sha <<< "$tuple"

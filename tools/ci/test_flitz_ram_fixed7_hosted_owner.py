@@ -75,6 +75,41 @@ class HostedOwnerControls(unittest.TestCase):
                     raw.replace(b"Version:",b"Version:\x00",1)):
             with self.assertRaises(o.Refusal):o.installed_package_rows(bad)
 
+    def test_package_conffiles_canonical_multiline(self):
+        raw=package_fixture();baseline=o.installed_package_rows(raw)
+        rows=(b"Conffiles:\n /etc/one "+b"a"*32+b"\n /etc/two words "+b"b"*32+b" obsolete\n"+
+              b" /etc/three "+b"c"*32+b" remove-on-upgrade\n"+
+              b" /etc/four "+b"d"*32+b" obsolete remove-on-upgrade\n")
+        self.assertEqual(o.installed_package_rows(raw.replace(b"Description:",rows+b"Description:",1)),baseline)
+        self.assertEqual(o.installed_package_rows(raw+rows),baseline)
+
+    def test_package_conffiles_header_and_complete_rows(self):
+        raw=package_fixture();row=b" /etc/one "+b"a"*32+b"\n"
+        for fragment,reason in (
+            (b"Conffiles:\n","stock-package-conffile-empty"),
+            (b"Conffiles: \n"+row,"stock-package-conffile-header"),
+            (b"Conffiles: inline\n"+row,"stock-package-conffile-header"),
+            (b"conffiles:\n"+row,"stock-package-conffile-header"),
+            (b"Conffiles:\n"+row+b"conffiles:\n"+row,"stock-package-field-duplicate"),
+            (b"Conffiles:\n"+row+row,"stock-package-conffile-duplicate"),
+        ):
+            with self.assertRaisesRegex(o.Refusal,reason):
+                o.installed_package_rows(raw.replace(b"Description:",fragment+b"Description:",1))
+
+    def test_package_conffiles_bad_continuations_and_other_fields(self):
+        raw=package_fixture();good=b" /etc/one "+b"a"*32
+        for line in (b"\t/etc/one "+b"a"*32,b" / "+b"a"*32,
+                     b" relative "+b"a"*32,b" /etc/one "+b"a"*31,
+                     b" /etc/one "+b"A"*32,good+b" foreign",good+b" remove-on-upgrade obsolete",b" "):
+            with self.assertRaisesRegex(o.Refusal,"stock-package-conffile-row"):
+                o.installed_package_rows(raw.replace(b"Description:",b"Conffiles:\n"+line+b"\nDescription:",1))
+        for bad,reason in (
+            (raw.replace(b"Version: ",b"Version:",1),"stock-package-field-value"),
+            (raw.replace(b"Description:",b"Invented:\nDescription:",1),"stock-package-field-value"),
+            (raw.replace(b"Description:",b"Bad Field: value\nDescription:",1),"stock-package-field-name"),
+        ):
+            with self.assertRaisesRegex(o.Refusal,reason):o.installed_package_rows(bad)
+
     def test_package_md5_strict_rows(self):
         digest=b"a"*32;raw=digest+b"  usr/bin/git\n"
         self.assertEqual(o.package_md5_rows(raw),{"usr/bin/git":"a"*32})

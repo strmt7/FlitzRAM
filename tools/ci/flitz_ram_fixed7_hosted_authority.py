@@ -13,7 +13,7 @@ import urllib.parse
 REPO = "strmt7/FlitzRAM"
 REPO_ID = 1519938174
 OWNER_ID = 28989754
-PARENT = "00cc63f8260856b31cb27231efbbbe954bb04d83"
+PARENT = "f73355c0c9d02c902708dc1844c9bb186b6883d1"
 NATIVE = ".github/workflows/flitz-coverage.yml"
 PILOT = ".github/workflows/flitz-ram-clang-containment-stock-metadata.yml"
 API_HOST = "api.github.com"

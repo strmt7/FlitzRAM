@@ -149,7 +149,7 @@ def verify_static(normal,t,event,receipt_raw,authority_raw,baseline_raw,lcov_raw
          r["scope"]=="STATIC_NO_TARGET_EXECUTION" and r["complete_maintained_test_mapping"] is True and
          r["provider"] is r["source_execution"] is r["test_execution"] is r["whole_project_coverage"] is False and
          type(r["accepted_profiles"]) is int and r["accepted_profiles"]==0 and
-         r["neutral_controls"]==22 and r["environment_controls"]==6 and r["bounds_controls"]==10 and
+         r["neutral_controls"]==32 and r["environment_controls"]==6 and r["bounds_controls"]==10 and
          all(type(r[k]) is int for k in ("neutral_controls","environment_controls","bounds_controls")) and
          normal.pin_ok(r["neutral_pin4"]))
     qual=r["qualification"]

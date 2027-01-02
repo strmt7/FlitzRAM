@@ -49,7 +49,7 @@ def fixture():
           "publisher_commit":adapter.PUBLISHER,"verified_attestation":True,"wheel_sha256":normal.WHEEL_PIN4[1]}
     sr={"schema":adapter.STATIC_RECEIPT,"identity":event,"image":adapter.IMAGE,"tool":adapter.expected_tool(normal),
         "qualification":qual,"producer_stock":adapter.STOCK,"manifest_pin4":t["manifest_pin4"],"native_pin4":t["native_pin4"],
-        "neutral_pin4":normal.pin4(b"invented-static-neutral"),"neutral_controls":22,"environment_controls":6,"bounds_controls":10,
+        "neutral_pin4":normal.pin4(b"invented-static-neutral"),"neutral_controls":32,"environment_controls":6,"bounds_controls":10,
         "totals":b["totals"],"complete_maintained_test_mapping":True,"scope":"STATIC_NO_TARGET_EXECUTION",
         "source_execution":False,"test_execution":False,"accepted_profiles":0,"provider":False,"whole_project_coverage":False}
     actor=normal.pin4(b"invented-runtime-neutral-actor");neutral=adapter.neutral_expected(normal,event,actor)
@@ -371,7 +371,7 @@ class ProviderAdmissionControls(unittest.TestCase):
         lcov,r=adapter.measured_provider_data(*self.args)
         self.assertEqual(lcov,self.args[-1]["coverage.lcov"])
         self.assertEqual(r["maintained_totals"]["files"],98)
-        self.assertEqual(r["maintained_totals"]["zero_file_hits"],94)
+        self.assertEqual(r["maintained_totals"]["zero_file_hits"],97)
         self.assertEqual(r["maintained_totals"]["hit"],1)
         self.assertEqual(r["tests_passed"],93)
         self.assertTrue(r["same_static_geometry"])
