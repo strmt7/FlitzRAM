@@ -519,3 +519,95 @@ def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,au
                  "complete_source_roster":161,"complete_slot_roster":66,"accepted_profiles":3,"tests_passed":87,
                  "same_static_geometry":True,"normalized_union_revalidated":True,"source_closed":True,
                  "whole_project_coverage":False,"test_rerun":False,"disk_profile":False,"provider":False}
+
+
+VERIFIED_ARTIFACTS=("coverage.lcov","provider-admission.json")
+PROVIDER_INVENTED_CONTROLS=32
+PROVIDER_INTAKE_CONTROLS=7
+PROVIDER_TOTAL_FIELDS="files lines hit missed branches branches_observed_arcs branches_reporter_exempt branches_supplier_hit branches_missing zero_file_hits"
+
+
+def positive_pin(normal,value):
+    return normal.pin_ok(value) and value[0]>0 and all(set(v)!={"0"} for v in value[1:])
+
+
+def provider_totals(normal,rows,totals,observed=None):
+    """Exact static geometry; only the maintained LCOV supplies observed IDs."""
+    exact_fields(totals,PROVIDER_TOTAL_FIELDS)
+    need(all(type(v)is int and 0<=v<=normal.MAX_DOCUMENT_BYTES for v in totals.values()))
+    line_count=sum(len(r["statements"]) for r in rows)
+    branch_count=sum(len(r["possible_branch_arcs"]) for r in rows)
+    max_exempt=sum(sum(a[0] in r["reporter_no_branch"] for a in r["possible_branch_arcs"]) for r in rows)
+    need(totals["files"]==len(rows) and totals["lines"]==line_count and totals["branches"]==branch_count and
+         totals["hit"]+totals["missed"]==line_count and
+         totals["branches_observed_arcs"]+totals["branches_reporter_exempt"]==totals["branches_supplier_hit"] and
+         totals["branches_supplier_hit"]+totals["branches_missing"]==branch_count and
+         totals["branches_reporter_exempt"]<=max_exempt and
+         0<=totals["zero_file_hits"]<=len(rows) and
+         len(rows)-totals["zero_file_hits"]<=totals["hit"])
+    if observed is not None:
+        need(type(observed)is dict and set(observed)=={r["path"] for r in rows})
+        hit=arcs=exempt=zero=0
+        for row in rows:
+            x=observed[row["path"]]
+            exact_fields(x,"hit arcs")
+            h=set(x["hit"]);a={tuple(v) for v in x["arcs"]};p={tuple(v) for v in row["possible_branch_arcs"]}
+            need(h<=set(row["statements"]) and a<=p and {v[0] for v in a}<=h)
+            hit+=len(h);arcs+=len(a);zero+=not h
+            exempt+=sum(v[0] in row["reporter_no_branch"] for v in p-a)
+        need((hit,arcs,exempt,zero)==(totals["hit"],totals["branches_observed_arcs"],
+                                    totals["branches_reporter_exempt"],totals["zero_file_hits"]))
+
+
+def provider_upload_data(normal,prod,template_raw,workflow_raw,event,parent,authority,manifest_pin,
+                         actor_pins,parent_source_pin,route_review_pin,test_pin,static_data,verified_data):
+    """Consumer of a current same-run independently retained admission only.
+
+    The caller authenticates the exact successful verifier's artifact ID,
+    download digest, source, direct parent and input custody. No supplier,
+    measurement, normalized profile, test replay or provider call is made
+    here. Both actual LCOVs must encode one identical complete maintained
+    line/branch identity universe; the original static map has zero hits.
+    """
+    need(type(static_data)is type(verified_data)is dict and set(static_data)==set(STATIC_ARTIFACTS) and
+         set(verified_data)==set(VERIFIED_ARTIFACTS) and
+         all(type(x)is bytes and 0<len(x)<=normal.MAX_DOCUMENT_BYTES for x in (*static_data.values(),*verified_data.values())) and
+         all(sum(map(len,d.values()))<=32*1024*1024 for d in (static_data,verified_data)))
+    t=verify_template(normal,template_raw,normal.pin4(template_raw),workflow_raw);event_identity(event,t)
+    need(normal.oid_ok(parent) and parent!="0"*40 and parent!=event["head"] and
+         all(normal.oid_ok(event[k]) and event[k]!="0"*40 for k in ("head","tree")) and
+         t["manifest_pin4"]==manifest_pin and len(t["inventory"])==161 and len(t["slots"])==66 and
+         type(actor_pins)is dict and set(actor_pins)==set(MEASURED_ACTOR_NAMES) and
+         all(positive_pin(normal,p) for p in (*actor_pins.values(),manifest_pin,t["native_pin4"],parent_source_pin,route_review_pin,test_pin)))
+    r=normal.parse(verified_data["provider-admission.json"],normal.MAX_DOCUMENT_BYTES)
+    exact_fields(r,"schema event parent manifest_pin4 native_pin4 route_review_pin4 actor_pins verifier_parent_pin4 static_receipt_pin4 measured_receipt_pin4 static_lcov_pin4 lcov_pin4 runtime_image runtime_qualification_pin4 maintained_totals test_totals complete_source_roster complete_slot_roster accepted_profiles tests_passed same_static_geometry normalized_union_revalidated source_closed whole_project_coverage test_rerun disk_profile provider verifier_test_pin4 invented_controls owner_metadata_controls diagnostic_metadata_controls provider_intake_controls")
+    need(r["schema"]==VERIFIED_UPLOAD and same(normal,r["event"],event) and r["parent"]==parent and
+         r["manifest_pin4"]==manifest_pin and r["native_pin4"]==t["native_pin4"] and
+         r["route_review_pin4"]==route_review_pin and same(normal,r["actor_pins"],actor_pins) and
+         r["verifier_parent_pin4"]==parent_source_pin and r["verifier_test_pin4"]==test_pin and
+         r["runtime_image"] in (IMAGE,IMAGE36) and
+         all(positive_pin(normal,r[k]) for k in ("measured_receipt_pin4","runtime_qualification_pin4")) and
+         r["static_receipt_pin4"]==normal.pin4(static_data["coverage.receipt.json"]) and
+         r["static_lcov_pin4"]==normal.pin4(static_data["coverage.lcov"]) and
+         r["lcov_pin4"]==normal.pin4(verified_data["coverage.lcov"]) and
+         all(type(r[k])is int and r[k]==v for k,v in {"complete_source_roster":161,"complete_slot_roster":66,
+             "accepted_profiles":3,"tests_passed":87,"invented_controls":PROVIDER_INVENTED_CONTROLS,
+             "owner_metadata_controls":26,"diagnostic_metadata_controls":8,"provider_intake_controls":PROVIDER_INTAKE_CONTROLS}.items()) and
+         all(r[k] is True for k in ("same_static_geometry","normalized_union_revalidated","source_closed")) and
+         all(r[k] is False for k in ("whole_project_coverage","test_rerun","disk_profile","provider")))
+    _,auth,baseline=verify_static(normal,t,event,static_data["coverage.receipt.json"],static_data["authority.json"],
+                                 static_data["baseline.json"],static_data["coverage.lcov"],r["static_receipt_pin4"])
+    need(same(normal,auth,authority) and prod.verify_report(authority,baseline)==baseline["totals"] and
+         prod.render(authority,baseline)==static_data["coverage.lcov"])
+    maintained=[x for x in baseline["files"] if x["class"]=="maintained"]
+    tests=[x for x in baseline["files"] if x["class"]=="test"]
+    need(len(maintained)==95 and len(tests)==66)
+    zero,_=prod.verify_lcov(maintained,static_data["coverage.lcov"])
+    observed,_=prod.verify_lcov(maintained,verified_data["coverage.lcov"])
+    need(all(not v["hit"] and not v["arcs"] for v in zero.values()) and set(zero)==set(observed) and
+         prod.canonical_lcov(maintained,observed)==verified_data["coverage.lcov"])
+    provider_totals(normal,maintained,r["maintained_totals"],observed)
+    # Test totals remain prior independently verified metadata: validate
+    # their full static denominator and conservation, never upload them.
+    provider_totals(normal,tests,r["test_totals"])
+    return verified_data["coverage.lcov"],r

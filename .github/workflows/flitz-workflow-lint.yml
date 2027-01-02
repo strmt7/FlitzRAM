@@ -111,7 +111,7 @@ jobs:
           (( ${#ubuntu_files[@]} == 1 && ${#ordinary_files[@]} > 0 &&
              ${#ordinary_files[@]} + ${#ubuntu_files[@]} == ${#files[@]} )) || exit 78
           label_path="${ubuntu_files[0]}"
-          tuple='100644 68114f35b4d1c3d4b9f419421d60250838911431 26627 463af60caae79892c7da9ec9246a496d7a14b757482304c044b080b4a11592b4'
+          tuple='100644 facc355b3914ea64645f8bdc309e4dbecac3f422 34514 6cc0d8accc2a45534ead74e8d1b4041c76ffdf4d39d42408657e6296ac0be57c'
           IFS=' ' read -r label_mode label_native label_size label_sha <<< "$tuple"
           test "$(git ls-files --stage -- "$label_path")" = "$label_mode $label_native 0"$'\t'"$label_path"
           test "$(wc -c < "$label_path")" -eq "$label_size"

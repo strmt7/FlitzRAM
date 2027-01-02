@@ -31,7 +31,7 @@ import types
 import urllib.request
 import zipfile
 
-ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[37759,"9fbe0c36190745016e648620c5112f992ea012c0ff24199906e870afd114626a","a40063a8b882deaf9572feb3b719cdc06b64fb8f","23cd05bf6742c329c56c672de1cbc9d6b4890d0e8b19c2e4b799b5c8963cd35f"],"flitz_ram_hosted_measured_child_entry.py":[34626,"63eb1ab1870527d287e67eb77c0ff36091456c3ce52e29bb257f0c6d1dddc3d4","0a7374511d515f70d93eab0cadd97b3e33058b2c","9f921b239bdc43ce206587c1b86ff695ea9aaf7fb63e39e2366482d5363b9e3f"],"flitz_ram_hosted_measured_runtime.py":[20441,"2d69cffccf4b99cc16cc73b5b68459c3cd1137466ebca9e69c1ca33d5521dcde","473feb5b181f160464b168c213118522e6582ab7","0b00cfea50bfcd5024670b54856eeec2dc29032a3258386a2200b4f52d5d7220"]}
+ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[44824,"17e5a57d5169ccdbf0ecaaff346d6acd2dd7a836c25911027abb650d4946fabf","58f26d6b49c955e4ec63dfe6640a5e667d6b100a","eab81e37b52567a04395b62f9e6f18a737e75246f9d4f8ac1bf75c25fc3b2f3d"],"flitz_ram_hosted_measured_child_entry.py":[34626,"63eb1ab1870527d287e67eb77c0ff36091456c3ce52e29bb257f0c6d1dddc3d4","0a7374511d515f70d93eab0cadd97b3e33058b2c","9f921b239bdc43ce206587c1b86ff695ea9aaf7fb63e39e2366482d5363b9e3f"],"flitz_ram_hosted_measured_runtime.py":[20441,"2d69cffccf4b99cc16cc73b5b68459c3cd1137466ebca9e69c1ca33d5521dcde","473feb5b181f160464b168c213118522e6582ab7","0b00cfea50bfcd5024670b54856eeec2dc29032a3258386a2200b4f52d5d7220"]}
 STATIC_HELPERS={
     "flitz_python_static_coverage.py":[38890,"bb3b4c927746a733d3604e9f191339700900a4b135be81123be32b7bb1496424","7195dc129667c8da45e86523d6c38e83d1c7fd49","12f1cda21fd34ae1967a4fd30a8bbe2d17c76f8558ed62ff5a29e538587d7539"],
     "flitz_python_static_wheel.py":[20823,"fc5de66d87ff973c68b7f4889f894c90c76879ff933bbad389ae779060d8655d","34203f66c7bce1f4c9ba39b9353f95f56d466908","7baf86528d2606cf0057b24632b5b08a8fda3740df87ed66376e2c545d959f37"],
@@ -554,8 +554,9 @@ def qualify_profile36(prod,normal,adapter,work):
 
 
 def identity_env(mode="MEASURE"):
-    need(type(mode) is str and mode in ("MEASURE","VERIFY_UPLOAD"))
-    job,args=("python-measured-cp314",1) if mode=="MEASURE" else ("python-measured-verify",2)
+    need(type(mode) is str and mode in ("MEASURE","VERIFY_UPLOAD","PROVIDER_UPLOAD"))
+    job,args={"MEASURE":("python-measured-cp314",1),"VERIFY_UPLOAD":("python-measured-verify",2),
+              "PROVIDER_UPLOAD":("python-measured-upload",2)}[mode]
     e=dict(os.environ)
     need(sys.executable=="/usr/bin/python3.14" and sys.version_info[:3]==(3,14,4) and sys.platform=="linux" and
          sys.flags.isolated==sys.flags.no_site==sys.flags.dont_write_bytecode==1 and sys.flags.optimize==0 and len(sys.argv)==args)
@@ -567,6 +568,8 @@ def identity_env(mode="MEASURE"):
          e.get("GITHUB_EVENT_NAME")=="push" and e.get("GITHUB_REF")=="refs/heads/main" and e.get("GITHUB_RUN_ATTEMPT")=="1")
     need(not any(k.startswith(("COVERAGE_","ACTIONS_ID_TOKEN_REQUEST_")) or
                  k in ("GITHUB_TOKEN","GH_TOKEN","CODECOV_TOKEN") for k in e))
+    if mode=="PROVIDER_UPLOAD":
+        need(not any(k in e for k in ("CC_TOKEN","CC_OIDC_TOKEN","INPUT_TOKEN","INPUT_CODECOV_TOKEN")))
     head=e.get("GITHUB_SHA","");run=e.get("GITHUB_RUN_ID","")
     need(re.fullmatch(r"[a-f0-9]{40}",head) is not None and head!="0"*40 and e.get("GITHUB_WORKFLOW_SHA")==head and
          re.fullmatch(r"[1-9][0-9]{0,18}",run) is not None)
@@ -1548,8 +1551,8 @@ def main():
 
 # A separate hosted contents:read-only job; no wheel, fixture, target script,
 # measured child, scanner, provider, network or OIDC credential contact.
-UPLOAD_TEST_PIN4=[37344,"55fe7137c9efd9a4cbe09a4da8eaa59b82b88a3963643e2877c5ca69e0ece497","fdefab48fd0d328595e2c64b23b6732d1ed9f3d8","331433c8c81b2b9afe229c5c1eb75d402a808ef4123be72aa302a2b3ce946b66"]
-UPLOAD_TEST_NAMES=["test_actor_roster_substitution_refused","test_arbitrary_positive_stdout_pin_refused","test_boolean_counts_refused","test_complete_invented_union_provider_admission","test_empty_actor_pin_refused","test_extra_or_missing_member_refused","test_measured_receipt_does_not_change_normalized_wire","test_measured_receipt_duplicate_size_and_shape_bounds_refused","test_measured_receipt_float_bounds_nonfinite_and_noncanonical_refused","test_measured_receipt_float_outside_exact_path_refused","test_measured_receipt_float_roster_round_trip","test_measured_receipt_float_wrong_type_refused","test_measured_receipt_missing_location_or_route_refused","test_missing_slot_refused_even_repaired_receipt","test_missing_zero_denominator_role_refused","test_repaired_measured_lcov_not_authorized","test_repaired_report_geometry_refused","test_repaired_static_lcov_not_authorized","test_unknown_natural_refused","test_validator_snapshot_mismatch_refused","test_wrong_case_ledger_digest_refused","test_wrong_runtime_identity_refused"]
+UPLOAD_TEST_PIN4=[44138,"2f8ac26c40057e85346c6c7821d6b5141a0300f8235b05ab49c19a45997ff077","2c86c7ac3112ab84afe677579981258aeae87cfa","cee11d8ab4e2d826595325e8b299419893883e9e413d1abd597842ba283a11ed"]
+UPLOAD_TEST_NAMES=["test_actor_roster_substitution_refused","test_arbitrary_positive_stdout_pin_refused","test_boolean_counts_refused","test_complete_invented_union_provider_admission","test_empty_actor_pin_refused","test_extra_or_missing_member_refused","test_measured_receipt_does_not_change_normalized_wire","test_measured_receipt_duplicate_size_and_shape_bounds_refused","test_measured_receipt_float_bounds_nonfinite_and_noncanonical_refused","test_measured_receipt_float_outside_exact_path_refused","test_measured_receipt_float_roster_round_trip","test_measured_receipt_float_wrong_type_refused","test_measured_receipt_missing_location_or_route_refused","test_missing_slot_refused_even_repaired_receipt","test_missing_zero_denominator_role_refused","test_provider_authority_receipt_and_source_states_refused","test_provider_changed_arc_ordinal_refused_even_repaired_pin","test_provider_changed_da_identity_refused_even_repaired_pin","test_provider_changed_hit_mismatch_refused_even_repaired_pin","test_provider_event_parent_and_immutable_source_refused","test_provider_exact_same_event_complete_geometry","test_provider_full_typed_totals_and_test_denominator_required","test_provider_missing_or_duplicate_zero_geometry_refused","test_provider_partial_arcs_not_counted_as_observed_exemption","test_provider_static_zero_and_receipt_rejoin_required","test_repaired_measured_lcov_not_authorized","test_repaired_report_geometry_refused","test_repaired_static_lcov_not_authorized","test_unknown_natural_refused","test_validator_snapshot_mismatch_refused","test_wrong_case_ledger_digest_refused","test_wrong_runtime_identity_refused"]
 
 
 def upload_root(parent,expected=None):
@@ -1625,15 +1628,19 @@ def upload_artifacts(directory,parent,anchor,names,m,marks,refs=None):
     return selected
 
 
-def upload_pair_valid(static,measured,static_names,measured_names):
+def upload_pair_valid(static,measured,static_names,measured_names,verified=False):
+    if type(verified)is not bool or (verified and (type(static_names)is not tuple or type(measured_names)is not tuple or
+            static_names!=STATIC_FILES or measured_names!=("coverage.lcov","provider-admission.json"))):
+        return False
+    count=2 if verified else 10
     if (type(static) is not dict or type(measured) is not dict or
-            set(static)!=set(static_names) or set(measured)!=set(measured_names) or len(static)!=4 or len(measured)!=10):
+            set(static)!=set(static_names) or set(measured)!=set(measured_names) or len(static)!=4 or len(measured)!=count):
         return False
     rows=(*static.values(),*measured.values())
     if not all(type(m) is list and len(m)==9 and all(type(x) is int and x>=0 for x in m) and
                stat.S_ISREG(m[2]) and not stat.S_IMODE(m[2])&0o022 and m[5]==1 and 0<m[6]<=MAX for m in rows):
         return False
-    return (len({tuple(m[:2]) for m in rows})==14 and
+    return (len({tuple(m[:2]) for m in rows})==4+count and
             sum(m[6] for m in static.values())<=32*1024*1024 and sum(m[6] for m in measured.values())<=32*1024*1024)
 
 
@@ -1666,13 +1673,41 @@ def upload_owner_controls():
     return 1+len(altered)+2+len(loader_faults)
 
 
-def upload_pair_metadata(static,measured,parent,anchor,static_names,measured_names,expected=None):
+def upload_pair_metadata(static,measured,parent,anchor,static_names,measured_names,expected=None,verified=False):
     sd,sm=upload_metadata(static,parent,anchor,static_names,None if expected is None else expected[0],
                            None if expected is None else expected[1])
     md,mm=upload_metadata(measured,parent,anchor,measured_names,None if expected is None else expected[2],
                            None if expected is None else expected[3])
-    need(upload_pair_valid(sm,mm,static_names,measured_names))
+    need(upload_pair_valid(sm,mm,static_names,measured_names,verified))
     return sd,sm,md,mm
+
+
+def provider_artifact_id(value):
+    # The pinned download action parses IDs as JavaScript numbers. Keep
+    # the complete decimal domain inside exact integer representation.
+    need(type(value)is str and re.fullmatch(r"[1-9][0-9]{0,14}",value) is not None)
+    return value
+
+
+def provider_intake_controls():
+    # Entire invented inode geometry and artifact ID scalars. No contact.
+    names=("coverage.lcov","provider-admission.json")
+    s={p:[1,i+1,stat.S_IFREG|0o400,1,1,1,32,1,1] for i,p in enumerate(STATIC_FILES)}
+    m={p:[1,i+10,stat.S_IFREG|0o400,1,1,1,32,1,1] for i,p in enumerate(names)}
+    need(upload_pair_valid(s,m,STATIC_FILES,names,True))
+    duplicate={k:list(v) for k,v in m.items()};duplicate[names[0]][:2]=s[STATIC_FILES[0]][:2]
+    need(not upload_pair_valid(s,duplicate,STATIC_FILES,names,True))
+    need(not upload_pair_valid(s,{names[0]:m[names[0]]},STATIC_FILES,names,True))
+    need(not upload_pair_valid(s,m,STATIC_FILES,names,False))
+    need(not upload_pair_valid(s,m,STATIC_FILES,("coverage.lcov","foreign"),True))
+    need(provider_artifact_id("123456789")=="123456789" and
+         provider_artifact_id("9"*15)=="9"*15)
+    refused=0
+    for value in (True,"","0","01","1,2","1\n2","1"*16):
+        try:provider_artifact_id(value)
+        except ValueError:refused+=1
+    need(refused==7)
+    return 7
 
 
 def upload_held_source(path,approved,original,operations=None):
@@ -1768,7 +1803,7 @@ def upload_source_owner_controls():
 def upload_case_diagnostic(result,cls,names):
     # Only cardinalities and an ordinal in the independently admitted fixed
     # test roster. Never inspect the traceback/message/detail column.
-    need(type(names)is list and 0<len(names)<=22 and names==sorted(set(names)) and
+    need(type(names)is list and 0<len(names)<=len(UPLOAD_TEST_NAMES) and names==sorted(set(names)) and
          all(type(n)is str and n.startswith("test_") for n in names) and
          type(result.testsRun)is int and 0<=result.testsRun<=len(names))
     categories=(("FAILURE","failures",True),("ERROR","errors",True),
@@ -1972,7 +2007,9 @@ def verify_upload_main():
     owned_controls=metadata_controls+source_controls;need(owned_controls==26)
     PHASE="VERIFY_INVENTED_DIAGNOSTIC_METADATA"
     diagnostic_controls=upload_case_diagnostic_controls();need(diagnostic_controls==8)
-    controls=run_upload_controls(test_ref,refs);need(controls==len(UPLOAD_TEST_NAMES))
+    controls=run_upload_controls(test_ref,refs);need(controls==len(UPLOAD_TEST_NAMES)==adapter.PROVIDER_INVENTED_CONTROLS)
+    PHASE="VERIFY_PROVIDER_INTAKE_CONTROLS"
+    provider_controls=provider_intake_controls();need(provider_controls==adapter.PROVIDER_INTAKE_CONTROLS)
     PHASE="VERIFY_INVENTED_SOURCE_REJOIN"
     rejoin("upload-verify-before")
     PHASE="VERIFY_DATA"
@@ -1983,15 +2020,100 @@ def verify_upload_main():
     PHASE="VERIFY_PUBLICATION"
     result["verifier_test_pin4"]=UPLOAD_TEST_PIN4;result["invented_controls"]=controls;result["owner_metadata_controls"]=owned_controls
     result["diagnostic_metadata_controls"]=diagnostic_controls
+    result["provider_intake_controls"]=provider_controls
     documents={"coverage.lcov":lcov,"provider-admission.json":wire(result)}
     output.mkdir(mode=0o700)
     for n,b in sorted(documents.items()):prod.tool.exclusive(output/n,b)
     need(sorted(p.name for p in output.iterdir())==sorted(documents) and all(owned(output/n,pin(b),mode=0o400)[0]==b for n,b in documents.items()))
     rejoin("upload-verify-final")
     totals=result["maintained_totals"]
-    print("FLITZ_RAM_MEASURED_VERIFY PASS controls="+str(controls+owned_controls+diagnostic_controls)+" files="+str(totals["files"])+" hit="+str(totals["hit"])+
+    print("FLITZ_RAM_MEASURED_VERIFY PASS controls="+str(controls+owned_controls+diagnostic_controls+provider_controls)+" files="+str(totals["files"])+" hit="+str(totals["hit"])+
           " statements="+str(totals["lines"])+" observed_arcs="+str(totals["branches_observed_arcs"])+
           " possible_arcs="+str(totals["branches"])+" receipt="+pin(documents["provider-admission.json"])[1]+
+          " provider=NO whole=NO",flush=True)
+    return 0
+
+
+def provider_upload_main():
+    global MUTATED,PHASE
+    PHASE="PROVIDER_EVENT"
+    ident,workspace,temp,parent,event_raw,event_ref,image=identity_env("PROVIDER_UPLOAD")
+    artifact_id=provider_artifact_id(os.environ.get("FLITZ_VERIFIED_ARTIFACT_ID"))
+    PHASE="PROVIDER_SOURCE"
+    prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
+    test_ref=owned(HERE/"test_flitz_ram_hosted_measured_authority.py",UPLOAD_TEST_PIN4)
+    stock_authority=adapter.STOCK36
+    prod.stock_parent(tuple(stock_authority))
+    stock={p:prod.tool.stock_observation(Path(p)) for p in stock_authority}
+    need(same_stock(normal,stock,stock_authority))
+    run_id=ident["run_id"];work=temp/("flitz-python-measured-upload-work-"+run_id+"-1")
+    static=temp/("flitz-python-measured-upload-static-"+run_id+"-1")
+    measured=temp/("flitz-python-measured-upload-verified-"+run_id+"-1")
+    output=temp/("flitz-python-measured-upload-admitted-"+run_id+"-1")
+    PHASE="PROVIDER_INTAKE"
+    need(not work.exists() and not work.is_symlink() and not output.exists() and not output.is_symlink())
+    typed_capacity(temp,"PREBIRTH");anchor=upload_root(temp)
+    # From the first held descriptor, any ambiguity is a sticky unknown.
+    # Jointly admit both complete finite original role/extent rosters before
+    # opening any file body; the same marks are rejoined before each read.
+    PHASE="PROVIDER_INTAKE_METADATA";MUTATED=True
+    metadata=upload_pair_metadata(static,measured,temp,anchor,adapter.STATIC_ARTIFACTS,adapter.VERIFIED_ARTIFACTS,verified=True)
+    sd,sm,md,mm=metadata
+    need(upload_pair_metadata(static,measured,temp,anchor,adapter.STATIC_ARTIFACTS,adapter.VERIFIED_ARTIFACTS,metadata,verified=True)==metadata)
+    PHASE="PROVIDER_INTAKE_BODY"
+    srefs=upload_artifacts(static,temp,anchor,adapter.STATIC_ARTIFACTS,sd,sm)
+    mrefs=upload_artifacts(measured,temp,anchor,adapter.VERIFIED_ARTIFACTS,md,mm)
+    work.mkdir(mode=0o700);typed_capacity(work,"POSTBIRTH")
+    PHASE="PROVIDER_CURRENT_NATIVE"
+    tree,native=prod.current(workspace,work,"provider-upload-current",ident["head"]);event=dict(ident,tree=tree)
+    parent_row=prod.git(workspace,work,"provider-upload-parent",["rev-list","--parents","-n","1","HEAD"])
+    need(parent_row==(ident["head"]+" "+parent+"\n").encode())
+    doc,manifest_pin=prod.authority(ident,workspace,tree,native)
+    inventory={x["path"]:x for x in doc["roles"]}
+    need(len(inventory)==161 and sum(x["class"]=="maintained" for x in inventory.values())==95)
+    for n,p in {**ACTORS,**STATIC_HELPERS}.items():
+        need(inventory["tools/ci/"+n]["class"]=="maintained" and inventory["tools/ci/"+n]["pin4"]==p)
+    need(inventory["tools/ci/test_flitz_ram_hosted_measured_authority.py"]["class"]=="test" and
+         inventory["tools/ci/test_flitz_ram_hosted_measured_authority.py"]["pin4"]==UPLOAD_TEST_PIN4)
+    source_parent=owned(Path(__file__));parent_role=str(Path(__file__).relative_to(workspace))
+    need(inventory[parent_role]["pin4"]==source_parent[1]["pin4"] and inventory[parent_role]["class"]=="maintained")
+    native_rows=prod.analyzer.native_rows(native,tree);need(native_rows[ROUTE_REVIEW.encode()][2]==ROUTE_REVIEW_PIN[2].encode())
+    workflow,wref=owned(workspace/review["workflow"],review["workflow_pin4"],cap=2*1024*1024)
+    t,tr=template_for(normal,adapter,event,doc,manifest_pin,workflow,review)
+    def rejoin(label):
+        need(prod.current(workspace,work,label,ident["head"])==(tree,native) and
+             prod.authority(ident,workspace,tree,native)==(doc,manifest_pin) and
+             prod.git(workspace,work,label+"-parent",["rev-list","--parents","-n","1","HEAD"])==parent_row)
+        need(all(upload_held_source(HERE/n,p,refs[n])==refs[n] for n,p in {**ACTORS,**STATIC_HELPERS}.items()) and
+             upload_held_source(HERE/"test_flitz_ram_hosted_measured_authority.py",UPLOAD_TEST_PIN4,test_ref)==test_ref and
+             upload_held_source(workspace/ROUTE_REVIEW,ROUTE_REVIEW_PIN,review_ref)==review_ref and
+             upload_held_source(workspace/review["workflow"],review["workflow_pin4"],(workflow,wref))==(workflow,wref) and
+             upload_held_source(Path(__file__),source_parent[1]["pin4"],source_parent)==source_parent and
+             upload_held_source(Path(event_ref["path"]),event_ref["pin4"],(event_raw,event_ref))==(event_raw,event_ref) and
+             all(prod.tool.stock_observation(Path(p))==v for p,v in stock.items()))
+        need(upload_pair_metadata(static,measured,temp,anchor,adapter.STATIC_ARTIFACTS,adapter.VERIFIED_ARTIFACTS,metadata,verified=True)==metadata)
+        need(upload_artifacts(static,temp,anchor,adapter.STATIC_ARTIFACTS,sd,sm,srefs)==srefs and
+             upload_artifacts(measured,temp,anchor,adapter.VERIFIED_ARTIFACTS,md,mm,mrefs)==mrefs)
+    PHASE="PROVIDER_INDEPENDENT_DATA"
+    rejoin("provider-upload-before")
+    lcov,result=adapter.provider_upload_data(normal,prod,tr,workflow,event,parent,doc,manifest_pin,ACTORS,
+                            source_parent[1]["pin4"],ROUTE_REVIEW_PIN,UPLOAD_TEST_PIN4,
+                            {k:v[0] for k,v in srefs.items()},{k:v[0] for k,v in mrefs.items()})
+    rejoin("provider-upload-after")
+    PHASE="PROVIDER_PUBLICATION"
+    output.mkdir(mode=0o700)
+    # This is the one exact ordinary data-only file for the separately
+    # authorized Codecov step. No source test or profile was run here.
+    report=output/"coverage.lcov";prod.tool.exclusive(report,lcov)
+    sealed=owned(report,pin(lcov),mode=0o400)
+    need(sorted(p.name for p in output.iterdir())==["coverage.lcov"] and sealed[0]==lcov)
+    rejoin("provider-upload-final")
+    need(upload_held_source(report,pin(lcov),sealed)==sealed and
+         provider_artifact_id(os.environ.get("FLITZ_VERIFIED_ARTIFACT_ID"))==artifact_id)
+    totals=result["maintained_totals"]
+    print("FLITZ_RAM_MEASURED_PROVIDER_ADMISSION PASS files="+str(totals["files"])+" hit="+str(totals["hit"])+
+          " statements="+str(totals["lines"])+" observed_arcs="+str(totals["branches_observed_arcs"])+
+          " possible_arcs="+str(totals["branches"])+" artifact_id="+artifact_id+" lcov="+pin(lcov)[1]+
           " provider=NO whole=NO",flush=True)
     return 0
 
@@ -2001,6 +2123,15 @@ def same_stock(normal,stock,authority):
 
 
 if __name__=="__main__":
+    if sys.argv[1:]==["--admit-provider-upload"]:
+        try:result=provider_upload_main()
+        except BaseException:
+            if MUTATED:
+                try:print("FLITZ_RAM_MEASURED_PROVIDER_ADMISSION UNKNOWN phase="+PHASE+" successor=NO",flush=True)
+                finally:os._exit(79)
+            print("FLITZ_RAM_MEASURED_PROVIDER_ADMISSION HOLD phase="+PHASE+" successor=NO",flush=True)
+            result=78
+        raise SystemExit(result)
     if sys.argv[1:]==["--verify-upload-data"]:
         try:result=verify_upload_main()
         except BaseException:

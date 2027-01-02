@@ -515,5 +515,114 @@ class ProviderAdmissionControls(unittest.TestCase):
         with self.assertRaises(ValueError):adapter.parse_measured_receipt(normal,baseline)
 
 
+    def provider_fixture(self):
+        lcov,r=adapter.measured_provider_data(*self.args)
+        test_pin=normal.pin4(b"invented verifier tests")
+        # Independent invented counts match the exact prospective owner.
+        r.update(verifier_test_pin4=test_pin,invented_controls=32,owner_metadata_controls=26,
+                 diagnostic_metadata_controls=8,provider_intake_controls=7)
+        return (*self.args[:11],test_pin,self.args[-2],
+                {"coverage.lcov":lcov,"provider-admission.json":normal.wire(r)})
+
+    def amend_admission(self,args,change):
+        d=args[-1]
+        r=normal.parse(d["provider-admission.json"],normal.MAX_DOCUMENT_BYTES)
+        change(r);d["provider-admission.json"]=normal.wire(r)
+
+    def test_provider_exact_same_event_complete_geometry(self):
+        a=self.provider_fixture();lcov,r=adapter.provider_upload_data(*a)
+        self.assertEqual(lcov,a[-1]["coverage.lcov"])
+        self.assertEqual(r["maintained_totals"]["files"],95)
+        self.assertEqual(r["maintained_totals"]["hit"],1)
+        self.assertEqual(r["maintained_totals"]["branches_observed_arcs"],2)
+        self.assertEqual(r["test_totals"]["files"],66)
+        self.assertFalse(r["provider"])
+
+    def test_provider_event_parent_and_immutable_source_refused(self):
+        for amend in (lambda r:r["event"].update(run_id="998"),
+                      lambda r:r.update(parent="4"*40),
+                      lambda r:r.update(native_pin4=normal.pin4(b"alien native")),
+                      lambda r:r.update(verifier_parent_pin4=normal.pin4(b"alien parent")),
+                      lambda r:r.update(verifier_test_pin4=normal.pin4(b"alien tests")),
+                      lambda r:r.update(route_review_pin4=normal.pin4(b"alien review")),
+                      lambda r:r.update(manifest_pin4=normal.pin4(b"alien manifest"))):
+            a=self.provider_fixture();self.amend_admission(a,amend)
+            with self.assertRaises(ValueError):adapter.provider_upload_data(*a)
+
+    def test_provider_authority_receipt_and_source_states_refused(self):
+        for amend in (lambda r:r.update(runtime_image="foreign"),
+                      lambda r:r.update(runtime_qualification_pin4=normal.pin4(b"")),
+                      lambda r:r.update(measured_receipt_pin4=normal.pin4(b"")),
+                      lambda r:r.update(source_closed=False),
+                      lambda r:r.update(normalized_union_revalidated=False),
+                      lambda r:r.update(provider=True),
+                      lambda r:r.update(test_rerun=True),
+                      lambda r:r.update(invented_controls=31),
+                      lambda r:r.update(provider_intake_controls=True),
+                      lambda r:r.update(unreviewed=True)):
+            a=self.provider_fixture();self.amend_admission(a,amend)
+            with self.assertRaises(ValueError):adapter.provider_upload_data(*a)
+
+    def test_provider_missing_or_duplicate_zero_geometry_refused(self):
+        for mode in ("missing","duplicate"):
+            a=self.provider_fixture();d=a[-1]
+            first,rest=d["coverage.lcov"].split(b"end_of_record\n",1)
+            raw=rest if mode=="missing" else first+b"end_of_record\n"+d["coverage.lcov"]
+            d["coverage.lcov"]=raw
+            self.amend_admission(a,lambda r:r.update(lcov_pin4=normal.pin4(raw)))
+            with self.assertRaises(ValueError):adapter.provider_upload_data(*a)
+
+    def test_provider_changed_da_identity_refused_even_repaired_pin(self):
+        a=self.provider_fixture();d=a[-1]
+        raw=d["coverage.lcov"].replace(b"DA:1,0\n",b"DA:2,0\n",1)
+        self.assertNotEqual(raw,d["coverage.lcov"]);d["coverage.lcov"]=raw
+        self.amend_admission(a,lambda r:r.update(lcov_pin4=normal.pin4(raw)))
+        with self.assertRaises(ValueError):adapter.provider_upload_data(*a)
+
+    def test_provider_changed_arc_ordinal_refused_even_repaired_pin(self):
+        a=self.provider_fixture();d=a[-1]
+        raw=d["coverage.lcov"].replace(b"BRDA:1,0,1,",b"BRDA:1,0,2,",1)
+        self.assertNotEqual(raw,d["coverage.lcov"]);d["coverage.lcov"]=raw
+        self.amend_admission(a,lambda r:r.update(lcov_pin4=normal.pin4(raw)))
+        with self.assertRaises(ValueError):adapter.provider_upload_data(*a)
+
+    def test_provider_changed_hit_mismatch_refused_even_repaired_pin(self):
+        a=self.provider_fixture();d=a[-1]
+        base=normal.parse(a[-2]["baseline.json"],normal.MAX_DOCUMENT_BYTES)
+        rows=[x for x in base["files"] if x["class"]=="maintained"]
+        obs,_=a[1].verify_lcov(rows,d["coverage.lcov"])
+        another=next(x for x in obs if not obs[x]["hit"]);obs[another]["hit"]=[1]
+        raw=a[1].canonical_lcov(rows,obs);self.assertNotEqual(raw,d["coverage.lcov"]);d["coverage.lcov"]=raw
+        self.amend_admission(a,lambda r:r.update(lcov_pin4=normal.pin4(raw)))
+        with self.assertRaises(ValueError):adapter.provider_upload_data(*a)
+
+    def test_provider_static_zero_and_receipt_rejoin_required(self):
+        a=self.provider_fixture();d=a[-2];d["coverage.lcov"]=a[-1]["coverage.lcov"]
+        self.amend_admission(a,lambda r:r.update(static_lcov_pin4=normal.pin4(d["coverage.lcov"])))
+        with self.assertRaises(ValueError):adapter.provider_upload_data(*a)
+
+    def test_provider_full_typed_totals_and_test_denominator_required(self):
+        for amend in (lambda r:r["maintained_totals"].update(hit=True),
+                      lambda r:r["maintained_totals"].update(branches_missing=-1),
+                      lambda r:r["maintained_totals"].update(zero_file_hits=95),
+                      lambda r:r["test_totals"].update(files=65),
+                      lambda r:r["test_totals"].update(lines=65),
+                      lambda r:r["test_totals"].update(extra=0)):
+            a=self.provider_fixture();self.amend_admission(a,amend)
+            with self.assertRaises(ValueError):adapter.provider_upload_data(*a)
+
+    def test_provider_partial_arcs_not_counted_as_observed_exemption(self):
+        # Invented one origin, one observed arc, one exempt but unobserved.
+        rows=[{"path":"sample.py","statements":[1],"possible_branch_arcs":[[1,-1],[1,1]],
+               "reporter_no_branch":[1]}]
+        totals={"files":1,"lines":1,"hit":1,"missed":0,"branches":2,"branches_observed_arcs":1,
+                "branches_reporter_exempt":1,"branches_supplier_hit":2,"branches_missing":0,"zero_file_hits":0}
+        observed={"sample.py":{"hit":[1],"arcs":[[1,-1]]}}
+        adapter.provider_totals(normal,rows,totals,observed)
+        for amend in ({"branches_observed_arcs":2,"branches_reporter_exempt":0},
+                      {"branches_observed_arcs":0,"branches_reporter_exempt":2}):
+            with self.assertRaises(ValueError):adapter.provider_totals(normal,rows,{**totals,**amend},observed)
+
+
 if __name__=="__main__":
     unittest.main()
