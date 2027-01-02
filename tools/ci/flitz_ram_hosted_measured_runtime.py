@@ -160,7 +160,7 @@ def validator_mark_tuple(value):
 def validator_snapshot_pin(normal,snapshot,paths,expected_count):
     # This is a typed identity of observed marks, not a content hash.
     # Actual validator calls require all161 exact ordered source paths.
-    need(type(expected_count) is int and 1<=expected_count<=161 and type(paths) is list and
+    need(type(expected_count) is int and 1<=expected_count<=167 and type(paths) is list and
          len(paths)==expected_count and all(type(p) is str and 0<len(p)<=512 and p.endswith(".py") and
          all(part not in ("",".","..") for part in p.split("/")) for p in paths) and
          paths==sorted(set(paths)) and type(snapshot) is tuple and len(snapshot)==2)
@@ -271,7 +271,7 @@ def validator_mark_role_controls(analyser):
 def validator_source_mark_check(analyser,inventory,before,progress):
     # Complete marks/roster immediately after memory retirement. This does
     # NOT replace the parent's independent raw post-close source_check.
-    need(type(inventory) is dict and len(inventory)==161 and list(inventory)==sorted(inventory) and
+    need(type(inventory) is dict and len(inventory)==167 and list(inventory)==sorted(inventory) and
          type(before) is tuple and len(before)==2 and list(before[1])==list(inventory))
     rootmark = analyser.directory(analyser.ROOT, True)
     need(rootmark==before[0])
@@ -345,7 +345,7 @@ def measured_route(normal,core,analyser,ledger,package,source,wheel,output,admis
             after=analyser.source_check(inv)
         progress("T")
         need(after==before)
-        if diagnostic:snapshot=validator_snapshot_pin(normal,after,list(inv),161)
+        if diagnostic:snapshot=validator_snapshot_pin(normal,after,list(inv),167)
         progress("U")
         need(no_trace())
         progress("V")

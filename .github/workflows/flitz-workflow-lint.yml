@@ -97,14 +97,16 @@ jobs:
           test "${#files[@]}" -gt 0
           test "${#files[@]}" -le 256
           # Official Ubuntu 26.04 hosted label is newer than Actionlint 1.7.12.
-          # Fully lint the two exact current RAM workflows with that label;
+          # Fully lint the three exact current RAM workflows with that label;
           # every other tracked YAML remains in the ordinary lint set.
           known_ubuntu_static_python_path='.github/workflows/flitz-python-static-denominator.yml'
           known_ubuntu_fixed7_path='.github/workflows/flitz-ram-clang-containment-stock-metadata.yml'
+          known_ubuntu_native_path='.github/workflows/flitz-coverage.yml'
           ordinary_files=()
           ubuntu_files=()
           seen_static=0
           seen_fixed7=0
+          seen_native=0
           for p in "${files[@]}"; do
             if [[ "$GITHUB_REPOSITORY" == strmt7/FlitzRAM && "$p" == "$known_ubuntu_static_python_path" ]]; then
               ubuntu_files+=("$p")
@@ -112,16 +114,20 @@ jobs:
             elif [[ "$GITHUB_REPOSITORY" == strmt7/FlitzRAM && "$p" == "$known_ubuntu_fixed7_path" ]]; then
               ubuntu_files+=("$p")
               seen_fixed7=$((seen_fixed7 + 1))
+            elif [[ "$GITHUB_REPOSITORY" == strmt7/FlitzRAM && "$p" == "$known_ubuntu_native_path" ]]; then
+              ubuntu_files+=("$p")
+              seen_native=$((seen_native + 1))
             else
               ordinary_files+=("$p")
             fi
           done
-          (( seen_static == 1 && seen_fixed7 == 1 && ${#ubuntu_files[@]} == 2 && ${#ordinary_files[@]} > 0 &&
+          (( seen_static == 1 && seen_fixed7 == 1 && seen_native == 1 && ${#ubuntu_files[@]} == 3 && ${#ordinary_files[@]} > 0 &&
              ${#ordinary_files[@]} + ${#ubuntu_files[@]} == ${#files[@]} )) || exit 78
           for label_path in "${ubuntu_files[@]}"; do
             case "$label_path" in
               "$known_ubuntu_static_python_path") tuple='100644 facc355b3914ea64645f8bdc309e4dbecac3f422 34514 6cc0d8accc2a45534ead74e8d1b4041c76ffdf4d39d42408657e6296ac0be57c' ;;
-              "$known_ubuntu_fixed7_path") tuple='100644 ac6d04cbc1e959755d6dc749ba98c01cad0a721b 178605 6b1a1260db5fac55c9dacf622987eba4b65f374914b05996c7103617c6e76175' ;;
+              "$known_ubuntu_fixed7_path") tuple='100644 8db31db8d90d22be5d45b5075a758b159d498b0f 178605 f67c5f855f398c73ea9ca362c6a484fd378b45dfbf2a3d6ab1374f133f22f270' ;;
+              "$known_ubuntu_native_path") tuple='100644 0615823177842a38c567307dc36b483bfd2ee41c 71299 bff0271ecd8f3ff03153cb15b37771b0b9859b6324065c7507634fad963fecf2' ;;
               *) exit 78 ;;
             esac
             IFS=' ' read -r label_mode label_native label_size label_sha <<< "$tuple"

@@ -250,14 +250,14 @@ class AuthorityControls(unittest.TestCase):
 
 
 def upload_fixture():
-    # Entire invented 95/66 roster and typed same-event normalized records.
+    # Entire invented 98/69 roster and typed same-event normalized records.
     # No test, external file, wheel, SQLite, provider or supplier executes.
     import flitz_python_static_coverage as prod
     d=fixture();t=d["template"];auth=d["auth"];b=d["base"]
     body=b"x=1\n";pin=normal.pin4(body)
-    for i in range(94):
+    for i in range(97):
         t["inventory"].append({"path":"invented/maintained_"+str(i).zfill(3)+".py","class":"maintained","role":"MAINTAINED","pin4":pin,"physical_lines":1})
-    for i in range(62):
+    for i in range(65):
         p="invented/test_"+str(i).zfill(3)+".py"
         t["inventory"].append({"path":p,"class":"test","role":"ENTRY","pin4":pin,"physical_lines":1})
         t["slots"].append({"slot_id":"separate-invented-"+str(i).zfill(3),"entry_path":p,"entry_pin4":pin,
@@ -270,10 +270,10 @@ def upload_fixture():
     b["files"]=[{**x,"statements":[1],"possible_branch_arcs":[[1,-1],[1,1]] if x["path"]=="m.py" else [],
                  "reporter_no_branch":[],"reporter_exempt_at_empty_data":[],"state":"MAPPED_STATIC",
                  "observed_statement_hits":[],"observed_branch_arcs":[],"trace_measured":False} for x in auth["roles"]]
-    b["tracked_python_roles"]=b["mapped_maintained_test_roles"]=161
+    b["tracked_python_roles"]=b["mapped_maintained_test_roles"]=167
     b["totals"]={c:{"roles":n,"mapped_roles":n,"no_executable_roles":0,"statements":n,
                      "possible_branch_arcs":2 if c=="maintained" else 0,"reporter_exempt_at_empty_data":0,
-                     "observed_statement_hits":0,"observed_branch_arcs":0} for c,n in (("maintained",95),("test",66))}
+                     "observed_statement_hits":0,"observed_branch_arcs":0} for c,n in (("maintained",98),("test",69))}
     d["static_receipt"]["totals"]=b["totals"]
     d["lcov"]=prod.render(auth,b)
     v=run(d);p=v["plan"];review=v["reviewed"]
@@ -303,7 +303,7 @@ def upload_fixture():
         x={"natural_rc":0,"group_closed":True,"captures_closed":True,"source_closed":True,"fixture_closed":True,
            "argv_pin4":normal.pin4(b"invented argv"),"argv_shape":list(adapter.MEASURED_ARGV_SHAPE),
            "capture_pins":[normal.pin4(marker),normal.pin4(b"")],"capacity_before":dict(c),"capacity_after":dict(c),
-           "elapsed_seconds":0.1,"no_sqlite_file":True,"diagnostic_count":13 if slot=="neutral" else 506 if slot=="ordinary-coverage-validator" else 19,
+           "elapsed_seconds":0.1,"no_sqlite_file":True,"diagnostic_count":13 if slot=="neutral" else 524 if slot=="ordinary-coverage-validator" else 19,
            "diagnostic_last_stage":"RESULT_PUBLISHED","diagnostic_pipe_closed":True,"diagnostic_only":True,
            "result_pin4":result,"effect_controls":18 if slot=="neutral" else 0,"fixture_link_controls":35,
            "private_fixture_links":2 if slot=="ordinary-coverage-validator" else 0}
@@ -348,7 +348,7 @@ def upload_fixture():
              "runtime_qualification_pin4":normal.pin4(measured["runtime.json"]),"neutral_process":process("neutral",normal.pin4(measured["neutral.json"])),
              "route_processes":processes,"parent_proofs":parents,"record_pins":record_pins,"artifact_pins":{n:normal.pin4(raw) for n,raw in measured.items()},
              "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
-             "complete_slot_roster":66,"accepted_profiles":3,"runtime_image":adapter.IMAGE,"whole_project_coverage":False,
+             "complete_slot_roster":69,"accepted_profiles":3,"runtime_image":adapter.IMAGE,"whole_project_coverage":False,
              "disk_profile":False,"provider":False,**adapter.MEASURED_CONTROLS}
     measured["measured.receipt.json"]=normal.wire(receipt)
     return (normal,prod,normal.wire(t),d["workflow"],d["event"],parent,auth,t["manifest_pin4"],actors,parent_pin,review_pin,static_data,measured)
@@ -370,7 +370,7 @@ class ProviderAdmissionControls(unittest.TestCase):
     def test_complete_invented_union_provider_admission(self):
         lcov,r=adapter.measured_provider_data(*self.args)
         self.assertEqual(lcov,self.args[-1]["coverage.lcov"])
-        self.assertEqual(r["maintained_totals"]["files"],95)
+        self.assertEqual(r["maintained_totals"]["files"],98)
         self.assertEqual(r["maintained_totals"]["zero_file_hits"],94)
         self.assertEqual(r["maintained_totals"]["hit"],1)
         self.assertEqual(r["tests_passed"],93)
@@ -532,10 +532,10 @@ class ProviderAdmissionControls(unittest.TestCase):
     def test_provider_exact_same_event_complete_geometry(self):
         a=self.provider_fixture();lcov,r=adapter.provider_upload_data(*a)
         self.assertEqual(lcov,a[-1]["coverage.lcov"])
-        self.assertEqual(r["maintained_totals"]["files"],95)
+        self.assertEqual(r["maintained_totals"]["files"],98)
         self.assertEqual(r["maintained_totals"]["hit"],1)
         self.assertEqual(r["maintained_totals"]["branches_observed_arcs"],2)
-        self.assertEqual(r["test_totals"]["files"],66)
+        self.assertEqual(r["test_totals"]["files"],69)
         self.assertFalse(r["provider"])
 
     def test_provider_event_parent_and_immutable_source_refused(self):
@@ -604,7 +604,7 @@ class ProviderAdmissionControls(unittest.TestCase):
     def test_provider_full_typed_totals_and_test_denominator_required(self):
         for amend in (lambda r:r["maintained_totals"].update(hit=True),
                       lambda r:r["maintained_totals"].update(branches_missing=-1),
-                      lambda r:r["maintained_totals"].update(zero_file_hits=95),
+                      lambda r:r["maintained_totals"].update(zero_file_hits=98),
                       lambda r:r["test_totals"].update(files=65),
                       lambda r:r["test_totals"].update(lines=65),
                       lambda r:r["test_totals"].update(extra=0)):

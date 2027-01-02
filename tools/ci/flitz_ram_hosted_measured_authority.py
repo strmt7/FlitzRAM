@@ -398,7 +398,7 @@ def measured_process_admission(normal,slot,p,expected_result=None,expected_snaps
          type(p["capture_pins"]) is list and len(p["capture_pins"])==2 and all(normal.pin_ok(x) for x in p["capture_pins"]) and
          p["capture_pins"][0][0]>0 and p["capture_pins"][1]==normal.pin4(b"") and
          type(p["elapsed_seconds"]) is float and 0<=p["elapsed_seconds"]<=600 and
-         type(p["diagnostic_count"]) is int and p["diagnostic_count"]==(13 if slot=="neutral" else 506 if validator else 19) and
+         type(p["diagnostic_count"]) is int and p["diagnostic_count"]==(13 if slot=="neutral" else 524 if validator else 19) and
          p["diagnostic_last_stage"]=="RESULT_PUBLISHED" and
          type(p["effect_controls"]) is type(p["fixture_link_controls"]) is type(p["private_fixture_links"]) is int and
          p["effect_controls"]==(18 if slot=="neutral" else 0) and p["fixture_link_controls"]==35 and p["private_fixture_links"]==(2 if validator else 0) and
@@ -465,7 +465,7 @@ def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,au
          rr["manifest_pin4"]==manifest_pin and rr["route_review_pin4"]==route_review_pin and same(normal,rr["actor_pins"],actor_pins) and
          rr["parent_source_pin4"]==parent_source_pin and rr["runtime_qualification_pin4"]==normal.pin4(measured_data["runtime.json"]) and
          same(normal,rr["artifact_pins"],{n:normal.pin4(b) for n,b in measured_data.items() if n!="measured.receipt.json"}) and
-         type(rr["complete_slot_roster"]) is type(rr["accepted_profiles"]) is int and rr["complete_slot_roster"]==66 and rr["accepted_profiles"]==3 and
+         type(rr["complete_slot_roster"]) is type(rr["accepted_profiles"]) is int and rr["complete_slot_roster"]==69 and rr["accepted_profiles"]==3 and
          rr["whole_project_coverage"] is rr["disk_profile"] is rr["provider"] is False and
          all(type(rr[k]) is int and rr[k]==v for k,v in MEASURED_CONTROLS.items()))
     sr,auth,static=verify_static(normal,t,event,static_data["coverage.receipt.json"],static_data["authority.json"],
@@ -479,7 +479,7 @@ def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,au
     plan,review=admitted["plan"],admitted["reviewed"]
     need(normal.wire(plan)==measured_data["plan.json"] and normal.wire(review)==measured_data["reviewed.json"] and
          plan["identity"]["runner_image"]==rr["runtime_image"] and
-         len(plan["inventory"])==len(static["files"])==161)
+         len(plan["inventory"])==len(static["files"])==167)
     files=[]
     for row,s in zip(plan["inventory"],static["files"],strict=True):
         need(same(normal,{k:row[k] for k in ("path","class","pin4","physical_lines")},{k:s[k] for k in ("path","class","pin4","physical_lines")}))
@@ -488,7 +488,7 @@ def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,au
     need(normal.wire(base)==measured_data["normalized.baseline.json"])
     records=normal.parse(measured_data["compact.records.json"],normal.MAX_DOCUMENT_BYTES)
     slots=normal.validate_plan(plan,review)
-    need(type(records) is dict and set(records)==set(slots)==set(rr["record_pins"]) and len(slots)==66 and
+    need(type(records) is dict and set(records)==set(slots)==set(rr["record_pins"]) and len(slots)==69 and
          set(rr["route_processes"])==set(rr["parent_proofs"])==set(DIRECT))
     measured_process_admission(normal,"neutral",rr["neutral_process"],normal.pin4(measured_data["neutral.json"]))
     reviewed_slots={x["slot_id"]:x for x in t["slots"]}
@@ -501,12 +501,12 @@ def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,au
             need(type(record) is dict and record.get("state")=="UNTRACED_SEPARATE_OWNER_NOT_RUN")
     report=normal.merge_profiles(plan,base,review,{k:normal.wire(v) for k,v in records.items()},rr["record_pins"])
     need(normal.wire(report)==measured_data["normalized.report.json"] and report["accepted_profiles"]==3 and
-         report["complete_supported_slots"] is True and report["complete_source_roster"]==161 and
-         report["complete_slot_roster"]==66 and report["whole_entry_roster_profiled"] is report["whole_slot_roster_profiled"] is report["provider"] is False and
+         report["complete_supported_slots"] is True and report["complete_source_roster"]==167 and
+         report["complete_slot_roster"]==69 and report["whole_entry_roster_profiled"] is report["whole_slot_roster_profiled"] is report["provider"] is False and
          same(normal,report["totals_by_source_class"],{"maintained":rr["maintained_totals"],"test":rr["test_totals"]}))
     maintained=[x for x in static["files"] if x["class"]=="maintained"]
     observed={x["path"]:{"hit":x["hit"],"arcs":x["branch_observed"]} for x in report["files"] if x["class"]=="maintained"}
-    need(len(maintained)==len(observed)==95 and rr["maintained_totals"]["files"]==95 and rr["test_totals"]["files"]==66)
+    need(len(maintained)==len(observed)==98 and rr["maintained_totals"]["files"]==98 and rr["test_totals"]["files"]==69)
     lcov=prod.canonical_lcov(maintained,observed)
     projected,_=prod.verify_lcov(maintained,lcov)
     need(lcov==measured_data["coverage.lcov"] and same(normal,projected,observed))
@@ -516,7 +516,7 @@ def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,au
                  "static_lcov_pin4":normal.pin4(static_data["coverage.lcov"]),"lcov_pin4":normal.pin4(lcov),
                  "runtime_image":rr["runtime_image"],"runtime_qualification_pin4":rr["runtime_qualification_pin4"],
                  "maintained_totals":rr["maintained_totals"],"test_totals":rr["test_totals"],
-                 "complete_source_roster":161,"complete_slot_roster":66,"accepted_profiles":3,"tests_passed":93,
+                 "complete_source_roster":167,"complete_slot_roster":69,"accepted_profiles":3,"tests_passed":93,
                  "same_static_geometry":True,"normalized_union_revalidated":True,"source_closed":True,
                  "whole_project_coverage":False,"test_rerun":False,"disk_profile":False,"provider":False}
 
@@ -576,7 +576,7 @@ def provider_upload_data(normal,prod,template_raw,workflow_raw,event,parent,auth
     t=verify_template(normal,template_raw,normal.pin4(template_raw),workflow_raw);event_identity(event,t)
     need(normal.oid_ok(parent) and parent!="0"*40 and parent!=event["head"] and
          all(normal.oid_ok(event[k]) and event[k]!="0"*40 for k in ("head","tree")) and
-         t["manifest_pin4"]==manifest_pin and len(t["inventory"])==161 and len(t["slots"])==66 and
+         t["manifest_pin4"]==manifest_pin and len(t["inventory"])==167 and len(t["slots"])==69 and
          type(actor_pins)is dict and set(actor_pins)==set(MEASURED_ACTOR_NAMES) and
          all(positive_pin(normal,p) for p in (*actor_pins.values(),manifest_pin,t["native_pin4"],parent_source_pin,route_review_pin,test_pin)))
     r=normal.parse(verified_data["provider-admission.json"],normal.MAX_DOCUMENT_BYTES)
@@ -590,7 +590,7 @@ def provider_upload_data(normal,prod,template_raw,workflow_raw,event,parent,auth
          r["static_receipt_pin4"]==normal.pin4(static_data["coverage.receipt.json"]) and
          r["static_lcov_pin4"]==normal.pin4(static_data["coverage.lcov"]) and
          r["lcov_pin4"]==normal.pin4(verified_data["coverage.lcov"]) and
-         all(type(r[k])is int and r[k]==v for k,v in {"complete_source_roster":161,"complete_slot_roster":66,
+         all(type(r[k])is int and r[k]==v for k,v in {"complete_source_roster":167,"complete_slot_roster":69,
              "accepted_profiles":3,"tests_passed":93,"invented_controls":PROVIDER_INVENTED_CONTROLS,
              "owner_metadata_controls":26,"diagnostic_metadata_controls":8,"provider_intake_controls":PROVIDER_INTAKE_CONTROLS}.items()) and
          all(r[k] is True for k in ("same_static_geometry","normalized_union_revalidated","source_closed")) and
@@ -601,7 +601,7 @@ def provider_upload_data(normal,prod,template_raw,workflow_raw,event,parent,auth
          prod.render(authority,baseline)==static_data["coverage.lcov"])
     maintained=[x for x in baseline["files"] if x["class"]=="maintained"]
     tests=[x for x in baseline["files"] if x["class"]=="test"]
-    need(len(maintained)==95 and len(tests)==66)
+    need(len(maintained)==98 and len(tests)==69)
     zero,_=prod.verify_lcov(maintained,static_data["coverage.lcov"])
     observed,_=prod.verify_lcov(maintained,verified_data["coverage.lcov"])
     need(all(not v["hit"] and not v["arcs"] for v in zero.values()) and set(zero)==set(observed) and

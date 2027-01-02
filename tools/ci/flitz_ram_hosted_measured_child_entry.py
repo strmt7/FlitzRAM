@@ -39,7 +39,7 @@ VALIDATOR_LINKS=(
 )
 CPU_BUCKETS="012345678"
 PROGRESS_SEQUENCES={"NEUTRAL":"ABCDEFGHIJKLM","ROUTE":"ABCDEFGKNTUVOPQRSLM",
-                    "VALIDATOR":"ABCDEFGKN?WX"+"abc"*161+"YTUVOPQRSLM"}
+                    "VALIDATOR":"ABCDEFGKN?WX"+"abc"*167+"YTUVOPQRSLM"}
 
 
 def need(ok):
@@ -55,7 +55,7 @@ def unknown():
 
 
 class Progress:
-    """One inherited nonblocking pipe; 13 neutral, 19 ordinary, 506 validator enum bytes; never payload."""
+    """One inherited nonblocking pipe; 13 neutral, 19 ordinary, 524 validator enum bytes; never payload."""
     def __init__(self,fd,mode):
         need(type(fd) is int and fd>=3 and mode in PROGRESS_SEQUENCES and
              stat.S_ISFIFO(os.fstat(fd).st_mode) and not os.get_blocking(fd))
