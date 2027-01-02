@@ -721,7 +721,7 @@ def capacity_controls():
     return 2+len(cases)+len(stages)*len(parts)+len(faults)
 
 
-def typed_capacity(work,intake=None):
+def capacity_observation(work,intake=None):
     global PHASE
     if intake is not None:PHASE=intake_capacity_phase(intake,"MEMINFO")
     s=next(x for x in Path("/proc/meminfo").read_text().splitlines() if x.startswith("MemAvailable:"))
@@ -730,6 +730,12 @@ def typed_capacity(work,intake=None):
     st=os.statvfs(work);disk=st.f_bavail*st.f_frsize
     if intake is not None:PHASE=intake_capacity_phase(intake,"LOAD")
     load=os.getloadavg()[0]
+    return free,disk,load
+
+
+def typed_capacity(work,intake=None):
+    global PHASE
+    free,disk,load=capacity_observation(work,intake)
     checks=capacity_checks(free,disk,load)
     if intake is None:
         need(all(checks))
@@ -738,6 +744,111 @@ def typed_capacity(work,intake=None):
             PHASE=intake_capacity_phase(intake,part)
             need(ok)
     return {"memAvailableKiB":free,"freeDiskBytes":disk,"load1":load}
+
+
+def prebirth_clock(clock,lower=None):
+    global PHASE
+    PHASE="BOOTSTRAP_INTAKE_PREBIRTH_WAIT_CLOCK"
+    now=clock()
+    need(type(now)is float and 0<=now<float("inf") and (lower is None or now>=lower))
+    return now
+
+
+def prebirth_capacity_wait(sample,clock,pause):
+    """Same exact existing capacity thresholds; only finite high load waits."""
+    global PHASE
+    start=prebirth_clock(clock);deadline=start+30.0
+    need(start<deadline<float("inf"))
+    previous=start
+    for attempt in range(7):
+        row=sample()
+        PHASE=intake_capacity_phase("PREBIRTH","LOAD")
+        need(type(row)is tuple and len(row)==3)
+        free,disk,load=row
+        checks=capacity_checks(free,disk,load)
+        PHASE=intake_capacity_phase("PREBIRTH","BOUND_MEMORY");need(checks[0])
+        PHASE=intake_capacity_phase("PREBIRTH","BOUND_DISK");need(checks[1])
+        PHASE=intake_capacity_phase("PREBIRTH","BOUND_LOAD")
+        # A nonfinite, negative, Boolean, integer or other unknown reading
+        # is a known refusal, not an eligible transient-load retry.
+        if not checks[2]:need(type(load)is float and 2.0<load<float("inf"))
+        now=prebirth_clock(clock,previous)
+        need(now<=deadline)
+        if checks[2]:
+            PHASE=intake_capacity_phase("PREBIRTH","BOUND_LOAD")
+            return {"memAvailableKiB":free,"freeDiskBytes":disk,"load1":load},attempt
+        PHASE=intake_capacity_phase("PREBIRTH","BOUND_LOAD")
+        need(attempt<6 and deadline-now>=5.0)
+        PHASE="BOOTSTRAP_INTAKE_PREBIRTH_LOAD_WAIT"
+        pause(5)
+        previous=prebirth_clock(clock,now)
+        need(now+5.0<=previous<=deadline)
+    need(False)
+
+
+def prebirth_capacity(work):
+    need(MUTATED is False)
+    result,waits=prebirth_capacity_wait(lambda:capacity_observation(work,"PREBIRTH"),time.monotonic,time.sleep)
+    need(type(waits)is int and 0<=waits<=6 and MUTATED is False)
+    if waits:
+        print("FLITZ_RAM_PREBIRTH_CAPACITY_WAIT PASS waits="+str(waits)+" capacity_only=YES",flush=True)
+    return result
+
+
+def prebirth_wait_controls():
+    # Entire invented finite numeric observations, monotonic clock and
+    # sleep callbacks. No path, stock, process, real wait or metadata read.
+    mem=6*1024*1024;disk=2*1024*1024*1024
+    good=(mem,disk,2.0);high=(mem,disk,2.01)
+    def trial(rows,clock_fault=None,pause_fault=None,advance_on_sample=None):
+        calls=[];at=0.0;clock_calls=0
+        def sample():
+            nonlocal at
+            index=calls.count("read")
+            calls.append("read")
+            if index>=len(rows):raise AssertionError("unexpected capacity sample")
+            if advance_on_sample is not None and index==0:at+=advance_on_sample
+            value=rows[index]
+            if isinstance(value,ValueError):raise value
+            return value
+        def clock():
+            nonlocal at,clock_calls
+            clock_calls+=1
+            if clock_fault is not None and clock_calls==clock_fault[0]:return clock_fault[1]
+            return at
+        def pause(seconds):
+            nonlocal at
+            calls.append("sleep")
+            if type(seconds)is not int or seconds!=5:raise AssertionError("unexpected pause argument")
+            if pause_fault=="raise":raise ValueError("invented pause refusal")
+            at+=31.0 if pause_fault=="oversleep" else float(seconds)
+        try:value=prebirth_capacity_wait(sample,clock,pause)
+        except ValueError:return None,calls
+        return value,calls
+    expected={"memAvailableKiB":mem,"freeDiskBytes":disk,"load1":2.0}
+    need(trial([good])==((expected,0),["read"]))
+    need(trial([high,good])==((expected,1),["read","sleep","read"]))
+    need(trial([high]*6+[good])==((expected,6),["read","sleep"]*6+["read"]))
+    need(trial([high]*7)==(None,["read","sleep"]*6+["read"]))
+    for row in ((mem-1,disk,2.1),(mem,disk-1,2.1),(mem,disk,True),(mem,disk,3),
+                (mem,disk,-1.0),(mem,disk,float("nan")),(mem,disk,float("inf")),
+                [mem,disk,2.1],ValueError("invented sample refusal")):
+        need(trial([row])==(None,["read"]))
+    need(trial([high],advance_on_sample=26.0)==(None,["read"]))
+    need(trial([good],advance_on_sample=30.01)==(None,["read"]))
+    need(trial([high],pause_fault="oversleep")== (None,["read","sleep"]))
+    need(trial([high],pause_fault="raise")== (None,["read","sleep"]))
+    need(trial([high],clock_fault=(2,-1.0))==(None,["read"]))
+    need(trial([good],clock_fault=(1,True))==(None,[]))
+    return 19
+
+
+def prove_prebirth_wait_controls():
+    global PHASE
+    owner_phase=PHASE
+    try:need(prebirth_wait_controls()==19)
+    finally:PHASE=owner_phase
+    print("FLITZ_RAM_PREBIRTH_WAIT_CONTROLS PASS controls=19 scope=INVENTED",flush=True)
 
 
 def capture(path):
@@ -1398,6 +1509,8 @@ def main():
     PHASE="BOOTSTRAP_PARENT_PROOF_CONTROLS"
     need(postchild_gate_controls()==6 and parent_proof_controls(normal)==12 and child_stdout_controls()==22 and fixture_link_count_controls()==14 and tls36_controls()==44 and tls36_ancestor_controls()==4 and tls36_retirement_controls()==5 and capacity_controls()==29)
     need(validator_snapshot_controls(normal)==23 and validator_snapshot_binding_controls(normal)==15 and validator_mark_progress_labels_controls()==6)
+    PHASE="BOOTSTRAP_PREBIRTH_WAIT_CONTROLS"
+    prove_prebirth_wait_controls()
     PHASE="BOOTSTRAP_STOCK_PARENT";DIAG_GATE="NONE"
     stock_authority=adapter.runtime_stock(image);stock_paths=tuple(stock_authority);prod.stock_parent(stock_paths)
     PHASE="BOOTSTRAP_STOCK_BODY"
@@ -1418,7 +1531,17 @@ def main():
     need(sorted(p.name for p in intake.iterdir())==list(STATIC_FILES))
     # A fresh read-only capacity check before mutation, followed by the
     # original same-work fresh gate after birth. No threshold is relaxed.
-    typed_capacity(temp,"PREBIRTH")
+    prebirth_capacity(temp)
+    # The bounded read-only wait grants no intake identity. Repeat the
+    # original absence/roster gates before the first authorized birth.
+    PHASE="BOOTSTRAP_INTAKE_WORK_ABSENT"
+    need(not work.exists() and not work.is_symlink())
+    PHASE="BOOTSTRAP_INTAKE_OUTPUT_ABSENT"
+    need(not output.exists() and not output.is_symlink())
+    PHASE="BOOTSTRAP_INTAKE_ARTIFACT_ROOT"
+    need(intake.is_dir() and intake.resolve(strict=True)==intake)
+    PHASE="BOOTSTRAP_INTAKE_ARTIFACT_ROSTER"
+    need(sorted(p.name for p in intake.iterdir())==list(STATIC_FILES))
     PHASE="BOOTSTRAP_INTAKE_WORK_BIRTH"
     MUTATED=True;work.mkdir(mode=0o700)
     typed_capacity(work,"POSTBIRTH")
@@ -1956,9 +2079,14 @@ def verify_upload_main():
     static=temp/("flitz-python-measured-verify-static-"+run_id+"-1")
     measured=temp/("flitz-python-measured-verify-measured-"+run_id+"-1")
     output=temp/("flitz-python-measured-verified-"+run_id+"-1")
+    PHASE="VERIFY_PREBIRTH_WAIT_CONTROLS"
+    prove_prebirth_wait_controls()
     PHASE="VERIFY_INTAKE"
     need(not work.exists() and not work.is_symlink() and not output.exists() and not output.is_symlink())
-    typed_capacity(temp,"PREBIRTH");anchor=upload_root(temp)
+    prebirth_capacity(temp)
+    PHASE="VERIFY_INTAKE"
+    need(not work.exists() and not work.is_symlink() and not output.exists() and not output.is_symlink())
+    anchor=upload_root(temp)
     # From the first held descriptor, any ambiguity is a sticky unknown.
     # Jointly admit both complete finite original role/extent rosters before
     # opening any file body; the same marks are rejoined before each read.
@@ -2052,7 +2180,10 @@ def provider_upload_main():
     output=temp/("flitz-python-measured-upload-admitted-"+run_id+"-1")
     PHASE="PROVIDER_INTAKE"
     need(not work.exists() and not work.is_symlink() and not output.exists() and not output.is_symlink())
-    typed_capacity(temp,"PREBIRTH");anchor=upload_root(temp)
+    prebirth_capacity(temp)
+    PHASE="PROVIDER_INTAKE"
+    need(not work.exists() and not work.is_symlink() and not output.exists() and not output.is_symlink())
+    anchor=upload_root(temp)
     # From the first held descriptor, any ambiguity is a sticky unknown.
     # Jointly admit both complete finite original role/extent rosters before
     # opening any file body; the same marks are rejoined before each read.
