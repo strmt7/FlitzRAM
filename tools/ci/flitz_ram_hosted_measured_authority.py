@@ -18,7 +18,7 @@ TEMPLATE = "flitz-RAM-hosted-CP3144-supplemental-ordinary-authority-template-v1"
 NEUTRAL = "flitz-hosted-CP3144-supplemental-runtime-neutral-observation-v1"
 RUNTIME = "flitz-hosted-CP3144-supplemental-runtime-qualification-v1"
 RUNTIME36 = "flitz-hosted-CP3144-supplemental-runtime-qualification-same-event-supplier-bytes-v2"
-TLS36 = "flitz-hosted-CP3144-measured-profile36-TLS-wheel-bytes-v1"
+TLS36 = "flitz-hosted-CP3144-measured-profile36-TLS-wheel-bytes-stub-v2"
 SUPPLIER36 = "SAME_EVENT_STATIC_ATTESTED_IMMUTABLE_WHEEL_BYTES_ONLY"
 DIRECT = {
     "ordinary-coverage-producer": ("tools/ci/test_flitz_coverage_produce.py",46,"plan",31),
@@ -180,11 +180,15 @@ def runtime_stock(image):
 
 
 def verify_tls36(proof):
-    exact_fields(proof,"schema ca_bytes ca_sha256 resolver_kind service_uid service_gid held_root_roles closed_root_roles before_after_rejoin proxy_used gh_contact")
+    exact_fields(proof,"schema ca_bytes ca_sha256 resolver_kind service_uid service_gid resolver_uid resolver_gid resolver_mode resolver_nlink resolver_bytes held_root_roles closed_root_roles before_after_rejoin proxy_used gh_contact")
     need(proof["schema"] == TLS36 and type(proof["ca_bytes"]) is int and proof["ca_bytes"] == CA36[0] and
-         proof["ca_sha256"] == CA36[1] and proof["resolver_kind"] in ("stub", "uplink") and
+         proof["ca_sha256"] == CA36[1] and proof["resolver_kind"] == "stub" and
          type(proof["service_uid"]) is type(proof["service_gid"]) is int and
          proof["service_uid"] == proof["service_gid"] == 989 and
+         type(proof["resolver_uid"]) is type(proof["resolver_gid"]) is int and
+         proof["resolver_uid"] == proof["service_uid"] and proof["resolver_gid"] == proof["service_gid"] and
+         type(proof["resolver_mode"]) is type(proof["resolver_nlink"]) is type(proof["resolver_bytes"]) is int and
+         proof["resolver_mode"] == 0o644 and proof["resolver_nlink"] == 1 and 0 < proof["resolver_bytes"] <= 65536 and
          type(proof["held_root_roles"]) is type(proof["closed_root_roles"]) is int and
          proof["held_root_roles"] == proof["closed_root_roles"] == 13 and
          proof["before_after_rejoin"] is True and proof["proxy_used"] is proof["gh_contact"] is False)

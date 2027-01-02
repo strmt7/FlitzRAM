@@ -31,7 +31,7 @@ import types
 import urllib.request
 import zipfile
 
-ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[19433,"b2720c7205da6542e77315a5502ad76f659dda0263a301e70f73a61ed294f07e","592d9602b59d2ab3605bdd886228117319983cca","180b3596aa030352ddaaf4e200a3195edfeeacabae2a22d2b52525a212106d0f"],"flitz_ram_hosted_measured_child_entry.py":[19635,"3adffc67fcbac32332df36e1419f21e4cc1e47055ec8c82fa52e5e771a465e81","68a804d3a020498f7bae8884d9ab86e0b72b54c9","6440b94b05aa33e0708a06b02598bb271db8080c8a7b36855a1f633c579685a3"],"flitz_ram_hosted_measured_runtime.py":[20441,"2d69cffccf4b99cc16cc73b5b68459c3cd1137466ebca9e69c1ca33d5521dcde","473feb5b181f160464b168c213118522e6582ab7","0b00cfea50bfcd5024670b54856eeec2dc29032a3258386a2200b4f52d5d7220"]}
+ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[19918,"b1218fab1ee538047bc54fb3f0489cc39849ff1058753fe652a3eb2bbef6dc9a","c3d8c7a190e6125ef651491e71db6ba5e5018074","df51688e51ffc299687a638d27b17734d06d40bf43842dbeb2578a4156733fef"],"flitz_ram_hosted_measured_child_entry.py":[34626,"63eb1ab1870527d287e67eb77c0ff36091456c3ce52e29bb257f0c6d1dddc3d4","0a7374511d515f70d93eab0cadd97b3e33058b2c","9f921b239bdc43ce206587c1b86ff695ea9aaf7fb63e39e2366482d5363b9e3f"],"flitz_ram_hosted_measured_runtime.py":[20441,"2d69cffccf4b99cc16cc73b5b68459c3cd1137466ebca9e69c1ca33d5521dcde","473feb5b181f160464b168c213118522e6582ab7","0b00cfea50bfcd5024670b54856eeec2dc29032a3258386a2200b4f52d5d7220"]}
 STATIC_HELPERS={
     "flitz_python_static_coverage.py":[38890,"bb3b4c927746a733d3604e9f191339700900a4b135be81123be32b7bb1496424","7195dc129667c8da45e86523d6c38e83d1c7fd49","12f1cda21fd34ae1967a4fd30a8bbe2d17c76f8558ed62ff5a29e538587d7539"],
     "flitz_python_static_wheel.py":[20823,"fc5de66d87ff973c68b7f4889f894c90c76879ff933bbad389ae779060d8655d","34203f66c7bce1f4c9ba39b9353f95f56d466908","7baf86528d2606cf0057b24632b5b08a8fda3740df87ed66376e2c545d959f37"],
@@ -111,8 +111,8 @@ TLS36_ALIAS=Path("/etc/resolv.conf")
 TLS36_CA=Path("/etc/ssl/certs/ca-certificates.crt")
 TLS36_ROOT_DIRS=tuple(map(Path,("/","/etc","/etc/ssl","/etc/ssl/certs","/run","/run/systemd")))
 TLS36_ROOT_FILES=tuple(map(Path,("/etc/passwd","/etc/group","/etc/hosts","/etc/nsswitch.conf")))
-TLS36_TARGETS={str(TLS36_SERVICE/"stub-resolv.conf"):("stub",TLS36_SERVICE/"stub-resolv.conf"),
-               str(TLS36_SERVICE/"resolv.conf"):("uplink",TLS36_SERVICE/"resolv.conf")}
+TLS36_STUB=TLS36_SERVICE/"stub-resolv.conf"
+TLS36_TARGETS={str(TLS36_STUB):("stub",TLS36_STUB)}
 
 
 def tls36_account_identity(passwd,group):
@@ -155,9 +155,132 @@ def tls36_shape(path,m,directory,cap,service):
     if path==TLS36_SERVICE:
         need(directory and service==(989,989) and type(service) is tuple and all(type(x) is int for x in service))
         need(m[3:5]==service and stat.S_IMODE(m[2])==0o755 and m[5]==2)
+    elif path==TLS36_STUB:
+        need(not directory and service==(989,989) and type(service) is tuple and
+             all(type(x) is int for x in service) and m[3:5]==service and
+             stat.S_IMODE(m[2])==0o644 and m[5]==1 and 0<m[6]<=min(cap,65536))
     else:
         need(m[3]==m[4]==0 and not m[2]&0o7022)
     return True
+
+
+def tls36_stub_phase(m):
+    # Finite metadata-only labels and no raw owner, path, inode or resolver data.
+    prefix="WHEEL36_RESOLVER_STUB_META_"
+    if type(m) is not tuple or len(m)!=9 or not all(type(x) is int for x in m):
+        return prefix+"INVALID"
+    if m[3:5]==(0,0):return prefix+"ROOT"
+    if m[3:5]!=(989,989):return prefix+"OTHER_OWNER"
+    if not stat.S_ISREG(m[2]):return prefix+"SERVICE_TYPE"
+    if stat.S_IMODE(m[2])!=0o644:return prefix+"SERVICE_MODE"
+    if m[5]!=1:return prefix+"SERVICE_LINK"
+    if not 0<m[6]<=65536:return prefix+"SERVICE_EXTENT"
+    return prefix+"SERVICE_ELIGIBLE"
+
+
+def tls36_ancestor_rejoin(path,held,named,descriptor):
+    # Original held roles only; each parent named and FD identity must join
+    # before the next deeper path is even observed.
+    need(path in (*TLS36_ROOT_DIRS,TLS36_SERVICE,*TLS36_ROOT_FILES,TLS36_CA,TLS36_ALIAS,TLS36_STUB))
+    for ancestor in reversed(path.parents):
+        need(ancestor in held)
+        fd,mark,_digest=held[ancestor]
+        need(type(mark) is tuple and len(mark)==9 and all(type(x) is int for x in mark))
+        need(named(ancestor)==mark)
+        need(descriptor(fd)==mark)
+
+
+def tls36_ancestor_controls():
+    # Fake named/FD observations only. No raw file, os.fstat or resolver calls.
+    chain=tuple(reversed(TLS36_STUB.parents))
+    marks={path:(1,100+i,stat.S_IFDIR|0o755,989 if path==TLS36_SERVICE else 0,
+                 989 if path==TLS36_SERVICE else 0,2,4096,1,1) for i,path in enumerate(chain)}
+    held={path:(10+i,marks[path],None) for i,path in enumerate(chain)}
+    byfd={row[0]:row[1] for row in held.values()}
+    observed=[]
+    def named(path):
+        observed.append(("name",path));return marks[path]
+    def descriptor(fd):
+        observed.append(("fd",fd));return byfd[fd]
+    tls36_ancestor_rejoin(TLS36_STUB,held,named,descriptor)
+    need(observed==[item for path in chain for item in (("name",path),("fd",held[path][0]))])
+    count=1
+    for how in ("root-name","root-fd","missing-intermediate"):
+        observed=[]
+        changed=dict(held)
+        if how=="missing-intermediate":changed.pop(chain[1])
+        def bad_named(path):
+            if path!=chain[0]:raise AssertionError("deeper ancestor contact after refusal")
+            observed.append(("name",path))
+            mark=marks[path]
+            return (*mark[:-1],mark[-1]+1) if how=="root-name" else mark
+        def bad_descriptor(fd):
+            if fd!=held[chain[0]][0] or how=="root-name":
+                raise AssertionError("descriptor contact after refusal")
+            observed.append(("fd",fd))
+            mark=byfd[fd]
+            return (*mark[:-1],mark[-1]+1) if how=="root-fd" else mark
+        try:tls36_ancestor_rejoin(TLS36_STUB,changed,bad_named,bad_descriptor)
+        except ValueError:
+            expected=[("name",chain[0])]
+            if how!="root-name":expected.append(("fd",held[chain[0]][0]))
+            need(observed==expected);count+=1
+        else:need(False)
+    return count
+
+
+def tls36_retire_role(path,held,named,descriptor,ancestors,closer):
+    # Rejoin the original leaf immediately before retiring this one FD. Pop
+    # only after the known named/FD identity; a failed closer is sticky.
+    ancestors(path)
+    need(path in held)
+    fd,mark,digest=held[path]
+    need(named(path)==mark)
+    need(descriptor(fd)==mark)
+    need(held.pop(path)==(fd,mark,digest))
+    closer(fd)
+    ancestors(path)
+    need(named(path)==mark)
+    return 1
+
+
+def tls36_retirement_controls():
+    # Entirely invented owner role and close observations. No OS calls.
+    path=TLS36_STUB;mark=(1,3,stat.S_IFREG|0o644,989,989,1,20,1,1)
+    drift=(*mark[:-1],mark[-1]+1)
+    count=0
+    for how in ("positive","named-drift","fd-drift","close-unknown","postclose-drift"):
+        held={path:(7,mark,"invented")};events=[]
+        def ancestors(candidate):
+            if candidate!=path or (how=="close-unknown" and not held):
+                raise AssertionError("unexpected ancestor after close uncertainty")
+            events.append("ancestors")
+        def named(candidate):
+            if candidate!=path:raise AssertionError("foreign name")
+            events.append("name")
+            return drift if how=="named-drift" or (how=="postclose-drift" and not held) else mark
+        def descriptor(fd):
+            if fd!=7 or how=="named-drift" or path not in held:
+                raise AssertionError("FD contacted after prior mark refusal")
+            events.append("fd")
+            return drift if how=="fd-drift" else mark
+        def closer(fd):
+            if fd!=7 or how in ("named-drift","fd-drift") or path in held:
+                raise AssertionError("close after refusal or before retirement")
+            events.append("close")
+            if how=="close-unknown":raise OSError("invented close uncertainty")
+        try:result=tls36_retire_role(path,held,named,descriptor,ancestors,closer)
+        except (ValueError,OSError):
+            need(how!="positive")
+            expected={"named-drift":["ancestors","name"],
+                      "fd-drift":["ancestors","name","fd"],
+                      "close-unknown":["ancestors","name","fd","close"],
+                      "postclose-drift":["ancestors","name","fd","close","ancestors","name"]}
+            need(events==expected[how] and ((path in held)==(how in ("named-drift","fd-drift"))));count+=1
+        else:
+            need(how=="positive" and result==1 and not held and
+                 events==["ancestors","name","fd","close","ancestors","name"]);count+=1
+    return count
 
 
 def tls36_controls():
@@ -173,32 +296,54 @@ def tls36_controls():
         try: tls36_account_identity(pp,gg)
         except ValueError:count+=1
         else:need(False)
-    for name in ("stub-resolv.conf","resolv.conf"):
-        target=TLS36_SERVICE/name
-        for link in (str(target),".."+str(target)):
-            need(tls36_target(link)[1]==target);count+=1
-    for link in ("/foreign/stub-resolv.conf","../run/systemd/resolve/../resolv.conf","resolv.conf",None):
+    target=TLS36_STUB
+    for link in (str(target),".."+str(target)):
+        need(tls36_target(link)==("stub",target));count+=1
+    uplink=TLS36_SERVICE/"resolv.conf"
+    for link in ("/foreign/stub-resolv.conf","../run/systemd/resolve/../resolv.conf","resolv.conf",None,
+                 str(uplink),".."+str(uplink)):
         try:tls36_target(link)
         except ValueError:count+=1
         else:need(False)
     directory=(1,2,stat.S_IFDIR|0o755,989,989,2,4096,1,1)
-    regular=(1,3,stat.S_IFREG|0o644,0,0,1,20,1,1)
-    target=TLS36_SERVICE/"stub-resolv.conf"
-    need(tls36_shape(TLS36_SERVICE,directory,True,0,(989,989)) and tls36_shape(target,regular,False,65536,(989,989)));count+=2
+    regular=(1,3,stat.S_IFREG|0o644,989,989,1,20,1,1)
+    root_file=regular[:3]+(0,0)+regular[5:]
+    need(tls36_shape(TLS36_SERVICE,directory,True,0,(989,989)) and
+         tls36_shape(target,regular,False,65536,(989,989)) and
+         tls36_shape(Path("/etc/hosts"),root_file,False,65536,(989,989)));count+=3
     for path,mark,isdir,cap,owner in (
         (TLS36_SERVICE,directory,True,0,(988,989)),
         (TLS36_SERVICE,directory[:5]+(3,)+directory[6:],True,0,(989,989)),
         (TLS36_SERVICE,directory[:2]+(stat.S_IFDIR|0o775,)+directory[3:],True,0,(989,989)),
         (Path("/run/systemd"),directory,True,0,(989,989)),
-        (target,regular[:3]+(989,989)+regular[5:],False,65536,(989,989)),
+        (target,root_file,False,65536,(989,989)),
+        (target,regular[:3]+(989,0)+regular[5:],False,65536,(989,989)),
+        (target,regular,False,65536,(988,989)),
         (target,regular[:2]+(stat.S_IFLNK|0o777,)+regular[3:],False,65536,(989,989)),
+        (target,regular[:2]+(stat.S_IFREG|0o664,)+regular[3:],False,65536,(989,989)),
+        (target,regular[:2]+(stat.S_IFREG|0o4644,)+regular[3:],False,65536,(989,989)),
+        (target,regular[:5]+(2,)+regular[6:],False,65536,(989,989)),
+        (target,regular[:6]+(0,)+regular[7:],False,65536,(989,989)),
+        (target,regular[:6]+(65537,)+regular[7:],False,131072,(989,989)),
         (target,regular,False,19,(989,989)),
-        (Path("/etc/shadow"),regular,False,65536,(989,989)),
+        (Path("/etc/hosts"),regular,False,65536,(989,989)),
+        (uplink,regular,False,65536,(989,989)),
+        (Path("/etc/shadow"),root_file,False,65536,(989,989)),
         (target,regular[:5]+(True,)+regular[6:],False,65536,(989,989)),
     ):
         try:tls36_shape(path,mark,isdir,cap,owner)
         except ValueError:count+=1
         else:need(False)
+    for mark,label in (
+        (None,"INVALID"), (root_file,"ROOT"),
+        (regular[:3]+(989,0)+regular[5:],"OTHER_OWNER"),
+        (regular[:2]+(stat.S_IFLNK|0o777,)+regular[3:],"SERVICE_TYPE"),
+        (regular[:2]+(stat.S_IFREG|0o664,)+regular[3:],"SERVICE_MODE"),
+        (regular[:5]+(2,)+regular[6:],"SERVICE_LINK"),
+        (regular[:6]+(65537,)+regular[7:],"SERVICE_EXTENT"),
+        (regular,"SERVICE_ELIGIBLE"),
+    ):
+        need(tls36_stub_phase(mark)=="WHEEL36_RESOLVER_STUB_META_"+label);count+=1
     return count
 
 
@@ -213,8 +358,13 @@ class Profile36TLS:
     def mark(self,path):
         return tuple(stamp(path.lstat()))
 
-    def node(self,path,directory,cap=0):
+    def ancestors(self,path):
+        tls36_ancestor_rejoin(path,self.held,self.mark,lambda fd:tuple(stamp(os.fstat(fd))))
+
+    def node(self,path,directory,cap=0,expected_mark=None):
+        self.ancestors(path)
         m=self.mark(path)
+        need(expected_mark is None or m==expected_mark)
         tls36_shape(path,m,directory,cap,self.service)
         if path in self.held:
             fd,first,_digest=self.held[path]
@@ -223,21 +373,27 @@ class Profile36TLS:
             need(path==Path("/") or path.parent in self.held)
         need(os.access in os.supports_effective_ids and os.access in os.supports_follow_symlinks and
              not os.access(path,os.W_OK,effective_ids=True,follow_symlinks=False) and path.resolve(strict=True)==path)
-        if path in self.held:return fd,m
+        self.ancestors(path);need(self.mark(path)==m)
+        if path in self.held:
+            need(tuple(stamp(os.fstat(fd)))==m)
+            return fd,m
         flags=os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|(os.O_DIRECTORY if directory else os.O_NONBLOCK)
         if path==Path("/"):
             fd=os.open(path,flags)
         else:
             fd=os.open(path.name,flags,dir_fd=self.held[path.parent][0])
         self.held[path]=(fd,m,None)
+        self.ancestors(path)
         need(tuple(stamp(os.fstat(fd)))==m==self.mark(path))
         return fd,m
 
     def body(self,path,fd,m):
+        self.ancestors(path)
         need(self.mark(path)==m==tuple(stamp(os.fstat(fd))))
         raw=os.pread(fd,m[6]+1,0)
-        need(len(raw)==m[6] and os.pread(fd,m[6]+1,0)==raw and os.pread(fd,1,m[6])==b"" and
-             self.mark(path)==m==tuple(stamp(os.fstat(fd))))
+        need(len(raw)==m[6] and os.pread(fd,m[6]+1,0)==raw and os.pread(fd,1,m[6])==b"")
+        self.ancestors(path)
+        need(self.mark(path)==m==tuple(stamp(os.fstat(fd))))
         return raw
 
     def file(self,path,cap,expected=None):
@@ -248,26 +404,61 @@ class Profile36TLS:
         self.held[path]=(fd,m,h)
         return raw
 
+    def alias_join(self,m,link,target,canonical):
+        need(target==TLS36_STUB and type(canonical) is bool)
+        self.ancestors(TLS36_ALIAS)
+        parent_fd=self.held[TLS36_ALIAS.parent][0]
+        need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=parent_fd)==link)
+        self.ancestors(TLS36_ALIAS);need(self.mark(TLS36_ALIAS)==m)
+        if canonical:
+            self.ancestors(target)
+            fd,first,_digest=self.held[target]
+            need(self.mark(target)==first==tuple(stamp(os.fstat(fd))))
+            self.ancestors(TLS36_ALIAS)
+            need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=parent_fd)==link)
+            need(TLS36_ALIAS.resolve(strict=True)==target)
+            self.ancestors(TLS36_ALIAS)
+            need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=parent_fd)==link)
+            self.ancestors(target)
+            need(self.mark(target)==first==tuple(stamp(os.fstat(fd))))
+
     def resolver(self):
+        global PHASE
+        PHASE="WHEEL36_RESOLVER_ALIAS_ANCESTORS"
+        self.ancestors(TLS36_ALIAS)
+        PHASE="WHEEL36_RESOLVER_ALIAS_MARK"
         m=self.mark(TLS36_ALIAS)
         need(stat.S_ISLNK(m[2]) and m[3]==m[4]==0 and m[5]==1)
+        PHASE="WHEEL36_RESOLVER_ALIAS_LINK"
         link=os.readlink(TLS36_ALIAS.name,dir_fd=self.held[TLS36_ALIAS.parent][0]);kind,target=tls36_target(link)
-        need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=self.held[TLS36_ALIAS.parent][0])==link)
-        self.node(target,False,65536)
-        need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=self.held[TLS36_ALIAS.parent][0])==link and
-             TLS36_ALIAS.resolve(strict=True)==target)
+        PHASE="WHEEL36_RESOLVER_ALIAS_ORIGINAL_REJOIN"
+        self.alias_join(m,link,target,False)
+        PHASE="WHEEL36_RESOLVER_STUB_ANCESTORS"
+        self.ancestors(target)
+        PHASE="WHEEL36_RESOLVER_STUB_MARK"
+        target_mark=self.mark(target)
+        PHASE=tls36_stub_phase(target_mark)
+        tls36_shape(target,target_mark,False,65536,self.service)
+        PHASE="WHEEL36_RESOLVER_STUB_NODE"
+        self.node(target,False,65536,expected_mark=target_mark)
+        PHASE="WHEEL36_RESOLVER_ALIAS_CANONICAL_REJOIN"
+        self.alias_join(m,link,target,True)
         self.alias=(m,link,target,kind)
+        PHASE="WHEEL36_RESOLVER_STUB_BODY"
         self.file(target,65536)
+        PHASE="WHEEL36_RESOLVER_STUB_BODY_REJOIN"
+        self.alias_join(m,link,target,True)
 
     def rejoin(self):
         need(self.phase=="ACTIVE")
         for path,(fd,m,digest) in self.held.items():
+            self.ancestors(path)
             need(self.mark(path)==m==tuple(stamp(os.fstat(fd))) and path.resolve(strict=True)==path)
+            self.ancestors(path);need(self.mark(path)==m==tuple(stamp(os.fstat(fd))))
             if digest is not None:need(hashlib.sha256(self.body(path,fd,m)).hexdigest()==digest)
         if self.alias is not None:
             m,link,target,_kind=self.alias
-            need(self.mark(TLS36_ALIAS)==m and os.readlink(TLS36_ALIAS.name,dir_fd=self.held[TLS36_ALIAS.parent][0])==link and
-                 TLS36_ALIAS.resolve(strict=True)==target)
+            self.alias_join(m,link,target,True)
 
     def start(self,adapter):
         global PHASE
@@ -281,10 +472,14 @@ class Profile36TLS:
         self.node(TLS36_SERVICE,True)
         PHASE="WHEEL36_CA"
         ca=self.file(TLS36_CA,2*1024**2,adapter.CA36)
-        PHASE="WHEEL36_RESOLVER"
-        for path in (Path("/etc/hosts"),Path("/etc/nsswitch.conf")):self.file(path,65536)
+        PHASE="WHEEL36_RESOLVER_HOSTS"
+        self.file(Path("/etc/hosts"),65536)
+        PHASE="WHEEL36_RESOLVER_NSSWITCH"
+        self.file(Path("/etc/nsswitch.conf"),65536)
         self.resolver()
+        PHASE="WHEEL36_RESOLVER_ROSTER"
         need(len(self.held)==13)
+        PHASE="WHEEL36_RESOLVER_REJOIN"
         self.rejoin()
         PHASE="WHEEL36_CONTEXT"
         need(not any(os.environ.get(k) for k in ("SSL_CERT_FILE","SSL_CERT_DIR","SSLKEYLOGFILE","PYTHONHTTPSVERIFY",
@@ -300,15 +495,22 @@ class Profile36TLS:
         self.rejoin()
         self.phase="UNKNOWN"
         kind=self.alias[3];closed=0
+        target=self.alias[2];need(kind=="stub" and target==TLS36_STUB)
+        _fd,target_mark,target_digest=self.held[target]
+        need(type(target_digest) is str and tls36_shape(target,target_mark,False,65536,self.service))
         for path in reversed(tuple(self.held)):
-            fd,m,_=self.held.pop(path)
-            os.close(fd);need(self.mark(path)==m);closed+=1
+            closed+=tls36_retire_role(path,self.held,self.mark,lambda fd:tuple(stamp(os.fstat(fd))),
+                                      self.ancestors,os.close)
+            if path==TLS36_STUB:
+                self.alias_join(self.alias[0],self.alias[1],target,False)
         need(closed==13 and not self.held)
         self.phase="RETIRED"
         return adapter.verify_tls36({"schema":adapter.TLS36,"ca_bytes":adapter.CA36[0],"ca_sha256":adapter.CA36[1],
                                      "resolver_kind":kind,"service_uid":self.service[0],"service_gid":self.service[1],
-                                     "held_root_roles":13,"closed_root_roles":closed,"before_after_rejoin":True,
-                                     "proxy_used":False,"gh_contact":False})
+                                     "resolver_uid":target_mark[3],"resolver_gid":target_mark[4],
+                                     "resolver_mode":stat.S_IMODE(target_mark[2]),"resolver_nlink":target_mark[5],
+                                     "resolver_bytes":target_mark[6],"held_root_roles":13,"closed_root_roles":closed,
+                                     "before_after_rejoin":True,"proxy_used":False,"gh_contact":False})
 
 
 def qualify_profile36(prod,normal,adapter,work):
@@ -680,6 +882,22 @@ def child_stdout_matches(label,actual,marker):
     return actual==expected_child_prefix(label)+marker
 
 
+def fixture_link_counts(slot,controls,links):
+    return (type(slot) is str and type(controls) is int and controls==35 and type(links) is int and
+            links==(2 if slot=="ordinary-coverage-validator" else 0))
+
+
+def fixture_link_count_controls():
+    validator="ordinary-coverage-validator"
+    ordinary=("neutral","ordinary-coverage-producer","ordinary-coverage-summary")
+    need(fixture_link_counts(validator,35,2) and all(fixture_link_counts(x,35,0) for x in ordinary))
+    adverse=((validator,35,0),(validator,35,1),(validator,35,3),(validator,True,2),
+             (validator,34,2),(validator,35,True),(validator,35,"2"),("neutral",35,2),
+             ("ordinary-coverage-producer",35,2),("ordinary-coverage-summary",35,2))
+    need(all(not fixture_link_counts(*x) for x in adverse))
+    return 4+len(adverse)
+
+
 def child_stdout_controls():
     producer="ordinary-coverage-producer"
     others=("neutral","ordinary-coverage-validator","ordinary-coverage-summary")
@@ -687,8 +905,10 @@ def child_stdout_controls():
     need(pin(prefix)==[601,"44a584c2d71c2f8707c5ecba2127a692aae190a28e0cfd6345342a9c0586aed0",
                        "857a6223cae0ec4635966c7cc3c8a468aeeb4deb","d3ad628e232569831ac2ad2443aa3b044d7291bbddac123d286e5b86f91f5db9"] and
          [len(v) for v in parts]==[202,198,201])
-    marker=b"FLITZ_HOSTED_MEASURED_CHILD_COMPLETE bytes=8 sha256="+hashlib.sha256(b"invented").hexdigest().encode()+b" memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls=0\n"
-    need(child_stdout_matches(producer,prefix+marker,marker) and all(child_stdout_matches(k,marker,marker) for k in others))
+    marker=b"FLITZ_HOSTED_MEASURED_CHILD_COMPLETE bytes=8 sha256="+hashlib.sha256(b"invented").hexdigest().encode()+b" memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls=0 fixture_controls=35 fixture_links=0\n"
+    validator="ordinary-coverage-validator";vm=marker.replace(b"fixture_links=0",b"fixture_links=2")
+    need(child_stdout_matches(producer,prefix+marker,marker) and child_stdout_matches(validator,vm,vm) and
+         all(child_stdout_matches(k,marker,marker) for k in others if k!=validator))
     adverse=((producer,marker,marker),(producer,b"".join(parts[1:])+marker,marker),
              (producer,prefix.replace(b"excluded.cpp",b"modified.cpp",1)+marker,marker),
              (producer,parts[1]+parts[0]+parts[2]+marker,marker),
@@ -697,7 +917,10 @@ def child_stdout_controls():
              *((k,prefix+marker,marker) for k in others),("unreviewed-route",marker,marker),
              (producer,bytearray(prefix+marker),marker),(producer,prefix+marker,marker.decode()))
     need(len(adverse)==14 and all(not child_stdout_matches(*args) for args in adverse))
-    return 18
+    wrong=((validator,marker,vm),(producer,prefix+vm,marker),(validator,vm.replace(b"fixture_controls=35",b"fixture_controls=34"),vm),
+           ("neutral",marker.replace(b" fixture_links=0",b""),marker))
+    need(all(not child_stdout_matches(*args) for args in wrong))
+    return 22
 
 
 def validator_mark_tuple(value):
@@ -903,9 +1126,12 @@ def child_run(stage,wheel,context,work,label,rejoin):
         result,ref=owned(stage/"out/result.json",mode=0o400)
         DIAG_GATE="RESULT_MARKER"
         expected_controls=18 if label=="neutral" else 0
-        marker=(f"FLITZ_HOSTED_MEASURED_CHILD_COMPLETE bytes={len(result)} sha256={pin(result)[1]} memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls={expected_controls}\n").encode()
+        link_controls=35;links=2 if label=="ordinary-coverage-validator" else 0
+        need(fixture_link_counts(label,link_controls,links))
+        marker=(f"FLITZ_HOSTED_MEASURED_CHILD_COMPLETE bytes={len(result)} sha256={pin(result)[1]} memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls={expected_controls} fixture_controls={link_controls} fixture_links={links}\n").encode()
         need(child_stdout_matches(label,raw[0],marker) and not list((stage/"tmp").iterdir()))
-        proof.update({"result_pin4":ref["pin4"],"effect_controls":expected_controls})
+        proof.update({"result_pin4":ref["pin4"],"effect_controls":expected_controls,
+                      "fixture_link_controls":link_controls,"private_fixture_links":links})
         DIAG_GATE="CHILD_ACCEPTED"
         return result,proof
     except BaseException:
@@ -1061,7 +1287,7 @@ def parent_route_proof(normal,plan,baseline,reviewed,slot,contract_raw,result_ra
     obs_raw=normal.wire(obs)
     need(process["natural_rc"]==0 and process["group_closed"] is process["captures_closed"] is process["source_closed"] is
          process["fixture_closed"] is process["no_sqlite_file"] is True and process["result_pin4"]==pin(result_raw) and
-         process["effect_controls"]==0)
+         process["effect_controls"]==0 and fixture_link_counts(slot,process["fixture_link_controls"],process["private_fixture_links"]))
     proof={"schema":normal.PROOF,"identity":plan["identity"],"slot_id":slot,"entry_path":s["entry_path"],
            "entry_contract_pin4":s["entry_contract_pin4"],"fixture_contract_pin4":s["fixture_contract_pin4"],"natural_rc":0,
            "group_closed":True,"source_closed":True,"fixture_closed":True,"complete_entry":True,
@@ -1124,7 +1350,7 @@ def parent_proof_controls(normal):
     need(normal.MAX_RECORD_BYTES<len(raw)<MAX)
     def process(b):
         return {"natural_rc":0,"group_closed":True,"captures_closed":True,"source_closed":True,"fixture_closed":True,
-                "no_sqlite_file":True,"effect_controls":0,"result_pin4":pin(b)}
+                "no_sqlite_file":True,"effect_controls":0,"fixture_link_controls":35,"private_fixture_links":0,"result_pin4":pin(b)}
     compact,details=parent_route_proof(normal,plan,baseline,reviewed,slot,cr,raw,process(raw))
     rec=normal.parse(compact,normal.MAX_RECORD_BYTES)
     need(DIAG_GATE=="ROUTE_ACCEPTED" and rec["state"]=="PROFILE" and rec["proof"]["counts"]==counts and
@@ -1165,7 +1391,7 @@ def main():
     PHASE="BOOTSTRAP"
     prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
     PHASE="BOOTSTRAP_PARENT_PROOF_CONTROLS"
-    need(postchild_gate_controls()==6 and parent_proof_controls(normal)==12 and child_stdout_controls()==18 and tls36_controls()==26 and capacity_controls()==29)
+    need(postchild_gate_controls()==6 and parent_proof_controls(normal)==12 and child_stdout_controls()==22 and fixture_link_count_controls()==14 and tls36_controls()==44 and tls36_ancestor_controls()==4 and tls36_retirement_controls()==5 and capacity_controls()==29)
     need(validator_snapshot_controls(normal)==23 and validator_snapshot_binding_controls(normal)==15 and validator_mark_progress_labels_controls()==6)
     PHASE="BOOTSTRAP_STOCK_PARENT";DIAG_GATE="NONE"
     stock_authority=adapter.runtime_stock(image);stock_paths=tuple(stock_authority);prod.stock_parent(stock_paths)
@@ -1247,7 +1473,8 @@ def main():
     actor_pin=ACTORS["flitz_ram_hosted_measured_runtime.py"]
     need(normal.wire(n)==normal.wire(adapter.neutral_expected(normal,event,actor_pin)) and
          neutral_process["natural_rc"]==0 and neutral_process["group_closed"] is neutral_process["source_closed"] is
-         neutral_process["fixture_closed"] is neutral_process["captures_closed"] is True and neutral_process["effect_controls"]==18)
+         neutral_process["fixture_closed"] is neutral_process["captures_closed"] is True and neutral_process["effect_controls"]==18 and
+         fixture_link_counts("neutral",neutral_process["fixture_link_controls"],neutral_process["private_fixture_links"]))
     runtime={"schema":adapter.RUNTIME if image==adapter.IMAGE else adapter.RUNTIME36,"event":event,"image":image,"python":"cpython-3.14.4","stock":observed_stock,
              "wheel_pin4":normal.WHEEL_PIN4,"supplier_qualification":qualification,"static_receipt_pin4":pin(data["coverage.receipt.json"]),
              "neutral_observation_pin4":pin(neutral_raw),"neutral_actor_pin4":actor_pin,"neutral_fixture_pin4":t["neutral_fixture_pin4"],
@@ -1300,7 +1527,7 @@ def main():
             "neutral_process":neutral_process,"route_processes":processes,"parent_proofs":parent_proofs,
             "record_pins":approved,"artifact_pins":{n:pin(b) for n,b in documents.items()},
             "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
-            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"validator_scan_progress_controls":27,"validator_cpu_bucket_controls":18,"validator_snapshot_controls_each":23,"validator_mark_role_controls":15,"validator_snapshot_binding_controls":15,"validator_mark_progress_labels_controls":6,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"profile36_tls_controls":26,"intake_capacity_controls":29,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
+            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"validator_scan_progress_controls":27,"validator_cpu_bucket_controls":18,"validator_snapshot_controls_each":23,"validator_mark_role_controls":15,"validator_snapshot_binding_controls":15,"validator_mark_progress_labels_controls":6,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":22,"fixture_link_count_controls":14,"child_fixture_link_controls":35,"profile36_tls_controls":44,"profile36_ancestor_controls":4,"profile36_retirement_controls":5,"intake_capacity_controls":29,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
     documents["measured.receipt.json"]=wire(actual)
     need(sum(map(len,documents.values()))<=32*1024*1024 and all(0<len(b)<=MAX for b in documents.values()))
     output.mkdir(mode=0o700)

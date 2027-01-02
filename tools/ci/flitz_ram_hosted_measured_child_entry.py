@@ -7,7 +7,7 @@ temporary root. It is not a kernel sandbox or hostile native-code defense.
 import importlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PosixPath
 import re
 import resource
 import stat
@@ -30,6 +30,13 @@ INPUTS = (
 )
 MAX = 16 * 1024 * 1024
 MUTATED = False
+VALIDATOR_TEST="tools/ci/test_flitz_coverage_validate.py"
+VALIDATOR_TEST_PIN=[51988,"80ad78d4fcdaabf504c735b2ef03bbbe0f488a215392e9aebe422fa9f367e904","bb35a218d903eae642be722c6f4f4c5ceaebf98c","47798d9a629df7be402442402838a251d97347be788a72361a28cf49897bc60d"]
+VALIDATOR_METHOD="GroupedCoverageTests.test_physical_group_pair_and_refuse_changed_or_extra_role"
+VALIDATOR_LINKS=(
+    (1054,"alias","work/profiles/"+("12"*20)+"-1_0-100.profraw","work/profiles/alias.profraw",b"INVENTED-NOT-A-COMPILER-PROFILE\n\0"),
+    (1066,"vendor-alias","source/generated/opaque.hpp","source/vendor/opaque.cpp",b"generated\n"),
+)
 CPU_BUCKETS="012345678"
 PROGRESS_SEQUENCES={"NEUTRAL":"ABCDEFGHIJKLM","ROUTE":"ABCDEFGKNTUVOPQRSLM",
                     "VALIDATOR":"ABCDEFGKN?WX"+"abc"*161+"YTUVOPQRSLM"}
@@ -178,6 +185,133 @@ def read_path_allowed(value,stage,wheel):
         return False
 
 
+def validator_link_paths(tmp,root,src,dst,ordinal,line,mutation):
+    if (type(tmp) is not PosixPath or type(root) is not PosixPath or type(src) is not PosixPath or
+        type(dst) is not PosixPath or type(ordinal) is not int or not 0<=ordinal<len(VALIDATOR_LINKS) or
+        type(line) is not int or type(mutation) is not str):
+        return None
+    expected_line,expected_mutation,source_name,dest_name,body=VALIDATOR_LINKS[ordinal]
+    if (not tmp.is_absolute() or ".." in tmp.parts or root.parent!=tmp or
+        re.fullmatch(r"tmp[a-z0-9_]{8}",root.name) is None or
+        line!=expected_line or mutation!=expected_mutation or src!=root/source_name or dst!=root/dest_name):
+        return None
+    return (src,dst,body)
+
+
+def validator_link_event(pending,seen,args,caller,expected_caller,wrapper,expected_wrapper):
+    return (type(pending) is tuple and len(pending)==2 and type(seen) is bool and not seen and
+            type(args) is tuple and len(args)==4 and type(args[0]) is str and type(args[1]) is str and
+            type(args[2]) is int and type(args[3]) is int and args[2]==args[3]==-1 and
+            (args[0],args[1])==pending and caller is expected_caller and wrapper is expected_wrapper)
+
+
+def validator_link_marks(before,fd_after,src_after,dst_after,extent):
+    if (type(extent) is not int or extent<=0 or any(type(m) is not tuple or len(m)!=9 or
+            not all(type(v) is int and v>=0 for v in m) for m in (before,fd_after,src_after,dst_after))):
+        return False
+    return (stat.S_ISREG(before[2]) and before[5]==1 and before[6]==extent and
+            fd_after==src_after==dst_after and fd_after[:5]==before[:5] and
+            fd_after[5]==2 and fd_after[6]==extent and fd_after[8]==before[8])
+
+
+def validator_link_controls():
+    # Pure invented geometry, event and mark wires only; never perform a link.
+    tmp=Path("/invented/tmp");r=tmp/"tmpab12cd34";c=0
+    for i,(line,mutation,source_name,dest_name,body) in enumerate(VALIDATOR_LINKS):
+        src=r/source_name;dst=r/dest_name
+        need(validator_link_paths(tmp,r,src,dst,i,line,mutation)==(src,dst,body));c+=1
+        for args in ((tmp,r,dst,src,i,line,mutation),(tmp,r,src,dst,i,line+1,mutation),
+                     (tmp,r,src,dst,i,line,"other"),(tmp,r,src,Path("/foreign/dst"),i,line,mutation),
+                     (tmp,r,src,dst,True,line,mutation),(tmp,tmp/"tmpbad",src,dst,i,line,mutation)):
+            need(validator_link_paths(*args) is None);c+=1
+    caller=object();wrapper=object();pending=("/invented/a","/invented/b");event=(*pending,-1,-1)
+    need(validator_link_event(pending,False,event,caller,caller,wrapper,wrapper));c+=1
+    for (p,s,e,x,w) in ((None,False,event,caller,wrapper),(pending,True,event,caller,wrapper),
+                        (pending,False,(event[1],event[0],-1,-1),caller,wrapper),
+                        (pending,False,(*pending,True,-1),caller,wrapper),
+                        (pending,False,(*pending,3,-1),caller,wrapper),
+                        (pending,False,event,object(),wrapper),(pending,False,event,caller,object())):
+        need(not validator_link_event(p,s,e,x,caller,w,wrapper));c+=1
+    m=(1,2,stat.S_IFREG|0o644,3,4,1,7,8,9)
+    n=(1,2,stat.S_IFREG|0o644,3,4,2,7,10,9)
+    need(validator_link_marks(m,n,n,n,7));c+=1
+    for a,b,d,e in ((m,n,n,8),(m,n,n,True),(m,n,n[:-1]+(12,),7),
+                    (m,n,n[:1]+(3,)+n[2:],7),(m,n,n[:5]+(3,)+n[6:],7),
+                    (m[:5]+(2,)+m[6:],n,n,7),(m,n,n[:2]+(stat.S_IFLNK|0o777,)+n[3:],7)):
+        need(not validator_link_marks(a,b,b,d,e));c+=1
+    return c
+
+
+def validator_method_code(source):
+    raw,_=held(source/VALIDATOR_TEST,VALIDATOR_TEST_PIN,cap=65536)
+    # Compile pinned original bytes only; the existing whole script still runs
+    # once via the ordinary route. No additional target execution.
+    root=compile(raw,str(source/VALIDATOR_TEST),"exec",dont_inherit=True,optimize=0)
+    classes=[c for c in root.co_consts if type(c) is types.CodeType and c.co_name=="GroupedCoverageTests"]
+    need(len(classes)==1)
+    methods=[c for c in classes[0].co_consts if type(c) is types.CodeType and c.co_qualname==VALIDATOR_METHOD]
+    need(len(methods)==1 and methods[0].co_filename==str(source/VALIDATOR_TEST))
+    return methods[0]
+
+
+def validator_directory_row(path,expected,allow_destination_parent_change,tmp_identity,lstat=Path.lstat,resolve=Path.resolve,require_private=False):
+    m=stamp(lstat(path))
+    need(type(m) is tuple and len(m)==9 and all(type(v) is int and v>=0 for v in m) and
+         stat.S_ISDIR(m[2]) and m[3]==os.geteuid() and stat.S_IMODE(m[2]) in (0o700,0o755) and
+         type(allow_destination_parent_change) is bool and type(require_private) is bool and
+         (not require_private or stat.S_IMODE(m[2])==0o700))
+    if tmp_identity is not None:
+        need(type(tmp_identity) is tuple and len(tmp_identity)==5 and m[:5]==tmp_identity)
+    if expected is not None:
+        # Original exact mark (or only explicitly allowed destination parent
+        # identity) is admitted BEFORE resolve or further contact.
+        need(type(expected) is tuple and len(expected)==9 and all(type(v) is int and v>=0 for v in expected))
+        need(m[:6]==expected[:6] if allow_destination_parent_change else m==expected)
+    need(resolve(path,strict=True)==path and stamp(lstat(path))==m)
+    return m
+
+
+def validator_directory_controls():
+    p=Path("/invented/tmp");m=(1,2,stat.S_IFDIR|0o700,os.geteuid(),4,2,4096,7,8)
+    changed=m[:6]+(8192,9,10);wrong=m[:1]+(3,)+m[2:]
+    def info(row):
+        return types.SimpleNamespace(**dict(zip(("st_dev","st_ino","st_mode","st_uid","st_gid","st_nlink","st_size","st_ctime_ns","st_mtime_ns"),row,strict=True)))
+    def admit(row,expected,post,identity):
+        calls=[]
+        def ls(path):need(path==p);calls.append("lstat");return info(row)
+        def res(path,strict):need(path==p and strict is True);calls.append("resolve");return path
+        got=validator_directory_row(p,expected,post,identity,ls,res)
+        need(got==row and calls==["lstat","resolve","lstat"])
+    admit(m,m,False,m[:5]);admit(changed,m,True,m[:5])
+    for row,expected,post,identity in ((changed,m,False,m[:5]),(wrong,m,True,None),(wrong,None,False,m[:5])):
+        calls=[]
+        def ls(path):need(path==p);calls.append("lstat");return info(row)
+        def forbidden(*args,**kwargs):raise AssertionError("directory resolve/contact after drift")
+        try:validator_directory_row(p,expected,post,identity,ls,forbidden)
+        except ValueError:need(calls==["lstat"])
+        else:raise ValueError("directory drift admitted")
+    return 5
+
+
+def validator_link_dirs(tmp,root,src,dst,tmp_identity,prior=None,post_link=False):
+    # Every explicit directory is positively lstat-joined root-first before
+    # resolve and any deeper contact. Post-link ONLY dst.parent may change
+    # size/timestamps, with exact original identity; no new directory.
+    need(root.parent==tmp and src.is_relative_to(root) and dst.is_relative_to(root) and type(post_link) is bool)
+    allowed={tmp,root,*src.parents,*dst.parents}
+    dirs=sorted((p for p in allowed if p==tmp or p.is_relative_to(tmp)),key=lambda p:(len(p.parts),str(p)))
+    need(prior is None or (type(prior) is dict and set(prior)==set(dirs)))
+    need(not post_link or prior is not None)
+    marks={}
+    for p in dirs:
+        expected=prior[p] if prior is not None else None
+        m=validator_directory_row(p,expected,post_link and p==dst.parent,tmp_identity if p==tmp else None,
+                                  require_private=p in (tmp,root))
+        if p!=tmp:need(m[0]==marks[tmp][0])
+        marks[p]=m
+    need(set(marks)==set(dirs) and tmp in marks and root in marks)
+    return marks
+
 class Effects:
     """One exact staged child's Python audit tripwire, not kernel isolation."""
     def __init__(self,core,stage,wheel):
@@ -186,6 +320,9 @@ class Effects:
         self.wheel=wheel;self.output_mark=shape(self.out,0o700)
         self.hooks=(core.MemoryCustody.install.__code__,core.TraceCustody.install.__code__)
         self.adds=0;self.probes=0;self.denied=0;self.phase="RUN"
+        self.link_tmp_identity=shape(self.tmp,0o700)
+        self.link_slot=None;self.link_method=None;self.link_pending=None;self.link_seen=False
+        self.link_original=Path.hardlink_to;self.link_wrapper=None;self.link_roots=[]
 
     def refuse(self):
         self.denied+=1
@@ -202,6 +339,100 @@ class Effects:
             if self.denied==before:self.denied+=1
             raise self.core.MeasureUnknown("measured-child-external-effect") from None
 
+    def arm_validator_links(self,source):
+        need(self.phase=="RUN" and self.link_slot is None and self.link_method is None and
+             self.link_pending is None and not self.link_roots and Path.hardlink_to is self.link_original and
+             type(self.link_original) is types.FunctionType and self.link_original.__qualname__=="Path.hardlink_to" and
+             self.link_original.__code__.co_filename=="/usr/lib/python3.14/pathlib/__init__.py" and
+             self.link_original.__code__.co_names==("os","link") and
+             self.link_original.__code__.co_varnames==("self","target") and
+             type(source) is PosixPath and source==self.root/"source")
+        self.link_method=validator_method_code(source)
+        self.link_slot="ordinary-coverage-validator"
+        def wrapper(dst,src):
+            try:
+                frame=sys._getframe(1)
+                need(frame.f_code==self.link_method and frame.f_code.co_filename==self.link_method.co_filename and
+                     frame.f_code.co_qualname==VALIDATOR_METHOD)
+                locals_=frame.f_locals
+                root=locals_.get("root");mutation=locals_.get("mutation")
+                return self.fixture_link(root,src,dst,frame.f_lineno,mutation)
+            except BaseException:
+                # Any ambiguous native link/custody failure has no successor,
+                # even if unittest would otherwise catch it.
+                self.denied+=1
+                unknown()
+        self.link_wrapper=wrapper
+        Path.hardlink_to=wrapper
+
+    def fixture_link(self,root,src,dst,line,mutation):
+        need(self.phase=="RUN" and self.link_slot=="ordinary-coverage-validator" and not self.denied and
+             self.link_pending is None and not self.link_seen and Path.hardlink_to is self.link_wrapper and
+             root not in self.link_roots)
+        got=validator_link_paths(self.tmp,root,src,dst,len(self.link_roots),line,mutation)
+        need(got is not None)
+        src,dst,body=got
+        dirs=validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity)
+        st=src.lstat();m=stamp(st)
+        need(stat.S_ISREG(st.st_mode) and st.st_uid==os.geteuid() and st.st_nlink==1 and
+             st.st_dev==dirs[self.tmp][0] and stat.S_IMODE(st.st_mode) in (0o600,0o644) and st.st_size==len(body) and
+             src.resolve(strict=True)==src and stamp(src.lstat())==m and
+             validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity,dirs)==dirs)
+        try:dst.lstat()
+        except FileNotFoundError:pass
+        else:self.refuse()
+        need(validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity,dirs)==dirs)
+        fd=os.open(src,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC)
+        need(validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity,dirs)==dirs and
+             stamp(os.fstat(fd))==m==stamp(src.lstat()) and os.pread(fd,len(body)+1,0)==body and
+             os.pread(fd,len(body)+1,0)==body and not os.pread(fd,1,len(body)) and
+             validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity,dirs)==dirs)
+        # One original CP314.4 Path.hardlink_to call (its os.link audit fires
+        # before the syscall). The only allowed event is this exact pending
+        # absolute pair; no generic link capability or dirfd is granted.
+        try:dst.lstat()
+        except FileNotFoundError:pass
+        else:self.refuse()
+        need(validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity,dirs)==dirs and stamp(os.fstat(fd))==m==stamp(src.lstat()))
+        self.link_pending=(str(src),str(dst))
+        self.link_seen=False
+        need(self.link_original(dst,src) is None and self.link_seen)
+        post=validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity,dirs,post_link=True)
+        fm,sm,dm=stamp(os.fstat(fd)),stamp(src.lstat()),stamp(dst.lstat())
+        need(validator_link_marks(m,fm,sm,dm,len(body)) and
+             os.pread(fd,len(body)+1,0)==body and os.pread(fd,len(body)+1,0)==body and not os.pread(fd,1,len(body)) and
+             stamp(os.fstat(fd))==fm==stamp(src.lstat())==stamp(dst.lstat()))
+        need(validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity,post)==post)
+        os.close(fd)
+        need(validator_link_dirs(self.tmp,root,src,dst,self.link_tmp_identity,post)==post and
+             stamp(src.lstat())==fm==stamp(dst.lstat()))
+        self.link_pending=None;self.link_seen=False;self.link_roots.append(root)
+
+    def link_audit(self,args):
+        if (self.phase!="RUN" or self.link_slot!="ordinary-coverage-validator" or self.link_wrapper is None or
+            sys._getframe(4).f_code is not type(self).fixture_link.__code__ or
+            not validator_link_event(self.link_pending,self.link_seen,args,sys._getframe(3).f_code,
+                 self.link_original.__code__,sys._getframe(5).f_code,self.link_wrapper.__code__)):
+            self.refuse()
+        self.link_seen=True
+
+    def finish_links(self,slot):
+        if slot=="ordinary-coverage-validator":
+            need(self.link_slot==slot and self.link_wrapper is not None and Path.hardlink_to is self.link_wrapper and
+                 self.link_pending is None and not self.link_seen and not self.denied and len(self.link_roots)==2 and
+                 self.link_roots[0]!=self.link_roots[1])
+            for root in self.link_roots:
+                try:root.lstat()
+                except FileNotFoundError:pass
+                else:self.refuse()
+            Path.hardlink_to=self.link_original
+            self.link_wrapper=None;self.link_method=None;self.link_slot=None
+            need(Path.hardlink_to is self.link_original)
+            return len(self.link_roots)
+        need(self.link_slot is None and self.link_wrapper is None and self.link_method is None and
+             self.link_pending is None and not self.link_seen and not self.link_roots and Path.hardlink_to is self.link_original)
+        return 0
+
     def check(self,event,args):
         if event=="flitz.measure.effect_probe":
             if self.probes:self.refuse()
@@ -210,9 +441,11 @@ class Effects:
             if self.adds>=len(self.hooks) or sys._getframe(2).f_code is not self.hooks[self.adds]:
                 self.refuse()
             self.adds+=1
+        elif event=="os.link":
+            self.link_audit(args)
         elif event.startswith(("socket.","subprocess.","ctypes.dl","os.exec","os.spawn","os.posix_spawn","os.fork",
                                "os.putenv","os.unsetenv","os.chown","os.fchown","os.setuid","os.setgid")) or event in (
-                               "os.system","os.kill","os.killpg","os.link","os.mkfifo","os.mknod",
+                               "os.system","os.kill","os.killpg","os.mkfifo","os.mknod",
                                "_thread.start_new_thread","_thread.start_joinable_thread"):
             self.refuse()
         elif event in ("sqlite3.connect","sqlite3.connect/handle") and self.adds==0:
@@ -345,6 +578,7 @@ def main():
     analyser.ROOT=source;analyser.WHEEL=wheel
     need(context["wheel_pin4"]==normal.WHEEL_PIN4 and normal.pin4(wr[0])==normal.WHEEL_PIN4)
     progress.emit("B")
+    fixture_controls=validator_link_controls()+validator_directory_controls();need(fixture_controls==35)
     pure_effect_controls=neutral_effect_controls(core,stage,wheel) if context["mode"]=="NEUTRAL" else 0
     need(pure_effect_controls==(18 if context["mode"]=="NEUTRAL" else 0))
     MUTATED=True
@@ -365,11 +599,14 @@ def main():
             context["inputs"]["coverage.receipt.json"],data["runtime.json"],context["inputs"]["runtime.json"],
             data["neutral.json"],context["actors"]["flitz_ram_hosted_measured_runtime.py"])
         need(context["slot"] in adapter.DIRECT)
+        if context["slot"]=="ordinary-coverage-validator":effects.arm_validator_links(source)
         result=runtime.measured_route(normal,core,analyser,ledger,package,source,wheel,out,admission,context["slot"],progress.emit)
         code=result["natural_rc"];need(type(code) is int and 0<=code<=255 and code!=79)
         raw=normal.wire(result)
         progress.emit("Q")
-    need(not effects.denied and runtime.no_trace() and Path.cwd()==source)
+    fixture_links=effects.finish_links(context["slot"])
+    need(not effects.denied and runtime.no_trace() and Path.cwd()==source and
+         fixture_links==(2 if mode=="VALIDATOR" else 0))
     if context["mode"]=="ROUTE":progress.emit("R")
     need(all(held(actor/n,context["actors"][n])==v for n,v in ars.items()) and
          all(held(inputs/n,context["inputs"][n])==v for n,v in irs.items()) and
@@ -390,7 +627,8 @@ def main():
          held(wheel,context["wheel_pin4"],cap=1024*1024)==wr)
     progress.emit("M");progress.close(True)
     print("FLITZ_HOSTED_MEASURED_CHILD_COMPLETE bytes="+str(len(raw))+" sha256="+pin(raw)[1]+
-          " memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls="+str(pure_effect_controls),flush=True)
+          " memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls="+str(pure_effect_controls)+
+          " fixture_controls="+str(fixture_controls)+" fixture_links="+str(fixture_links),flush=True)
     return 0
 
 

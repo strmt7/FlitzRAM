@@ -67,6 +67,8 @@ def fixture36():
                         supplier_identity_mode=adapter.SUPPLIER36,
                         tls36={"schema":adapter.TLS36,"ca_bytes":adapter.CA36[0],"ca_sha256":adapter.CA36[1],
                                "resolver_kind":"stub","service_uid":989,"service_gid":989,
+                               "resolver_uid":989,"resolver_gid":989,"resolver_mode":0o644,
+                               "resolver_nlink":1,"resolver_bytes":31,
                                "held_root_roles":13,"closed_root_roles":13,"before_after_rejoin":True,
                                "proxy_used":False,"gh_contact":False})
     return d
@@ -150,10 +152,9 @@ class AuthorityControls(unittest.TestCase):
             with self.assertRaises(ValueError):run(d)
 
     def test_exact_profile36_same_event_supplier_bytes_only(self):
-        for kind in ("stub","uplink"):
-            d=fixture36();d["runtime"]["tls36"]["resolver_kind"]=kind
-            v=run(d);self.assertEqual(v["plan"]["identity"]["python"],adapter.PYTHON)
-            self.assertEqual(v["plan"]["identity"]["runner_image"],adapter.IMAGE36)
+        d=fixture36()
+        v=run(d);self.assertEqual(v["plan"]["identity"]["python"],adapter.PYTHON)
+        self.assertEqual(v["plan"]["identity"]["runner_image"],adapter.IMAGE36)
 
     def test_profile36_alternate_runtime_stock_refused(self):
         for key,value in (("image",adapter.IMAGE),("schema",adapter.RUNTIME),
@@ -172,9 +173,14 @@ class AuthorityControls(unittest.TestCase):
             with self.assertRaises(ValueError):run(d)
 
     def test_profile36_tls_exact_shape_and_retirement_refused(self):
-        for key,value in (("schema","foreign"),("ca_bytes",True),("ca_bytes",1),
-                          ("ca_sha256","a"*64),("resolver_kind","foreign"),
-                          ("service_uid",True),("service_gid",0),("held_root_roles",12),
+        for key,value in (("schema","foreign"),("schema","flitz-hosted-CP3144-measured-profile36-TLS-wheel-bytes-v1"),
+                          ("ca_bytes",True),("ca_bytes",1),("ca_sha256","a"*64),
+                          ("resolver_kind","foreign"),("resolver_kind","uplink"),
+                          ("service_uid",True),("service_gid",0),
+                          ("resolver_uid",0),("resolver_gid",0),("resolver_uid",True),
+                          ("resolver_mode",0o664),("resolver_mode",True),("resolver_nlink",2),
+                          ("resolver_nlink",True),("resolver_bytes",0),("resolver_bytes",65537),
+                          ("resolver_bytes",True),("held_root_roles",12),
                           ("closed_root_roles",True),("closed_root_roles",12),
                           ("before_after_rejoin",False),("proxy_used",True),("gh_contact",True)):
             d=fixture36();d["runtime"]["tls36"][key]=value
