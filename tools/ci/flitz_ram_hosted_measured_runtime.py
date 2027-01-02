@@ -153,9 +153,128 @@ def cpu_bucket_controls():
     return len(good)+len(bad)
 
 
-def validator_source_check(analyser,inventory,progress):
-    need(type(inventory) is dict and len(inventory)==161 and list(inventory)==sorted(inventory))
+def validator_mark_tuple(value):
+    return type(value) is tuple and len(value)==9 and all(type(x) is int and x>=0 for x in value)
+
+
+def validator_snapshot_pin(normal,snapshot,paths,expected_count):
+    # This is a typed identity of observed marks, not a content hash.
+    # Actual validator calls require all161 exact ordered source paths.
+    need(type(expected_count) is int and 1<=expected_count<=161 and type(paths) is list and
+         len(paths)==expected_count and all(type(p) is str and 0<len(p)<=512 and p.endswith(".py") and
+         all(part not in ("",".","..") for part in p.split("/")) for p in paths) and
+         paths==sorted(set(paths)) and type(snapshot) is tuple and len(snapshot)==2)
+    root,marks=snapshot
+    need(validator_mark_tuple(root) and type(marks) is dict and list(marks)==paths and
+         all(validator_mark_tuple(marks[p]) for p in paths))
+    return normal.pin4(normal.wire({"schema":"flitz-RAM-validator-source-mark-snapshot-v1",
+                                    "root":list(root),"roles":[[p,list(marks[p])] for p in paths]}))
+
+
+def validator_snapshot_controls(normal):
+    # Invented scalar marks only, no source path/contact/profile.
+    paths=["a.py","z.py"];root=tuple(range(1,10));a=tuple(range(11,20));b=tuple(range(21,30))
+    marks={"a.py":a,"z.py":b};original=(root,marks)
+    first=validator_snapshot_pin(normal,original,paths,2)
+    need(first==validator_snapshot_pin(normal,(tuple(root),dict(marks)),list(paths),2))
+    other={**marks,"z.py":(*b[:-1],b[-1]+1)}
+    need(first!=validator_snapshot_pin(normal,(root,other),paths,2))
+    need(first!=validator_snapshot_pin(normal,((*root[:-1],root[-1]+1),marks),paths,2))
+    bad=((original,paths,True),(original,paths,0),(original,paths,162),(original,paths,3),
+         (original,list(reversed(paths)),2),(original,["a.py","a.py"],2),(original,["a.py","../z.py"],2),
+         (list(original),paths,2),((list(root),marks),paths,2),((root[:-1],marks),paths,2),
+         (((True,*root[1:]),marks),paths,2),(((-1,*root[1:]),marks),paths,2),
+         ((root,list(marks.items())),paths,2),((root,{"a.py":a}),paths,2),
+         ((root,{**marks,"extra.py":b}),paths,2),((root,{"z.py":b,"a.py":a}),paths,2),
+         ((root,{**marks,"z.py":(True,*b[1:])}),paths,2),
+         ((root,{**marks,"z.py":(-1,*b[1:])}),paths,2),
+         ((root,{**marks,"z.py":b[:-1]}),paths,2),
+         ((root,{**marks,"z.py":list(b)}),paths,2))
+    for args in bad:
+        try:validator_snapshot_pin(normal,*args)
+        except (ValueError,TypeError):pass
+        else:raise ValueError("validator-snapshot-control")
+    return 3+len(bad)
+
+
+def validator_mark_role(analyser,path,row,original):
+    # Same pre-body metadata predicates as held(), plus ORIGINAL mark before
+    # resolve/repeat path contact, but deliberately NO open,
+    # read, digest or content claim. The independent parent performs the
+    # complete raw source_check again after the known direct group closes.
+    extent=row["bytes"];expected=row["sha256"]
+    analyser.need(validator_mark_tuple(original) and type(extent) is int and 0<=extent<=16*1024*1024 and
+                  type(expected) is str and analyser.HASH.fullmatch(expected) is not None)
+    ancestors=analyser.ancestors(path);st=path.lstat();mark=analyser.mark(st)
+    analyser.need(analyser.stat.S_ISREG(st.st_mode) and st.st_nlink==1 and st.st_size==extent and mark==original)
+    analyser.need(path.resolve(strict=True)==path and st.st_uid==os.geteuid() and
+                  analyser.stat.S_IMODE(st.st_mode)==0o400 and analyser.mark(path.lstat())==mark and
+                  analyser.ancestors(path)==ancestors)
+    return mark
+
+
+def validator_mark_role_controls(analyser):
+    # Invented metadata-only path object. A held/body attempt fails the
+    # positive control rather than silently granting a mocked digest.
+    class Meta:
+        def __init__(self,mode=None,nlink=1,uid=None,extent=4,ctime=7):
+            self.st_dev=1;self.st_ino=2;self.st_mode=analyser.stat.S_IFREG|0o400 if mode is None else mode
+            self.st_nlink=nlink;self.st_uid=os.geteuid() if uid is None else uid;self.st_gid=0
+            self.st_size=extent;self.st_ctime_ns=ctime;self.st_mtime_ns=8
+    class Node:
+        def __init__(self,first,last,canonical=True,forbid_resolve=False):
+            self.rows=(first,last);self.calls=0;self.canonical=canonical;self.forbid_resolve=forbid_resolve
+        def lstat(self):
+            need(self.calls<len(self.rows));row=self.rows[self.calls];self.calls+=1;return row
+        def resolve(self,strict):
+            if self.forbid_resolve:raise AssertionError("original-mark-drift-resolve-contact")
+            need(strict is True);return self if self.canonical else object()
+    class Owner:
+        stat=analyser.stat;HASH=analyser.HASH;need=staticmethod(analyser.need);mark=staticmethod(analyser.mark)
+        def __init__(self,stable=True):self.stable=stable;self.calls=0
+        def ancestors(self,path):
+            self.calls+=1;return ("invented",1 if self.stable or self.calls==1 else 2)
+        def held(self,*args,**kwargs):raise AssertionError("mark-only-body-contact")
+    row={"bytes":4,"sha256":"a"*64};m=Meta()
+    node=Node(m,m);owner=Owner()
+    original=analyser.mark(m)
+    need(validator_mark_role(owner,node,row,original)==original and node.calls==owner.calls==2)
+    bad=((Node(m,m),{**row,"bytes":True},Owner()),
+         (Node(m,m),{**row,"bytes":-1},Owner()),
+         (Node(m,m),{**row,"bytes":16*1024*1024+1},Owner()),
+         (Node(m,m),{**row,"sha256":"bad"},Owner()),
+         (Node(Meta(mode=analyser.stat.S_IFLNK|0o400),m),row,Owner()),
+         (Node(Meta(nlink=2),m),row,Owner()),
+         (Node(Meta(uid=os.geteuid()+1),m),row,Owner()),
+         (Node(Meta(mode=analyser.stat.S_IFREG|0o600),m),row,Owner()),
+         (Node(Meta(extent=5),m),row,Owner()),
+         (Node(m,m,False),row,Owner()),
+         (Node(m,Meta(ctime=9)),row,Owner()),
+         (Node(m,m),row,Owner(False)))
+    for path,item,own in bad:
+        try:validator_mark_role(own,path,item,original)
+        except (ValueError,TypeError):pass
+        else:raise ValueError("validator-mark-role-control")
+    # Changed original mark must refuse after the very first lstat, without
+    # resolving or repeating the path. Malformed original never contacts it.
+    node=Node(m,m,forbid_resolve=True);owner=Owner()
+    try:validator_mark_role(owner,node,row,analyser.mark(Meta(ctime=9)))
+    except ValueError:need(node.calls==1 and owner.calls==1)
+    else:raise ValueError("validator-original-mark-refusal")
+    node=Node(m,m,forbid_resolve=True);owner=Owner()
+    try:validator_mark_role(owner,node,row,(*original[:-1],True))
+    except ValueError:need(node.calls==owner.calls==0)
+    else:raise ValueError("validator-original-mark-type-refusal")
+    return 3+len(bad)
+
+
+def validator_source_mark_check(analyser,inventory,before,progress):
+    # Complete marks/roster immediately after memory retirement. This does
+    # NOT replace the parent's independent raw post-close source_check.
+    need(type(inventory) is dict and len(inventory)==161 and list(inventory)==sorted(inventory) and
+         type(before) is tuple and len(before)==2 and list(before[1])==list(inventory))
     rootmark = analyser.directory(analyser.ROOT, True)
+    need(rootmark==before[0])
     progress("W")
     expected_dirs = {analyser.ROOT}
     for path in inventory:
@@ -184,16 +303,12 @@ def validator_source_check(analyser,inventory,progress):
     marks = {}
     for path, row in inventory.items():
         progress("a")
-        h, raw, stamp = analyser.held(analyser.ROOT / path, row["bytes"], row["sha256"], keep=True, limit=16 * 1024 * 1024)
+        stamp = validator_mark_role(analyser,analyser.ROOT/path,row,before[1][path])
         progress("b")
-        analyser.need(analyser.blob_pin(raw) == row["pin4"] and h == row["sha256"])
-        normal = raw.replace(b"\r\n", b"\n")
-        analyser.need(
-            b"\r" not in normal
-            and normal.count(b"\n") + int(bool(normal) and not normal.endswith(b"\n")) == row["physical_lines"]
-        )
+        analyser.need(stamp==before[1][path])
         marks[path] = stamp
         progress("c")
+    analyser.need(analyser.directory(analyser.ROOT,True)==rootmark and (rootmark,marks)==before)
     progress("Y")
     return rootmark, marks
 
@@ -205,7 +320,8 @@ def measured_route(normal,core,analyser,ledger,package,source,wheel,output,admis
     route=core.direct_contract(normal,plan,reviewed,contract,normal.pin4(contract))
     need(route["slot_id"]==slot)
     diagnostic=slot=="ordinary-coverage-validator"
-    if diagnostic:need(cpu_bucket_controls()==18)
+    if diagnostic:
+        need(cpu_bucket_controls()==18 and validator_snapshot_controls(normal)==23 and validator_mark_role_controls(analyser)==15)
     inv={r["path"]:{**r,"bytes":r["pin4"][0],"sha256":r["pin4"][1]} for r in plan["inventory"]}
     memory=prepare(core,analyser,package,source,wheel,output);trace=[None]
     progress("D")
@@ -224,11 +340,12 @@ def measured_route(normal,core,analyser,ledger,package,source,wheel,output,admis
         if diagnostic:
             usage=resource.getrusage(resource.RUSAGE_SELF)
             progress(cpu_bucket(usage.ru_utime,usage.ru_stime))
-            after=validator_source_check(analyser,inv,progress)
+            after=validator_source_mark_check(analyser,inv,before,progress)
         else:
             after=analyser.source_check(inv)
         progress("T")
         need(after==before)
+        if diagnostic:snapshot=validator_snapshot_pin(normal,after,list(inv),161)
         progress("U")
         need(no_trace())
         progress("V")
@@ -237,10 +354,21 @@ def measured_route(normal,core,analyser,ledger,package,source,wheel,output,admis
         if result["natural_rc"]:
             need(result["observation"] is None)
             progress("P")
+            if diagnostic:
+                return {"natural_rc":result["natural_rc"],"ledger":result["ledger"],"observation":None,
+                        "memory_guard":memory_scalar(memory),"validator_source_mark_snapshot_pin4":snapshot}
             return {"natural_rc":result["natural_rc"],"ledger":result["ledger"],"observation":None,
                     "memory_guard":memory_scalar(memory)}
         need(memory.opens==memory.handles==memory.retired==2 and result["observation"] is not None)
         progress("P")
+        # This is only a candidate, not an accepted observation. The parent
+        # must independently full-read the same source after known closure
+        # and verify this exact canonical mark snapshot before acceptance.
+        if diagnostic:
+            return {"natural_rc":0,"ledger":result["ledger"],"observation":result["observation"],
+                    "normalized_baseline":baseline,"memory_guard":memory_scalar(memory),
+                    "final_source_import_snapshot":result["final_source_import_snapshot"],
+                    "validator_source_mark_snapshot_pin4":snapshot}
         return {"natural_rc":0,"ledger":result["ledger"],"observation":result["observation"],
                 "normalized_baseline":baseline,"memory_guard":memory_scalar(memory),
                 "final_source_import_snapshot":result["final_source_import_snapshot"]}

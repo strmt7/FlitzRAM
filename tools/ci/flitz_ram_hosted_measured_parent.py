@@ -31,7 +31,7 @@ import types
 import urllib.request
 import zipfile
 
-ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[19433,"b2720c7205da6542e77315a5502ad76f659dda0263a301e70f73a61ed294f07e","592d9602b59d2ab3605bdd886228117319983cca","180b3596aa030352ddaaf4e200a3195edfeeacabae2a22d2b52525a212106d0f"],"flitz_ram_hosted_measured_child_entry.py":[19635,"3adffc67fcbac32332df36e1419f21e4cc1e47055ec8c82fa52e5e771a465e81","68a804d3a020498f7bae8884d9ab86e0b72b54c9","6440b94b05aa33e0708a06b02598bb271db8080c8a7b36855a1f633c579685a3"],"flitz_ram_hosted_measured_runtime.py":[12516,"2a2a56bc01a8c6fb1e66fcf68f9534348d20510136b9c204c2cc565e06807a86","7451743fdc676d4fa2524e979f3ccb6da64b69de","ee02749c103ab5d457989e831b5fe6b24d163144756c5fbdbe295cf1bec1e691"]}
+ACTORS={"flitz_python_coverage_projection.py":[9372,"c2e20d9bef89818d633c6e0a69213d5446b461827017a38b0ee4bbf5132de4fe","62336bf928c3e5e5b8220a3e202326ccca5db73f","5d142aca62f39484494522d0ff0015aeeda34e3ed31f2a89a3e3c6e2e472d39a"],"flitz_python_hosted_normalized_union.py":[27275,"89fb3b42078403a1dcf75e918b66a4f5f41ff215e882bef697ab677eea06464a","9a72eed8457ccffe492deb8fd4aef1440aac88b0","51ff3e0502ded1127d9164f7bfde172493a162e7bce30eccaf63279fbf1030fe"],"flitz_python_measured_existing.py":[34650,"93b24cf024f90c43b0003d5c833e6e77cb648f92a0356ceafe442f3c4c6b408b","93045c5a88381ee123be119ab883b7c7e86d3e0f","6178c0f66a65d074d388fdc25d0039c7f6ba6d9e514c52b2f409adedce69bd9c"],"flitz_python_static_analyzer.py":[38715,"b5d49369e2137e5daf202cfec6a6083d720585be2e1f52289b99f148e1dfdaac","45ed62255fa115c755fc1a6667068d528bc1d816","8670a4b7ba3a3f426bfa522e51d93f9dcf259aed85e3f27cf45b5426556ee07f"],"flitz_python_unittest_ledger.py":[12788,"8643e90abf17ea3b459ce1d9665f8bcf3f668ebb803486d28f57321640ee7183","778da4b588a5810b9aaabd8c9c562f8386af9b31","7aba7e57eec515ecf276d71dd25a33d86f65f138992953678cdb95fb276a658f"],"flitz_ram_hosted_measured_authority.py":[19433,"b2720c7205da6542e77315a5502ad76f659dda0263a301e70f73a61ed294f07e","592d9602b59d2ab3605bdd886228117319983cca","180b3596aa030352ddaaf4e200a3195edfeeacabae2a22d2b52525a212106d0f"],"flitz_ram_hosted_measured_child_entry.py":[19635,"3adffc67fcbac32332df36e1419f21e4cc1e47055ec8c82fa52e5e771a465e81","68a804d3a020498f7bae8884d9ab86e0b72b54c9","6440b94b05aa33e0708a06b02598bb271db8080c8a7b36855a1f633c579685a3"],"flitz_ram_hosted_measured_runtime.py":[20441,"2d69cffccf4b99cc16cc73b5b68459c3cd1137466ebca9e69c1ca33d5521dcde","473feb5b181f160464b168c213118522e6582ab7","0b00cfea50bfcd5024670b54856eeec2dc29032a3258386a2200b4f52d5d7220"]}
 STATIC_HELPERS={
     "flitz_python_static_coverage.py":[38890,"bb3b4c927746a733d3604e9f191339700900a4b135be81123be32b7bb1496424","7195dc129667c8da45e86523d6c38e83d1c7fd49","12f1cda21fd34ae1967a4fd30a8bbe2d17c76f8558ed62ff5a29e538587d7539"],
     "flitz_python_static_wheel.py":[20823,"fc5de66d87ff973c68b7f4889f894c90c76879ff933bbad389ae779060d8655d","34203f66c7bce1f4c9ba39b9353f95f56d466908","7baf86528d2606cf0057b24632b5b08a8fda3740df87ed66376e2c545d959f37"],
@@ -43,7 +43,7 @@ MAX=16*1024*1024
 MUTATED=False
 PHASE="EVENT"
 DIAG_GATE="NONE"
-POSTCHILD_GATES=frozenset(("NONE","PRE_CHILD_REJOIN","CAPTURE_BIRTH","PROGRESS_BIRTH","CHILD_LAUNCH","CHILD_PROGRESS","CHILD_TERMINAL","GROUP_CLOSE","PIPE_CLOSE","CAPTURE_CLOSE","SOURCE_REJOIN","CAPACITY_AFTER","CHILD_KNOWN_HOLD","RESULT_ROSTER","RESULT_HELD","RESULT_MARKER","CHILD_ACCEPTED","ROUTE_RESULT_PARSE","ROUTE_RESULT_SCHEMA","ROUTE_BASELINE_MEMORY","ROUTE_SLOT","ROUTE_LEDGER_COUNTS","ROUTE_LEDGER_CASES","ROUTE_LEDGER_AUX","ROUTE_IMPORTS","ROUTE_ROWS","ROUTE_PROCESS","ROUTE_COMPACT","ROUTE_ACCEPTED","NEUTRAL_STAGE","NEUTRAL_RESULT","ROUTE_STAGE"))
+POSTCHILD_GATES=frozenset(("NONE","PRE_CHILD_REJOIN","CAPTURE_BIRTH","PROGRESS_BIRTH","CHILD_LAUNCH","CHILD_PROGRESS","CHILD_TERMINAL","GROUP_CLOSE","PIPE_CLOSE","CAPTURE_CLOSE","SOURCE_REJOIN","CAPACITY_AFTER","CHILD_KNOWN_HOLD","RESULT_ROSTER","RESULT_HELD","RESULT_MARKER","CHILD_ACCEPTED","ROUTE_RESULT_PARSE","ROUTE_RESULT_SCHEMA","ROUTE_SOURCE_SNAPSHOT","ROUTE_BASELINE_MEMORY","ROUTE_SLOT","ROUTE_LEDGER_COUNTS","ROUTE_LEDGER_CASES","ROUTE_LEDGER_AUX","ROUTE_IMPORTS","ROUTE_ROWS","ROUTE_PROCESS","ROUTE_COMPACT","ROUTE_ACCEPTED","NEUTRAL_STAGE","NEUTRAL_RESULT","ROUTE_STAGE"))
 HERE=Path(__file__).resolve().parent
 PROGRESS_LABELS={"A":"CONTEXT","B":"ACTORS","C":"EFFECT_AND_WHEEL","D":"MEMORY_READY","E":"STATIC_ANALYSIS",
                  "F":"STATIC_RETIRED","G":"TRACE_ENTRY","H":"SCRIPT_RUNNING","I":"TRACE_RETIRED","J":"REPORTER",
@@ -56,6 +56,11 @@ PROGRESS_LABELS={"A":"CONTEXT","B":"ACTORS","C":"EFFECT_AND_WHEEL","D":"MEMORY_R
                  "0":"POST_MEMORY_CPU_LT90","1":"POST_MEMORY_CPU_90_LT120","2":"POST_MEMORY_CPU_120_LT140",
                  "3":"POST_MEMORY_CPU_140_LT160","4":"POST_MEMORY_CPU_160_LT170","5":"POST_MEMORY_CPU_170_LT175",
                  "6":"POST_MEMORY_CPU_175_LT178","7":"POST_MEMORY_CPU_178_LT180","8":"POST_MEMORY_CPU_GE180"}
+VALIDATOR_MARK_PROGRESS_LABELS={"N":"POST_MEMORY_SOURCE_MARK_BEGIN","W":"POST_MEMORY_SOURCE_MARK_ROOT_ADMITTED",
+                                "X":"POST_MEMORY_SOURCE_MARK_TREE_ADMITTED","a":"POST_MEMORY_SOURCE_MARK_ROLE_BEGIN",
+                                "b":"POST_MEMORY_SOURCE_MARK_ROLE_METADATA_ADMITTED","c":"POST_MEMORY_SOURCE_MARK_ROLE_EQUAL",
+                                "Y":"POST_MEMORY_SOURCE_MARK_ALL_ROLES_EQUAL","T":"POST_MEMORY_SOURCE_MARK_SCAN_RETURNED",
+                                "U":"POST_MEMORY_SOURCE_MARK_SNAPSHOT_EQUAL","O":"POST_MEMORY_SOURCE_MARK_BOUNDARY_CLOSED"}
 CPU_BUCKETS="012345678"
 PROGRESS_SEQUENCES={"neutral":"ABCDEFGHIJKLM","route":"ABCDEFGKNTUVOPQRSLM",
                     "validator":"ABCDEFGKN?WX"+"abc"*161+"YTUVOPQRSLM"}
@@ -557,7 +562,7 @@ def postchild_gate_label(value):
 
 
 def postchild_gate_controls():
-    need(len(POSTCHILD_GATES)==32 and all(postchild_gate_label(x)==x for x in POSTCHILD_GATES))
+    need(len(POSTCHILD_GATES)==33 and all(postchild_gate_label(x)==x for x in POSTCHILD_GATES))
     need(postchild_gate_label("CAPTURE_CLOSE")=="CAPTURE_CLOSE" and postchild_gate_label("ROUTE_ACCEPTED")=="ROUTE_ACCEPTED")
     adverse=("invented path",None,True,["RESULT_HELD"])
     need(all(postchild_gate_label(x)=="UNCLASSIFIED" for x in adverse))
@@ -695,6 +700,101 @@ def child_stdout_controls():
     return 18
 
 
+def validator_mark_tuple(value):
+    return type(value) is tuple and len(value)==9 and all(type(x) is int and x>=0 for x in value)
+
+
+def validator_snapshot_pin(normal,snapshot,paths,expected_count):
+    # This is a typed identity of observed marks, not a content hash.
+    # Actual validator calls require all161 exact ordered source paths.
+    need(type(expected_count) is int and 1<=expected_count<=161 and type(paths) is list and
+         len(paths)==expected_count and all(type(p) is str and 0<len(p)<=512 and p.endswith(".py") and
+         all(part not in ("",".","..") for part in p.split("/")) for p in paths) and
+         paths==sorted(set(paths)) and type(snapshot) is tuple and len(snapshot)==2)
+    root,marks=snapshot
+    need(validator_mark_tuple(root) and type(marks) is dict and list(marks)==paths and
+         all(validator_mark_tuple(marks[p]) for p in paths))
+    return normal.pin4(normal.wire({"schema":"flitz-RAM-validator-source-mark-snapshot-v1",
+                                    "root":list(root),"roles":[[p,list(marks[p])] for p in paths]}))
+
+
+def validator_snapshot_controls(normal):
+    # Invented scalar marks only, no source path/contact/profile.
+    paths=["a.py","z.py"];root=tuple(range(1,10));a=tuple(range(11,20));b=tuple(range(21,30))
+    marks={"a.py":a,"z.py":b};original=(root,marks)
+    first=validator_snapshot_pin(normal,original,paths,2)
+    need(first==validator_snapshot_pin(normal,(tuple(root),dict(marks)),list(paths),2))
+    other={**marks,"z.py":(*b[:-1],b[-1]+1)}
+    need(first!=validator_snapshot_pin(normal,(root,other),paths,2))
+    need(first!=validator_snapshot_pin(normal,((*root[:-1],root[-1]+1),marks),paths,2))
+    bad=((original,paths,True),(original,paths,0),(original,paths,162),(original,paths,3),
+         (original,list(reversed(paths)),2),(original,["a.py","a.py"],2),(original,["a.py","../z.py"],2),
+         (list(original),paths,2),((list(root),marks),paths,2),((root[:-1],marks),paths,2),
+         (((True,*root[1:]),marks),paths,2),(((-1,*root[1:]),marks),paths,2),
+         ((root,list(marks.items())),paths,2),((root,{"a.py":a}),paths,2),
+         ((root,{**marks,"extra.py":b}),paths,2),((root,{"z.py":b,"a.py":a}),paths,2),
+         ((root,{**marks,"z.py":(True,*b[1:])}),paths,2),
+         ((root,{**marks,"z.py":(-1,*b[1:])}),paths,2),
+         ((root,{**marks,"z.py":b[:-1]}),paths,2),
+         ((root,{**marks,"z.py":list(b)}),paths,2))
+    for args in bad:
+        try:validator_snapshot_pin(normal,*args)
+        except (ValueError,TypeError):pass
+        else:raise ValueError("validator-snapshot-control")
+    return 3+len(bad)
+
+
+def validator_snapshot_pin_shape(value):
+    return (type(value) is list and len(value)==4 and type(value[0]) is int and 0<value[0]<=2*1024*1024 and
+            all(type(value[i]) is str and re.fullmatch(r"[0-9a-f]{"+str(n)+"}",value[i]) is not None
+                for i,n in ((1,64),(2,40),(3,64))))
+
+
+def validator_snapshot_binding(slot,document,process):
+    child_key="validator_source_mark_snapshot_pin4";parent_key="validator_parent_full_source_snapshot_pin4"
+    if type(document) is not dict or type(process) is not dict:return False
+    if slot!="ordinary-coverage-validator":return child_key not in document and parent_key not in process
+    child=document.get(child_key);parent=process.get(parent_key)
+    return (validator_snapshot_pin_shape(child) and validator_snapshot_pin_shape(parent) and wire(child)==wire(parent)
+            and process.get("source_closed") is process.get("group_closed") is process.get("captures_closed") is True)
+
+
+def validator_snapshot_binding_controls(normal):
+    # Invented scalar source mark identity only, no source or process contact.
+    paths=["a.py","z.py"];root=tuple(range(1,10));a=tuple(range(11,20));b=tuple(range(21,30))
+    pin0=validator_snapshot_pin(normal,(root,{"a.py":a,"z.py":b}),paths,2)
+    pin1=validator_snapshot_pin(normal,(root,{"a.py":a,"z.py":(*b[:-1],b[-1]+1)}),paths,2)
+    slot="ordinary-coverage-validator";other="ordinary-coverage-producer"
+    child="validator_source_mark_snapshot_pin4";parent="validator_parent_full_source_snapshot_pin4"
+    d={child:pin0};p={parent:pin0,"source_closed":True,"group_closed":True,"captures_closed":True}
+    need(validator_snapshot_binding(slot,d,p) and validator_snapshot_binding(other,{},{}))
+    bad=((slot,{},p),(slot,d,{}),(slot,{child:pin1},p),(slot,{child:[True,*pin0[1:]]},p),
+         (slot,{child:[pin0[0],pin0[1],"bad",pin0[3]]},p),(slot,{child:tuple(pin0)},p),
+         (slot,d,{**p,"source_closed":False}),(slot,d,{**p,"group_closed":False}),
+         (slot,d,{**p,"captures_closed":False}),(other,d,{}),(other,{},p),(slot,None,p),(slot,d,None))
+    need(all(not validator_snapshot_binding(*args) for args in bad))
+    return 2+len(bad)
+
+
+def measured_progress_label(label,code):
+    need(type(code) is str and code in PROGRESS_LABELS)
+    if label=="ordinary-coverage-validator" and code in VALIDATOR_MARK_PROGRESS_LABELS:
+        return VALIDATOR_MARK_PROGRESS_LABELS[code]
+    return PROGRESS_LABELS[code]
+
+
+def validator_mark_progress_labels_controls():
+    mark="ordinary-coverage-validator";other=("neutral","ordinary-coverage-producer","ordinary-coverage-summary")
+    need(all(measured_progress_label(mark,c)==v for c,v in VALIDATOR_MARK_PROGRESS_LABELS.items()))
+    need(all(measured_progress_label(label,c)==v for label in other for c,v in PROGRESS_LABELS.items()))
+    need(measured_progress_label(mark,"b")=="POST_MEMORY_SOURCE_MARK_ROLE_METADATA_ADMITTED" and
+         "HELD" not in measured_progress_label(mark,"b"))
+    need(measured_progress_label(mark,"O")=="POST_MEMORY_SOURCE_MARK_BOUNDARY_CLOSED")
+    need(measured_progress_label(mark,"M")==PROGRESS_LABELS["M"])
+    need(measured_progress_label(mark,"0")==PROGRESS_LABELS["0"])
+    return 6
+
+
 def child_run(stage,wheel,context,work,label,rejoin):
     global DIAG_GATE
     # One direct original child; no profile/capture/result touch while live or unknown.
@@ -705,7 +805,10 @@ def child_run(stage,wheel,context,work,label,rejoin):
     caps=[];proc=None;rc=None;closed=False;read_fd=None;write_fd=None;stop_attempted=False
     seen="";progress_eof=False
     DIAG_GATE="PRE_CHILD_REJOIN"
-    cap0=typed_capacity(work);rejoin()
+    cap0=typed_capacity(work)
+    if label=="ordinary-coverage-validator":
+        before_snapshot=rejoin();need(validator_snapshot_pin_shape(before_snapshot))
+    else:rejoin()
     def one_progress():
         nonlocal seen,progress_eof
         if progress_eof:return
@@ -716,7 +819,7 @@ def child_run(stage,wheel,context,work,label,rejoin):
         before=len(seen);seen=progress_extension(expected,seen,b)
         for i,ch in enumerate(seen[before:],before+1):
             suffix=(" source_role_ordinal="+str(validator_role_ordinal(expected,i,ch))) if ch in "abc" else ""
-            print("FLITZ_HOSTED_RAM_MEASURED_PROGRESS route="+label+" stage="+PROGRESS_LABELS[ch]+
+            print("FLITZ_HOSTED_RAM_MEASURED_PROGRESS route="+label+" stage="+measured_progress_label(label,ch)+
                   " ordinal="+str(i)+suffix,flush=True)
     def stop_original():
         nonlocal stop_attempted
@@ -772,15 +875,23 @@ def child_run(stage,wheel,context,work,label,rejoin):
         DIAG_GATE="CAPTURE_CLOSE"
         raw,caprefs=captures_close(caps);caps=[]
         DIAG_GATE="SOURCE_REJOIN"
-        rejoin()
+        if label=="ordinary-coverage-validator":
+            # Existing full raw source_check is inside rejoin(), not the
+            # child's mark-only boundary. It occurs only after known group
+            # and capture closure, and before any result body is opened.
+            after_snapshot=rejoin()
+            need(validator_snapshot_pin_shape(after_snapshot) and wire(after_snapshot)==wire(before_snapshot))
+        else:rejoin()
         DIAG_GATE="CAPACITY_AFTER"
         cap1=typed_capacity(work)
         proof={"natural_rc":rc,"group_closed":True,"captures_closed":True,"source_closed":True,"fixture_closed":True,
                "argv_pin4":pin(wire(argv)),"argv_shape":["/usr/bin/python3.14","-I","-S","-B","{actor}/flitz_ram_hosted_measured_child_entry.py","{stage}","{wheel}","{contextBytes}","{contextSha256}","{parentProgressFd}"],
                "capture_pins":[x["pin4"] for x in caprefs],"capacity_before":cap0,"capacity_after":cap1,
                "elapsed_seconds":time.monotonic()-t0,"no_sqlite_file":True,
-               "diagnostic_count":len(seen),"diagnostic_last_stage":PROGRESS_LABELS[seen[-1]] if seen else None,
+               "diagnostic_count":len(seen),"diagnostic_last_stage":measured_progress_label(label,seen[-1]) if seen else None,
                "diagnostic_pipe_closed":True,"diagnostic_only":True}
+        if label=="ordinary-coverage-validator":
+            proof["validator_parent_full_source_snapshot_pin4"]=after_snapshot
         if rc!=0:
             DIAG_GATE="CHILD_KNOWN_HOLD"
             need(rc==78 and not list((stage/"out").iterdir()) and not raw[1] and
@@ -855,6 +966,16 @@ def stage_child(prod,normal,adapter,workspace,work,wheel,actor_refs,identity,doc
              sorted(p.name for p in (stage/"actor").iterdir())==sorted(ars) and
              sorted(p.name for p in (stage/"inputs").iterdir())==sorted(irs) and
              not list((stage/"tmp").iterdir()))
+        if slot=="ordinary-coverage-validator":
+            # Preserve the original full body/tree/ancestor check, in its
+            # original ordering after actor/input admission, and retain the
+            # returned exact mark snapshot from THAT full raw check.
+            need(all(owned(stage/"actor"/n,ACTORS[n],mode=0o400)==v for n,v in ars.items()) and
+                 all(owned(stage/"inputs"/n,v[1]["pin4"],mode=0o400)==v for n,v in irs.items()))
+            actual_source=prod.analyzer.source_check(inv)
+            need(actual_source==before and owned(wheel,normal.WHEEL_PIN4,cap=1024*1024,mode=0o400)==wr)
+            global_rejoin()
+            return validator_snapshot_pin(normal,actual_source,list(inv),161)
         need(all(owned(stage/"actor"/n,ACTORS[n],mode=0o400)==v for n,v in ars.items()) and
              all(owned(stage/"inputs"/n,v[1]["pin4"],mode=0o400)==v for n,v in irs.items()) and
              prod.analyzer.source_check(inv)==before and owned(wheel,normal.WHEEL_PIN4,cap=1024*1024,mode=0o400)==wr)
@@ -895,7 +1016,14 @@ def parent_route_proof(normal,plan,baseline,reviewed,slot,contract_raw,result_ra
     DIAG_GATE="ROUTE_RESULT_PARSE"
     d=normal.parse(result_raw,normal.MAX_DOCUMENT_BYTES)
     DIAG_GATE="ROUTE_RESULT_SCHEMA"
-    need(type(d) is dict and set(d)=={"natural_rc","ledger","observation","normalized_baseline","memory_guard","final_source_import_snapshot"})
+    if slot=="ordinary-coverage-validator":
+        need(type(d) is dict and set(d)=={"natural_rc","ledger","observation","normalized_baseline","memory_guard",
+                                        "final_source_import_snapshot","validator_source_mark_snapshot_pin4"})
+        DIAG_GATE="ROUTE_SOURCE_SNAPSHOT"
+        need(validator_snapshot_binding(slot,d,process))
+    else:
+        need(type(d) is dict and set(d)=={"natural_rc","ledger","observation","normalized_baseline","memory_guard","final_source_import_snapshot"})
+        need(validator_snapshot_binding(slot,d,process))
     DIAG_GATE="ROUTE_BASELINE_MEMORY"
     need(type(d["natural_rc"]) is int and d["natural_rc"]==0 and normal.wire(d["normalized_baseline"])==normal.wire(baseline) and
          normal.wire(d["memory_guard"])==normal.wire({"registered":2,"opens":2,"handles":2,"retired":2,"denied":0,
@@ -942,6 +1070,11 @@ def parent_route_proof(normal,plan,baseline,reviewed,slot,contract_raw,result_ra
     pr=normal.wire(proof)
     compact=normal.compact_profile(plan,baseline,reviewed,obs_raw,pr,pin(pr))
     DIAG_GATE="ROUTE_ACCEPTED"
+    if slot=="ordinary-coverage-validator":
+        return compact,{"case_ledger_sha256":case["case_ledger_sha256"],"parent_proof_pin4":pin(pr),
+                        "normalized_observation_pin4":pin(obs_raw),
+                        "validator_child_source_mark_snapshot_pin4":d["validator_source_mark_snapshot_pin4"],
+                        "validator_parent_full_source_snapshot_pin4":process["validator_parent_full_source_snapshot_pin4"]}
     return compact,{"case_ledger_sha256":case["case_ledger_sha256"],"parent_proof_pin4":pin(pr),"normalized_observation_pin4":pin(obs_raw)}
 
 
@@ -1033,6 +1166,7 @@ def main():
     prod,normal,adapter,refs,review_ref=boot(workspace);review=parse(review_ref[0])
     PHASE="BOOTSTRAP_PARENT_PROOF_CONTROLS"
     need(postchild_gate_controls()==6 and parent_proof_controls(normal)==12 and child_stdout_controls()==18 and tls36_controls()==26 and capacity_controls()==29)
+    need(validator_snapshot_controls(normal)==23 and validator_snapshot_binding_controls(normal)==15 and validator_mark_progress_labels_controls()==6)
     PHASE="BOOTSTRAP_STOCK_PARENT";DIAG_GATE="NONE"
     stock_authority=adapter.runtime_stock(image);stock_paths=tuple(stock_authority);prod.stock_parent(stock_paths)
     PHASE="BOOTSTRAP_STOCK_BODY"
@@ -1166,7 +1300,7 @@ def main():
             "neutral_process":neutral_process,"route_processes":processes,"parent_proofs":parent_proofs,
             "record_pins":approved,"artifact_pins":{n:pin(b) for n,b in documents.items()},
             "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
-            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"validator_scan_progress_controls":27,"validator_cpu_bucket_controls":18,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"profile36_tls_controls":26,"intake_capacity_controls":29,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
+            "complete_slot_roster":66,"accepted_profiles":3,"progress_controls":20,"progress_terminal_controls":16,"validator_scan_progress_controls":27,"validator_cpu_bucket_controls":18,"validator_snapshot_controls_each":23,"validator_mark_role_controls":15,"validator_snapshot_binding_controls":15,"validator_mark_progress_labels_controls":6,"ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,"parent_proof_controls":12,"child_stdout_controls":18,"profile36_tls_controls":26,"intake_capacity_controls":29,"runtime_image":image,"whole_project_coverage":False,"disk_profile":False,"provider":False}
     documents["measured.receipt.json"]=wire(actual)
     need(sum(map(len,documents.values()))<=32*1024*1024 and all(0<len(b)<=MAX for b in documents.values()))
     output.mkdir(mode=0o700)
