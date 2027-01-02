@@ -249,5 +249,197 @@ class AuthorityControls(unittest.TestCase):
         with self.assertRaises(ValueError):normal.merge_profiles(p,base,review,mixed,{k:normal.pin4(raw) for k,raw in mixed.items()})
 
 
+def upload_fixture():
+    # Entire invented 95/66 roster and typed same-event normalized records.
+    # No test, external file, wheel, SQLite, provider or supplier executes.
+    import flitz_python_static_coverage as prod
+    d=fixture();t=d["template"];auth=d["auth"];b=d["base"]
+    body=b"x=1\n";pin=normal.pin4(body)
+    for i in range(94):
+        t["inventory"].append({"path":"invented/maintained_"+str(i).zfill(3)+".py","class":"maintained","role":"MAINTAINED","pin4":pin,"physical_lines":1})
+    for i in range(62):
+        p="invented/test_"+str(i).zfill(3)+".py"
+        t["inventory"].append({"path":p,"class":"test","role":"ENTRY","pin4":pin,"physical_lines":1})
+        t["slots"].append({"slot_id":"separate-invented-"+str(i).zfill(3),"entry_path":p,"entry_pin4":pin,
+                           "kind":"EXTERNAL_CONSUMER","source_route_id":"other","expected_registered":None,
+                           "expected_skipped":None,"tests":[],"source_dependencies":[],"ordinary_job":None,
+                           "ordinary_line":None,"ordinary_command":None,"fixture_mode":"NOT_ADMITTED"})
+    t["inventory"].sort(key=lambda r:r["path"]);t["slots"].sort(key=lambda r:r["slot_id"])
+    auth["roles"]=[{k:v[k] for k in ("path","class","pin4","physical_lines")} for v in t["inventory"]]
+    b["authority_sha256"]=normal.digest(normal.wire(auth))
+    b["files"]=[{**x,"statements":[1],"possible_branch_arcs":[[1,-1],[1,1]] if x["path"]=="m.py" else [],
+                 "reporter_no_branch":[],"reporter_exempt_at_empty_data":[],"state":"MAPPED_STATIC",
+                 "observed_statement_hits":[],"observed_branch_arcs":[],"trace_measured":False} for x in auth["roles"]]
+    b["tracked_python_roles"]=b["mapped_maintained_test_roles"]=161
+    b["totals"]={c:{"roles":n,"mapped_roles":n,"no_executable_roles":0,"statements":n,
+                     "possible_branch_arcs":2 if c=="maintained" else 0,"reporter_exempt_at_empty_data":0,
+                     "observed_statement_hits":0,"observed_branch_arcs":0} for c,n in (("maintained",95),("test",66))}
+    d["static_receipt"]["totals"]=b["totals"]
+    d["lcov"]=prod.render(auth,b)
+    v=run(d);p=v["plan"];review=v["reviewed"]
+    base={"schema":normal.BASELINE,"identity":p["identity"],"plan_sha256":normal.digest(normal.wire(p)),
+          "files":[{**x,"statements":s["statements"],"branch_arcs":s["possible_branch_arcs"],"no_branch":s["reporter_no_branch"]}
+                   for x,s in zip(p["inventory"],b["files"],strict=True)]}
+    slots,lc,bc=normal.validate_baseline(p,base,review)
+    mi=next(i for i,x in enumerate(base["files"]) if x["path"]=="m.py")
+    lo=sum(len(x["statements"]) for x in base["files"][:mi]);bo=sum(len(x["branch_arcs"]) for x in base["files"][:mi])
+    records={};parents={};processes={};actor_names=("flitz_python_coverage_projection.py","flitz_python_hosted_normalized_union.py",
+         "flitz_python_measured_existing.py","flitz_python_static_analyzer.py","flitz_python_unittest_ledger.py",
+         "flitz_ram_hosted_measured_authority.py","flitz_ram_hosted_measured_child_entry.py","flitz_ram_hosted_measured_runtime.py")
+    actors={k:normal.pin4(("invented "+k).encode("ascii")) for k in actor_names}
+    actors["flitz_ram_hosted_measured_runtime.py"]=d["actor"]
+    parent_pin=normal.pin4(b"invented parent");review_pin=normal.pin4(b"invented review")
+    def process(slot, result, snap=None):
+        # Independent invented marker reconstruction; do not call the
+        # admission function under test to mint the expected capture.
+        effects=18 if slot=="neutral" else 0;links=2 if slot=="ordinary-coverage-validator" else 0
+        marker=(f"FLITZ_HOSTED_MEASURED_CHILD_COMPLETE bytes={result[0]} sha256={result[1]} memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls={effects} fixture_controls=35 fixture_links={links}\n").encode("ascii")
+        if slot=="ordinary-coverage-producer":
+            prefix=b"".join(b"COVERAGE_GRAPH_DIAGNOSTIC "+normal.wire({"artifact_count":1,"source_roles":["excluded.cpp"],
+                 "status":label,"target_sha256":normal.digest(b"excluded")}) for label in
+                 ("nondefault-registered-target","default-artifact-missing","nondefault-artifact-present"))
+            marker=prefix+marker
+        c={"memAvailableKiB":6*1024*1024,"freeDiskBytes":2*1024*1024*1024,"load1":0.0}
+        x={"natural_rc":0,"group_closed":True,"captures_closed":True,"source_closed":True,"fixture_closed":True,
+           "argv_pin4":normal.pin4(b"invented argv"),"argv_shape":list(adapter.MEASURED_ARGV_SHAPE),
+           "capture_pins":[normal.pin4(marker),normal.pin4(b"")],"capacity_before":dict(c),"capacity_after":dict(c),
+           "elapsed_seconds":0.1,"no_sqlite_file":True,"diagnostic_count":13 if slot=="neutral" else 506 if slot=="ordinary-coverage-validator" else 19,
+           "diagnostic_last_stage":"RESULT_PUBLISHED","diagnostic_pipe_closed":True,"diagnostic_only":True,
+           "result_pin4":result,"effect_controls":18 if slot=="neutral" else 0,"fixture_link_controls":35,
+           "private_fixture_links":2 if slot=="ordinary-coverage-validator" else 0}
+        if snap is not None:x["validator_parent_full_source_snapshot_pin4"]=snap
+        return x
+    for ordinal,(sid,slot) in enumerate(sorted(slots.items())):
+        if sid not in adapter.DIRECT:
+            records[sid]=normal.nonprofile_record(p,base,review,sid,"UNTRACED_SEPARATE_OWNER_NOT_RUN","SEPARATE_OWNER_NOT_RUN",None);continue
+        n=slot["expected_registered"];counts=dict.fromkeys(normal.COUNTS,0);counts.update(registered=n,started=n,passed=n)
+        obs=normal.pin4(("invented observation "+sid).encode("ascii"))
+        proof={"schema":normal.PROOF,"identity":p["identity"],"slot_id":sid,"entry_path":slot["entry_path"],
+               "entry_contract_pin4":slot["entry_contract_pin4"],"fixture_contract_pin4":slot["fixture_contract_pin4"],
+               "natural_rc":0,"group_closed":True,"source_closed":True,"fixture_closed":True,"complete_entry":True,
+               "counts":counts,"marker":None,"observation_pin4":obs,"provider":False}
+        rec=normal.header(p,base,sid,"PROFILE")
+        rec.update(proof=proof,proof_pin4=normal.pin4(normal.wire(proof)),statement_hits=normal.bitmap({lo},lc),
+                   branch_observed=normal.bitmap({bo+(ordinal%2)},bc),trace_measured=normal.bitmap({mi},len(base["files"])))
+        records[sid]=normal.wire(rec)
+        source_slot=next(row for row in t["slots"] if row["slot_id"]==sid)
+        cases=[{"entry_path":source_slot["entry_path"],"id_sha256":q,"started":True,"state":"PASS","detail_sha256":None}
+               for q in sorted(normal.digest(("__main__."+m).encode("ascii")) for m in source_slot["tests"])]
+        parents[sid]={"case_ledger_sha256":normal.digest(normal.wire(cases)),
+                      "normalized_observation_pin4":obs,"parent_proof_pin4":rec["proof_pin4"]}
+        snap=normal.pin4(b"invented full snapshot") if sid=="ordinary-coverage-validator" else None
+        if snap:
+            parents[sid].update(validator_child_source_mark_snapshot_pin4=snap,validator_parent_full_source_snapshot_pin4=snap)
+        processes[sid]=process(sid,normal.pin4(("invented closed result "+sid).encode("ascii")),snap)
+    record_pins={k:normal.pin4(raw) for k,raw in records.items()}
+    report=normal.merge_profiles(p,base,review,records,record_pins)
+    obs={x["path"]:{"hit":x["hit"],"arcs":x["branch_observed"]} for x in report["files"] if x["class"]=="maintained"}
+    mlcov=prod.canonical_lcov([x for x in b["files"] if x["class"]=="maintained"],obs)
+    static_data={"authority.json":normal.wire(auth),"baseline.json":normal.wire(b),"coverage.lcov":d["lcov"],
+                 "coverage.receipt.json":normal.wire(d["static_receipt"])}
+    measured={"coverage.lcov":mlcov,"normalized.baseline.json":normal.wire(base),"normalized.report.json":normal.wire(report),
+              "compact.records.json":normal.wire({k:normal.parse(raw,normal.MAX_RECORD_BYTES) for k,raw in records.items()}),
+              "runtime.json":normal.wire(d["runtime"]),"neutral.json":normal.wire(d["neutral"]),"template.json":normal.wire(t),
+              "plan.json":normal.wire(p),"reviewed.json":normal.wire(review)}
+    parent="3"*40
+    receipt={"schema":adapter.MEASURED_RECEIPT,"event":d["event"],"parent":parent,"manifest_pin4":t["manifest_pin4"],
+             "native_pin4":t["native_pin4"],"route_review_pin4":review_pin,"actor_pins":actors,"parent_source_pin4":parent_pin,
+             "static_receipt_pin4":normal.pin4(static_data["coverage.receipt.json"]),"static_baseline_pin4":normal.pin4(static_data["baseline.json"]),
+             "runtime_qualification_pin4":normal.pin4(measured["runtime.json"]),"neutral_process":process("neutral",normal.pin4(measured["neutral.json"])),
+             "route_processes":processes,"parent_proofs":parents,"record_pins":record_pins,"artifact_pins":{n:normal.pin4(raw) for n,raw in measured.items()},
+             "maintained_totals":report["totals_by_source_class"]["maintained"],"test_totals":report["totals_by_source_class"]["test"],
+             "complete_slot_roster":66,"accepted_profiles":3,"runtime_image":adapter.IMAGE,"whole_project_coverage":False,
+             "disk_profile":False,"provider":False,**adapter.MEASURED_CONTROLS}
+    measured["measured.receipt.json"]=normal.wire(receipt)
+    return (normal,prod,normal.wire(t),d["workflow"],d["event"],parent,auth,t["manifest_pin4"],actors,parent_pin,review_pin,static_data,measured)
+
+
+class ProviderAdmissionControls(unittest.TestCase):
+    def setUp(self):
+        self.args=upload_fixture()
+
+    def update_receipt(self,change):
+        measured=self.args[-1];r=normal.parse(measured["measured.receipt.json"],normal.MAX_DOCUMENT_BYTES)
+        change(r);measured["measured.receipt.json"]=normal.wire(r)
+
+    def update_member(self,name,change):
+        measured=self.args[-1];r=normal.parse(measured[name],normal.MAX_DOCUMENT_BYTES)
+        change(r);measured[name]=normal.wire(r)
+        self.update_receipt(lambda x:x["artifact_pins"].update({name:normal.pin4(measured[name])}))
+
+    def test_complete_invented_union_provider_admission(self):
+        lcov,r=adapter.measured_provider_data(*self.args)
+        self.assertEqual(lcov,self.args[-1]["coverage.lcov"])
+        self.assertEqual(r["maintained_totals"]["files"],95)
+        self.assertEqual(r["maintained_totals"]["zero_file_hits"],94)
+        self.assertEqual(r["maintained_totals"]["hit"],1)
+        self.assertEqual(r["tests_passed"],87)
+        self.assertTrue(r["same_static_geometry"])
+        self.assertFalse(r["provider"])
+
+    def test_unknown_natural_refused(self):
+        self.update_receipt(lambda r:r["route_processes"]["ordinary-coverage-validator"].update(natural_rc=79))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_boolean_counts_refused(self):
+        self.update_receipt(lambda r:r["route_processes"]["ordinary-coverage-summary"].update(private_fixture_links=False))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_validator_snapshot_mismatch_refused(self):
+        self.update_receipt(lambda r:r["parent_proofs"]["ordinary-coverage-validator"].update(validator_child_source_mark_snapshot_pin4=normal.pin4(b"foreign")))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_wrong_runtime_identity_refused(self):
+        self.update_receipt(lambda r:r.update(runtime_image=adapter.IMAGE36))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_extra_or_missing_member_refused(self):
+        self.args[-1]["opaque.profile"]=b"not a profile"
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_repaired_report_geometry_refused(self):
+        self.update_member("normalized.report.json",lambda r:r["files"][0]["statements"].clear())
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_repaired_static_lcov_not_authorized(self):
+        self.args[-2]["coverage.lcov"]=b"fake"
+        self.update_receipt(lambda r:r.update(static_receipt_pin4=normal.pin4(self.args[-2]["coverage.receipt.json"])))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_repaired_measured_lcov_not_authorized(self):
+        self.args[-1]["coverage.lcov"]=b"fake"
+        self.update_receipt(lambda r:r["artifact_pins"].update({"coverage.lcov":normal.pin4(b"fake")}))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_missing_slot_refused_even_repaired_receipt(self):
+        self.update_member("compact.records.json",lambda r:r.pop("separate-001"))
+        self.update_receipt(lambda r:r["record_pins"].pop("separate-001"))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_missing_zero_denominator_role_refused(self):
+        self.update_member("normalized.baseline.json",lambda r:r["files"].pop())
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_arbitrary_positive_stdout_pin_refused(self):
+        def change(r):
+            r["route_processes"]["ordinary-coverage-producer"]["capture_pins"][0]=normal.pin4(b"arbitrary positive stdout")
+        self.update_receipt(change)
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_wrong_case_ledger_digest_refused(self):
+        self.update_receipt(lambda r:r["parent_proofs"]["ordinary-coverage-validator"].update(case_ledger_sha256=normal.digest(b"foreign cases")))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_actor_roster_substitution_refused(self):
+        actors=self.args[8];wrong=actors.pop("flitz_python_unittest_ledger.py");actors["foreign.py"]=wrong
+        self.update_receipt(lambda r:r.update(actor_pins=actors))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+    def test_empty_actor_pin_refused(self):
+        actors=self.args[8];actors["flitz_python_unittest_ledger.py"]=normal.pin4(b"")
+        self.update_receipt(lambda r:r.update(actor_pins=actors))
+        with self.assertRaises(ValueError):adapter.measured_provider_data(*self.args)
+
+
 if __name__=="__main__":
     unittest.main()

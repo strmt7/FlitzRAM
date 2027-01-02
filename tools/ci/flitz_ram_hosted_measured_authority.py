@@ -280,3 +280,188 @@ def admit(normal,template_raw,approved_template,workflow_raw,event,
     return {"plan":plan,"reviewed":reviewed,"contracts":contracts,"fixtures":fixtures,
             "source_contracts":sources,"static_baseline_pin4":receipt["baseline_pin4"],
             "static_baseline_raw":static_baseline_raw,"runtime_qualification_pin4":approved_runtime}
+
+
+# Independent same-event data-only provider admission. The existing common
+# normalized union remains the sole bitmap/proof/partition implementation.
+# A distinct no-OIDC owner independently holds the current source, exact
+# template and both successful same-run artifact directories.
+MEASURED_ARTIFACTS=("compact.records.json","coverage.lcov","measured.receipt.json","neutral.json",
+                    "normalized.baseline.json","normalized.report.json","plan.json","reviewed.json","runtime.json","template.json")
+STATIC_ARTIFACTS=("authority.json","baseline.json","coverage.lcov","coverage.receipt.json")
+MEASURED_RECEIPT="flitz-RAM-hosted-CP3144-measured-same-event-normalized-receipt-v1"
+VERIFIED_UPLOAD="flitz-RAM-hosted-CP3144-measured-provider-admission-v1"
+MEASURED_CONTROLS={
+    "progress_controls":20,"progress_terminal_controls":16,"validator_scan_progress_controls":27,
+    "validator_cpu_bucket_controls":18,"validator_snapshot_controls_each":23,"validator_mark_role_controls":15,
+    "validator_snapshot_binding_controls":15,"validator_mark_progress_labels_controls":6,
+    "ledger_auxiliary_controls":15,"bootstrap_import_controls":5,"postchild_gate_controls":6,
+    "parent_proof_controls":12,"child_stdout_controls":22,"fixture_link_count_controls":14,
+    "child_fixture_link_controls":35,"profile36_tls_controls":44,"profile36_ancestor_controls":4,
+    "profile36_retirement_controls":5,"intake_capacity_controls":29,
+}
+MEASURED_ACTOR_NAMES=["flitz_python_coverage_projection.py","flitz_python_hosted_normalized_union.py","flitz_python_measured_existing.py","flitz_python_static_analyzer.py","flitz_python_unittest_ledger.py","flitz_ram_hosted_measured_authority.py","flitz_ram_hosted_measured_child_entry.py","flitz_ram_hosted_measured_runtime.py"]
+MEASURED_ARGV_SHAPE=["/usr/bin/python3.14","-I","-S","-B","{actor}/flitz_ram_hosted_measured_child_entry.py",
+                     "{stage}","{wheel}","{contextBytes}","{contextSha256}","{parentProgressFd}"]
+PROCESS_KEYS=("natural_rc group_closed captures_closed source_closed fixture_closed argv_pin4 argv_shape capture_pins "
+              "capacity_before capacity_after elapsed_seconds no_sqlite_file diagnostic_count diagnostic_last_stage "
+              "diagnostic_pipe_closed diagnostic_only result_pin4 effect_controls fixture_link_controls private_fixture_links")
+
+
+def measured_stdout(normal,slot,result_pin):
+    need(type(slot) is str and (slot=="neutral" or slot in DIRECT) and normal.pin_ok(result_pin) and result_pin[0]>0)
+    effects=18 if slot=="neutral" else 0
+    links=2 if slot=="ordinary-coverage-validator" else 0
+    marker=(f"FLITZ_HOSTED_MEASURED_CHILD_COMPLETE bytes={result_pin[0]} sha256={result_pin[1]} memory=RETIRED trace=CLOSED no_sqlite_file=YES effects_controls={effects} fixture_controls=35 fixture_links={links}\n").encode("ascii")
+    if slot!="ordinary-coverage-producer":
+        return marker
+    prefix=b"".join(b"COVERAGE_GRAPH_DIAGNOSTIC "+normal.wire({"artifact_count":1,"source_roles":["excluded.cpp"],
+            "status":status,"target_sha256":normal.digest(b"excluded")})
+            for status in ("nondefault-registered-target","default-artifact-missing","nondefault-artifact-present"))
+    need(normal.pin4(prefix)==[601,"44a584c2d71c2f8707c5ecba2127a692aae190a28e0cfd6345342a9c0586aed0",
+                               "857a6223cae0ec4635966c7cc3c8a468aeeb4deb","d3ad628e232569831ac2ad2443aa3b044d7291bbddac123d286e5b86f91f5db9"])
+    return prefix+marker
+
+
+def measured_case_ledger(normal,slot,review_slot):
+    need(type(slot) is str and slot in DIRECT and type(review_slot) is dict and review_slot["slot_id"]==slot and
+         review_slot["entry_path"]==DIRECT[slot][0] and type(review_slot["tests"]) is list and
+         len(review_slot["tests"])==DIRECT[slot][1] and all(type(x) is str and x.isascii() for x in review_slot["tests"]))
+    ids=sorted({normal.digest(("__main__."+m).encode("ascii")) for m in review_slot["tests"]})
+    need(len(ids)==DIRECT[slot][1])
+    rows=[{"entry_path":review_slot["entry_path"],"id_sha256":x,"started":True,"state":"PASS","detail_sha256":None} for x in ids]
+    return normal.digest(normal.wire(rows))
+
+
+def measured_process_admission(normal,slot,p,expected_result=None,expected_snapshot=None):
+    need(slot=="neutral" or slot in DIRECT)
+    validator=slot=="ordinary-coverage-validator"
+    exact_fields(p,PROCESS_KEYS+(" validator_parent_full_source_snapshot_pin4" if validator else ""))
+    need(type(p["natural_rc"]) is int and p["natural_rc"]==0 and
+         all(p[k] is True for k in ("group_closed","captures_closed","source_closed","fixture_closed",
+                                    "no_sqlite_file","diagnostic_pipe_closed","diagnostic_only")) and
+         same(normal,p["argv_shape"],MEASURED_ARGV_SHAPE) and normal.pin_ok(p["argv_pin4"]) and
+         type(p["capture_pins"]) is list and len(p["capture_pins"])==2 and all(normal.pin_ok(x) for x in p["capture_pins"]) and
+         p["capture_pins"][0][0]>0 and p["capture_pins"][1]==normal.pin4(b"") and
+         type(p["elapsed_seconds"]) is float and 0<=p["elapsed_seconds"]<=600 and
+         type(p["diagnostic_count"]) is int and p["diagnostic_count"]==(13 if slot=="neutral" else 506 if validator else 19) and
+         p["diagnostic_last_stage"]=="RESULT_PUBLISHED" and
+         type(p["effect_controls"]) is type(p["fixture_link_controls"]) is type(p["private_fixture_links"]) is int and
+         p["effect_controls"]==(18 if slot=="neutral" else 0) and p["fixture_link_controls"]==35 and p["private_fixture_links"]==(2 if validator else 0) and
+         normal.pin_ok(p["result_pin4"]) and p["result_pin4"][0]>0 and
+         p["capture_pins"][0]==normal.pin4(measured_stdout(normal,slot,p["result_pin4"])))
+    for c in (p["capacity_before"],p["capacity_after"]):
+        exact_fields(c,"memAvailableKiB freeDiskBytes load1")
+        need(type(c["memAvailableKiB"]) is type(c["freeDiskBytes"]) is int and c["memAvailableKiB"]>=6*1024*1024 and
+             c["freeDiskBytes"]>=2*1024*1024*1024 and type(c["load1"]) is float and 0<=c["load1"]<=2)
+    if slot=="neutral":
+        need(normal.pin_ok(expected_result) and p["result_pin4"]==expected_result)
+    else:
+        need(expected_result is None)
+    if validator:
+        need(normal.pin_ok(expected_snapshot) and expected_snapshot[0]>0 and p["validator_parent_full_source_snapshot_pin4"]==expected_snapshot)
+    else:
+        need(expected_snapshot is None)
+
+
+def measured_parent_admission(normal,slot,process,proof_info,record,review_slot):
+    validator=slot=="ordinary-coverage-validator"
+    exact_fields(proof_info,"case_ledger_sha256 normalized_observation_pin4 parent_proof_pin4"+
+                 (" validator_child_source_mark_snapshot_pin4 validator_parent_full_source_snapshot_pin4" if validator else ""))
+    need(type(record) is dict and record["state"]=="PROFILE" and record["slot_id"]==slot and
+         proof_info["case_ledger_sha256"]==measured_case_ledger(normal,slot,review_slot) and
+         normal.pin_ok(proof_info["normalized_observation_pin4"]) and
+         proof_info["normalized_observation_pin4"][0]>0 and
+         proof_info["normalized_observation_pin4"]==record["proof"]["observation_pin4"] and
+         proof_info["parent_proof_pin4"]==record["proof_pin4"]==normal.pin4(normal.wire(record["proof"])))
+    count=DIRECT[slot][1]; expected=dict.fromkeys(normal.COUNTS,0)
+    expected.update(registered=count,started=count,passed=count)
+    need(same(normal,record["proof"]["counts"],expected))
+    snapshot=None
+    if validator:
+        snapshot=proof_info["validator_parent_full_source_snapshot_pin4"]
+        need(snapshot==proof_info["validator_child_source_mark_snapshot_pin4"])
+    measured_process_admission(normal,slot,process,expected_snapshot=snapshot)
+
+
+def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,authority,manifest_pin,
+                           actor_pins,parent_source_pin,route_review_pin,static_data,measured_data):
+    """Pure revalidation, with independently retained current source authority.
+
+    This replays no test or profile and does not issue provider credentials.
+    It recomputes the original plan, all three proven compact record unions
+    and exact common renderer. The original source/capture proof is carried
+    as typed receipt metadata, not reconstructed opaque child evidence.
+    """
+    need(type(static_data) is type(measured_data) is dict and set(static_data)==set(STATIC_ARTIFACTS) and
+         set(measured_data)==set(MEASURED_ARTIFACTS) and
+         all(type(x) is bytes and 0<len(x)<=normal.MAX_DOCUMENT_BYTES for x in (*static_data.values(),*measured_data.values())) and
+         sum(map(len,measured_data.values()))<=32*1024*1024)
+    t=normal.parse(template_raw,normal.MAX_DOCUMENT_BYTES)
+    need(measured_data["template.json"]==template_raw and normal.pin_ok(manifest_pin) and t["manifest_pin4"]==manifest_pin and
+         normal.oid_ok(parent) and parent!="0"*40 and parent!=event["head"] and
+         type(actor_pins) is dict and set(actor_pins)==set(MEASURED_ACTOR_NAMES) and
+         all(normal.pin_ok(x) and x[0]>0 for x in actor_pins.values()) and
+         normal.pin_ok(parent_source_pin) and parent_source_pin[0]>0 and normal.pin_ok(route_review_pin) and route_review_pin[0]>0)
+    rr=normal.parse(measured_data["measured.receipt.json"],normal.MAX_DOCUMENT_BYTES)
+    exact_fields(rr,"schema event parent static_receipt_pin4 static_baseline_pin4 native_pin4 manifest_pin4 route_review_pin4 actor_pins parent_source_pin4 runtime_qualification_pin4 neutral_process route_processes parent_proofs record_pins artifact_pins maintained_totals test_totals complete_slot_roster accepted_profiles runtime_image whole_project_coverage disk_profile provider "+" ".join(MEASURED_CONTROLS))
+    need(rr["schema"]==MEASURED_RECEIPT and same(normal,rr["event"],event) and rr["parent"]==parent and
+         rr["static_receipt_pin4"]==normal.pin4(static_data["coverage.receipt.json"]) and
+         rr["static_baseline_pin4"]==normal.pin4(static_data["baseline.json"]) and rr["native_pin4"]==t["native_pin4"] and
+         rr["manifest_pin4"]==manifest_pin and rr["route_review_pin4"]==route_review_pin and same(normal,rr["actor_pins"],actor_pins) and
+         rr["parent_source_pin4"]==parent_source_pin and rr["runtime_qualification_pin4"]==normal.pin4(measured_data["runtime.json"]) and
+         same(normal,rr["artifact_pins"],{n:normal.pin4(b) for n,b in measured_data.items() if n!="measured.receipt.json"}) and
+         type(rr["complete_slot_roster"]) is type(rr["accepted_profiles"]) is int and rr["complete_slot_roster"]==66 and rr["accepted_profiles"]==3 and
+         rr["whole_project_coverage"] is rr["disk_profile"] is rr["provider"] is False and
+         all(type(rr[k]) is int and rr[k]==v for k,v in MEASURED_CONTROLS.items()))
+    sr,auth,static=verify_static(normal,t,event,static_data["coverage.receipt.json"],static_data["authority.json"],
+                               static_data["baseline.json"],static_data["coverage.lcov"],rr["static_receipt_pin4"])
+    need(same(normal,auth,authority) and prod.verify_report(authority,static)==static["totals"] and
+         prod.render(authority,static)==static_data["coverage.lcov"])
+    admitted=admit(normal,template_raw,normal.pin4(template_raw),workflow_raw,event,static_data["coverage.receipt.json"],
+                  static_data["authority.json"],static_data["baseline.json"],static_data["coverage.lcov"],
+                  rr["static_receipt_pin4"],measured_data["runtime.json"],rr["runtime_qualification_pin4"],
+                  measured_data["neutral.json"],actor_pins["flitz_ram_hosted_measured_runtime.py"])
+    plan,review=admitted["plan"],admitted["reviewed"]
+    need(normal.wire(plan)==measured_data["plan.json"] and normal.wire(review)==measured_data["reviewed.json"] and
+         plan["identity"]["runner_image"]==rr["runtime_image"] and
+         len(plan["inventory"])==len(static["files"])==161)
+    files=[]
+    for row,s in zip(plan["inventory"],static["files"],strict=True):
+        need(same(normal,{k:row[k] for k in ("path","class","pin4","physical_lines")},{k:s[k] for k in ("path","class","pin4","physical_lines")}))
+        files.append({**row,"statements":s["statements"],"branch_arcs":s["possible_branch_arcs"],"no_branch":s["reporter_no_branch"]})
+    base={"schema":normal.BASELINE,"identity":plan["identity"],"plan_sha256":normal.digest(normal.wire(plan)),"files":files}
+    need(normal.wire(base)==measured_data["normalized.baseline.json"])
+    records=normal.parse(measured_data["compact.records.json"],normal.MAX_DOCUMENT_BYTES)
+    slots=normal.validate_plan(plan,review)
+    need(type(records) is dict and set(records)==set(slots)==set(rr["record_pins"]) and len(slots)==66 and
+         set(rr["route_processes"])==set(rr["parent_proofs"])==set(DIRECT))
+    measured_process_admission(normal,"neutral",rr["neutral_process"],normal.pin4(measured_data["neutral.json"]))
+    reviewed_slots={x["slot_id"]:x for x in t["slots"]}
+    need(set(reviewed_slots)==set(slots))
+    for slot in sorted(slots):
+        record=records[slot]
+        if slot in DIRECT:
+            measured_parent_admission(normal,slot,rr["route_processes"][slot],rr["parent_proofs"][slot],record,reviewed_slots[slot])
+        else:
+            need(type(record) is dict and record.get("state")=="UNTRACED_SEPARATE_OWNER_NOT_RUN")
+    report=normal.merge_profiles(plan,base,review,{k:normal.wire(v) for k,v in records.items()},rr["record_pins"])
+    need(normal.wire(report)==measured_data["normalized.report.json"] and report["accepted_profiles"]==3 and
+         report["complete_supported_slots"] is True and report["complete_source_roster"]==161 and
+         report["complete_slot_roster"]==66 and report["whole_entry_roster_profiled"] is report["whole_slot_roster_profiled"] is report["provider"] is False and
+         same(normal,report["totals_by_source_class"],{"maintained":rr["maintained_totals"],"test":rr["test_totals"]}))
+    maintained=[x for x in static["files"] if x["class"]=="maintained"]
+    observed={x["path"]:{"hit":x["hit"],"arcs":x["branch_observed"]} for x in report["files"] if x["class"]=="maintained"}
+    need(len(maintained)==len(observed)==95 and rr["maintained_totals"]["files"]==95 and rr["test_totals"]["files"]==66)
+    lcov=prod.canonical_lcov(maintained,observed)
+    projected,_=prod.verify_lcov(maintained,lcov)
+    need(lcov==measured_data["coverage.lcov"] and same(normal,projected,observed))
+    return lcov,{"schema":VERIFIED_UPLOAD,"event":event,"parent":parent,"manifest_pin4":manifest_pin,"native_pin4":t["native_pin4"],
+                 "route_review_pin4":route_review_pin,"actor_pins":actor_pins,"verifier_parent_pin4":parent_source_pin,
+                 "static_receipt_pin4":rr["static_receipt_pin4"],"measured_receipt_pin4":normal.pin4(measured_data["measured.receipt.json"]),
+                 "static_lcov_pin4":normal.pin4(static_data["coverage.lcov"]),"lcov_pin4":normal.pin4(lcov),
+                 "runtime_image":rr["runtime_image"],"runtime_qualification_pin4":rr["runtime_qualification_pin4"],
+                 "maintained_totals":rr["maintained_totals"],"test_totals":rr["test_totals"],
+                 "complete_source_roster":161,"complete_slot_roster":66,"accepted_profiles":3,"tests_passed":87,
+                 "same_static_geometry":True,"normalized_union_revalidated":True,"source_closed":True,
+                 "whole_project_coverage":False,"test_rerun":False,"disk_profile":False,"provider":False}
