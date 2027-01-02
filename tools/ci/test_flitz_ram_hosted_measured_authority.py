@@ -85,7 +85,7 @@ class AuthorityControls(unittest.TestCase):
     def test_exact_three_whole_routes_and_separate_entry(self):
         d=fixture();v=run(d);p=v["plan"]
         self.assertEqual(len(p["inventory"]),5);self.assertEqual(len(p["slots"]),4)
-        self.assertEqual(sum(s["expected_registered"] or 0 for s in p["slots"]),87)
+        self.assertEqual(sum(s["expected_registered"] or 0 for s in p["slots"]),93)
         self.assertEqual(p["identity"]["python"],adapter.PYTHON)
         for sid in adapter.DIRECT:
             raw=v["contracts"][sid]
@@ -373,7 +373,7 @@ class ProviderAdmissionControls(unittest.TestCase):
         self.assertEqual(r["maintained_totals"]["files"],95)
         self.assertEqual(r["maintained_totals"]["zero_file_hits"],94)
         self.assertEqual(r["maintained_totals"]["hit"],1)
-        self.assertEqual(r["tests_passed"],87)
+        self.assertEqual(r["tests_passed"],93)
         self.assertTrue(r["same_static_geometry"])
         self.assertFalse(r["provider"])
 

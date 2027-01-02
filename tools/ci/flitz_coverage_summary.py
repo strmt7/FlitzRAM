@@ -89,7 +89,7 @@ def artifact_name(ctx, lane):
     return f"flitz-coverage-{lane}-{ctx['run']}-{ctx['attempt']}"
 
 
-def context(env):
+def context(env, *, durable=False):
     repo, head = env.get("GITHUB_REPOSITORY"), env.get("GITHUB_SHA")
     need(repo in REPOS and type(head) is str and HEAD.fullmatch(head), "context-repo-head")
     need(env.get("GITHUB_API_URL") == "https://api.github.com", "context-api")
@@ -105,7 +105,8 @@ def context(env):
         "build": env.get("FLITZ_COVERAGE_BUILD_RESULT"),
     }
     need(ctx["build"] in ("success", "failure"), "context-build")
-    event = decode(immutable_file(Path(env["GITHUB_EVENT_PATH"]), 16 * MIB))
+    event_raw = immutable_file(Path(env["GITHUB_EVENT_PATH"]), 16 * MIB)
+    event = decode(event_raw)
     need(
         event["ref"] == "refs/heads/main"
         and event["after"] == head
@@ -116,6 +117,9 @@ def context(env):
         "context-event-bind",
     )
     root = Path(env["GITHUB_WORKSPACE"]).resolve(strict=True)
+    source_root_mark = durable_mark(root.lstat()) if durable else None
+    if durable:
+        need(stat.S_ISDIR(source_root_mark[2]),"durable-source-root")
     env = dict(env)
     env.pop("FLITZ_COVERAGE_API_TOKEN", None)
     raw = tracked_config(root, "tools/ci/flitz_coverage_config.json", env)
@@ -140,7 +144,8 @@ def context(env):
         from flitz_coverage_produce import committed_source_universe
 
         group_universe = committed_source_universe(root, cfg, env, head, inv)
-    return ctx, config_hash, enabled, disabled, inv, maintained, group_lanes, group_universe
+    result = (ctx, config_hash, enabled, disabled, inv, maintained, group_lanes, group_universe)
+    return (*result, event_raw, root, source_root_mark) if durable else result
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -969,6 +974,422 @@ def chart(hits, lines):
     return f"{hits}/{lines} ({scaled // 100}.{scaled % 100:02d}%) " + ("#" * filled + "." * (20 - filled))
 
 
+
+DURABLE_UNION_CAP = 16 * MIB
+DURABLE_MEMBERS = ("ordinary-index.json", "ordinary-source-inventory.json",
+                   "ordinary-line-union.json", "ordinary-line-union.receipt.json")
+
+
+def durable_pin(raw):
+    need(type(raw) is bytes and 0 < len(raw) <= DURABLE_UNION_CAP, "durable-member-cap")
+    framed = b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw
+    return [len(raw), digest(raw), hashlib.sha1(framed, usedforsecurity=False).hexdigest(),
+            digest(framed)]
+
+
+def durable_source_provenance(ctx,inv,universe,event):
+    """Bind the complete original HEAD/index source roster and push boundary."""
+    exact_keys(universe,"schema head tree tree_roster_sha256 index_roster_sha256 tracked classified suffix_exempt rows all_tracked_head_index_exact")
+    need(universe["schema"]=="flitz-tracked-source-universe-v1" and universe["head"]==ctx["head"]
+         and type(universe["tree"]) is str and HEAD.fullmatch(universe["tree"]) and universe["tree"]!="0"*40
+         and all(type(universe[k]) is str and SHA.fullmatch(universe[k]) and universe[k]!="0"*64
+                 for k in ("tree_roster_sha256","index_roster_sha256"))
+         and universe["all_tracked_head_index_exact"] is True
+         and all(count(universe[k]) for k in ("tracked","classified","suffix_exempt"))
+         and type(universe["rows"]) is list and 0<len(universe["rows"])<=16384
+         and universe["tracked"]==len(universe["rows"])
+         and universe["classified"]==len(inv)
+         and universe["classified"]+universe["suffix_exempt"]==universe["tracked"],
+         "durable-native-universe")
+    roles={}
+    paths=[]
+    for row in universe["rows"]:
+        exact_keys(row,"path mode git language class")
+        p=row["path"]
+        need(type(p) is str and 0<len(p)<=512 and type(row["git"]) is str and HEAD.fullmatch(row["git"])
+             and row["git"]!="0"*40 and row["mode"] in ("100644","100755","120000","160000"),
+             "durable-native-row")
+        paths.append(p)
+        if row["class"]=="suffix-exempt":
+            need(row["language"] is None and p not in inv,"durable-native-exempt")
+        else:
+            need(p in inv and p not in roles and
+                 all(row[k]==inv[p][k] for k in ("git","class","language")),"durable-native-role")
+            roles[p]=row
+    need(paths==sorted(set(paths)) and set(roles)==set(inv),"durable-native-complete")
+    need(type(event) is dict and event.get("ref")=="refs/heads/main" and event.get("after")==ctx["head"]
+         and type(event.get("before")) is str and HEAD.fullmatch(event["before"])
+         and event["before"] not in ("0"*40,ctx["head"])
+         and all(event.get(k) is False for k in ("forced","created","deleted"))
+         and type(event.get("repository")) is dict
+         and event["repository"].get("id")==ctx["repo_id"]
+         and type(event["repository"].get("id")) is int
+         and event["repository"].get("full_name")==ctx["repo"]
+         and event["repository"].get("private") is False,"durable-push-provenance")
+    return {"pushBefore":event["before"],"pushAfter":ctx["head"],"headTree":universe["tree"],
+            "fullNativeHeadIndexPin4":durable_pin(wire(universe)),
+            "allTrackedHeadIndexExact":True,"directParentVerified":False}
+
+
+def durable_ordinary_union(ctx, config_hash, enabled, disabled, inv, maintained,
+                           results, index_raw, index_sha, universe, event):
+    """Pure current complete artifact result projection, not provider authority."""
+    exact_keys(ctx,"repo head run attempt repo_id build")
+    need(ctx["repo"] in REPOS and type(ctx["head"]) is str and HEAD.fullmatch(ctx["head"])
+         and ctx["head"] != "0"*40
+         and all(type(ctx[k]) is int and 0 < ctx[k] < 2**53 for k in ("run","attempt","repo_id"))
+         and (ctx["repo"] != "strmt7/FlitzRAM" or ctx["repo_id"] == 1519938174)
+         and ctx["build"] == "success" and type(config_hash) is str and SHA.fullmatch(config_hash)
+         and config_hash != "0"*64, "durable-current-context")
+    need(type(enabled) is type(disabled) is list and enabled and len(enabled)+len(disabled)<=64
+         and all(type(v) is str and LANE.fullmatch(v) for v in enabled+disabled)
+         and enabled==sorted(set(enabled)) and disabled==sorted(set(disabled))
+         and set(enabled).isdisjoint(disabled), "durable-lane-roster")
+    need(type(index_raw) is bytes and 0 < len(index_raw) <= MIB
+         and type(index_sha) is str and SHA.fullmatch(index_sha)
+         and index_sha != "0"*64 and digest(index_raw) == index_sha, "durable-index")
+    exact = decode(index_raw, canonical=True)
+    exact_keys(exact,"schema context config_sha256 enabled disabled artifacts")
+    need(exact == manifest(ctx,config_hash,enabled,disabled,exact["artifacts"])
+         and enabled and len(enabled) == len(exact["artifacts"])
+         and type(results) is dict and set(results) == set(enabled), "durable-complete")
+    need(type(inv) is type(maintained) is dict and 0 < len(inv) <= 16384
+         and all(type(p) is str and 0 < len(p) <= 512 and type(r) is dict
+                 and r.get("path")==p and "class" in r and "language" in r for p,r in inv.items()),
+         "durable-inventory-shape")
+    need(maintained == {
+        p:r for p,r in inv.items() if r["class"] == "maintained" and r["language"] == "native"
+    } and maintained, "durable-maintained-roster")
+    for p,r in sorted(maintained.items()):
+        exact_keys(r,"path git class language sha256 bytes lines git_attributes normalization native_bytes native_sha256")
+        need(r["path"] == p and type(r["git"]) is str and HEAD.fullmatch(r["git"])
+             and r["git"] != "0"*40
+             and all(type(r[k]) is str and SHA.fullmatch(r[k]) and r[k] != "0"*64
+                     for k in ("sha256","native_sha256"))
+             and type(r["bytes"]) is type(r["native_bytes"]) is type(r["lines"]) is int
+             and 0 <= r["lines"] <= r["bytes"] and 0 <= r["native_bytes"] <= r["bytes"]
+             and r["normalization"] in ("raw","explicit-crlf"), "durable-source-geometry")
+        if r["normalization"] == "raw":
+            need(r["bytes"] == r["native_bytes"] and r["sha256"] == r["native_sha256"],"durable-source-raw")
+        else:
+            need(r["bytes"] > r["native_bytes"] and r["git_attributes"].get("eol") == "crlf","durable-source-crlf")
+    provenance=durable_source_provenance(ctx,inv,universe,event)
+    data,compiled,mapped,lane_proofs={},set(),set(),[]
+    total=0
+    for ref in exact["artifacts"]:
+        need(ref["id"] < 2**53 and ref["sha256"] != "0"*64,"durable-artifact-pin")
+        lane=ref["lane"];row=results[lane]
+        fields={"data","compiled","mapped","passed","skipped","discrepancies"}
+        need(type(row) is dict and set(row) in (fields,fields|{"groups"})
+             and type(row["data"]) is dict and type(row["compiled"]) is type(row["mapped"]) is set
+             and set(row["data"]) <= row["mapped"] <= row["compiled"] <= set(maintained)
+             and positive(row["passed"]) and count(row["skipped"]) and count(row["discrepancies"])
+             and ("groups" not in row or positive(row["groups"])), "durable-lane-shape")
+        compiled.update(row["compiled"]);mapped.update(row["mapped"])
+        projected=[]
+        for path,lines in sorted(row["data"].items()):
+            need(Path(path).suffix.lower() not in (".hlsl",".cl",".glsl",".comp",".slang"),
+                 "durable-shader-da-unassessed")
+            need(type(lines) is dict and lines and all(type(n) is int and 0<n<=maintained[path]["lines"]
+                   and count(hits) for n,hits in lines.items()), "durable-lane-lines")
+            total+=len(lines);need(total<=LINE_CAP,"durable-detail-cap")
+            target=data.setdefault(path,{})
+            for line,hits in lines.items():target[line]=max(target.get(line,0),hits)
+            projected.append({"path":path,"lines":[[n,v] for n,v in sorted(lines.items())]})
+        typed={"lane":lane,"compiled":sorted(row["compiled"]),"mapped":sorted(row["mapped"]),
+               "data":projected,"passed":row["passed"],"skipped":row["skipped"],
+               "discrepancies":row["discrepancies"],"groups":row.get("groups")}
+        lane_raw=wire(typed);need(len(lane_raw)<=DURABLE_UNION_CAP,"durable-lane-cap")
+        lane_proofs.append({"artifact":ref,"normalizedPin4":durable_pin(lane_raw),
+                            "lines":fraction(row["data"])[1],"positiveLines":fraction(row["data"])[0]})
+    role_rows=[]
+    for p,r in sorted(maintained.items()):
+        lines=data.get(p,{})
+        suffix=Path(p).suffix.lower()
+        family=("shader-source" if suffix in (".hlsl",".cl",".glsl",".comp",".slang")
+                else "accelerator-source" if suffix in (".hip",".cu",".cuh")
+                else "cpp-source-or-header" if suffix in (".c",".cc",".cpp",".cxx",".h",".hh",".hpp",".hxx",".inc",".ipp",".inl",".tpp",".ixx",".cppm")
+                else "other-native")
+        state=("ORDINARY_DA_GEOMETRY_PRESENT" if lines else "MAPPED_WITHOUT_UPLOADED_LINES" if p in mapped
+               else "COMPILED_NO_EXECUTABLE_MAPPING_OBSERVED" if p in compiled else "UNCOMPILED_IN_ORDINARY_SCOPES")
+        role_rows.append({"path":p,"git":r["git"],"nativeBytes":r["native_bytes"],"nativeSHA256":r["native_sha256"],
+                          "sourceSHA256":r["sha256"],"physicalLines":r["lines"],"languageRole":family,
+                          "state":state,"compiled":p in compiled,"mapped":p in mapped,
+                          "lines":[[n,v] for n,v in sorted(lines.items())]})
+    hits,lines=fraction(data)
+    inv_raw=wire({"schema":"flitz-native-ordinary-source-inventory-v1","context":ctx,
+                  "configSHA256":config_hash,"pushProvenance":provenance,
+                  "trackedNativeUniverse":universe,"roles":[inv[p] for p in sorted(inv)]})
+    union_raw=wire({"schema":"flitz-native-ordinary-line-union-v1","context":ctx,"configSHA256":config_hash,
+                    "indexSHA256":index_sha,"sourceInventoryPin4":durable_pin(inv_raw),
+                    "maintainedRoles":len(maintained),"compiledRoles":len(compiled),"mappedRoles":len(mapped),
+                    "observedLineIDs":lines,"positiveLineIDs":hits,"rows":role_rows,
+                    "maxOverlap":True,"branchesMerged":False,"functionsMerged":False,
+                    "shaderExecutableCoverageAssessed":False,"providerEligible":False,"wholeProjectCoverage":False})
+    proof=wire({"schema":"flitz-native-ordinary-line-union-admission-v1","context":ctx,
+                "configSHA256":config_hash,"pushProvenance":provenance,"indexPin4":durable_pin(index_raw),
+                "sourceInventoryPin4":durable_pin(inv_raw),"lineUnionPin4":durable_pin(union_raw),
+                "enabled":enabled,"disabled":disabled,"lanes":lane_proofs,"completeOrdinary":True,
+                "verifiedArtifactCount":len(lane_proofs),"providerEligible":False,"providerUploaded":False,
+                "externalIndependentAdmissionRequired":True})
+    durable_pin(proof)
+    return dict(zip(DURABLE_MEMBERS,(index_raw,inv_raw,union_raw,proof),strict=True))
+
+def durable_source_root_rejoin(root,original):
+    need(durable_mark(root.lstat())==original,"durable-source-root-original")
+    need(root.resolve(strict=True)==root and durable_mark(root.lstat())==original,
+         "durable-source-root-rejoin")
+
+
+def durable_current_source(env,ctx,config_hash,inv,universe,event_raw,root,root_mark):
+    """Repeat the existing trusted-checkout full source and HEAD/index proof."""
+    need(ctx["repo"]=="strmt7/FlitzRAM" and type(universe) is dict,"durable-current-source")
+    durable_source_root_rejoin(root,root_mark)
+    need(immutable_file(Path(env["GITHUB_EVENT_PATH"]),16*MIB)==event_raw,"durable-event-original")
+    clean=dict(env)
+    clean.pop("FLITZ_COVERAGE_API_TOKEN",None)
+    raw=tracked_config(root,"tools/ci/flitz_coverage_config.json",clean)
+    cfg,observed=config_read(inside(root,"tools/ci/flitz_coverage_config.json"),raw)
+    need(observed==config_hash and cfg["repo"]=="FlitzRAM","durable-config-rejoin")
+    durable_source_root_rejoin(root,root_mark)
+    head,current=source_inventory(root,cfg,clean)
+    need(head==ctx["head"] and current==inv,"durable-source-rejoin")
+    from flitz_coverage_produce import committed_source_universe
+    need(committed_source_universe(root,cfg,clean,head,current)==universe,
+         "durable-native-rejoin")
+    durable_source_root_rejoin(root,root_mark)
+    need(immutable_file(Path(env["GITHUB_EVENT_PATH"]),16*MIB)==event_raw,"durable-event-rejoin")
+
+
+def durable_publication_input(work, documents):
+    need(type(work) is type(Path("/")) and work.is_absolute()
+         and work.name == "flitz-coverage-summary" and 3<=len(work.parts)<=16
+         and all(part not in ("",".","..") for part in work.parts[1:]),"durable-output-root")
+    need(type(documents) is dict and tuple(documents)==DURABLE_MEMBERS,
+         "durable-output-roster")
+    for body in documents.values():
+        durable_pin(body)
+    need(sum(len(body) for body in documents.values())<=4*DURABLE_UNION_CAP,
+         "durable-output-cap")
+
+
+def durable_mark(info):
+    result=(info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,
+            info.st_size,info.st_mtime_ns,info.st_ctime_ns)
+    need(all(type(v) is int and v>=0 for v in result) and result[1]>0 and result[5]>0,
+         "durable-mark")
+    return result
+
+
+def durable_close(original, named, held, closer):
+    """One exact known retirement, original name checked before FD contact."""
+    need(named()==original,"durable-close-named-before")
+    need(held()==original,"durable-close-held-before")
+    closer()
+    need(named()==original,"durable-close-named-after")
+
+
+class DurableOutputOwner:
+    """Trusted hosted POSIX job-owned output; no hostile concurrent-write guarantee."""
+
+    def __init__(self, work, documents):
+        durable_publication_input(work,documents)
+        self.work=work
+        self.documents=documents
+        self.uid=os.getuid()
+        self.parents=[]
+        self.dirflags=os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC
+        self.workmark=None
+        self.output=None
+        self.outputmark=None
+        self.leaves={}
+        self.inodes=set()
+        self.phase="PARENT_OPEN"
+
+    def named(self,parent,name):
+        return durable_mark(os.stat(name,dir_fd=parent,follow_symlinks=False))
+
+    def held(self,fd):
+        return durable_mark(os.fstat(fd))
+
+    def directory(self,m,owned=False):
+        need(stat.S_ISDIR(m[2]) and m[3] in (0,self.uid) and not m[2]&0o7022,
+             "durable-directory")
+        if owned:
+            need(m[3]==self.uid and stat.S_IMODE(m[2])==0o700,"durable-owned-directory")
+
+    def parent_join(self,work_exact=True):
+        # Root first; only original named identity enables deeper contact.
+        for parent,name,fd,initial in self.parents:
+            current=self.named(parent,name)
+            self.directory(current,self.workmark is not None and fd==self.parents[-1][2])
+            need(current[:5]==initial[:5],"durable-parent-original")
+            if self.workmark is not None and fd==self.parents[-1][2] and work_exact:
+                need(current==self.workmark,"durable-work-original")
+            need(self.held(fd)==current,"durable-parent-held")
+
+    def parent_open(self):
+        for name in self.work.parts:
+            self.parent_join()
+            parent=self.parents[-1][2] if self.parents else None
+            initial=self.named(parent,name)
+            self.directory(initial)
+            fd=os.open(name,self.dirflags,dir_fd=parent)
+            need(self.held(fd)==initial==self.named(parent,name),
+                 "durable-parent-birth")
+            self.parents.append((parent,name,fd,initial))
+        _,_,fd,mark=self.parents[-1]
+        self.directory(mark,True)
+        self.workmark=mark
+        self.parent_join()
+        return fd
+
+    def output_join(self,exact=True):
+        self.parent_join()
+        fd=self.parents[-1][2]
+        current=self.named(fd,"ordinary-durable")
+        self.directory(current,True)
+        need(current[:5]==self.outputmark[:5] and current[5]==self.outputmark[5]
+             and (not exact or current==self.outputmark),"durable-output-original")
+        need(self.held(self.output)==current,"durable-output-held")
+        return current
+
+    def require_absent(self,fd,name):
+        try:
+            self.named(fd,name)
+        except FileNotFoundError:
+            return
+        raise Refusal("durable-output-exists")
+
+    def output_birth(self):
+        fd=self.parent_open()
+        self.phase="OUTPUT_BIRTH"
+        self.require_absent(fd,"ordinary-durable")
+        self.parent_join()
+        os.mkdir("ordinary-durable",0o700,dir_fd=fd)
+        self.parent_join(False)
+        parent,name,_,original=self.parents[-1]
+        current=self.named(parent,name)
+        need(current[:5]==original[:5] and current[5]==self.workmark[5]+1
+             and self.held(fd)==current,"durable-work-birth-transition")
+        self.workmark=current
+        self.parent_join()
+        initial=self.named(fd,"ordinary-durable")
+        self.directory(initial,True)
+        need(initial[5]==2,"durable-output-empty-directory")
+        self.output=os.open("ordinary-durable",self.dirflags,dir_fd=fd)
+        self.outputmark=initial
+        self.output_join()
+        self.roster(())
+
+    def roster(self,expected):
+        original=self.output_join()
+        scan=os.open(".",self.dirflags,dir_fd=self.output)
+        need(scan!=self.output and scan not in {x[2] for x in self.parents}
+             and self.held(scan)==original,"durable-roster-scan-born")
+        self.output_join()
+        names=[]
+        with os.scandir(scan) as entries:
+            for _ in range(len(expected)+1):
+                row=next(entries,None)
+                if row is None:
+                    break
+                names.append(row.name)
+        need(len(names)==len(expected) and set(names)==set(expected),
+             "durable-output-exact-roster")
+        durable_close(original,self.output_join,lambda:self.held(scan),lambda:os.close(scan))
+
+    def file_join(self,name,fd,original=None,size=None):
+        self.output_join()
+        current=self.named(self.output,name)
+        need(stat.S_ISREG(current[2]) and stat.S_IMODE(current[2])==0o400
+             and current[3]==self.uid and current[5]==1 and (size is None or current[6]==size)
+             and (original is None or current==original),"durable-file-original")
+        if fd is not None:
+            need(self.held(fd)==current,"durable-file-held")
+        return current
+
+    def write_member(self,name,body):
+        self.roster(tuple(self.leaves))
+        self.require_absent(self.output,name)
+        self.output_join()
+        flags=os.O_CREAT|os.O_EXCL|os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC
+        fd=os.open(name,flags,0o400,dir_fd=self.output)
+        self.outputmark=self.output_join(False)
+        self.roster((*self.leaves,name))
+        mark=self.file_join(name,fd,size=0)
+        inode=mark[:2]
+        need(inode not in self.inodes and fd not in {x[2] for x in self.parents}
+             and fd!=self.output,"durable-file-distinct")
+        self.inodes.add(inode)
+        for start in range(0,len(body),MIB):
+            piece=body[start:start+MIB]
+            self.file_join(name,fd,mark,start)
+            need(os.write(fd,piece)==len(piece),"durable-file-write")
+            now=self.file_join(name,fd,size=start+len(piece))
+            need(now[:6]==mark[:6],"durable-file-write-transition")
+            mark=now
+        self.file_join(name,fd,mark,len(body))
+        os.fsync(fd)
+        self.file_join(name,fd,mark,len(body))
+        need(os.lseek(fd,0,os.SEEK_SET)==0,"durable-file-rewind")
+        for start in range(0,len(body),MIB):
+            piece=body[start:start+MIB]
+            self.file_join(name,fd,mark,len(body))
+            need(os.read(fd,len(piece))==piece,"durable-file-readback")
+        self.file_join(name,fd,mark,len(body))
+        need(os.read(fd,1)==b"","durable-file-eof")
+        durable_close(mark,lambda:self.file_join(name,None,mark,len(body)),
+                      lambda:self.held(fd),lambda:os.close(fd))
+        self.leaves[name]=mark
+
+    def retire(self):
+        self.roster(DURABLE_MEMBERS)
+        for name,mark in self.leaves.items():
+            self.file_join(name,None,mark,mark[6])
+        # Each directory's original identity and current full marks are
+        # joined through its own retirement, deepest first.
+        out=self.outputmark
+        parent=self.parents[-1][2]
+        self.output_join()
+        os.fsync(self.output)
+        self.output_join()
+        durable_close(out,lambda:self.named(parent,"ordinary-durable"),
+                      lambda:self.held(self.output),lambda:os.close(self.output))
+        self.output=None
+        while self.parents:
+            self.parent_join()
+            parent,name,fd,initial=self.parents[-1]
+            current=self.named(parent,name)
+            need(current[:5]==initial[:5],"durable-retire-original")
+            durable_close(current,lambda:self.named(parent,name),lambda:self.held(fd),
+                          lambda:os.close(fd))
+            self.parents.pop()
+            self.workmark=None
+
+    def publish(self):
+        self.output_birth()
+        phases=("MEMBER_1","MEMBER_2","MEMBER_3","MEMBER_4")
+        for ordinal,(name,body) in enumerate(self.documents.items()):
+            self.phase=phases[ordinal]
+            self.write_member(name,body)
+        self.phase="RETIRE"
+        self.retire()
+
+
+def publish_durable_ordinary(work,documents):
+    owner=DurableOutputOwner(work,documents)
+    # From the first descriptor birth, an unexpected failure has no
+    # successor (no retry, cleanup traversal or upload of partial output).
+    try:
+        owner.publish()
+    except BaseException:
+        try:
+            print("COVERAGE_ORDINARY_DURABLE UNKNOWN phase="+owner.phase+" successor=NO",flush=True)
+        finally:
+            os._exit(79)
+
+
 def render(ctx, enabled, disabled, maintained, results):
     need(set(results) <= set(enabled), "summary-lanes")
     all_data, compiled, mapped = {}, set(), set()
@@ -1030,7 +1451,10 @@ def main():
     args = parser.parse_args()
     env = dict(os.environ)
     try:
-        ctx, config_hash, enabled, disabled, inv, maintained, group_lanes, group_universe = context(env)
+        current_context = context(env, durable=args.mode == "render")
+        ctx, config_hash, enabled, disabled, inv, maintained, group_lanes, group_universe = current_context[:8]
+        if args.mode == "render":
+            event_raw, source_root, source_root_mark = current_context[8:]
         temp = Path(env["RUNNER_TEMP"]).resolve(strict=True)
         work = temp / "flitz-coverage-summary"
         target = work / "index.json"
@@ -1066,6 +1490,25 @@ def main():
                 need(total_details <= LINE_CAP, "summary-total-detail-cap")
                 results[lane] = row
             report = render(ctx, enabled, disabled, maintained, results)
+            if ctx["build"] == "success" and ctx["repo"] == "strmt7/FlitzRAM":
+                durable_current_source(env,ctx,config_hash,inv,group_universe,event_raw,
+                                       source_root,source_root_mark)
+                documents = durable_ordinary_union(ctx, config_hash, enabled, disabled, inv, maintained,
+                                                   results, raw, env["FLITZ_COVERAGE_MANIFEST_SHA256"],
+                                                   group_universe,decode(event_raw))
+                publish_durable_ordinary(work,documents)
+                try:
+                    durable_source_root_rejoin(source_root,source_root_mark)
+                    need(immutable_file(Path(env["GITHUB_EVENT_PATH"]),16*MIB)==event_raw,
+                         "durable-event-final")
+                except BaseException:
+                    try:
+                        print("COVERAGE_ORDINARY_DURABLE UNKNOWN phase=SOURCE_POST successor=NO",flush=True)
+                    finally:
+                        os._exit(79)
+                print("COVERAGE_ORDINARY_DURABLE PASS artifacts="+str(len(results))+
+                      " members=4 receipt="+durable_pin(documents["ordinary-line-union.receipt.json"])[1]+
+                      " provider=NO whole=NO",flush=True)
             with Path(env["GITHUB_STEP_SUMMARY"]).open("ab") as output:
                 output.write(report)
         print(f"COVERAGE_SUMMARY {args.mode.upper()} PASS", flush=True)

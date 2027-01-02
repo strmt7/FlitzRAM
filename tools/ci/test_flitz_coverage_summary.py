@@ -406,5 +406,180 @@ class SummaryControls(unittest.TestCase):
                 cs.verify_bundle(CTX, "d" * 64, "one", inv, maintained, rewrite_both(mutation), universe)
 
 
+    def durable_fixture(self):
+        # Invented full source metadata and independently admitted result
+        # shapes, not compiler output, a real artifact, or a provider result.
+        names={"src/a.cpp":b"a\nb\nc\n","src/b.hpp":b"a\nb\nc\n",
+               "src/shader.hlsl":b"shader\n","tests/t.cpp":b"test\n"}
+        inv={}
+        for p,body in names.items():
+            n,h,g,_=cs.durable_pin(body)
+            inv[p]={"path":p,"git":g,"class":"test" if p.startswith("tests/") else "maintained",
+                    "language":"native","sha256":h,"bytes":n,"lines":body.count(b"\n"),
+                    "git_attributes":{"text":"auto","eol":"lf"},"normalization":"raw",
+                    "native_bytes":n,"native_sha256":h}
+        maintained={p:r for p,r in inv.items() if r["class"]=="maintained"}
+        ctx=dict(CTX,build="success",attempt=1,repo_id=1519938174)
+        enabled=["one","two"];disabled=["off"]
+        refs=[{"lane":lane,"id":100+i,"bytes":10+i,"sha256":str(i+1)*64}
+              for i,lane in enumerate(enabled)]
+        config_hash="d"*64
+        index=wire(cs.manifest(ctx,config_hash,enabled,disabled,refs))
+        results={"one":{"data":{"src/a.cpp":{1:2,2:0}},"compiled":{"src/a.cpp"},
+                        "mapped":{"src/a.cpp"},"passed":1,"skipped":0,"discrepancies":0},
+                 "two":{"data":{"src/a.cpp":{1:1,2:5},"src/b.hpp":{3:0}},
+                        "compiled":{"src/a.cpp","src/b.hpp"},"mapped":{"src/a.cpp","src/b.hpp"},
+                        "passed":2,"skipped":1,"discrepancies":1,"groups":2}}
+        native=[{"path":p,"mode":"100644","git":r["git"],"language":r["language"],"class":r["class"]}
+                for p,r in inv.items()]
+        native.append({"path":"docs/info.md","mode":"100644","git":"1"*40,"language":None,"class":"suffix-exempt"})
+        universe={"schema":"flitz-tracked-source-universe-v1","head":ctx["head"],"tree":"2"*40,
+                  "tree_roster_sha256":"3"*64,"index_roster_sha256":"4"*64,"tracked":len(native),
+                  "classified":len(inv),"suffix_exempt":1,"rows":sorted(native,key=lambda x:x["path"]),
+                  "all_tracked_head_index_exact":True}
+        event={"ref":"refs/heads/main","before":"5"*40,"after":ctx["head"],"forced":False,
+               "created":False,"deleted":False,
+               "repository":{"id":ctx["repo_id"],"full_name":ctx["repo"],"private":False}}
+        return dict(ctx=ctx,config_hash=config_hash,enabled=enabled,disabled=disabled,inv=inv,
+                    maintained=maintained,results=results,index_raw=index,index_sha=cs.digest(index),
+                    universe=universe,event=event)
+
+    def test_durable_union_complete_exact_overlap_and_shader_explicit(self):
+        f=self.durable_fixture();before=copy.deepcopy(f["results"])
+        raw=cs.durable_ordinary_union(**f)
+        self.assertEqual(raw,cs.durable_ordinary_union(**f))
+        self.assertEqual(f["results"],before)
+        self.assertEqual(tuple(raw),cs.DURABLE_MEMBERS)
+        self.assertEqual(raw["ordinary-index.json"],f["index_raw"])
+        inv=cs.decode(raw["ordinary-source-inventory.json"],canonical=True)
+        self.assertEqual(inv["roles"],[f["inv"][p] for p in sorted(f["inv"])])
+        self.assertEqual(inv["trackedNativeUniverse"],f["universe"])
+        self.assertEqual(inv["pushProvenance"]["pushBefore"],f["event"]["before"])
+        self.assertFalse(inv["pushProvenance"]["directParentVerified"])
+        u=cs.decode(raw["ordinary-line-union.json"],canonical=True)
+        rows={r["path"]:r for r in u["rows"]}
+        self.assertEqual((u["maintainedRoles"],u["compiledRoles"],u["mappedRoles"]),(3,2,2))
+        self.assertEqual((u["observedLineIDs"],u["positiveLineIDs"]),(3,2))
+        self.assertEqual(rows["src/a.cpp"]["lines"],[[1,2],[2,5]])
+        self.assertEqual(rows["src/b.hpp"]["lines"],[[3,0]])
+        self.assertEqual(rows["src/shader.hlsl"]["lines"],[])
+        self.assertEqual(rows["src/shader.hlsl"]["languageRole"],"shader-source")
+        self.assertEqual(rows["src/shader.hlsl"]["state"],"UNCOMPILED_IN_ORDINARY_SCOPES")
+        self.assertIs(u["shaderExecutableCoverageAssessed"],False)
+        proof=cs.decode(raw["ordinary-line-union.receipt.json"],canonical=True)
+        self.assertEqual(proof["verifiedArtifactCount"],2)
+        for key,name in (("indexPin4","ordinary-index.json"),("sourceInventoryPin4","ordinary-source-inventory.json"),
+                         ("lineUnionPin4","ordinary-line-union.json")):
+            self.assertEqual(proof[key],cs.durable_pin(raw[name]))
+        self.assertEqual([x["artifact"]["lane"] for x in proof["lanes"]],["one","two"])
+        self.assertIs(proof["providerEligible"],False)
+        self.assertIs(proof["externalIndependentAdmissionRequired"],True)
+
+    def test_durable_union_missing_lane_or_index_digest_refused(self):
+        f=self.durable_fixture();f["results"].pop("two")
+        with self.assertRaisesRegex(cs.Refusal,"durable-complete"):
+            cs.durable_ordinary_union(**f)
+        f=self.durable_fixture();f["index_sha"]="f"*64
+        with self.assertRaisesRegex(cs.Refusal,"durable-index"):
+            cs.durable_ordinary_union(**f)
+        f=self.durable_fixture();f["ctx"]["build"]="failure"
+        with self.assertRaisesRegex(cs.Refusal,"durable-current-context"):
+            cs.durable_ordinary_union(**f)
+
+    def test_durable_union_bad_source_or_detail_refused(self):
+        for kind,reason in (("foreign","durable-lane-shape"),("bool","durable-lane-lines"),
+                            ("outside","durable-lane-lines"),("negative","durable-lane-lines"),
+                            ("source","durable-source-raw"),("omit","durable-maintained-roster")):
+            f=self.durable_fixture();row=f["results"]["one"]
+            if kind=="foreign":row["compiled"].add("foreign.cpp")
+            elif kind=="bool":row["data"]["src/a.cpp"][1]=True
+            elif kind=="outside":row["data"]["src/a.cpp"][4]=1
+            elif kind=="negative":row["data"]["src/a.cpp"][1]=-1
+            elif kind=="source":f["inv"]["src/a.cpp"]["native_sha256"]="f"*64
+            else:f["maintained"].pop("src/shader.hlsl")
+            with self.subTest(kind=kind), self.assertRaisesRegex(cs.Refusal,reason):
+                cs.durable_ordinary_union(**f)
+
+    def test_durable_union_identity_artifact_and_shader_da_refusals(self):
+        for kind,reason in (("repo","durable-current-context"),("head","durable-current-context"),
+                            ("bool","durable-current-context"),("idcap","durable-artifact-pin"),
+                            ("zero","durable-artifact-pin"),("duplicate","manifest-role"),
+                            ("shader","durable-shader-da-unassessed"),
+                            ("forced","durable-push-provenance"),("old-universe","durable-native-universe"),
+                            ("foreign-native","durable-native-role"),("exempt","durable-native-exempt")):
+            f=self.durable_fixture()
+            if kind=="repo":f["ctx"]["repo_id"]+=1
+            elif kind=="head":f["ctx"]["head"]="0"*40
+            elif kind=="bool":f["ctx"]["run"]=True
+            elif kind=="forced":f["event"]["forced"]=True
+            elif kind=="old-universe":f["universe"]["head"]="9"*40
+            elif kind=="foreign-native":
+                next(r for r in f["universe"]["rows"] if r["path"]=="src/a.cpp")["git"]="9"*40
+            elif kind=="exempt":
+                next(r for r in f["universe"]["rows"] if r["path"]=="docs/info.md")["language"]="native"
+            elif kind=="shader":
+                row=f["results"]["one"];path="src/shader.hlsl"
+                row["compiled"].add(path);row["mapped"].add(path);row["data"][path]={1:0}
+            else:
+                index=cs.decode(f["index_raw"],canonical=True)
+                if kind=="idcap":index["artifacts"][0]["id"]=2**53
+                elif kind=="zero":index["artifacts"][0]["sha256"]="0"*64
+                else:index["artifacts"][1]["id"]=index["artifacts"][0]["id"]
+                f["index_raw"]=wire(index);f["index_sha"]=cs.digest(f["index_raw"])
+            with self.subTest(kind=kind), self.assertRaisesRegex(cs.Refusal,reason):
+                cs.durable_ordinary_union(**f)
+
+    def test_durable_publication_roster_and_member_cap_before_io(self):
+        root=Path("/runner/temp/flitz-coverage-summary")
+        docs=cs.durable_ordinary_union(**self.durable_fixture())
+        cs.durable_publication_input(root,docs)
+        for directory in (Path("relative/flitz-coverage-summary"),root.parent/"other"):
+            with self.assertRaisesRegex(cs.Refusal,"durable-output-root"):
+                cs.durable_publication_input(directory,docs)
+        for changed in ({k:v for k,v in docs.items() if k!=cs.DURABLE_MEMBERS[0]},
+                        {**docs,"other.json":b"x"},dict(reversed(tuple(docs.items())))):
+            with self.assertRaisesRegex(cs.Refusal,"durable-output-roster"):
+                cs.durable_publication_input(root,changed)
+        cap=cs.DURABLE_UNION_CAP
+        try:
+            cs.DURABLE_UNION_CAP=8
+            with self.assertRaisesRegex(cs.Refusal,"durable-member-cap"):
+                cs.durable_publication_input(root,docs)
+        finally:
+            cs.DURABLE_UNION_CAP=cap
+
+    def test_durable_directory_policy_and_known_retirement_order(self):
+        root=Path("/runner/temp/flitz-coverage-summary")
+        owner=cs.DurableOutputOwner(root,cs.durable_ordinary_union(**self.durable_fixture()))
+        mark=(1,2,0o40700,owner.uid,owner.uid,2,4096,7,8)
+        owner.directory(mark,True)
+        for mode,uid in ((0o40722,owner.uid),(0o44700,owner.uid),(0o100400,owner.uid),
+                         (0o40700,owner.uid+123456)):
+            changed=(*mark[:2],mode,uid,*mark[4:])
+            with self.assertRaisesRegex(cs.Refusal,"durable-directory"):
+                owner.directory(changed,True)
+        for kind,order,reason in (("ok",["named","held","close","named"],None),
+                                  ("named",["named"],"durable-close-named-before"),
+                                  ("held",["named","held"],"durable-close-held-before"),
+                                  ("close",["named","held","close"],"close-error"),
+                                  ("post",["named","held","close","named"],"durable-close-named-after")):
+            contacts=[];changed=(*mark[:-1],mark[-1]+1)
+            def named():
+                contacts.append("named")
+                return changed if kind=="named" or (kind=="post" and "close" in contacts) else mark
+            def held():
+                contacts.append("held")
+                return changed if kind=="held" else mark
+            def closer():
+                contacts.append("close")
+                if kind=="close":raise OSError("close-error")
+            with self.subTest(kind=kind):
+                if reason is None:cs.durable_close(mark,named,held,closer)
+                else:
+                    with self.assertRaisesRegex(OSError if kind=="close" else cs.Refusal,reason):
+                        cs.durable_close(mark,named,held,closer)
+                self.assertEqual(contacts,order)
+
+
 if __name__ == "__main__":
     unittest.main()

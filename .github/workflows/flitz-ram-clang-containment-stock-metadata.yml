@@ -228,7 +228,7 @@ jobs:
     name: RAM fixed7 original Clang object-only map
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == '69cf327679965bbc8a9cd70c3e552e235ad89f23' &&
+          github.event.before == '858c1f9d22340f2bf29466145bae6e6582546a5a' &&
           github.event.after == github.sha &&
           github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
@@ -540,7 +540,7 @@ jobs:
     name: RAM GNU14.2 stock and invented zero neutral (no original build)
     if: >-
       ${{ github.event_name == 'push' &&
-          github.event.before == 'ad749903049da9e7ab5bc1bce1af92fded3935a8' &&
+          github.event.before == '858c1f9d22340f2bf29466145bae6e6582546a5a' &&
           github.event.after == github.sha &&
           github.workflow_sha == github.sha &&
           github.actor == 'strmt7' && github.triggering_actor == 'strmt7' &&
@@ -748,8 +748,9 @@ jobs:
               return {"pin4":pn,"mark":m,"dirs":dirs}
           
           def chunks(env,names,lengths,want,cap):
+              need(type(cap) is int and (names,lengths,want,cap) in ((ACTOR_NAMES,ACTOR_LENGTHS,ACTOR_PIN,24300),(PLAN_NAMES,PLAN_LENGTHS,PLAN_PIN,48000)))
               values=[env.pop(k) for k in names]
-              need(len(names)==len(lengths) and all(type(v) is str and v.isascii() and len(v)==n and 0<n<=12000 for v,n in zip(values,lengths,strict=True)))
+              need(all(type(v) is str and v.isascii() and len(v)==n and 0<n<=cap//len(names) for v,n in zip(values,lengths,strict=True)))
               return inflate("".join(values),want,cap)
           
           def loader_diag(raw):

@@ -24,7 +24,7 @@ SUPPLIER36 = "SAME_EVENT_STATIC_ATTESTED_IMMUTABLE_WHEEL_BYTES_ONLY"
 DIRECT = {
     "ordinary-coverage-producer": ("tools/ci/test_flitz_coverage_produce.py",46,"plan",31),
     "ordinary-coverage-validator": ("tools/ci/test_flitz_coverage_validate.py",29,"plan",32),
-    "ordinary-coverage-summary": ("tools/ci/test_flitz_coverage_summary.py",12,"summary",674),
+    "ordinary-coverage-summary": ("tools/ci/test_flitz_coverage_summary.py",18,"summary",674),
 }
 STOCK = {
     "/usr/bin/python3.14":{"bytes":7468968,"sha256":"be9a2a5eada8c89c1c399fdfb8397179e877c20d8db0739c802f726d4d0e69fd"},
@@ -260,7 +260,7 @@ def _construct(normal,t,event,auth,runtime,runtime_raw):
     plan={"schema":normal.PLAN,"identity":identity,"inventory":plan_rows,"slots":rows}
     reviewed={"schema":normal.AUTHORITY,"identity":identity,"inventory":t["inventory"],"slots":rows}
     normal.validate_plan(plan,reviewed)
-    need(sum(s["expected_registered"] or 0 for s in rows)==87 and len(rows)==len(t["slots"]) and
+    need(sum(s["expected_registered"] or 0 for s in rows)==93 and len(rows)==len(t["slots"]) and
          {s["slot_id"] for s in rows if s["kind"] in normal.SUPPORT}==set(DIRECT))
     return plan,reviewed,contracts,fixture_contracts,source_contracts
 
@@ -516,7 +516,7 @@ def measured_provider_data(normal,prod,template_raw,workflow_raw,event,parent,au
                  "static_lcov_pin4":normal.pin4(static_data["coverage.lcov"]),"lcov_pin4":normal.pin4(lcov),
                  "runtime_image":rr["runtime_image"],"runtime_qualification_pin4":rr["runtime_qualification_pin4"],
                  "maintained_totals":rr["maintained_totals"],"test_totals":rr["test_totals"],
-                 "complete_source_roster":161,"complete_slot_roster":66,"accepted_profiles":3,"tests_passed":87,
+                 "complete_source_roster":161,"complete_slot_roster":66,"accepted_profiles":3,"tests_passed":93,
                  "same_static_geometry":True,"normalized_union_revalidated":True,"source_closed":True,
                  "whole_project_coverage":False,"test_rerun":False,"disk_profile":False,"provider":False}
 
@@ -591,7 +591,7 @@ def provider_upload_data(normal,prod,template_raw,workflow_raw,event,parent,auth
          r["static_lcov_pin4"]==normal.pin4(static_data["coverage.lcov"]) and
          r["lcov_pin4"]==normal.pin4(verified_data["coverage.lcov"]) and
          all(type(r[k])is int and r[k]==v for k,v in {"complete_source_roster":161,"complete_slot_roster":66,
-             "accepted_profiles":3,"tests_passed":87,"invented_controls":PROVIDER_INVENTED_CONTROLS,
+             "accepted_profiles":3,"tests_passed":93,"invented_controls":PROVIDER_INVENTED_CONTROLS,
              "owner_metadata_controls":26,"diagnostic_metadata_controls":8,"provider_intake_controls":PROVIDER_INTAKE_CONTROLS}.items()) and
          all(r[k] is True for k in ("same_static_geometry","normalized_union_revalidated","source_closed")) and
          all(r[k] is False for k in ("whole_project_coverage","test_rerun","disk_profile","provider")))
