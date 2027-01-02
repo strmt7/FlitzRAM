@@ -103,8 +103,7 @@ jobs:
           set -euo pipefail
           umask 077
           case "${GITHUB_REPOSITORY:-}" in
-            strmt7/FlitzZip|strmt7/FlitzFS) native='^[0-9a-f]{40}$' ;;
-            strmt7/FlitzRAM) native='^[0-9a-f]{40}$' ;;
+            strmt7/FlitzZip|strmt7/FlitzFS|strmt7/FlitzRAM|strmt7/FlitzSound) native='^[0-9a-f]{40}$' ;;
             *) exit 78 ;;
           esac
           if ! [[ "${GITHUB_REPOSITORY_OWNER:-}" == strmt7 &&
@@ -167,16 +166,16 @@ jobs:
 
           PINS = (
               (
-                  "flitz_mandatory_development_tools.json", 12784,
-                  "1e24c485cd8ebb6e6dc6e4f2356aca24737c006f1e277b3737af40a7f75895e8",
-                  "2eec7f7e0a78dbb32097ef726e1269a09ca36623",
-                  "5b7501d816039558d8783d05fd5662d1b17dc421de7f90fdb61bf507c9d93633",
+                  "flitz_mandatory_development_tools.json", 12823,
+                  "6f17943aab124bd680807705d2059917ba99a384c5bf3afd1abda71537058f58",
+                  "4f7c8d056c14c6499abc3c850029550e4cfe53f5",
+                  "1d3f2749410e75454a687b2b398b8752fb6849ec7712052d12c5581c1185f532",
               ),
               (
                   "flitz_mandatory_development_tool_route.py", 5106,
-                  "8acb7b493804d9fbd7ba48731a6ab294dbaf98e6893781a66cc3b540a546cacd",
-                  "f3f45e34ffeb010845bc47c546d00261467f4f92",
-                  "db853ba107f276450a505579418d7dae7a93c889ba66f50024b48377809a3ca9",
+                  "21c6df675acd33a865dd150cb600fc57eab0ef8e47b0af89564350301ae3d8ec",
+                  "6eb1e4691d55a6ec9bbea1f936c0628a625055af",
+                  "9e277ad61da5d9b5cb6f2c280de5c74c1c729b6ee480d7f23c91de0c47115ccc",
               ),
               (
                   "test_flitz_mandatory_development_tool_route.py", 6353,
@@ -185,7 +184,7 @@ jobs:
                   "7fcd6e8c26c7a5e78453c26d79d4398b26404f118e1ac109dc94290e12dee482",
               ),
           )
-          COMMON = (2517, "0003978a6d66f736c376258c9a42d7399f41217f87ebe1b1537e49ac7c431774")
+          COMMON = (2529, "66cd32fd55fbbe5d9154ac16dfd2425518ad6e3c86fc8625c5a15d923233671c")
           STOCK = (8020928, "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f")
           METHODS = (
               "test_crawl4ai_candidate_remains_inactive",

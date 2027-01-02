@@ -186,7 +186,7 @@ not change the ordinary non-force Git publication rule above.
 
 ## Shared development tools (mandatory)
 
-FlitzZip, FlitzFS and FlitzRAM use the same mandatory development tool roles.
+FlitzZip, FlitzFS, FlitzRAM and FlitzSound use the same mandatory development tool roles.
 These are development requirements, not product runtime dependencies.
 
 - Caveman and CocoIndex are mandatory. Apply the Caveman concise internal

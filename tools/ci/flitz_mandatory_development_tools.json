@@ -1,6 +1,6 @@
 {
   "schema": "flitz.mandatory-development-tools/1",
-  "scope": "Development-only source provenance and mandatory routing intent shared byte-identically across FlitzZip, FlitzFS and FlitzRAM. Not installed software, an execution authorization, a tool receipt, a product dependency or a Store criterion.",
+  "scope": "Development-only source provenance and mandatory routing intent for FlitzZip, FlitzFS, FlitzRAM and FlitzSound; each repository enrollment is independently verified. Not installed software, an execution authorization, a tool receipt, a product dependency or a Store criterion.",
   "policy": {
     "mandatoryWhenRelevant": true,
     "zeroMandatoryFees": true,
