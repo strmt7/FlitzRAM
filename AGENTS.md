@@ -146,6 +146,44 @@ actions; do not assume a ref change alters existing grants.
 
 Ordinary RAM research and exact owned-buffer verification remain separate from any release. This rule does not authorize OS integration or human-visible ref publication while the maintainer's review is on hold.
 
+## Canonical checkout lifecycle
+
+Maintain one canonical checkout per Flitz repository per host, with durable Windows data
+on E:. Prefer read-only access or isolated build directories; use short-lived, explicitly
+owned linked worktrees only when genuinely needed for concurrent changes. Do not create
+redundant clones or backup repositories by default. Before cleanup, prove identity,
+ownership, inactivity, commit reachability, and preservation of staged, untracked, ignored
+and recovery data. Use non-force Git operations; never blindly delete or prune unique or
+active work. Keep main protected; retire merged topic branches after verification,
+preserve open PRs and provenance. Base decisions on current official sources and actual
+repository evidence.
+
+For persistent FlitzRAM work, register the exact primary SHA-1 checkout of
+`main`, its canonical root and common Git directory, remote and current
+source identity. Reuse it for inspection; keep durable Windows workspaces,
+tools, source snapshots, evidence, corpus data and results under the project's
+E: root. NVMe is for bounded active performance scratch only when justified.
+A disposable hosted CI checkout is a separate runner input, not a persistent
+desktop checkout. No implicit synchronization in a read-only preflight.
+
+A necessary linked worktree must have a unique owned path, starting commit,
+task, owner, lease and explicit terminal/retirement conditions. Prefer a
+detached exact revision for verification; integrate through the normal
+protected main path. Invented local Git fixtures remain separate, without
+remote integration. Before retirement, rejoin literal root/common-directory
+identity, linked metadata, active processes and leases, refs and reflogs,
+tracked/index state, untracked and ignored data, and alternate object-store
+dependencies. Keep unknown or divergent state. Preserve the existing
+authorization boundaries for ref changes; no blanket force, prune, garbage
+collection, hard reset or destructive cleaning. Verify the exact terminal
+retirement and record it; partial or unknown retirement is not success.
+
+Derive current source pins in dependency-first order from the exact final
+prospective bytes, then independently rejoin every current reverse consumer,
+including workflow, actor, manifest and guard pins. A stale or missing current
+edge blocks publication. Keep historical pins and actuals separate. This does
+not change the ordinary non-force Git publication rule above.
+
 ## Shared development tools (mandatory)
 
 FlitzZip, FlitzFS and FlitzRAM use the same mandatory development tool roles.

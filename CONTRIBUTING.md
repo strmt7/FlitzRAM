@@ -20,6 +20,14 @@ Use a reviewed x64 MSVC environment and suitable Windows SDK. Follow the
 or [self-residency build guide](research/self_residency/README.md#build-once)
 for the exact source roles and commands. No optional index or crawler is required.
 
+Use the [canonical checkout lifecycle](AGENTS.md#canonical-checkout-lifecycle).
+Reuse the registered SHA-1 checkout; keep durable Windows project work on E:
+and select a fresh external owned build/output directory before considering
+a separate linked worktree. A new clone or ref is not routine test setup.
+Record the task owner, exact source revision and retirement conditions, and
+preserve unknown or unique state. Rejoin dependent source and workflow pins
+against the final prospective source before publication.
+
 ## Prepare a contribution
 
 Run the smallest affected control and the other direct consumers of any
