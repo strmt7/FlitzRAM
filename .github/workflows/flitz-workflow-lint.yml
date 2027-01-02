@@ -121,7 +121,7 @@ jobs:
           for label_path in "${ubuntu_files[@]}"; do
             case "$label_path" in
               "$known_ubuntu_static_python_path") tuple='100644 facc355b3914ea64645f8bdc309e4dbecac3f422 34514 6cc0d8accc2a45534ead74e8d1b4041c76ffdf4d39d42408657e6296ac0be57c' ;;
-              "$known_ubuntu_fixed7_path") tuple='100644 d3998ede6e9c5acf2af25e5b85b4632728053723 173999 ccf828c0e75f84c92cd27496245e80177c0ef15d226fca617c6226a103948416' ;;
+              "$known_ubuntu_fixed7_path") tuple='100644 6e031315bbcb09457ed903ef4a20fce75750d8a4 178204 80b4d957b91233126119aa0ad8bde5e566f546d6ed7d0a5523f18ebd22a10688' ;;
               *) exit 78 ;;
             esac
             IFS=' ' read -r label_mode label_native label_size label_sha <<< "$tuple"
