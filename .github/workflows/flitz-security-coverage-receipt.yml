@@ -438,7 +438,7 @@ jobs:
               names = (*MODULES, *EXPECTED)
               need(len(set(names)) == len(names) == 6 and all(name not in sys.modules for name in names))
               need(set(PINS) == {name + ".py" for name in names}
-                   and sum(len(items) for items in EXPECTED.values()) == 66)
+                   and sum(len(items) for items in EXPECTED.values()) == 68)
               sys.addaudithook(audit)
               with Bounded() as out, Bounded() as err:
                   try:
@@ -455,7 +455,7 @@ jobs:
                               need(result.testsRun == len(expected) and result.wasSuccessful()
                                    and not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses)
                               total += result.testsRun
-                          need(total == 66)
+                          need(total == 68)
                       out_bytes = out.getvalue().encode("utf-8")
                       err_bytes = err.getvalue().encode("utf-8")
                       need(not out_bytes and 0 < len(err_bytes) <= 65536)
@@ -464,7 +464,7 @@ jobs:
                           sys.modules.pop(name, None)
               need(all(exact(path, PINS[name]) == held[name] for name, path in paths.items()))
               need(runtime() == (root, runtime_mark))
-              print("FLITZ_COMMON_RETAIL_CURRENT_SOURCE_PURE state=PASS tests=66 exact_roles=6 "
+              print("FLITZ_COMMON_RETAIL_CURRENT_SOURCE_PURE state=PASS tests=68 exact_roles=6 "
                     "current_native_sha1=YES historical_sha256_pins=RETAINED held_repeat=YES synthetic_only=YES "
                     "actual_retail_source_map=NO active_retail_gate=NO scanner=NO upload=NO git_execution=NO",
                     flush=True)
